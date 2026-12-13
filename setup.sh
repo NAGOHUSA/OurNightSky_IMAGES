@@ -3,7 +3,7 @@
 # Put your YouTube stream key in /root/ons.key before running (the cloud-init snippet does this).
 set -eux
 export DEBIAN_FRONTEND=noninteractive
-REPO=https://raw.githubusercontent.com/NAGOHUSA/ournightsky-live/main
+REPO=https://raw.githubusercontent.com/NAGOHUSA/OurNightSky_IMAGES/live-stream
 apt-get update
 apt-get install -y xvfb ffmpeg python3 nodejs npm curl ca-certificates
 mkdir -p /opt/ons /etc/ons

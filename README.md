@@ -12,7 +12,7 @@ Paste into Advanced options > Management > cloud-init script, with your stream k
 
     #!/bin/bash
     echo 'YOUR-YOUTUBE-STREAM-KEY' > /root/ons.key
-    curl -fsSL https://raw.githubusercontent.com/NAGOHUSA/ournightsky-live/main/setup.sh | bash
+    curl -fsSL https://raw.githubusercontent.com/NAGOHUSA/OurNightSky_IMAGES/live-stream/setup.sh | bash
 
 The stream key is a secret: never commit it to this repo.
 
