@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Sky Right Now</title>
-<meta name="claude:search" content="A 24/7 live-stream screen for the Our Night Sky YouTube channel showing the real night sky over Middle Georgia as it is right now. An all-sky dome with stars, constellations, the Moon and planets sits between panels for tonight's sky times, planets, the space station and space weather, with a slowly changing Bible verse below. It is built to run in OBS as a calm, ambient broadcast and has a text-free sleep mode.">
+<meta name="claude:search" content="A 24/7 live-stream screen for the Our Night Sky YouTube channel showing the real night sky over Middle Georgia as it is right now. An all-sky dome with stars, constellations, the Moon and planets sits between panels for tonight's sky times, planets, the space station and space weather, with a slowly changing Bible verse below. Every few minutes it fades to a space weather scene with live images of the Sun, the solar wind and the aurora forecast. It is built to run in OBS as a calm, ambient broadcast and has a text-free sleep mode.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;600&family=Inter:wght@400;500&family=Lora:ital@1&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +30,7 @@ h1,h2,.big{font-family:Outfit,sans-serif;font-weight:500;margin:0}
 .clock p{margin:6px 0 0;color:var(--dim);font-size:18px}
 </style>
 <header class="top">
-  <div class="brand"><h1>Our Night Sky<span class="live"><i></i>LIVE</span></h1><p>The sky right now over Middle Georgia</p></div>
+  <div class="brand"><h1>Our Night Sky<span class="live"><i></i>LIVE</span></h1><p id="sub">The sky right now over Middle Georgia</p></div>
   <div class="clock"><div class="big" id="clk"></div><p id="clk2"></p></div>
 </header>
 
@@ -46,11 +46,11 @@ h1,h2,.big{font-family:Outfit,sans-serif;font-weight:500;margin:0}
 .hl{color:var(--acc)}
 .note{color:var(--dim);font-size:14px;margin-top:8px}
 </style>
-<section class="panel l">
+<section class="panel l sky">
   <div class="card"><h2>Tonight</h2><div id="tonight"></div></div>
   <div class="card"><h2>The Moon</h2><div id="moon"></div></div>
 </section>
-<section class="panel r">
+<section class="panel r sky">
   <div class="card"><h2>Planets</h2><div id="planets"></div></div>
   <div class="card"><h2>Space station and the Sun</h2><div id="space"></div><div class="note" id="spnote"></div></div>
 </section>
@@ -58,8 +58,31 @@ h1,h2,.big{font-family:Outfit,sans-serif;font-weight:500;margin:0}
 <style>
 #dome{position:absolute;left:50%;top:150px;margin-left:-370px;width:740px;height:740px}
 </style>
-<canvas id="dome" width="1640" height="1640"></canvas>
+<canvas class="sky" id="dome" width="1640" height="1640"></canvas>
 
+<style>
+.sky,#sun{transition:opacity 2.5s}
+#sun{position:absolute;inset:0;opacity:0;pointer-events:none}
+body.show-sun .sky{opacity:0}body.show-sun #sun{opacity:1}
+.imgs{position:absolute;left:64px;right:64px;top:180px;display:grid;grid-template-columns:repeat(3,1fr);gap:48px}
+.imgs figure{margin:0}
+.imgs .ph{height:470px;border-radius:18px;background:#000 center/contain no-repeat;border:1px solid var(--line)}
+.imgs figcaption{margin-top:12px;font-size:18px;color:var(--dim)}
+.imgs figcaption b{display:block;font:600 22px Outfit;color:var(--star)}
+.tiles{position:absolute;left:64px;right:64px;top:770px;display:grid;grid-template-columns:repeat(6,1fr);gap:20px}
+.tile{background:rgba(10,18,38,.55);border:1px solid var(--line);border-radius:16px;padding:12px 18px}
+.tile span{display:block;color:var(--dim);font-size:15px}
+.tile b{font:500 30px Outfit}
+.tile i{font-style:normal;color:var(--dim);font-size:15px;margin-left:6px}
+</style>
+<section id="sun">
+  <div class="imgs">
+    <figure><div class="ph" id="im1"></div><figcaption><b>The Sun right now</b>GOES SUVI, 304 Å: the Sun's glowing outer layers</figcaption></figure>
+    <figure><div class="ph" id="im2"></div><figcaption><b>Solar wind leaving the Sun</b>SOHO LASCO C3 coronagraph: the Sun is blocked so we can see what it throws out</figcaption></figure>
+    <figure><div class="ph" id="im3"></div><figcaption><b>Northern lights forecast</b>NOAA OVATION aurora oval for the next half hour</figcaption></figure>
+  </div>
+  <div class="tiles" id="tiles"></div>
+</section>
 <style>
 .verse{position:absolute;left:540px;right:540px;bottom:64px;text-align:center;transition:opacity 2.5s}
 .verse q{display:block;font:italic 25px/1.4 Lora,serif;quotes:none}
@@ -70,7 +93,7 @@ body.sleep .top,body.sleep .panel,body.sleep .verse,body.sleep .foot{display:non
 body.sleep #dome{top:50%;margin-top:-500px;width:1000px;height:1000px;margin-left:-500px}
 </style>
 <div class="verse" id="verse"><q id="vq"></q><cite id="vr"></cite></div>
-<footer class="foot"><span><b>ournightsky.us</b> · Keep looking up!</span><span>Sky data: Astronomy Engine · NOAA SWPC · wheretheiss.at · Design and support by Nagoh Creative</span></footer>
+<footer class="foot"><span><b>ournightsky.us</b> · Full dashboard: <b>live.ournightsky.us</b> · Keep looking up!</span><span>Data: Astronomy Engine · NOAA SWPC · NASA/ESA SOHO · Open-Meteo · wheretheiss.at · Design and support by Nagoh Creative</span></footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
@@ -179,9 +202,17 @@ async function feeds(){
     iss={lat:t.latitude,lon:t.longitude,alt:Math.asin(dot(dv,up)/len)/rad,az:(Math.atan2(dot(dv,e),dot(dv,n))/rad+360)%360,vis:t.visibility};ok++}catch(e){}
   try{const k=await j('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json'),r=last(k);sw.kp=+(Array.isArray(r)?r[1]:(r.Kp??r.kp_index));ok++}catch(e){}
   try{const p=await j('https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json'),r=p.find(x=>x.active&&x.proton_speed)||p.find(x=>x.proton_speed);sw.wind=r?Math.round(r.proton_speed):null;ok++}catch(e){}
+  try{const k=await j('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json').catch(()=>null);
+    if(k){const v=k.slice(-8).map(r=>+(Array.isArray(r)?r[1]:(r.Kp??r.kp_index))).filter(x=>!isNaN(x));sw.kpMax=Math.max(...v)}}catch(e){}
+  try{const m=await j('https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json'),r=m.find(x=>x.active&&x.bz_gsm!=null)||m.find(x=>x.bz_gsm!=null);sw.bz=r?r.bz_gsm:null}catch(e){}
+  try{const x=await j('https://services.swpc.noaa.gov/json/goes/primary/xrays-6-hour.json'),r=x.filter(e=>e.energy==='0.1-0.8nm').pop();
+    if(r){const L=Math.floor(Math.log10(r.flux)),c={'-8':'A','-7':'B','-6':'C','-5':'M','-4':'X'}[L]||(L>-4?'X':'A');sw.xr=c+(r.flux/10**Math.min(Math.max(L,-8),-4)).toFixed(1)}}catch(e){}
+  try{const w=await j('https://api.open-meteo.com/v1/forecast?latitude='+LAT+'&longitude='+LON+'&current=cloud_cover,temperature_2m&temperature_unit=fahrenheit');sw.cloud=w.current.cloud_cover;sw.temp=Math.round(w.current.temperature_2m)}catch(e){}
   const kp=sw.kp,aur=kp==null?'—':kp>=8?'Possible tonight!':kp>=7?'Low, watch north':'Very low';
   const where=iss?(iss.alt>0?`Above us · ${dir(iss.az)}, ${Math.round(iss.alt)}° high`:`Over ${Math.abs(iss.lat).toFixed(0)}°${iss.lat>=0?'N':'S'}, ${Math.abs(iss.lon).toFixed(0)}°${iss.lon>=0?'E':'W'}`):'—';
   rows($('space'),[['Space station',where,iss&&iss.alt>0?'hl':''],['Geomagnetic Kp',kp==null?'—':kp.toFixed(1)],['Solar wind',sw.wind?sw.wind+' km/s':'—'],['Aurora in Georgia',aur,kp>=7?'hl':'']]);
+  const T=[['Geomagnetic Kp',kp==null?'—':kp.toFixed(1),sw.kpMax!=null?'24h max '+sw.kpMax.toFixed(1):''],['Solar wind',sw.wind?sw.wind:'—','km/s'],['Magnetic field Bz',sw.bz!=null?sw.bz.toFixed(1):'—',sw.bz<-5?'south, aurora-friendly':'nT'],['Solar flares',sw.xr||'—','X-ray class'],['Aurora in Georgia',aur,''],['Clouds over Perry',sw.cloud!=null?sw.cloud+'%':'—',sw.temp!=null?sw.temp+'°F':'']];
+  $('tiles').innerHTML=T.map(([a,b,c])=>`<div class="tile"><span>${a}</span><b>${b}</b><i>${c}</i></div>`).join('');
   $('spnote').textContent=ok?'':'Live feeds connect when this runs on the stream.';
 }
 
@@ -231,11 +262,18 @@ function draw(t){
   requestAnimationFrame(draw);
 }
 
+const IM={im1:'https://services.swpc.noaa.gov/images/animations/suvi/primary/304/latest.png',im2:'https://services.swpc.noaa.gov/images/animations/lasco-c3/latest.jpg',im3:'https://services.swpc.noaa.gov/images/animations/ovation/north/latest.jpg'};
+function imgs(){const t=Date.now();for(const k in IM)$(k).style.backgroundImage=`url("${IM[k]}?t=${t}")`}
+const qs=new URLSearchParams(location.search),SKY=+(qs.get('sky')||540),SUN=+(qs.get('sun')||180);
+function scene(sun){document.body.classList.toggle('show-sun',sun);$('sub').textContent=sun?'Space weather right now':'The sky right now over Middle Georgia';
+  setTimeout(()=>scene(!sun),(sun?SUN:SKY)*1000)}
 function boot(){
   if(!window.Astronomy){setTimeout(boot,500);return}
   compute();setInterval(compute,30000);
   feeds();setInterval(feeds,60000);
   requestAnimationFrame(draw);
+  if(!document.body.classList.contains('sleep')){imgs();setInterval(imgs,600000);
+    if(qs.get('scene')==='sun')scene(true);else setTimeout(()=>scene(true),SKY*1000)}
 }
 boot();
 }

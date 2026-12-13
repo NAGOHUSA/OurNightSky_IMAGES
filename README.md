@@ -1,6 +1,6 @@
 # Our Night Sky — The Sky Right Now (24/7 YouTube stream)
 
-Runs `index.html` (the live sky over Middle Georgia) in a hidden browser on a cloud server and streams it to YouTube around the clock with original ambient music (`ambient.mp3`).
+Runs `index.html` (the live sky over Middle Georgia, plus a space weather scene every 9 minutes: live Sun, SOHO coronagraph, aurora forecast) in a hidden browser on a cloud server and streams it to YouTube around the clock with original ambient music (`ambient.mp3`).
 
 - Restarts every 11 hours so each replay is saved (YouTube archives up to 12 hours). Keep replays Public so the hours count toward YPP.
 - Optional settings go in `/etc/ons/settings.env`, e.g. `ONS_MODE=sleep`, `ONS_RES=1280x720`, `ONS_BITRATE=3000k`.
@@ -17,3 +17,4 @@ Paste into Advanced options > Management > cloud-init script, with your stream k
 The stream key is a secret: never commit it to this repo.
 
 Design and support by Nagoh Creative.
+- Scene timing: `index.html?sky=540&sun=180` (seconds). `?scene=sun` starts on the space weather scene.
