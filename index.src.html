@@ -52,12 +52,16 @@ h1,h2{font-family:Outfit,sans-serif;font-weight:500;margin:0}
 body.event #ribbon{display:block}
 </style>
 <header class="top">
-  <div class="brand"><h1>Our Night Sky<span class="live"><i></i>LIVE</span><span class="vw" id="vw"></span></h1><p id="sub">The sky right now</p><div class="goal" id="goal"><span id="gT"></span><i><b id="gB"></b></i></div></div>
+  <div class="brand"><h1>Our Night Sky<span class="live"><i></i>LIVE</span><span class="vw" id="vw"></span></h1><p id="sub">The sky right now</p><p id="ded"><b>✨ Tonight's sky is dedicated</b><span id="dedT"></span></p><div class="goal" id="goal"><span id="gT"></span><i><b id="gB"></b></i></div></div>
   <div class="clock"><div class="big" id="clk"></div><p id="clk2"></p></div>
 </header>
 <style>
 .goal{display:none;margin-top:10px;font:500 16px Outfit;color:#dfe7f3}.goal.on{display:block}
 .goal i{display:block;width:360px;height:8px;margin-top:6px;border-radius:99px;background:rgba(159,195,255,.15);overflow:hidden}.goal b{display:block;height:100%;width:3%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--warm));transition:width 1.5s}
+#ded{display:none;margin:10px 0 0;max-width:560px;background:linear-gradient(90deg,rgba(255,210,127,.16),rgba(127,227,208,.08));border:1px solid rgba(255,210,127,.4);border-radius:14px;padding:8px 16px;transition:opacity 1s}
+#ded b{display:block;font:600 15px Outfit;color:var(--warm)}#ded span{display:block;font:italic 400 20px/1.35 Lora,serif;color:#f1f4fa}
+body.sky-on.ded-on #ded{display:block}body.sky-on.ded-on .panel.l{transform:translateY(64px)}.panel.l{transition:transform .8s}body.sleep #ded,body.short #ded{display:none!important}
+#chat.coffee{border-color:rgba(255,210,127,.6)}#chat.coffee small{color:var(--warm)}
 #chat{position:absolute;left:64px;bottom:78px;width:470px;z-index:4;background:rgba(10,18,38,.88);border:1px solid rgba(127,227,208,.45);border-radius:18px;padding:16px 22px;opacity:0;transform:translateY(16px);transition:opacity .8s,transform .8s}
 #chat.on{opacity:1;transform:none}#chat small{display:block;color:var(--acc);font:600 15px Outfit}#chat b{display:block;font:600 24px Outfit;margin:2px 0}#chat span{display:block;color:#dfe7f3;font-size:17px;line-height:1.4}
 #lc{position:absolute;left:50%;top:40px;transform:translateX(-50%);z-index:5;display:none;text-align:center;background:rgba(20,10,10,.82);border:1px solid rgba(255,140,100,.6);border-radius:20px;padding:12px 34px}
@@ -622,7 +626,7 @@ function nextCity(kind){if(hereQ.length)return hereQ.shift();const L2=kind==='so
   for(let i=1;i<=L2.length;i++){const k=L2[(ptr[kind]+i)%L2.length];if(dark(k)){ptr[kind]=(ptr[kind]+i)%L2.length;return k}}
   ptr[kind]=(ptr[kind]+1)%L2.length;return L2[ptr[kind]]}
 let si=0,gT=null,REQBY='';
-function show(n){const isSky=n==='sky'||n==='south';
+function show(n){const isSky=n==='sky'||n==='south';document.body.classList.toggle('sky-on',isSky);
   if(isSky)setCity(nextCity(n==='south'?'south':'us'));else if(SOUTHERN)setCity(US[Math.max(0,ptr.us)]);
   document.querySelectorAll('.scene').forEach(e=>e.style.opacity=e.id===n?1:0);document.querySelectorAll('.sky').forEach(e=>e.style.opacity=isSky?1:0);
   $('sub').textContent=(n==='south'?`Southern skies: right now over ${cityLabel()}`:n==='sky'?`The sky right now over ${cityLabel()}`:SUB[n])+(isSky&&REQBY?` · requested by ${REQBY}`:'');logScene(n);clearInterval(gT);clearInterval(cT);clearInterval(cAnim);clearInterval(rT);clearInterval(vT);clearInterval(vF);
@@ -682,13 +686,24 @@ const cleanName=n=>{n=String(n||'').replace(/^@/,'').replace(/[^\p{L}\p{N} ._'-]
 
 // --- chat card queue ---
 let chatQ=[],chatBusy=false;
-function chatShow(){if(chatBusy||!chatQ.length)return;chatBusy=true;const m=chatQ.shift(),el=$('chat');
+function chatShow(){if(chatBusy||!chatQ.length)return;chatBusy=true;const m=chatQ.shift(),el=$('chat');el.classList.toggle('coffee',m.k==='coffee');
   if(m.k==='hi'){$('chK').textContent='Welcome to the stream';$('chT').textContent=`Hi, ${m.name}! 👋`;$('chS').textContent=m.from?`Watching from ${m.from}. Keep looking up!`:'So glad you are here. Keep looking up!'}
   else if(m.k==='pray'){$('chK').textContent='🙏 Prayer request';$('chT').textContent=`From ${m.name}`;$('chS').textContent=`“${m.text}” We are praying with you.`}
   else if(m.k==='here'){$('chK').textContent='Sky request';$('chT').textContent=`${m.name} asked for ${m.city}`;$('chS').textContent='Coming up next on the sky dome.'}
+  else if(m.k==='coffee'){$('chK').textContent=m.kind==='member'?'⭐ New monthly supporter':'☕ Supporting the stream';$('chT').textContent=`Thank you, ${m.name}!`;
+    $('chS').textContent=m.kind==='member'?`Welcome${m.level?' to '+m.level:''}. You keep this sky on the air.`:m.kind==='extra'&&m.item?`${m.item}. You keep this sky on the air.`:`${m.count>1?m.count+' coffees! ':''}You keep this sky on the air. buymeacoffee.com/ournightsky`}
   else if(m.k==='herebad'){$('chK').textContent='Sky request';$('chT').textContent=`Sorry, ${m.name}`;$('chS').textContent=`We couldn't find "${m.city}". Try !here followed by a city name.`}
   el.classList.add('on');setTimeout(()=>{el.classList.remove('on');setTimeout(()=>chatBusy=false,900)},m.k==='pray'?16000:9000)}
 setInterval(chatShow,1000);
+
+// --- Buy Me a Coffee supporters (relay: supporters-worker/, OBS URL &sup=https://ons-supporters.<you>.workers.dev) ---
+const SUP=(qs.get('sup')||'').replace(/\/$/,'');let supSeen=store.get('ons_sup_seen')||{},supPrimed=!!store.get('ons_sup_primed'),dedL=[],dedI=0;
+async function supFeed(){if(!SUP)return;try{const f=await j(SUP+'/feed');
+  (f.thanks||[]).slice().reverse().forEach(t=>{if(supSeen[t.id])return;supSeen[t.id]=t.ts;if(supPrimed&&Date.now()-t.ts<6*36e5&&chatQ.length<6)chatQ.push({k:'coffee',name:cleanName(t.name),kind:t.kind,count:t.count||1,level:t.level&&!isBad(t.level)?t.level:'',item:t.item&&!isBad(t.item)?t.item:''})});
+  for(const k in supSeen)if(Date.now()-supSeen[k]>15*864e5)delete supSeen[k];store.set('ons_sup_seen',supSeen);if(!supPrimed){supPrimed=true;store.set('ons_sup_primed',1)}
+  dedL=(f.dedications||[]).filter(d=>Date.now()<d.until&&!isBad(d.text));document.body.classList.toggle('ded-on',dedL.length>0);dedShow()}catch(e){}}
+function dedShow(){if(!dedL.length)return;const d=dedL[dedI++%dedL.length];$('dedT').textContent=`${d.text}${d.from&&d.from!=='a friend'?' · from '+cleanName(d.from):''}`}
+window.supFeed=supFeed;if(SUP){supFeed();setInterval(supFeed,30000);setInterval(dedShow,20000)}
 
 // --- !here <city>: next sky scene shows that city ---
 let hereQ=[];

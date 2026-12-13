@@ -1,0 +1,16 @@
+name = "ons-supporters"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# wrangler kv namespace create SUP   -> paste the id it prints here
+[[kv_namespaces]]
+binding = "SUP"
+id = "PASTE_KV_ID_HERE"
+
+[vars]
+DEDICATE_WORD = "dedicat"   # an Extra whose title contains this is a sky dedication
+DEDICATE_HOURS = "24"       # how long an approved dedication stays on the stream
+
+# secrets (never in this file):
+#   wrangler secret put BMC_SECRET   (the signing secret Buy Me a Coffee shows when you create the webhook)
+#   wrangler secret put ADMIN_KEY    (any long random phrase; it opens /admin)
