@@ -4,78 +4,79 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Sky Right Now</title>
-<meta name="claude:search" content="A 24/7 live-stream screen for the Our Night Sky YouTube channel showing the real night sky over Middle Georgia as it is right now. An all-sky dome with stars, constellations, the Moon and planets sits between panels for tonight's sky times, planets, the space station and space weather, with a slowly changing Bible verse below. Every few minutes it fades to a comet-hunting time-lapse from SOHO or a space weather scene with live images of the Sun, the solar wind and the aurora forecast. It is built to run in OBS as a calm, ambient broadcast and has a text-free sleep mode.">
+<meta name="claude:search" content="A 24/7 live-stream screen for the Our Night Sky YouTube channel showing the real night sky over Middle Georgia as it is right now, with stars, constellations, the Moon, planets and live meteor showers on an all-sky dome. It rotates through Greg's astrophotography gallery, a NASA picture, Earth from the DSCOVR spacecraft, space weather, a SOHO comet-hunting time-lapse and a calendar of sky events and rocket launches, with Scripture and support QR codes. It also renders vertical Tonight's Sky Shorts and has a text-free sleep mode.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;600&family=Inter:wght@400;500&family=Lora:ital@1&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#04060c;--ink:#e8eef8;--dim:#8a97ad;--star:#9fc3ff;--acc:#7fe3d0;--line:rgba(159,195,255,.16);color-scheme:dark}
+:root{--bg:#04060c;--ink:#e8eef8;--dim:#8a97ad;--star:#9fc3ff;--acc:#7fe3d0;--line:rgba(159,195,255,.16);--warm:#ffd27f;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
-#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;background:radial-gradient(ellipse at 50% 45%,#0b1530 0%,#060a16 55%,#03050a 100%)}
-h1,h2,.big{font-family:Outfit,sans-serif;font-weight:500;margin:0}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;background:radial-gradient(ellipse at 50% 45%,#0b1530 0%,#060a16 55%,#03050a 100%);overflow:hidden}
+body.short #stage{width:1080px;height:1920px}
+h1,h2{font-family:Outfit,sans-serif;font-weight:500;margin:0}
+.card{background:rgba(10,18,38,.6);border:1px solid var(--line);border-radius:18px;padding:22px 26px;backdrop-filter:blur(6px)}
+.card h2{font-size:22px;font-weight:600;margin-bottom:12px;color:var(--star)}
+.row{display:flex;justify-content:space-between;gap:16px;padding:5px 0;font-size:18px;border-bottom:1px solid rgba(159,195,255,.07)}
+.row:last-child{border:0}.row span:first-child{color:var(--dim)}.row b{font-weight:500;text-align:right}
+.hl{color:var(--acc)}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity 2.5s;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="stage">
+
+<!-- GALLERY: full-bleed photos sit behind everything -->
 <style>
-.top{position:absolute;left:64px;right:64px;top:44px;display:flex;justify-content:space-between;align-items:flex-start}
-.brand h1{font-size:40px;line-height:1.05;letter-spacing:.5px}
+#gallery .ph{position:absolute;inset:0;background:#000 center/cover no-repeat;opacity:0;transition:opacity 3s}
+#gallery .ph.on{opacity:1;animation:kb 34s linear forwards}
+@keyframes kb{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.14) translate(-1.5%,-1%)}}
+#gallery .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,5,10,.75) 0,rgba(3,5,10,0) 22%,rgba(3,5,10,0) 70%,rgba(3,5,10,.85) 100%)}
+#gallery .gcap{position:absolute;left:64px;bottom:150px;max-width:430px;font:500 22px Outfit;color:#fff;text-shadow:0 2px 12px #000}
+#gallery .gcap span{display:block;color:var(--warm);font-size:17px;margin-bottom:4px}
+</style>
+<section class="scene" id="gallery"><div class="ph" id="g1"></div><div class="ph" id="g2"></div><div class="shade"></div>
+  <div class="gcap"><span>From the Our Night Sky gallery</span>Captured under the same sky you're watching. More at ournightsky.us</div></section>
+
+<style>
+.top{position:absolute;left:64px;right:64px;top:44px;display:flex;justify-content:space-between;align-items:flex-start;z-index:3}
+.brand h1{font-size:40px;line-height:1.05}
 .brand p{margin:6px 0 0;color:var(--dim);font-size:20px}
 .live{display:inline-flex;align-items:center;gap:8px;margin-left:14px;font:600 15px Outfit;color:#ff6b6b;vertical-align:middle}
 .live i{width:10px;height:10px;border-radius:50%;background:#ff4d4d;animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.25}}
-.clock{text-align:right}
-.clock .big{font-size:64px;font-weight:300;line-height:1}
-.clock p{margin:6px 0 0;color:var(--dim);font-size:18px}
+.clock{text-align:right}.clock .big{font:300 64px/1 Outfit}.clock p{margin:6px 0 0;color:var(--dim);font-size:18px}
+#ribbon{position:absolute;left:50%;top:46px;transform:translateX(-50%);max-width:820px;display:none;z-index:3;background:linear-gradient(90deg,rgba(127,227,208,.18),rgba(255,210,127,.18));border:1px solid rgba(255,210,127,.45);border-radius:999px;padding:10px 26px;text-align:center}
+#ribbon b{display:block;font:600 22px Outfit;color:var(--warm)}#ribbon span{font-size:16px;color:#dfe7f3}
+body.event #ribbon{display:block}
 </style>
 <header class="top">
   <div class="brand"><h1>Our Night Sky<span class="live"><i></i>LIVE</span></h1><p id="sub">The sky right now over Middle Georgia</p></div>
   <div class="clock"><div class="big" id="clk"></div><p id="clk2"></p></div>
 </header>
+<div id="ribbon"><b id="rbT"></b><span id="rbS"></span></div>
 
+<!-- SKY -->
 <style>
-.panel{position:absolute;top:190px;width:430px;display:grid;gap:22px}
+.panel{position:absolute;top:190px;width:430px;display:grid;gap:22px;transition:opacity 2.5s}
 .panel.l{left:64px}.panel.r{right:64px}
-.card{background:rgba(10,18,38,.55);border:1px solid var(--line);border-radius:18px;padding:22px 26px;backdrop-filter:blur(6px)}
-.card h2{font-size:22px;font-weight:600;margin-bottom:12px;color:var(--star)}
-.row{display:flex;justify-content:space-between;gap:16px;padding:5px 0;font-size:18px;border-bottom:1px solid rgba(159,195,255,.07)}
-.row:last-child{border:0}
-.row span:first-child{color:var(--dim)}
-.row b{font-weight:500;text-align:right}
-.hl{color:var(--acc)}
 .note{color:var(--dim);font-size:14px;margin-top:8px}
+#dome{position:absolute;left:50%;top:150px;margin-left:-370px;width:740px;height:740px;transition:opacity 2.5s}
 </style>
-<section class="panel l sky">
-  <div class="card"><h2>Tonight</h2><div id="tonight"></div></div>
-  <div class="card"><h2>The Moon</h2><div id="moon"></div></div>
-</section>
-<section class="panel r sky">
-  <div class="card"><h2>Planets</h2><div id="planets"></div></div>
-  <div class="card"><h2>Space station and the Sun</h2><div id="space"></div><div class="note" id="spnote"></div></div>
-</section>
-
-<style>
-#dome{position:absolute;left:50%;top:150px;margin-left:-370px;width:740px;height:740px}
-</style>
+<section class="panel l sky"><div class="card"><h2>Tonight</h2><div id="tonight"></div></div><div class="card"><h2>The Moon</h2><div id="moon"></div></div></section>
+<section class="panel r sky"><div class="card"><h2>Planets</h2><div id="planets"></div></div><div class="card"><h2>Space station and the Sun</h2><div id="space"></div><div class="note" id="spnote"></div></div></section>
 <canvas class="sky" id="dome" width="1640" height="1640"></canvas>
 
+<!-- SPACE WEATHER -->
 <style>
-.sky,#sun{transition:opacity 2.5s}
-#sun{position:absolute;inset:0;opacity:0;pointer-events:none}
-body.show-sun .sky{opacity:0}body.show-sun #sun{opacity:1}
 .imgs{position:absolute;left:64px;right:64px;top:180px;display:grid;grid-template-columns:repeat(3,1fr);gap:48px}
-.imgs figure{margin:0}
-.imgs .ph{height:425px;border-radius:18px;background:#000 center/contain no-repeat;border:1px solid var(--line)}
-.imgs figcaption{margin-top:12px;font-size:18px;color:var(--dim)}
-.imgs figcaption b{display:block;font:600 22px Outfit;color:var(--star)}
+.imgs figure{margin:0}.imgs .ph{height:425px;border-radius:18px;background:#000 center/contain no-repeat;border:1px solid var(--line)}
+.imgs figcaption{margin-top:12px;font-size:18px;color:var(--dim)}.imgs figcaption b{display:block;font:600 22px Outfit;color:var(--star)}
 .tiles{position:absolute;left:64px;right:64px;top:728px;display:grid;grid-template-columns:repeat(6,1fr);gap:20px}
 .tile{background:rgba(10,18,38,.55);border:1px solid var(--line);border-radius:16px;padding:12px 18px}
-.tile span{display:block;color:var(--dim);font-size:15px}
-.tile b{font:500 30px Outfit}
-.tile i{font-style:normal;color:var(--dim);font-size:15px;margin-left:6px}
+.tile span{display:block;color:var(--dim);font-size:15px}.tile b{font:500 30px Outfit}.tile i{font-style:normal;color:var(--dim);font-size:15px;margin-left:6px}
 </style>
-<section id="sun">
+<section class="scene" id="sun">
   <div class="imgs">
     <figure><div class="ph" id="im1"></div><figcaption><b>The Sun right now</b>GOES SUVI, 304 Å: the Sun's glowing outer layers</figcaption></figure>
     <figure><div class="ph" id="im2"></div><figcaption><b>Solar wind leaving the Sun</b>SOHO LASCO C3 coronagraph: the Sun is blocked so we can see what it throws out</figcaption></figure>
@@ -83,101 +84,141 @@ body.show-sun .sky{opacity:0}body.show-sun #sun{opacity:1}
   </div>
   <div class="tiles" id="tiles"></div>
 </section>
+
+<!-- COMET HUNTER -->
 <style>
-#comet{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity 2.5s}
-body.show-comet .sky{opacity:0}body.show-comet #comet{opacity:1}
 .cw{position:absolute;left:64px;right:64px;top:170px;display:grid;grid-template-columns:600px 1fr;gap:56px;align-items:start}
 .cv{position:relative;width:600px;height:600px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#000}
-.cv canvas{width:100%;height:100%;display:block}
+.cv canvas,.cv img{width:100%;height:100%;display:block;object-fit:cover}
 .cv span{position:absolute;left:14px;top:12px;font:500 16px Outfit;color:#fff;background:rgba(0,0,0,.55);padding:4px 10px;border-radius:8px}
+.ct .k{color:var(--star);font:600 22px Outfit}
 .ct h2{font:600 44px/1.1 Outfit;margin:10px 0 18px}
-.ct p{font-size:21px;line-height:1.5;color:#c9d3e3;margin:0 0 18px;max-width:760px}
-.ct .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:26px 0}
-.ct .facts div{background:rgba(10,18,38,.55);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
-.ct .facts b{display:block;font:500 34px Outfit;color:var(--acc)}
-.ct .facts span{color:var(--dim);font-size:16px}
-.ct .cta{font:500 24px Outfit;color:var(--ink)}.ct .cta b{color:var(--acc)}
+.ct p{font-size:21px;line-height:1.5;color:#c9d3e3;margin:0 0 18px;max-width:780px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:26px 0}
+.facts div{background:rgba(10,18,38,.55);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+.facts b{display:block;font:500 34px Outfit;color:var(--acc)}.facts span{color:var(--dim);font-size:16px}
+.cta{font:500 24px Outfit}.cta b{color:var(--acc)}
 </style>
-<section id="comet">
-  <div class="cw">
-    <div class="cv"><canvas id="lasco" width="512" height="512"></canvas><span id="lt">SOHO LASCO C3</span></div>
-    <div class="ct">
-      <div style="color:var(--star);font:600 22px Outfit">Comet Hunter</div>
-      <h2>Watching for comets diving into the Sun</h2>
-      <p>This is the last several hours from the SOHO spacecraft. The Sun is hidden behind the disk in the middle so we can see the space around it. Stars drift slowly across, and bright streaks are bursts of solar wind.</p>
-      <p>A tiny dot moving steadily toward the center could be a sungrazing comet. Thousands have been discovered in images just like these, most of them by volunteers looking from home.</p>
-      <div class="facts"><div><b>5,000+</b><span>comets found by SOHO</span></div><div><b>Most</b><span>found by citizen scientists</span></div><div><b>12 min</b><span>between new images</span></div></div>
-      <div class="cta">Hunt with us: <b>comets.ournightsky.us</b></div>
-    </div>
-  </div>
-</section>
+<section class="scene" id="comet"><div class="cw">
+  <div class="cv"><canvas id="lasco" width="512" height="512"></canvas><span id="lt">SOHO LASCO C3</span></div>
+  <div class="ct"><div class="k">Comet Hunter</div><h2>Watching for comets diving into the Sun</h2>
+    <p>This is the last several hours from the SOHO spacecraft. The Sun is hidden behind the disk in the middle so we can see the space around it. Stars drift slowly across, and bright streaks are bursts of solar wind.</p>
+    <p>A tiny dot moving steadily toward the center could be a sungrazing comet. Thousands have been discovered in images just like these, most of them by volunteers looking from home.</p>
+    <div class="facts"><div><b>5,000+</b><span>comets found by SOHO</span></div><div><b>Most</b><span>found by citizen scientists</span></div><div><b>12 min</b><span>between new images</span></div></div>
+    <div class="cta">Hunt with us: <b>comets.ournightsky.us</b></div></div></div></section>
+
+<!-- NASA PICTURE -->
+<section class="scene" id="nasa"><div class="cw" style="grid-template-columns:760px 1fr">
+  <div class="cv" style="width:760px;height:620px"><img id="nImg" alt="" style="object-fit:contain"><span id="nTag">From NASA</span></div>
+  <div class="ct"><div class="k" id="nKick">NASA picture</div><h2 id="nTitle">Loading…</h2><p id="nDesc"></p><p id="nCred" style="color:var(--dim);font-size:17px"></p></div></div></section>
+
+<!-- EARTH (EPIC) -->
+<section class="scene" id="earth"><div class="cw" style="grid-template-columns:660px 1fr">
+  <div class="cv" style="width:660px;height:660px;border-radius:50%;border:0;background:transparent"><img id="eImg" alt="" style="object-fit:contain"></div>
+  <div class="ct"><div class="k">Earth from a million miles</div><h2>Our whole planet, in one picture</h2>
+    <p>NASA's EPIC camera rides on the DSCOVR spacecraft, about a million miles away where Earth's and the Sun's gravity balance. It photographs the sunlit side of Earth many times a day.</p>
+    <p id="eWhen" style="color:var(--acc)"></p>
+    <p style="font-family:Lora,serif;font-style:italic;color:#dfe7f3">"The earth is the LORD's and the fullness thereof, the world and those who dwell therein." <span style="font:500 16px Outfit;color:var(--acc);font-style:normal">Psalm 24:1 · ESV</span></p></div></div></section>
+
+<!-- EVENTS -->
 <style>
-.verse{position:absolute;left:540px;right:540px;bottom:64px;text-align:center;transition:opacity 2.5s}
-.verse q{display:block;font:italic 25px/1.4 Lora,serif;quotes:none}
-.verse cite{display:block;margin-top:8px;font:500 16px Outfit;color:var(--acc);font-style:normal;letter-spacing:.5px}
-.foot{position:absolute;left:64px;right:64px;bottom:40px;display:flex;justify-content:space-between;color:var(--dim);font-size:15px;pointer-events:none}
+.ev{position:absolute;left:64px;right:64px;top:175px;display:grid;grid-template-columns:1.25fr 1fr;gap:40px}
+.ev h2{font:600 32px Outfit;margin:0 0 16px}
+.ei{display:grid;grid-template-columns:120px 1fr auto;gap:18px;align-items:center;padding:13px 18px;border-radius:14px;background:rgba(10,18,38,.55);border:1px solid var(--line);margin-bottom:12px}
+.ei .d{font:600 20px Outfit;color:var(--warm)}.ei b{font:500 21px Outfit;display:block}.ei small{color:var(--dim);font-size:15px}
+.ei .c{font:500 18px Outfit;color:var(--acc);text-align:right;white-space:nowrap}
+</style>
+<section class="scene" id="events"><div class="ev"><div><h2>Coming up in the sky</h2><div id="evSky"></div></div><div><h2>Next rocket launches</h2><div id="evLaunch"></div></div></div></section>
+
+<!-- VERSE, SUPPORT, FOOTER -->
+<style>
+.verse{position:absolute;left:540px;right:540px;bottom:64px;text-align:center;transition:opacity 2.5s;z-index:3}
+.verse q{display:block;font:italic 25px/1.4 Lora,serif;quotes:none;text-shadow:0 2px 10px #000}
+.verse cite{display:block;margin-top:8px;font:500 16px Outfit;color:var(--acc);font-style:normal}
+.qr{position:absolute;right:64px;bottom:78px;display:flex;gap:18px;align-items:center;background:rgba(10,18,38,.78);border:1px solid var(--line);border-radius:18px;padding:14px 22px 14px 14px;z-index:3;transition:opacity .8s}
+.qr svg{width:132px;height:132px;border-radius:8px;display:block}
+.qr b{display:block;font:600 22px Outfit}.qr span{display:block;color:var(--dim);font-size:16px}.qr em{display:block;font-style:normal;color:var(--acc);font-size:16px;margin-top:6px}
+.foot{position:absolute;left:64px;right:64px;bottom:40px;display:flex;justify-content:space-between;color:var(--dim);font-size:15px;z-index:3}
 .foot b{color:var(--ink);font-weight:500}
-body.sleep .top,body.sleep .panel,body.sleep .verse,body.sleep .foot{display:none}
+body.sleep .top,body.sleep .panel,body.sleep .verse,body.sleep .foot,body.sleep .qr,body.sleep #ribbon{display:none!important}
 body.sleep #dome{top:50%;margin-top:-500px;width:1000px;height:1000px;margin-left:-500px}
 </style>
 <div class="verse" id="verse"><q id="vq"></q><cite id="vr"></cite></div>
+<aside class="qr" id="qr"><span id="qrSvg"></span><div><b id="qrT"></b><span id="qrS"></span><em id="qrU"></em></div></aside>
+<footer class="foot"><span><b>ournightsky.us</b> · Full dashboard: <b>live.ournightsky.us</b> · Keep looking up!</span><span>Data: Astronomy Engine · NOAA SWPC · NASA · ESA/NASA SOHO · Open-Meteo · The Space Devs · Design and support by Nagoh Creative</span></footer>
+
+<!-- SHORT (vertical) layout -->
 <style>
-.qr{position:absolute;right:64px;bottom:78px;display:flex;gap:18px;align-items:center;background:rgba(10,18,38,.7);border:1px solid var(--line);border-radius:18px;padding:14px 22px 14px 14px}
-.qr svg{width:132px;height:132px;border-radius:8px;display:block}
-.qr b{display:block;font:600 22px Outfit;color:var(--ink)}
-.qr span{display:block;color:var(--dim);font-size:16px;line-height:1.35}
-.qr em{display:block;font-style:normal;color:var(--acc);font-size:16px;margin-top:6px}
-body.sleep .qr{display:none}
+#short{display:none}
+body.short .top,body.short .panel,body.short .scene,body.short .verse,body.short .qr,body.short .foot,body.short #ribbon{display:none!important}
+body.short #short{display:block}
+body.short #dome{top:330px;left:40px;margin:0;width:1000px;height:1000px}
+#short .st{position:absolute;left:60px;right:60px;top:70px;text-align:center}
+#short .st h1{font:600 64px/1.05 Outfit}#short .st p{margin:12px 0 0;font:500 30px Outfit;color:var(--acc)}
+#short .sc{position:absolute;right:60px;top:300px;font:300 44px Outfit;color:#fff;text-shadow:0 2px 10px #000}
+#short .sh{position:absolute;left:60px;right:60px;top:1350px;display:grid;gap:14px}
+#short .sh div{font:500 32px Outfit;background:rgba(10,18,38,.7);border:1px solid var(--line);border-radius:18px;padding:16px 24px}
+#short .sh div span{color:var(--warm)}
+#short .sv{position:absolute;left:70px;right:70px;top:1700px;text-align:center;font:italic 30px/1.35 Lora,serif}
+#short .sv cite{display:block;font:500 22px Outfit;color:var(--acc);font-style:normal;margin-top:8px}
+#short .sf{position:absolute;left:0;right:0;bottom:36px;text-align:center;font:600 30px Outfit;color:#ff7b7b}
 </style>
-<aside class="qr"><svg viewBox="0 0 33 33" shape-rendering="crispEdges"><rect width="33" height="33" fill="#fff"/><path d="M2,2h1v1h-1zM3,2h1v1h-1zM4,2h1v1h-1zM5,2h1v1h-1zM6,2h1v1h-1zM7,2h1v1h-1zM8,2h1v1h-1zM10,2h1v1h-1zM11,2h1v1h-1zM13,2h1v1h-1zM14,2h1v1h-1zM16,2h1v1h-1zM19,2h1v1h-1zM20,2h1v1h-1zM24,2h1v1h-1zM25,2h1v1h-1zM26,2h1v1h-1zM27,2h1v1h-1zM28,2h1v1h-1zM29,2h1v1h-1zM30,2h1v1h-1zM2,3h1v1h-1zM8,3h1v1h-1zM11,3h1v1h-1zM18,3h1v1h-1zM19,3h1v1h-1zM21,3h1v1h-1zM24,3h1v1h-1zM30,3h1v1h-1zM2,4h1v1h-1zM4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM8,4h1v1h-1zM11,4h1v1h-1zM12,4h1v1h-1zM14,4h1v1h-1zM15,4h1v1h-1zM17,4h1v1h-1zM18,4h1v1h-1zM19,4h1v1h-1zM20,4h1v1h-1zM21,4h1v1h-1zM24,4h1v1h-1zM26,4h1v1h-1zM27,4h1v1h-1zM28,4h1v1h-1zM30,4h1v1h-1zM2,5h1v1h-1zM4,5h1v1h-1zM5,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM10,5h1v1h-1zM12,5h1v1h-1zM13,5h1v1h-1zM14,5h1v1h-1zM16,5h1v1h-1zM20,5h1v1h-1zM24,5h1v1h-1zM26,5h1v1h-1zM27,5h1v1h-1zM28,5h1v1h-1zM30,5h1v1h-1zM2,6h1v1h-1zM4,6h1v1h-1zM5,6h1v1h-1zM6,6h1v1h-1zM8,6h1v1h-1zM10,6h1v1h-1zM11,6h1v1h-1zM12,6h1v1h-1zM14,6h1v1h-1zM15,6h1v1h-1zM16,6h1v1h-1zM17,6h1v1h-1zM18,6h1v1h-1zM19,6h1v1h-1zM20,6h1v1h-1zM24,6h1v1h-1zM26,6h1v1h-1zM27,6h1v1h-1zM28,6h1v1h-1zM30,6h1v1h-1zM2,7h1v1h-1zM8,7h1v1h-1zM10,7h1v1h-1zM15,7h1v1h-1zM16,7h1v1h-1zM18,7h1v1h-1zM21,7h1v1h-1zM22,7h1v1h-1zM24,7h1v1h-1zM30,7h1v1h-1zM2,8h1v1h-1zM3,8h1v1h-1zM4,8h1v1h-1zM5,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM18,8h1v1h-1zM20,8h1v1h-1zM22,8h1v1h-1zM24,8h1v1h-1zM25,8h1v1h-1zM26,8h1v1h-1zM27,8h1v1h-1zM28,8h1v1h-1zM29,8h1v1h-1zM30,8h1v1h-1zM10,9h1v1h-1zM11,9h1v1h-1zM14,9h1v1h-1zM16,9h1v1h-1zM18,9h1v1h-1zM19,9h1v1h-1zM20,9h1v1h-1zM21,9h1v1h-1zM22,9h1v1h-1zM2,10h1v1h-1zM6,10h1v1h-1zM8,10h1v1h-1zM9,10h1v1h-1zM10,10h1v1h-1zM12,10h1v1h-1zM14,10h1v1h-1zM15,10h1v1h-1zM16,10h1v1h-1zM17,10h1v1h-1zM19,10h1v1h-1zM20,10h1v1h-1zM22,10h1v1h-1zM23,10h1v1h-1zM24,10h1v1h-1zM25,10h1v1h-1zM26,10h1v1h-1zM27,10h1v1h-1zM30,10h1v1h-1zM3,11h1v1h-1zM4,11h1v1h-1zM6,11h1v1h-1zM11,11h1v1h-1zM13,11h1v1h-1zM17,11h1v1h-1zM18,11h1v1h-1zM19,11h1v1h-1zM20,11h1v1h-1zM22,11h1v1h-1zM24,11h1v1h-1zM25,11h1v1h-1zM26,11h1v1h-1zM27,11h1v1h-1zM28,11h1v1h-1zM29,11h1v1h-1zM30,11h1v1h-1zM5,12h1v1h-1zM6,12h1v1h-1zM8,12h1v1h-1zM10,12h1v1h-1zM11,12h1v1h-1zM15,12h1v1h-1zM16,12h1v1h-1zM17,12h1v1h-1zM20,12h1v1h-1zM22,12h1v1h-1zM24,12h1v1h-1zM30,12h1v1h-1zM3,13h1v1h-1zM6,13h1v1h-1zM7,13h1v1h-1zM10,13h1v1h-1zM14,13h1v1h-1zM15,13h1v1h-1zM18,13h1v1h-1zM19,13h1v1h-1zM20,13h1v1h-1zM22,13h1v1h-1zM24,13h1v1h-1zM26,13h1v1h-1zM27,13h1v1h-1zM29,13h1v1h-1zM30,13h1v1h-1zM7,14h1v1h-1zM8,14h1v1h-1zM9,14h1v1h-1zM10,14h1v1h-1zM11,14h1v1h-1zM14,14h1v1h-1zM15,14h1v1h-1zM18,14h1v1h-1zM19,14h1v1h-1zM21,14h1v1h-1zM22,14h1v1h-1zM23,14h1v1h-1zM29,14h1v1h-1zM5,15h1v1h-1zM7,15h1v1h-1zM10,15h1v1h-1zM11,15h1v1h-1zM13,15h1v1h-1zM14,15h1v1h-1zM15,15h1v1h-1zM16,15h1v1h-1zM17,15h1v1h-1zM18,15h1v1h-1zM19,15h1v1h-1zM20,15h1v1h-1zM24,15h1v1h-1zM25,15h1v1h-1zM26,15h1v1h-1zM27,15h1v1h-1zM28,15h1v1h-1zM29,15h1v1h-1zM30,15h1v1h-1zM3,16h1v1h-1zM5,16h1v1h-1zM8,16h1v1h-1zM9,16h1v1h-1zM13,16h1v1h-1zM17,16h1v1h-1zM18,16h1v1h-1zM20,16h1v1h-1zM22,16h1v1h-1zM23,16h1v1h-1zM24,16h1v1h-1zM27,16h1v1h-1zM28,16h1v1h-1zM30,16h1v1h-1zM2,17h1v1h-1zM3,17h1v1h-1zM6,17h1v1h-1zM7,17h1v1h-1zM9,17h1v1h-1zM10,17h1v1h-1zM12,17h1v1h-1zM16,17h1v1h-1zM17,17h1v1h-1zM19,17h1v1h-1zM20,17h1v1h-1zM22,17h1v1h-1zM24,17h1v1h-1zM25,17h1v1h-1zM26,17h1v1h-1zM29,17h1v1h-1zM30,17h1v1h-1zM2,18h1v1h-1zM6,18h1v1h-1zM7,18h1v1h-1zM8,18h1v1h-1zM9,18h1v1h-1zM10,18h1v1h-1zM11,18h1v1h-1zM13,18h1v1h-1zM15,18h1v1h-1zM16,18h1v1h-1zM18,18h1v1h-1zM19,18h1v1h-1zM21,18h1v1h-1zM22,18h1v1h-1zM23,18h1v1h-1zM25,18h1v1h-1zM29,18h1v1h-1zM2,19h1v1h-1zM4,19h1v1h-1zM6,19h1v1h-1zM7,19h1v1h-1zM9,19h1v1h-1zM10,19h1v1h-1zM17,19h1v1h-1zM18,19h1v1h-1zM24,19h1v1h-1zM25,19h1v1h-1zM26,19h1v1h-1zM27,19h1v1h-1zM29,19h1v1h-1zM30,19h1v1h-1zM7,20h1v1h-1zM8,20h1v1h-1zM15,20h1v1h-1zM16,20h1v1h-1zM17,20h1v1h-1zM18,20h1v1h-1zM19,20h1v1h-1zM20,20h1v1h-1zM23,20h1v1h-1zM24,20h1v1h-1zM28,20h1v1h-1zM30,20h1v1h-1zM4,21h1v1h-1zM7,21h1v1h-1zM9,21h1v1h-1zM10,21h1v1h-1zM11,21h1v1h-1zM12,21h1v1h-1zM13,21h1v1h-1zM15,21h1v1h-1zM17,21h1v1h-1zM18,21h1v1h-1zM19,21h1v1h-1zM20,21h1v1h-1zM21,21h1v1h-1zM22,21h1v1h-1zM29,21h1v1h-1zM30,21h1v1h-1zM2,22h1v1h-1zM3,22h1v1h-1zM5,22h1v1h-1zM6,22h1v1h-1zM8,22h1v1h-1zM9,22h1v1h-1zM11,22h1v1h-1zM13,22h1v1h-1zM15,22h1v1h-1zM17,22h1v1h-1zM19,22h1v1h-1zM21,22h1v1h-1zM22,22h1v1h-1zM23,22h1v1h-1zM24,22h1v1h-1zM25,22h1v1h-1zM26,22h1v1h-1zM27,22h1v1h-1zM30,22h1v1h-1zM10,23h1v1h-1zM11,23h1v1h-1zM14,23h1v1h-1zM15,23h1v1h-1zM16,23h1v1h-1zM17,23h1v1h-1zM18,23h1v1h-1zM21,23h1v1h-1zM22,23h1v1h-1zM26,23h1v1h-1zM30,23h1v1h-1zM2,24h1v1h-1zM3,24h1v1h-1zM4,24h1v1h-1zM5,24h1v1h-1zM6,24h1v1h-1zM7,24h1v1h-1zM8,24h1v1h-1zM10,24h1v1h-1zM11,24h1v1h-1zM12,24h1v1h-1zM17,24h1v1h-1zM21,24h1v1h-1zM22,24h1v1h-1zM24,24h1v1h-1zM26,24h1v1h-1zM27,24h1v1h-1zM28,24h1v1h-1zM30,24h1v1h-1zM2,25h1v1h-1zM8,25h1v1h-1zM12,25h1v1h-1zM13,25h1v1h-1zM16,25h1v1h-1zM19,25h1v1h-1zM21,25h1v1h-1zM22,25h1v1h-1zM26,25h1v1h-1zM29,25h1v1h-1zM30,25h1v1h-1zM2,26h1v1h-1zM4,26h1v1h-1zM5,26h1v1h-1zM6,26h1v1h-1zM8,26h1v1h-1zM10,26h1v1h-1zM11,26h1v1h-1zM13,26h1v1h-1zM15,26h1v1h-1zM16,26h1v1h-1zM19,26h1v1h-1zM21,26h1v1h-1zM22,26h1v1h-1zM23,26h1v1h-1zM24,26h1v1h-1zM25,26h1v1h-1zM26,26h1v1h-1zM27,26h1v1h-1zM29,26h1v1h-1zM2,27h1v1h-1zM4,27h1v1h-1zM5,27h1v1h-1zM6,27h1v1h-1zM8,27h1v1h-1zM11,27h1v1h-1zM13,27h1v1h-1zM17,27h1v1h-1zM18,27h1v1h-1zM19,27h1v1h-1zM20,27h1v1h-1zM21,27h1v1h-1zM23,27h1v1h-1zM25,27h1v1h-1zM30,27h1v1h-1zM2,28h1v1h-1zM4,28h1v1h-1zM5,28h1v1h-1zM6,28h1v1h-1zM8,28h1v1h-1zM13,28h1v1h-1zM15,28h1v1h-1zM16,28h1v1h-1zM17,28h1v1h-1zM20,28h1v1h-1zM21,28h1v1h-1zM23,28h1v1h-1zM27,28h1v1h-1zM28,28h1v1h-1zM29,28h1v1h-1zM30,28h1v1h-1zM2,29h1v1h-1zM8,29h1v1h-1zM11,29h1v1h-1zM13,29h1v1h-1zM14,29h1v1h-1zM16,29h1v1h-1zM17,29h1v1h-1zM18,29h1v1h-1zM19,29h1v1h-1zM22,29h1v1h-1zM25,29h1v1h-1zM26,29h1v1h-1zM27,29h1v1h-1zM29,29h1v1h-1zM30,29h1v1h-1zM2,30h1v1h-1zM3,30h1v1h-1zM4,30h1v1h-1zM5,30h1v1h-1zM6,30h1v1h-1zM7,30h1v1h-1zM8,30h1v1h-1zM10,30h1v1h-1zM11,30h1v1h-1zM12,30h1v1h-1zM13,30h1v1h-1zM14,30h1v1h-1zM17,30h1v1h-1zM19,30h1v1h-1zM22,30h1v1h-1zM23,30h1v1h-1zM24,30h1v1h-1zM26,30h1v1h-1zM27,30h1v1h-1zM29,30h1v1h-1z" fill="#04060c"/></svg><div><b>Support Our Night Sky</b><span>Scan to buy us a coffee</span><em>buymeacoffee.com/ournightsky</em></div></aside>
-<footer class="foot"><span><b>ournightsky.us</b> · Full dashboard: <b>live.ournightsky.us</b> · Keep looking up!</span><span>Data: Astronomy Engine · NOAA SWPC · NASA/ESA SOHO · Open-Meteo · wheretheiss.at · Design and support by Nagoh Creative</span></footer>
+<section id="short"><div class="st"><h1>Tonight's sky over Georgia</h1><p id="shDate"></p></div><div class="sc" id="shClock"></div>
+  <div class="sh" id="shList"></div><div class="sv" id="shVerse"></div><div class="sf">🔴 Live 24/7 · Our Night Sky</div></section>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
 <script>
 {
-const LAT=32.4582, LON=-83.7316, TZ='America/New_York';
+const LAT=32.4582,LON=-83.7316,TZ='America/New_York';
 const $=id=>document.getElementById(id);
-if(new URLSearchParams(location.search).get('mode')==='sleep')document.body.classList.add('sleep');
-
-// fit 1920x1080 stage to any window
+const qs=new URLSearchParams(location.search);
+const MODE=qs.get('mode')||'stream';
+document.body.classList.add(MODE);
+let TSIM=null;const NOW=()=>TSIM?new Date(TSIM):new Date();
 const stage=$('stage');
-function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+function fit(){const W=MODE==='short'?1080:1920,H=MODE==='short'?1920:1080,s=Math.min(innerWidth/W,innerHeight/H);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
 addEventListener('resize',fit);fit();
-
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tFmt=d=>d?d.toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'}):'—';
 const dayKey=d=>d.toLocaleDateString('en-US',{timeZone:TZ});
-const tDay=d=>!d?'—':(dayKey(d)===dayKey(new Date())?'':'Tomorrow ')+tFmt(d);
+const tDay=d=>!d?'—':(dayKey(d)===dayKey(NOW())?'':'Tomorrow ')+tFmt(d);
 const dFmt=d=>d.toLocaleDateString('en-US',{timeZone:TZ,weekday:'short',month:'short',day:'numeric'});
+const dShort=d=>d.toLocaleDateString('en-US',{timeZone:TZ,month:'short',day:'numeric'});
 const dirs=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
 const dir=az=>dirs[Math.round(((az%360)+360)%360/22.5)%16];
-const rows=(el,list)=>{el.innerHTML=list.map(([k,v,c])=>`<div class="row"><span>${k}</span><b class="${c||''}">${v}</b></div>`).join('')};
+const rows=(el,list)=>{el.innerHTML=list.map(([k,v,c])=>`<div class="row"><span>${esc(k)}</span><b class="${c||''}">${esc(v)}</b></div>`).join('')};
+const until=ms=>{if(ms<0)return 'now';const m=Math.round(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d>1?`in ${d} days`:d===1?'tomorrow':h?`in ${h}h ${m%60}m`:`in ${m%60} min`};
+async function j(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;return r.json()}
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 // clock
-function tick(){const n=new Date();
-  $('clk').textContent=n.toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit',second:'2-digit'});
+function tick(){const n=NOW();$('clk').textContent=n.toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit',second:'2-digit'});
   $('clk2').textContent=n.toLocaleDateString('en-US',{timeZone:TZ,weekday:'long',month:'long',day:'numeric'})+' · '+n.toISOString().slice(11,16)+' UTC'}
-setInterval(tick,1000);tick();
+if(MODE!=='short'){setInterval(tick,1000);tick()}
 
 // Scripture (ESV)
-const V=[
- ['The heavens declare the glory of God, and the sky above proclaims his handiwork.','Psalm 19:1'],
- ['When I look at your heavens, the work of your fingers, the moon and the stars, which you have set in place, what is man that you are mindful of him?','Psalm 8:3–4a'],
- ['He determines the number of the stars; he gives to all of them their names.','Psalm 147:4'],
- ['Lift up your eyes on high and see: who created these? He who brings out their host by number, calling them all by name.','Isaiah 40:26a'],
- ['Can you bind the chains of the Pleiades or loose the cords of Orion?','Job 38:31'],
- ['He made the moon to mark the seasons; the sun knows its time for setting.','Psalm 104:19'],
- ['Be still, and know that I am God.','Psalm 46:10a'],
- ['I lift up my eyes to the hills. From where does my help come? My help comes from the LORD, who made heaven and earth.','Psalm 121:1–2'],
- ['In peace I will both lie down and sleep; for you alone, O LORD, make me dwell in safety.','Psalm 4:8'],
- ['The steadfast love of the LORD never ceases; his mercies never come to an end; they are new every morning; great is your faithfulness.','Lamentations 3:22–23'],
-];
+const V=[['The heavens declare the glory of God, and the sky above proclaims his handiwork.','Psalm 19:1'],
+['When I look at your heavens, the work of your fingers, the moon and the stars, which you have set in place, what is man that you are mindful of him?','Psalm 8:3–4a'],
+['He determines the number of the stars; he gives to all of them their names.','Psalm 147:4'],
+['Lift up your eyes on high and see: who created these? He who brings out their host by number, calling them all by name.','Isaiah 40:26a'],
+['Can you bind the chains of the Pleiades or loose the cords of Orion?','Job 38:31'],
+['He made the moon to mark the seasons; the sun knows its time for setting.','Psalm 104:19'],
+['Be still, and know that I am God.','Psalm 46:10a'],
+['I lift up my eyes to the hills. From where does my help come? My help comes from the LORD, who made heaven and earth.','Psalm 121:1–2'],
+['In peace I will both lie down and sleep; for you alone, O LORD, make me dwell in safety.','Psalm 4:8'],
+['The steadfast love of the LORD never ceases; his mercies never come to an end; they are new every morning; great is your faithfulness.','Lamentations 3:22–23']];
 let vi=Math.floor(Date.now()/90000)%V.length;
 function verse(){const [q,r]=V[vi%V.length];$('vq').textContent=q;$('vr').textContent=r+' · ESV';vi++}
-verse();
-setInterval(()=>{$('verse').style.opacity=0;setTimeout(()=>{verse();$('verse').style.opacity=1},2600)},90000);
+verse();setInterval(()=>{$('verse').style.opacity=0;setTimeout(()=>{verse();$('verse').style.opacity=1},2600)},90000);
 
-// bright stars: name, RA hours (J2000), Dec deg, magnitude
+// rotating support card
+const QR={"coffee": "<svg viewBox=\"0 0 33 33\" shape-rendering=\"crispEdges\"><rect width=\"33\" height=\"33\" fill=\"#fff\"/><path d=\"M2,2h1v1h-1zM3,2h1v1h-1zM4,2h1v1h-1zM5,2h1v1h-1zM6,2h1v1h-1zM7,2h1v1h-1zM8,2h1v1h-1zM10,2h1v1h-1zM11,2h1v1h-1zM13,2h1v1h-1zM14,2h1v1h-1zM16,2h1v1h-1zM19,2h1v1h-1zM20,2h1v1h-1zM24,2h1v1h-1zM25,2h1v1h-1zM26,2h1v1h-1zM27,2h1v1h-1zM28,2h1v1h-1zM29,2h1v1h-1zM30,2h1v1h-1zM2,3h1v1h-1zM8,3h1v1h-1zM11,3h1v1h-1zM18,3h1v1h-1zM19,3h1v1h-1zM21,3h1v1h-1zM24,3h1v1h-1zM30,3h1v1h-1zM2,4h1v1h-1zM4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM8,4h1v1h-1zM11,4h1v1h-1zM12,4h1v1h-1zM14,4h1v1h-1zM15,4h1v1h-1zM17,4h1v1h-1zM18,4h1v1h-1zM19,4h1v1h-1zM20,4h1v1h-1zM21,4h1v1h-1zM24,4h1v1h-1zM26,4h1v1h-1zM27,4h1v1h-1zM28,4h1v1h-1zM30,4h1v1h-1zM2,5h1v1h-1zM4,5h1v1h-1zM5,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM10,5h1v1h-1zM12,5h1v1h-1zM13,5h1v1h-1zM14,5h1v1h-1zM16,5h1v1h-1zM20,5h1v1h-1zM24,5h1v1h-1zM26,5h1v1h-1zM27,5h1v1h-1zM28,5h1v1h-1zM30,5h1v1h-1zM2,6h1v1h-1zM4,6h1v1h-1zM5,6h1v1h-1zM6,6h1v1h-1zM8,6h1v1h-1zM10,6h1v1h-1zM11,6h1v1h-1zM12,6h1v1h-1zM14,6h1v1h-1zM15,6h1v1h-1zM16,6h1v1h-1zM17,6h1v1h-1zM18,6h1v1h-1zM19,6h1v1h-1zM20,6h1v1h-1zM24,6h1v1h-1zM26,6h1v1h-1zM27,6h1v1h-1zM28,6h1v1h-1zM30,6h1v1h-1zM2,7h1v1h-1zM8,7h1v1h-1zM10,7h1v1h-1zM15,7h1v1h-1zM16,7h1v1h-1zM18,7h1v1h-1zM21,7h1v1h-1zM22,7h1v1h-1zM24,7h1v1h-1zM30,7h1v1h-1zM2,8h1v1h-1zM3,8h1v1h-1zM4,8h1v1h-1zM5,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM18,8h1v1h-1zM20,8h1v1h-1zM22,8h1v1h-1zM24,8h1v1h-1zM25,8h1v1h-1zM26,8h1v1h-1zM27,8h1v1h-1zM28,8h1v1h-1zM29,8h1v1h-1zM30,8h1v1h-1zM10,9h1v1h-1zM11,9h1v1h-1zM14,9h1v1h-1zM16,9h1v1h-1zM18,9h1v1h-1zM19,9h1v1h-1zM20,9h1v1h-1zM21,9h1v1h-1zM22,9h1v1h-1zM2,10h1v1h-1zM6,10h1v1h-1zM8,10h1v1h-1zM9,10h1v1h-1zM10,10h1v1h-1zM12,10h1v1h-1zM14,10h1v1h-1zM15,10h1v1h-1zM16,10h1v1h-1zM17,10h1v1h-1zM19,10h1v1h-1zM20,10h1v1h-1zM22,10h1v1h-1zM23,10h1v1h-1zM24,10h1v1h-1zM25,10h1v1h-1zM26,10h1v1h-1zM27,10h1v1h-1zM30,10h1v1h-1zM3,11h1v1h-1zM4,11h1v1h-1zM6,11h1v1h-1zM11,11h1v1h-1zM13,11h1v1h-1zM17,11h1v1h-1zM18,11h1v1h-1zM19,11h1v1h-1zM20,11h1v1h-1zM22,11h1v1h-1zM24,11h1v1h-1zM25,11h1v1h-1zM26,11h1v1h-1zM27,11h1v1h-1zM28,11h1v1h-1zM29,11h1v1h-1zM30,11h1v1h-1zM5,12h1v1h-1zM6,12h1v1h-1zM8,12h1v1h-1zM10,12h1v1h-1zM11,12h1v1h-1zM15,12h1v1h-1zM16,12h1v1h-1zM17,12h1v1h-1zM20,12h1v1h-1zM22,12h1v1h-1zM24,12h1v1h-1zM30,12h1v1h-1zM3,13h1v1h-1zM6,13h1v1h-1zM7,13h1v1h-1zM10,13h1v1h-1zM14,13h1v1h-1zM15,13h1v1h-1zM18,13h1v1h-1zM19,13h1v1h-1zM20,13h1v1h-1zM22,13h1v1h-1zM24,13h1v1h-1zM26,13h1v1h-1zM27,13h1v1h-1zM29,13h1v1h-1zM30,13h1v1h-1zM7,14h1v1h-1zM8,14h1v1h-1zM9,14h1v1h-1zM10,14h1v1h-1zM11,14h1v1h-1zM14,14h1v1h-1zM15,14h1v1h-1zM18,14h1v1h-1zM19,14h1v1h-1zM21,14h1v1h-1zM22,14h1v1h-1zM23,14h1v1h-1zM29,14h1v1h-1zM5,15h1v1h-1zM7,15h1v1h-1zM10,15h1v1h-1zM11,15h1v1h-1zM13,15h1v1h-1zM14,15h1v1h-1zM15,15h1v1h-1zM16,15h1v1h-1zM17,15h1v1h-1zM18,15h1v1h-1zM19,15h1v1h-1zM20,15h1v1h-1zM24,15h1v1h-1zM25,15h1v1h-1zM26,15h1v1h-1zM27,15h1v1h-1zM28,15h1v1h-1zM29,15h1v1h-1zM30,15h1v1h-1zM3,16h1v1h-1zM5,16h1v1h-1zM8,16h1v1h-1zM9,16h1v1h-1zM13,16h1v1h-1zM17,16h1v1h-1zM18,16h1v1h-1zM20,16h1v1h-1zM22,16h1v1h-1zM23,16h1v1h-1zM24,16h1v1h-1zM27,16h1v1h-1zM28,16h1v1h-1zM30,16h1v1h-1zM2,17h1v1h-1zM3,17h1v1h-1zM6,17h1v1h-1zM7,17h1v1h-1zM9,17h1v1h-1zM10,17h1v1h-1zM12,17h1v1h-1zM16,17h1v1h-1zM17,17h1v1h-1zM19,17h1v1h-1zM20,17h1v1h-1zM22,17h1v1h-1zM24,17h1v1h-1zM25,17h1v1h-1zM26,17h1v1h-1zM29,17h1v1h-1zM30,17h1v1h-1zM2,18h1v1h-1zM6,18h1v1h-1zM7,18h1v1h-1zM8,18h1v1h-1zM9,18h1v1h-1zM10,18h1v1h-1zM11,18h1v1h-1zM13,18h1v1h-1zM15,18h1v1h-1zM16,18h1v1h-1zM18,18h1v1h-1zM19,18h1v1h-1zM21,18h1v1h-1zM22,18h1v1h-1zM23,18h1v1h-1zM25,18h1v1h-1zM29,18h1v1h-1zM2,19h1v1h-1zM4,19h1v1h-1zM6,19h1v1h-1zM7,19h1v1h-1zM9,19h1v1h-1zM10,19h1v1h-1zM17,19h1v1h-1zM18,19h1v1h-1zM24,19h1v1h-1zM25,19h1v1h-1zM26,19h1v1h-1zM27,19h1v1h-1zM29,19h1v1h-1zM30,19h1v1h-1zM7,20h1v1h-1zM8,20h1v1h-1zM15,20h1v1h-1zM16,20h1v1h-1zM17,20h1v1h-1zM18,20h1v1h-1zM19,20h1v1h-1zM20,20h1v1h-1zM23,20h1v1h-1zM24,20h1v1h-1zM28,20h1v1h-1zM30,20h1v1h-1zM4,21h1v1h-1zM7,21h1v1h-1zM9,21h1v1h-1zM10,21h1v1h-1zM11,21h1v1h-1zM12,21h1v1h-1zM13,21h1v1h-1zM15,21h1v1h-1zM17,21h1v1h-1zM18,21h1v1h-1zM19,21h1v1h-1zM20,21h1v1h-1zM21,21h1v1h-1zM22,21h1v1h-1zM29,21h1v1h-1zM30,21h1v1h-1zM2,22h1v1h-1zM3,22h1v1h-1zM5,22h1v1h-1zM6,22h1v1h-1zM8,22h1v1h-1zM9,22h1v1h-1zM11,22h1v1h-1zM13,22h1v1h-1zM15,22h1v1h-1zM17,22h1v1h-1zM19,22h1v1h-1zM21,22h1v1h-1zM22,22h1v1h-1zM23,22h1v1h-1zM24,22h1v1h-1zM25,22h1v1h-1zM26,22h1v1h-1zM27,22h1v1h-1zM30,22h1v1h-1zM10,23h1v1h-1zM11,23h1v1h-1zM14,23h1v1h-1zM15,23h1v1h-1zM16,23h1v1h-1zM17,23h1v1h-1zM18,23h1v1h-1zM21,23h1v1h-1zM22,23h1v1h-1zM26,23h1v1h-1zM30,23h1v1h-1zM2,24h1v1h-1zM3,24h1v1h-1zM4,24h1v1h-1zM5,24h1v1h-1zM6,24h1v1h-1zM7,24h1v1h-1zM8,24h1v1h-1zM10,24h1v1h-1zM11,24h1v1h-1zM12,24h1v1h-1zM17,24h1v1h-1zM21,24h1v1h-1zM22,24h1v1h-1zM24,24h1v1h-1zM26,24h1v1h-1zM27,24h1v1h-1zM28,24h1v1h-1zM30,24h1v1h-1zM2,25h1v1h-1zM8,25h1v1h-1zM12,25h1v1h-1zM13,25h1v1h-1zM16,25h1v1h-1zM19,25h1v1h-1zM21,25h1v1h-1zM22,25h1v1h-1zM26,25h1v1h-1zM29,25h1v1h-1zM30,25h1v1h-1zM2,26h1v1h-1zM4,26h1v1h-1zM5,26h1v1h-1zM6,26h1v1h-1zM8,26h1v1h-1zM10,26h1v1h-1zM11,26h1v1h-1zM13,26h1v1h-1zM15,26h1v1h-1zM16,26h1v1h-1zM19,26h1v1h-1zM21,26h1v1h-1zM22,26h1v1h-1zM23,26h1v1h-1zM24,26h1v1h-1zM25,26h1v1h-1zM26,26h1v1h-1zM27,26h1v1h-1zM29,26h1v1h-1zM2,27h1v1h-1zM4,27h1v1h-1zM5,27h1v1h-1zM6,27h1v1h-1zM8,27h1v1h-1zM11,27h1v1h-1zM13,27h1v1h-1zM17,27h1v1h-1zM18,27h1v1h-1zM19,27h1v1h-1zM20,27h1v1h-1zM21,27h1v1h-1zM23,27h1v1h-1zM25,27h1v1h-1zM30,27h1v1h-1zM2,28h1v1h-1zM4,28h1v1h-1zM5,28h1v1h-1zM6,28h1v1h-1zM8,28h1v1h-1zM13,28h1v1h-1zM15,28h1v1h-1zM16,28h1v1h-1zM17,28h1v1h-1zM20,28h1v1h-1zM21,28h1v1h-1zM23,28h1v1h-1zM27,28h1v1h-1zM28,28h1v1h-1zM29,28h1v1h-1zM30,28h1v1h-1zM2,29h1v1h-1zM8,29h1v1h-1zM11,29h1v1h-1zM13,29h1v1h-1zM14,29h1v1h-1zM16,29h1v1h-1zM17,29h1v1h-1zM18,29h1v1h-1zM19,29h1v1h-1zM22,29h1v1h-1zM25,29h1v1h-1zM26,29h1v1h-1zM27,29h1v1h-1zM29,29h1v1h-1zM30,29h1v1h-1zM2,30h1v1h-1zM3,30h1v1h-1zM4,30h1v1h-1zM5,30h1v1h-1zM6,30h1v1h-1zM7,30h1v1h-1zM8,30h1v1h-1zM10,30h1v1h-1zM11,30h1v1h-1zM12,30h1v1h-1zM13,30h1v1h-1zM14,30h1v1h-1zM17,30h1v1h-1zM19,30h1v1h-1zM22,30h1v1h-1zM23,30h1v1h-1zM24,30h1v1h-1zM26,30h1v1h-1zM27,30h1v1h-1zM29,30h1v1h-1z\" fill=\"#04060c\"/></svg>", "merch": "<svg viewBox=\"0 0 33 33\" shape-rendering=\"crispEdges\"><rect width=\"33\" height=\"33\" fill=\"#fff\"/><path d=\"M2,2h1v1h-1zM3,2h1v1h-1zM4,2h1v1h-1zM5,2h1v1h-1zM6,2h1v1h-1zM7,2h1v1h-1zM8,2h1v1h-1zM16,2h1v1h-1zM19,2h1v1h-1zM20,2h1v1h-1zM21,2h1v1h-1zM24,2h1v1h-1zM25,2h1v1h-1zM26,2h1v1h-1zM27,2h1v1h-1zM28,2h1v1h-1zM29,2h1v1h-1zM30,2h1v1h-1zM2,3h1v1h-1zM8,3h1v1h-1zM11,3h1v1h-1zM12,3h1v1h-1zM14,3h1v1h-1zM18,3h1v1h-1zM19,3h1v1h-1zM24,3h1v1h-1zM30,3h1v1h-1zM2,4h1v1h-1zM4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM8,4h1v1h-1zM13,4h1v1h-1zM16,4h1v1h-1zM17,4h1v1h-1zM19,4h1v1h-1zM21,4h1v1h-1zM24,4h1v1h-1zM26,4h1v1h-1zM27,4h1v1h-1zM28,4h1v1h-1zM30,4h1v1h-1zM2,5h1v1h-1zM4,5h1v1h-1zM5,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM12,5h1v1h-1zM14,5h1v1h-1zM15,5h1v1h-1zM18,5h1v1h-1zM20,5h1v1h-1zM21,5h1v1h-1zM22,5h1v1h-1zM24,5h1v1h-1zM26,5h1v1h-1zM27,5h1v1h-1zM28,5h1v1h-1zM30,5h1v1h-1zM2,6h1v1h-1zM4,6h1v1h-1zM5,6h1v1h-1zM6,6h1v1h-1zM8,6h1v1h-1zM11,6h1v1h-1zM12,6h1v1h-1zM13,6h1v1h-1zM14,6h1v1h-1zM19,6h1v1h-1zM20,6h1v1h-1zM24,6h1v1h-1zM26,6h1v1h-1zM27,6h1v1h-1zM28,6h1v1h-1zM30,6h1v1h-1zM2,7h1v1h-1zM8,7h1v1h-1zM10,7h1v1h-1zM11,7h1v1h-1zM12,7h1v1h-1zM13,7h1v1h-1zM14,7h1v1h-1zM17,7h1v1h-1zM18,7h1v1h-1zM19,7h1v1h-1zM20,7h1v1h-1zM21,7h1v1h-1zM22,7h1v1h-1zM24,7h1v1h-1zM30,7h1v1h-1zM2,8h1v1h-1zM3,8h1v1h-1zM4,8h1v1h-1zM5,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM18,8h1v1h-1zM20,8h1v1h-1zM22,8h1v1h-1zM24,8h1v1h-1zM25,8h1v1h-1zM26,8h1v1h-1zM27,8h1v1h-1zM28,8h1v1h-1zM29,8h1v1h-1zM30,8h1v1h-1zM13,9h1v1h-1zM15,9h1v1h-1zM17,9h1v1h-1zM18,9h1v1h-1zM19,9h1v1h-1zM2,10h1v1h-1zM5,10h1v1h-1zM7,10h1v1h-1zM8,10h1v1h-1zM10,10h1v1h-1zM12,10h1v1h-1zM14,10h1v1h-1zM16,10h1v1h-1zM18,10h1v1h-1zM22,10h1v1h-1zM23,10h1v1h-1zM25,10h1v1h-1zM4,11h1v1h-1zM7,11h1v1h-1zM9,11h1v1h-1zM10,11h1v1h-1zM12,11h1v1h-1zM15,11h1v1h-1zM17,11h1v1h-1zM18,11h1v1h-1zM19,11h1v1h-1zM20,11h1v1h-1zM22,11h1v1h-1zM23,11h1v1h-1zM24,11h1v1h-1zM27,11h1v1h-1zM30,11h1v1h-1zM4,12h1v1h-1zM5,12h1v1h-1zM6,12h1v1h-1zM8,12h1v1h-1zM9,12h1v1h-1zM11,12h1v1h-1zM12,12h1v1h-1zM13,12h1v1h-1zM15,12h1v1h-1zM16,12h1v1h-1zM17,12h1v1h-1zM21,12h1v1h-1zM22,12h1v1h-1zM24,12h1v1h-1zM27,12h1v1h-1zM28,12h1v1h-1zM29,12h1v1h-1zM3,13h1v1h-1zM7,13h1v1h-1zM9,13h1v1h-1zM11,13h1v1h-1zM12,13h1v1h-1zM15,13h1v1h-1zM18,13h1v1h-1zM25,13h1v1h-1zM26,13h1v1h-1zM28,13h1v1h-1zM29,13h1v1h-1zM2,14h1v1h-1zM3,14h1v1h-1zM5,14h1v1h-1zM6,14h1v1h-1zM7,14h1v1h-1zM8,14h1v1h-1zM10,14h1v1h-1zM11,14h1v1h-1zM13,14h1v1h-1zM14,14h1v1h-1zM16,14h1v1h-1zM17,14h1v1h-1zM19,14h1v1h-1zM21,14h1v1h-1zM22,14h1v1h-1zM23,14h1v1h-1zM24,14h1v1h-1zM27,14h1v1h-1zM29,14h1v1h-1zM30,14h1v1h-1zM3,15h1v1h-1zM6,15h1v1h-1zM7,15h1v1h-1zM10,15h1v1h-1zM12,15h1v1h-1zM14,15h1v1h-1zM15,15h1v1h-1zM16,15h1v1h-1zM17,15h1v1h-1zM18,15h1v1h-1zM21,15h1v1h-1zM23,15h1v1h-1zM2,16h1v1h-1zM5,16h1v1h-1zM6,16h1v1h-1zM8,16h1v1h-1zM9,16h1v1h-1zM10,16h1v1h-1zM12,16h1v1h-1zM15,16h1v1h-1zM16,16h1v1h-1zM19,16h1v1h-1zM20,16h1v1h-1zM22,16h1v1h-1zM23,16h1v1h-1zM24,16h1v1h-1zM25,16h1v1h-1zM27,16h1v1h-1zM28,16h1v1h-1zM29,16h1v1h-1zM30,16h1v1h-1zM3,17h1v1h-1zM5,17h1v1h-1zM6,17h1v1h-1zM7,17h1v1h-1zM17,17h1v1h-1zM19,17h1v1h-1zM20,17h1v1h-1zM21,17h1v1h-1zM24,17h1v1h-1zM25,17h1v1h-1zM27,17h1v1h-1zM29,17h1v1h-1zM3,18h1v1h-1zM8,18h1v1h-1zM10,18h1v1h-1zM11,18h1v1h-1zM14,18h1v1h-1zM15,18h1v1h-1zM19,18h1v1h-1zM23,18h1v1h-1zM25,18h1v1h-1zM29,18h1v1h-1zM3,19h1v1h-1zM11,19h1v1h-1zM12,19h1v1h-1zM13,19h1v1h-1zM14,19h1v1h-1zM15,19h1v1h-1zM16,19h1v1h-1zM17,19h1v1h-1zM18,19h1v1h-1zM23,19h1v1h-1zM24,19h1v1h-1zM25,19h1v1h-1zM27,19h1v1h-1zM30,19h1v1h-1zM2,20h1v1h-1zM4,20h1v1h-1zM7,20h1v1h-1zM8,20h1v1h-1zM9,20h1v1h-1zM10,20h1v1h-1zM11,20h1v1h-1zM12,20h1v1h-1zM13,20h1v1h-1zM16,20h1v1h-1zM17,20h1v1h-1zM18,20h1v1h-1zM19,20h1v1h-1zM25,20h1v1h-1zM26,20h1v1h-1zM29,20h1v1h-1zM30,20h1v1h-1zM5,21h1v1h-1zM7,21h1v1h-1zM9,21h1v1h-1zM10,21h1v1h-1zM13,21h1v1h-1zM16,21h1v1h-1zM19,21h1v1h-1zM21,21h1v1h-1zM23,21h1v1h-1zM24,21h1v1h-1zM29,21h1v1h-1zM30,21h1v1h-1zM2,22h1v1h-1zM4,22h1v1h-1zM6,22h1v1h-1zM7,22h1v1h-1zM8,22h1v1h-1zM9,22h1v1h-1zM10,22h1v1h-1zM12,22h1v1h-1zM13,22h1v1h-1zM17,22h1v1h-1zM18,22h1v1h-1zM21,22h1v1h-1zM22,22h1v1h-1zM23,22h1v1h-1zM24,22h1v1h-1zM25,22h1v1h-1zM26,22h1v1h-1zM28,22h1v1h-1zM10,23h1v1h-1zM11,23h1v1h-1zM13,23h1v1h-1zM16,23h1v1h-1zM17,23h1v1h-1zM20,23h1v1h-1zM21,23h1v1h-1zM22,23h1v1h-1zM26,23h1v1h-1zM28,23h1v1h-1zM29,23h1v1h-1zM30,23h1v1h-1zM2,24h1v1h-1zM3,24h1v1h-1zM4,24h1v1h-1zM5,24h1v1h-1zM6,24h1v1h-1zM7,24h1v1h-1zM8,24h1v1h-1zM11,24h1v1h-1zM12,24h1v1h-1zM13,24h1v1h-1zM14,24h1v1h-1zM18,24h1v1h-1zM20,24h1v1h-1zM22,24h1v1h-1zM24,24h1v1h-1zM26,24h1v1h-1zM29,24h1v1h-1zM2,25h1v1h-1zM8,25h1v1h-1zM10,25h1v1h-1zM11,25h1v1h-1zM14,25h1v1h-1zM16,25h1v1h-1zM17,25h1v1h-1zM18,25h1v1h-1zM20,25h1v1h-1zM22,25h1v1h-1zM26,25h1v1h-1zM27,25h1v1h-1zM28,25h1v1h-1zM30,25h1v1h-1zM2,26h1v1h-1zM4,26h1v1h-1zM5,26h1v1h-1zM6,26h1v1h-1zM8,26h1v1h-1zM11,26h1v1h-1zM12,26h1v1h-1zM14,26h1v1h-1zM18,26h1v1h-1zM19,26h1v1h-1zM20,26h1v1h-1zM22,26h1v1h-1zM23,26h1v1h-1zM24,26h1v1h-1zM25,26h1v1h-1zM26,26h1v1h-1zM29,26h1v1h-1zM2,27h1v1h-1zM4,27h1v1h-1zM5,27h1v1h-1zM6,27h1v1h-1zM8,27h1v1h-1zM10,27h1v1h-1zM12,27h1v1h-1zM21,27h1v1h-1zM22,27h1v1h-1zM24,27h1v1h-1zM26,27h1v1h-1zM27,27h1v1h-1zM28,27h1v1h-1zM30,27h1v1h-1zM2,28h1v1h-1zM4,28h1v1h-1zM5,28h1v1h-1zM6,28h1v1h-1zM8,28h1v1h-1zM11,28h1v1h-1zM15,28h1v1h-1zM23,28h1v1h-1zM26,28h1v1h-1zM27,28h1v1h-1zM28,28h1v1h-1zM30,28h1v1h-1zM2,29h1v1h-1zM8,29h1v1h-1zM11,29h1v1h-1zM12,29h1v1h-1zM13,29h1v1h-1zM15,29h1v1h-1zM16,29h1v1h-1zM17,29h1v1h-1zM18,29h1v1h-1zM19,29h1v1h-1zM22,29h1v1h-1zM26,29h1v1h-1zM29,29h1v1h-1zM2,30h1v1h-1zM3,30h1v1h-1zM4,30h1v1h-1zM5,30h1v1h-1zM6,30h1v1h-1zM7,30h1v1h-1zM8,30h1v1h-1zM10,30h1v1h-1zM12,30h1v1h-1zM14,30h1v1h-1zM15,30h1v1h-1zM16,30h1v1h-1zM17,30h1v1h-1zM19,30h1v1h-1zM22,30h1v1h-1zM25,30h1v1h-1zM27,30h1v1h-1zM29,30h1v1h-1z\" fill=\"#04060c\"/></svg>", "sub": "<svg viewBox=\"0 0 33 33\" shape-rendering=\"crispEdges\"><rect width=\"33\" height=\"33\" fill=\"#fff\"/><path d=\"M2,2h1v1h-1zM3,2h1v1h-1zM4,2h1v1h-1zM5,2h1v1h-1zM6,2h1v1h-1zM7,2h1v1h-1zM8,2h1v1h-1zM15,2h1v1h-1zM16,2h1v1h-1zM17,2h1v1h-1zM19,2h1v1h-1zM20,2h1v1h-1zM21,2h1v1h-1zM24,2h1v1h-1zM25,2h1v1h-1zM26,2h1v1h-1zM27,2h1v1h-1zM28,2h1v1h-1zM29,2h1v1h-1zM30,2h1v1h-1zM2,3h1v1h-1zM8,3h1v1h-1zM11,3h1v1h-1zM13,3h1v1h-1zM15,3h1v1h-1zM16,3h1v1h-1zM17,3h1v1h-1zM18,3h1v1h-1zM19,3h1v1h-1zM22,3h1v1h-1zM24,3h1v1h-1zM30,3h1v1h-1zM2,4h1v1h-1zM4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM8,4h1v1h-1zM10,4h1v1h-1zM14,4h1v1h-1zM15,4h1v1h-1zM17,4h1v1h-1zM21,4h1v1h-1zM24,4h1v1h-1zM26,4h1v1h-1zM27,4h1v1h-1zM28,4h1v1h-1zM30,4h1v1h-1zM2,5h1v1h-1zM4,5h1v1h-1zM5,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM10,5h1v1h-1zM11,5h1v1h-1zM12,5h1v1h-1zM14,5h1v1h-1zM16,5h1v1h-1zM17,5h1v1h-1zM19,5h1v1h-1zM22,5h1v1h-1zM24,5h1v1h-1zM26,5h1v1h-1zM27,5h1v1h-1zM28,5h1v1h-1zM30,5h1v1h-1zM2,6h1v1h-1zM4,6h1v1h-1zM5,6h1v1h-1zM6,6h1v1h-1zM8,6h1v1h-1zM10,6h1v1h-1zM11,6h1v1h-1zM17,6h1v1h-1zM18,6h1v1h-1zM21,6h1v1h-1zM22,6h1v1h-1zM24,6h1v1h-1zM26,6h1v1h-1zM27,6h1v1h-1zM28,6h1v1h-1zM30,6h1v1h-1zM2,7h1v1h-1zM8,7h1v1h-1zM10,7h1v1h-1zM11,7h1v1h-1zM12,7h1v1h-1zM13,7h1v1h-1zM19,7h1v1h-1zM20,7h1v1h-1zM22,7h1v1h-1zM24,7h1v1h-1zM30,7h1v1h-1zM2,8h1v1h-1zM3,8h1v1h-1zM4,8h1v1h-1zM5,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM18,8h1v1h-1zM20,8h1v1h-1zM22,8h1v1h-1zM24,8h1v1h-1zM25,8h1v1h-1zM26,8h1v1h-1zM27,8h1v1h-1zM28,8h1v1h-1zM29,8h1v1h-1zM30,8h1v1h-1zM10,9h1v1h-1zM12,9h1v1h-1zM16,9h1v1h-1zM18,9h1v1h-1zM22,9h1v1h-1zM2,10h1v1h-1zM4,10h1v1h-1zM5,10h1v1h-1zM6,10h1v1h-1zM7,10h1v1h-1zM8,10h1v1h-1zM11,10h1v1h-1zM13,10h1v1h-1zM18,10h1v1h-1zM19,10h1v1h-1zM22,10h1v1h-1zM24,10h1v1h-1zM25,10h1v1h-1zM26,10h1v1h-1zM27,10h1v1h-1zM28,10h1v1h-1zM5,11h1v1h-1zM10,11h1v1h-1zM11,11h1v1h-1zM12,11h1v1h-1zM13,11h1v1h-1zM15,11h1v1h-1zM16,11h1v1h-1zM17,11h1v1h-1zM21,11h1v1h-1zM22,11h1v1h-1zM23,11h1v1h-1zM24,11h1v1h-1zM25,11h1v1h-1zM26,11h1v1h-1zM30,11h1v1h-1zM4,12h1v1h-1zM8,12h1v1h-1zM9,12h1v1h-1zM12,12h1v1h-1zM14,12h1v1h-1zM15,12h1v1h-1zM16,12h1v1h-1zM17,12h1v1h-1zM18,12h1v1h-1zM23,12h1v1h-1zM24,12h1v1h-1zM2,13h1v1h-1zM3,13h1v1h-1zM5,13h1v1h-1zM6,13h1v1h-1zM7,13h1v1h-1zM9,13h1v1h-1zM10,13h1v1h-1zM11,13h1v1h-1zM12,13h1v1h-1zM13,13h1v1h-1zM14,13h1v1h-1zM15,13h1v1h-1zM17,13h1v1h-1zM21,13h1v1h-1zM22,13h1v1h-1zM25,13h1v1h-1zM27,13h1v1h-1zM29,13h1v1h-1zM2,14h1v1h-1zM7,14h1v1h-1zM8,14h1v1h-1zM9,14h1v1h-1zM10,14h1v1h-1zM11,14h1v1h-1zM12,14h1v1h-1zM13,14h1v1h-1zM16,14h1v1h-1zM17,14h1v1h-1zM19,14h1v1h-1zM21,14h1v1h-1zM27,14h1v1h-1zM28,14h1v1h-1zM2,15h1v1h-1zM4,15h1v1h-1zM6,15h1v1h-1zM9,15h1v1h-1zM13,15h1v1h-1zM17,15h1v1h-1zM18,15h1v1h-1zM20,15h1v1h-1zM21,15h1v1h-1zM23,15h1v1h-1zM24,15h1v1h-1zM25,15h1v1h-1zM26,15h1v1h-1zM30,15h1v1h-1zM3,16h1v1h-1zM5,16h1v1h-1zM6,16h1v1h-1zM8,16h1v1h-1zM10,16h1v1h-1zM11,16h1v1h-1zM13,16h1v1h-1zM19,16h1v1h-1zM20,16h1v1h-1zM22,16h1v1h-1zM27,16h1v1h-1zM28,16h1v1h-1zM3,17h1v1h-1zM5,17h1v1h-1zM10,17h1v1h-1zM11,17h1v1h-1zM16,17h1v1h-1zM18,17h1v1h-1zM20,17h1v1h-1zM24,17h1v1h-1zM26,17h1v1h-1zM29,17h1v1h-1zM2,18h1v1h-1zM5,18h1v1h-1zM6,18h1v1h-1zM7,18h1v1h-1zM8,18h1v1h-1zM9,18h1v1h-1zM11,18h1v1h-1zM13,18h1v1h-1zM19,18h1v1h-1zM21,18h1v1h-1zM22,18h1v1h-1zM25,18h1v1h-1zM27,18h1v1h-1zM28,18h1v1h-1zM2,19h1v1h-1zM3,19h1v1h-1zM4,19h1v1h-1zM5,19h1v1h-1zM6,19h1v1h-1zM7,19h1v1h-1zM9,19h1v1h-1zM13,19h1v1h-1zM15,19h1v1h-1zM16,19h1v1h-1zM17,19h1v1h-1zM21,19h1v1h-1zM22,19h1v1h-1zM23,19h1v1h-1zM24,19h1v1h-1zM25,19h1v1h-1zM26,19h1v1h-1zM28,19h1v1h-1zM30,19h1v1h-1zM2,20h1v1h-1zM5,20h1v1h-1zM6,20h1v1h-1zM7,20h1v1h-1zM8,20h1v1h-1zM12,20h1v1h-1zM14,20h1v1h-1zM15,20h1v1h-1zM16,20h1v1h-1zM17,20h1v1h-1zM18,20h1v1h-1zM19,20h1v1h-1zM20,20h1v1h-1zM22,20h1v1h-1zM23,20h1v1h-1zM24,20h1v1h-1zM25,20h1v1h-1zM26,20h1v1h-1zM28,20h1v1h-1zM2,21h1v1h-1zM4,21h1v1h-1zM6,21h1v1h-1zM7,21h1v1h-1zM9,21h1v1h-1zM10,21h1v1h-1zM11,21h1v1h-1zM15,21h1v1h-1zM17,21h1v1h-1zM18,21h1v1h-1zM21,21h1v1h-1zM23,21h1v1h-1zM25,21h1v1h-1zM26,21h1v1h-1zM29,21h1v1h-1zM2,22h1v1h-1zM4,22h1v1h-1zM5,22h1v1h-1zM6,22h1v1h-1zM8,22h1v1h-1zM9,22h1v1h-1zM10,22h1v1h-1zM16,22h1v1h-1zM17,22h1v1h-1zM19,22h1v1h-1zM21,22h1v1h-1zM22,22h1v1h-1zM23,22h1v1h-1zM24,22h1v1h-1zM25,22h1v1h-1zM26,22h1v1h-1zM28,22h1v1h-1zM29,22h1v1h-1zM30,22h1v1h-1zM10,23h1v1h-1zM11,23h1v1h-1zM13,23h1v1h-1zM18,23h1v1h-1zM20,23h1v1h-1zM22,23h1v1h-1zM26,23h1v1h-1zM27,23h1v1h-1zM28,23h1v1h-1zM29,23h1v1h-1zM30,23h1v1h-1zM2,24h1v1h-1zM3,24h1v1h-1zM4,24h1v1h-1zM5,24h1v1h-1zM6,24h1v1h-1zM7,24h1v1h-1zM8,24h1v1h-1zM17,24h1v1h-1zM19,24h1v1h-1zM20,24h1v1h-1zM21,24h1v1h-1zM22,24h1v1h-1zM24,24h1v1h-1zM26,24h1v1h-1zM27,24h1v1h-1zM28,24h1v1h-1zM2,25h1v1h-1zM8,25h1v1h-1zM10,25h1v1h-1zM11,25h1v1h-1zM12,25h1v1h-1zM14,25h1v1h-1zM16,25h1v1h-1zM21,25h1v1h-1zM22,25h1v1h-1zM26,25h1v1h-1zM29,25h1v1h-1zM2,26h1v1h-1zM4,26h1v1h-1zM5,26h1v1h-1zM6,26h1v1h-1zM8,26h1v1h-1zM10,26h1v1h-1zM11,26h1v1h-1zM12,26h1v1h-1zM17,26h1v1h-1zM19,26h1v1h-1zM22,26h1v1h-1zM23,26h1v1h-1zM24,26h1v1h-1zM25,26h1v1h-1zM26,26h1v1h-1zM28,26h1v1h-1zM29,26h1v1h-1zM2,27h1v1h-1zM4,27h1v1h-1zM5,27h1v1h-1zM6,27h1v1h-1zM8,27h1v1h-1zM10,27h1v1h-1zM11,27h1v1h-1zM13,27h1v1h-1zM15,27h1v1h-1zM16,27h1v1h-1zM18,27h1v1h-1zM21,27h1v1h-1zM22,27h1v1h-1zM25,27h1v1h-1zM27,27h1v1h-1zM28,27h1v1h-1zM29,27h1v1h-1zM30,27h1v1h-1zM2,28h1v1h-1zM4,28h1v1h-1zM5,28h1v1h-1zM6,28h1v1h-1zM8,28h1v1h-1zM10,28h1v1h-1zM11,28h1v1h-1zM12,28h1v1h-1zM13,28h1v1h-1zM15,28h1v1h-1zM16,28h1v1h-1zM17,28h1v1h-1zM18,28h1v1h-1zM19,28h1v1h-1zM20,28h1v1h-1zM24,28h1v1h-1zM25,28h1v1h-1zM26,28h1v1h-1zM27,28h1v1h-1zM28,28h1v1h-1zM29,28h1v1h-1zM2,29h1v1h-1zM8,29h1v1h-1zM11,29h1v1h-1zM12,29h1v1h-1zM14,29h1v1h-1zM16,29h1v1h-1zM17,29h1v1h-1zM20,29h1v1h-1zM21,29h1v1h-1zM22,29h1v1h-1zM25,29h1v1h-1zM27,29h1v1h-1zM29,29h1v1h-1zM2,30h1v1h-1zM3,30h1v1h-1zM4,30h1v1h-1zM5,30h1v1h-1zM6,30h1v1h-1zM7,30h1v1h-1zM8,30h1v1h-1zM10,30h1v1h-1zM11,30h1v1h-1zM12,30h1v1h-1zM14,30h1v1h-1zM15,30h1v1h-1zM16,30h1v1h-1zM19,30h1v1h-1zM21,30h1v1h-1zM23,30h1v1h-1zM25,30h1v1h-1zM28,30h1v1h-1z\" fill=\"#04060c\"/></svg>"};
+const QC=[['coffee','Support Our Night Sky','Scan to buy us a coffee','buymeacoffee.com/ournightsky'],['merch','Wear the night sky','Shirts, mugs and prints','ournightsky.printify.me'],['sub','Devotionals and photos','Free weekly letter','ournightsky.us/subscribe']];
+let qi=0;function qcard(){const [k,t,s,u]=QC[qi++%QC.length];$('qr').style.opacity=0;setTimeout(()=>{$('qrSvg').innerHTML=QR[k];$('qrT').textContent=t;$('qrS').textContent=s;$('qrU').textContent=u;$('qr').style.opacity=1},800)}
+qcard();setInterval(qcard,45000);
+
+// stars (J2000 RA h, Dec °, mag)
 const S=[['Sirius',6.752,-16.716,-1.46],['Canopus',6.399,-52.696,-.74],['Arcturus',14.261,19.182,-.05],['Vega',18.616,38.784,.03],['Capella',5.278,45.998,.08],['Rigel',5.242,-8.202,.13],['Procyon',7.655,5.225,.34],['Betelgeuse',5.919,7.407,.5],['Achernar',1.629,-57.237,.46],['Hadar',14.064,-60.373,.61],['Altair',19.846,8.868,.77],['Acrux',12.443,-63.099,.77],['Aldebaran',4.599,16.509,.85],['Antares',16.49,-26.432,.96],['Spica',13.42,-11.161,.97],['Pollux',7.755,28.026,1.14],['Fomalhaut',22.961,-29.622,1.16],['Deneb',20.69,45.28,1.25],['Mimosa',12.795,-59.689,1.25],['Regulus',10.14,11.967,1.35],['Adhara',6.977,-28.972,1.5],['Castor',7.577,31.888,1.58],['Shaula',17.56,-37.104,1.62],['Gacrux',12.519,-57.113,1.63],['Bellatrix',5.419,6.35,1.64],['Elnath',5.438,28.608,1.65],['Alnilam',5.604,-1.202,1.69],['Alnair',22.137,-46.961,1.74],['Alnitak',5.679,-1.943,1.77],['Alioth',12.9,55.96,1.77],['Dubhe',11.062,61.751,1.79],['Mirfak',3.405,49.861,1.79],['Wezen',7.14,-26.393,1.83],['Kaus Australis',18.403,-34.385,1.85],['Alkaid',13.792,49.313,1.86],['Sargas',17.622,-42.998,1.86],['Menkalinan',5.992,44.948,1.9],['Alhena',6.629,16.399,1.92],['Mirzam',6.378,-17.956,1.98],['Alphard',9.46,-8.659,1.98],['Polaris',2.53,89.264,1.98],['Hamal',2.12,23.463,2],['Algieba',10.333,19.842,2.08],['Diphda',.727,-17.987,2.04],['Nunki',18.921,-26.297,2.05],['Alpheratz',.14,29.091,2.06],['Mirach',1.162,35.621,2.06],['Saiph',5.796,-9.67,2.07],['Rasalhague',17.582,12.56,2.07],['Kochab',14.845,74.156,2.08],['Algol',3.136,40.956,2.1],['Almach',2.065,42.33,2.1],['Denebola',11.818,14.572,2.13],['Gamma Cas',.945,60.717,2.15],['Mintaka',5.533,-.299,2.23],['Sadr',20.37,40.257,2.23],['Mizar',13.399,54.925,2.23],['Schedar',.675,56.537,2.24],['Eltanin',17.943,51.489,2.24],['Caph',.153,59.15,2.28],['Dschubba',16.006,-22.622,2.29],['Merak',11.031,56.382,2.37],['Scheat',23.063,28.083,2.42],['Phecda',11.897,53.695,2.44],['Markab',23.079,15.205,2.48],['Gienah',20.77,33.97,2.48],['Menkar',3.038,4.09,2.53],['Zosma',11.235,20.524,2.56],['Arneb',5.546,-17.822,2.58],['Ruchbah',1.43,60.235,2.66],['Algenib',.221,15.184,2.83],['Alcyone',3.791,24.105,2.87],['Delta Cyg',19.75,45.131,2.87],['Albireo',19.512,27.96,3.05],['Megrez',12.257,57.033,3.31],['Segin',1.907,63.67,3.35]];
 const L=[['Betelgeuse','Bellatrix'],['Betelgeuse','Alnitak'],['Bellatrix','Mintaka'],['Mintaka','Alnilam'],['Alnilam','Alnitak'],['Alnitak','Saiph'],['Mintaka','Rigel'],
 ['Dubhe','Merak'],['Merak','Phecda'],['Phecda','Megrez'],['Megrez','Dubhe'],['Megrez','Alioth'],['Alioth','Mizar'],['Mizar','Alkaid'],
@@ -188,140 +229,192 @@ const L=[['Betelgeuse','Bellatrix'],['Betelgeuse','Alnitak'],['Bellatrix','Minta
 ['Regulus','Algieba'],['Algieba','Zosma'],['Zosma','Denebola'],['Denebola','Regulus'],
 ['Dschubba','Antares'],['Antares','Sargas'],['Sargas','Shaula'],['Polaris','Kochab']];
 const CN=[['Orion','Alnilam'],['Big Dipper','Megrez'],['Cassiopeia','Gamma Cas'],['Cygnus','Sadr'],['Pegasus','Markab'],['Gemini','Pollux'],['Leo','Zosma'],['Scorpius','Antares'],['Pleiades','Alcyone']];
-const PL=['Mercury','Venus','Mars','Jupiter','Saturn'];
-const PC={Mercury:'#c9c3b8',Venus:'#fff2c8',Mars:'#ff8a65',Jupiter:'#ffe0b2',Saturn:'#f0d58c'};
+const PL=['Mercury','Venus','Mars','Jupiter','Saturn'],PC={Mercury:'#c9c3b8',Venus:'#fff2c8',Mars:'#ff8a65',Jupiter:'#ffe0b2',Saturn:'#f0d58c'};
+// meteor showers: name, peak UTC, active from/to (UTC), rate under dark skies, radiant RA h, Dec °, where to look
+const SH=[['Geminids','2026-12-14T05:44Z','2026-12-04','2026-12-21',120,7.47,32.5,'Gemini, high in the east by 10 PM'],
+['Ursids','2026-12-22T09:00Z','2026-12-17','2026-12-26',10,14.47,75,'the Little Dipper, low in the north'],
+['Quadrantids','2027-01-04T05:47Z','2026-12-28','2027-01-12',80,15.3,49.5,'the northeast before dawn'],
+['Lyrids','2027-04-23T06:00Z','2027-04-14','2027-04-30',18,18.07,34,'Lyra, rising in the east after 10 PM'],
+['Eta Aquariids','2027-05-06T08:00Z','2027-04-19','2027-05-28',50,22.5,-1,'the east-southeast before dawn'],
+['Perseids','2027-08-13T06:00Z','2027-07-17','2027-08-24',100,3.2,57.6,'Perseus, in the northeast after midnight'],
+['Orionids','2027-10-22T06:00Z','2027-10-02','2027-11-07',20,6.33,16,'Orion, rising in the east after midnight'],
+['Leonids','2027-11-18T06:00Z','2027-11-06','2027-11-30',15,10.27,22,'Leo, in the east before dawn'],
+['Geminids','2027-12-14T06:00Z','2027-12-04','2027-12-20',120,7.47,32.5,'Gemini, high in the east by 10 PM']].map(s=>({n:s[0],peak:new Date(s[1]),a:new Date(s[2]),b:new Date(s[3]),rate:s[4],ra:s[5],dec:s[6],where:s[7]}));
 
 const cv=$('dome'),cx=cv.getContext('2d'),W=cv.width,C=W/2,R=W/2-70;
-let pts=[],sky={sunAlt:-30},iss=null,obs=null;
+let pts=[],sky={sunAlt:-30},iss=null,obs=null,shower=null,meteors=[];
 const proj=(alt,az)=>{const r=(90-alt)/90*R,a=az*Math.PI/180;return [C-r*Math.sin(a),C-r*Math.cos(a)]};
 
-function compute(){
-  const A=window.Astronomy;if(!A)return;
-  const d=new Date();obs=obs||new A.Observer(LAT,LON,100);
+function computeSky(d){
+  const A=window.Astronomy;obs=obs||new A.Observer(LAT,LON,100);
   const hz=(ra,dec)=>A.Horizon(d,obs,ra,dec,'normal');
-  pts=S.map(([n,ra,dec,m])=>{const h=hz(ra,dec);return {n,m,alt:h.altitude,az:h.azimuth,tw:Math.random()*6}});
+  pts=S.map(([n,ra,dec,m],i)=>{const h=hz(ra,dec);return {n,m,alt:h.altitude,az:h.azimuth,tw:(i*7.13)%6}});
   const sun=A.Equator('Sun',d,obs,true,true),sh=hz(sun.ra,sun.dec);sky.sunAlt=sh.altitude;sky.sunAz=sh.azimuth;
   const mo=A.Equator('Moon',d,obs,true,true),mh=hz(mo.ra,mo.dec);
-  const ph=A.MoonPhase(d),ill=A.Illumination('Moon',d).phase_fraction;
-  sky.moon={alt:mh.altitude,az:mh.azimuth,ph,ill};
-  sky.pl=PL.map(n=>{const e=A.Equator(n,d,obs,true,true),h=hz(e.ra,e.dec);
-    const rise=h.altitude>0?null:A.SearchRiseSet(n,obs,+1,d,1),set=h.altitude>0?A.SearchRiseSet(n,obs,-1,d,1):null;
-    return {n,alt:h.altitude,az:h.azimuth,rise:rise&&rise.date,set:set&&set.date}});
+  sky.moon={alt:mh.altitude,az:mh.azimuth,ph:A.MoonPhase(d),ill:A.Illumination('Moon',d).phase_fraction};
+  sky.pl=PL.map(n=>{const e=A.Equator(n,d,obs,true,true),h=hz(e.ra,e.dec);return {n,alt:h.altitude,az:h.azimuth}});
+  shower=SH.find(s=>d>=s.a&&d<=s.b)||null;
+  if(shower){const h=hz(shower.ra,shower.dec);shower.alt=h.altitude;shower.az=h.azimuth;shower.near=Math.abs(d-shower.peak)<1.6*864e5}
+}
 
-  // tonight
-  const start=new Date(d.getTime()-12*3600e3);
-  const ss=A.SearchRiseSet('Sun',obs,-1,start,2),sr=A.SearchRiseSet('Sun',obs,+1,d,1);
-  const dusk=A.SearchAltitude('Sun',obs,-1,start,2,-18);
-  const fm=A.SearchMoonPhase(180,d,40),nm=A.SearchMoonPhase(0,d,40);
+function compute(){
+  const A=window.Astronomy;if(!A)return;const d=NOW();computeSky(d);
+  sky.pl.forEach(p=>{if(p.alt<=0){const r=A.SearchRiseSet(p.n,obs,+1,d,1);p.rise=r&&r.date}});
+  const start=new Date(d-12*3600e3),ss=A.SearchRiseSet('Sun',obs,-1,start,2),sr=A.SearchRiseSet('Sun',obs,+1,d,1),dusk=A.SearchAltitude('Sun',obs,-1,start,2,-18);
   const se=A.Seasons(d.getFullYear()),list=[['March equinox',se.mar_equinox],['June solstice',se.jun_solstice],['September equinox',se.sep_equinox],['December solstice',se.dec_solstice]];
   let nx=list.find(x=>x[1].date>d);if(!nx){const s2=A.Seasons(d.getFullYear()+1);nx=['March equinox',s2.mar_equinox]}
   const days=Math.ceil((nx[1].date-d)/864e5);
   rows($('tonight'),[['Sunset',tFmt(ss&&ss.date)],['Full darkness',tFmt(dusk&&dusk.date)],['Sunrise',tFmt(sr&&sr.date)],[nx[0],days<=1?'Today':`In ${days} days`,'hl']]);
-
-  const pn=ph<10||ph>=350?'New moon':ph<80?'Waxing crescent':ph<100?'First quarter':ph<170?'Waxing gibbous':ph<190?'Full moon':ph<260?'Waning gibbous':ph<280?'Last quarter':'Waning crescent';
-  const mr=A.SearchRiseSet('Moon',obs,+1,d,2),ms=A.SearchRiseSet('Moon',obs,-1,d,2);
-  rows($('moon'),[['Phase',pn,'hl'],['Lit',Math.round(ill*100)+'%'],['Moonrise',tDay(mr&&mr.date)],['Moonset',tDay(ms&&ms.date)],['Next full moon',dFmt(fm.date)],['Next new moon',dFmt(nm.date)]]);
-
+  const ph=sky.moon.ph,pn=ph<10||ph>=350?'New moon':ph<80?'Waxing crescent':ph<100?'First quarter':ph<170?'Waxing gibbous':ph<190?'Full moon':ph<260?'Waning gibbous':ph<280?'Last quarter':'Waning crescent';
+  sky.moon.name=pn;
+  const mr=A.SearchRiseSet('Moon',obs,+1,d,2),ms=A.SearchRiseSet('Moon',obs,-1,d,2),fm=A.SearchMoonPhase(180,d,40),nm=A.SearchMoonPhase(0,d,40);
+  rows($('moon'),[['Phase',pn,'hl'],['Lit',Math.round(sky.moon.ill*100)+'%'],['Moonrise',tDay(mr&&mr.date)],['Moonset',tDay(ms&&ms.date)],['Next full moon',dFmt(fm.date)],['Next new moon',dFmt(nm.date)]]);
   rows($('planets'),sky.pl.map(p=>[p.n,p.alt>0?`Up now · ${dir(p.az)}, ${Math.round(p.alt)}° high`:(p.rise?`Rises ${tFmt(p.rise)}`:'Below horizon'),p.alt>0?'hl':'']));
+  ribbon(d);events(d);
 }
 
-// space station + space weather (works in OBS; blocked inside a claude.ai preview)
-async function j(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;return r.json()}
-const last=a=>a[a.length-1];
-let sw={kp:null,wind:null};
+// event ribbon (takeover)
+function ribbon(d){
+  let t='',s='';
+  if(shower&&shower.near){const pn=dayKey(new Date(shower.peak-12*36e5)),td=dayKey(d),tm=dayKey(new Date(d.getTime()+864e5));t=`${shower.n} meteor shower ${pn===tm?'peaks tomorrow night':pn===td?'peaks tonight':'still going tonight'}`;s=`Up to ${shower.rate} an hour under dark skies · look toward ${shower.where}`}
+  else{const A=window.Astronomy,fm=A.SearchMoonPhase(180,new Date(d-12*3600e3),2);if(fm&&Math.abs(fm.date-d)<18*3600e3){t='Full moon tonight';s='Rises around sunset · '+dFmt(fm.date)}}
+  document.body.classList.toggle('event',!!t);$('rbT').textContent=t;$('rbS').textContent=s;
+}
+
+// events calendar
+let launches=[];
+function events(d){
+  const A=window.Astronomy,ev=[];
+  SH.filter(s=>s.peak>d-864e5).slice(0,3).forEach(s=>ev.push({t:new Date(s.peak-12*36e5),b:`${s.n} meteor shower (peak night)`,s:`Up to ${s.rate}/hr · ${s.where}`}));
+  [[0,'New moon','Darkest skies for stargazing'],[90,'First quarter moon','Great for craters along the edge'],[180,'Full moon','Rises at sunset'],[270,'Last quarter moon','Rises around midnight']].forEach(([lon,b,s])=>{const m=A.SearchMoonPhase(lon,d,40);if(m)ev.push({t:m.date,b,s})});
+  const se=A.Seasons(d.getFullYear()),se2=A.Seasons(d.getFullYear()+1);
+  [[se.mar_equinox,'March equinox'],[se.jun_solstice,'June solstice'],[se.sep_equinox,'September equinox'],[se.dec_solstice,'December solstice'],[se2.mar_equinox,'March equinox']].forEach(([x,b])=>{if(x.date>d)ev.push({t:x.date,b,s:'A new season begins'})});
+  try{const le=A.SearchLunarEclipse(d),mh=(()=>{const e=A.Equator('Moon',le.peak.date,obs,true,true);return A.Horizon(le.peak.date,obs,e.ra,e.dec,'normal').altitude})();
+    ev.push({t:le.peak.date,b:`${le.kind[0].toUpperCase()+le.kind.slice(1)} lunar eclipse`,s:mh>0?'Visible from Georgia':'Not visible from Georgia'})}catch(e){}
+  try{const ge=A.SearchGlobalSolarEclipse(d);ev.push({t:ge.peak.date,b:`${ge.kind[0].toUpperCase()+ge.kind.slice(1)} solar eclipse`,s:'Not visible from Georgia'})}catch(e){}
+  ev.sort((a,b)=>a.t-b.t);
+  const seen=new Set(),top=ev.filter(e=>{const k=e.b+dShort(e.t);if(seen.has(k))return false;seen.add(k);return true}).slice(0,6);
+  $('evSky').innerHTML=top.map(e=>`<div class="ei"><div class="d">${esc(dShort(e.t))}</div><div><b>${esc(e.b)}</b><small>${esc(e.s)}</small></div><div class="c">${esc(until(e.t-d))}</div></div>`).join('');
+  $('evLaunch').innerHTML=launches.length?launches.slice(0,4).map(l=>`<div class="ei" style="grid-template-columns:1fr auto"><div><b>${esc(l.name)}</b><small>${esc(l.loc)}${/Florida/i.test(l.loc)?' · may be visible from Middle Georgia':''}</small></div><div class="c">${esc(until(new Date(l.net)-d))}</div></div>`).join(''):'<div class="ei" style="grid-template-columns:1fr"><small>Launch schedule loads when this runs on the stream.</small></div>';
+}
+
+// feeds: ISS, space weather, launches
+let sw={};
 async function feeds(){
-  let ok=0;
-  try{const t=await j('https://api.wheretheiss.at/v1/satellites/25544');
-    const rad=Math.PI/180,Re=6371,f=(la,lo,r)=>[r*Math.cos(la*rad)*Math.cos(lo*rad),r*Math.cos(la*rad)*Math.sin(lo*rad),r*Math.sin(la*rad)];
-    const o=f(LAT,LON,Re),s=f(t.latitude,t.longitude,Re+t.altitude),dv=s.map((v,i)=>v-o[i]),len=Math.hypot(...dv);
-    const up=o.map(v=>v/Re),e=[-Math.sin(LON*rad),Math.cos(LON*rad),0],n=[-Math.sin(LAT*rad)*Math.cos(LON*rad),-Math.sin(LAT*rad)*Math.sin(LON*rad),Math.cos(LAT*rad)];
-    const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-    iss={lat:t.latitude,lon:t.longitude,alt:Math.asin(dot(dv,up)/len)/rad,az:(Math.atan2(dot(dv,e),dot(dv,n))/rad+360)%360,vis:t.visibility};ok++}catch(e){}
-  try{const k=await j('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json'),r=last(k);sw.kp=+(Array.isArray(r)?r[1]:(r.Kp??r.kp_index));ok++}catch(e){}
-  try{const p=await j('https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json'),r=p.find(x=>x.active&&x.proton_speed)||p.find(x=>x.proton_speed);sw.wind=r?Math.round(r.proton_speed):null;ok++}catch(e){}
-  try{const k=await j('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json').catch(()=>null);
-    if(k){const v=k.slice(-8).map(r=>+(Array.isArray(r)?r[1]:(r.Kp??r.kp_index))).filter(x=>!isNaN(x));sw.kpMax=Math.max(...v)}}catch(e){}
+  let ok=0;const rad=Math.PI/180;
+  try{const t=await j('https://api.wheretheiss.at/v1/satellites/25544'),Re=6371,f=(la,lo,r)=>[r*Math.cos(la*rad)*Math.cos(lo*rad),r*Math.cos(la*rad)*Math.sin(lo*rad),r*Math.sin(la*rad)];
+    const o=f(LAT,LON,Re),s=f(t.latitude,t.longitude,Re+t.altitude),dv=s.map((v,i)=>v-o[i]),len=Math.hypot(...dv),up=o.map(v=>v/Re),e=[-Math.sin(LON*rad),Math.cos(LON*rad),0],n=[-Math.sin(LAT*rad)*Math.cos(LON*rad),-Math.sin(LAT*rad)*Math.sin(LON*rad),Math.cos(LAT*rad)],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+    iss={lat:t.latitude,lon:t.longitude,alt:Math.asin(dot(dv,up)/len)/rad,az:(Math.atan2(dot(dv,e),dot(dv,n))/rad+360)%360};ok++}catch(e){}
+  const kpv=r=>+(Array.isArray(r)?r[1]:(r.Kp??r.kp_index));
+  try{const k=await j('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json');sw.kp=kpv(k[k.length-1]);sw.kpMax=Math.max(...k.slice(-8).map(kpv).filter(x=>!isNaN(x)));ok++}catch(e){}
+  try{const p=await j('https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json'),r=p.find(x=>x.active&&x.proton_speed)||p.find(x=>x.proton_speed);sw.wind=r?Math.round(r.proton_speed):null}catch(e){}
   try{const m=await j('https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json'),r=m.find(x=>x.active&&x.bz_gsm!=null)||m.find(x=>x.bz_gsm!=null);sw.bz=r?r.bz_gsm:null}catch(e){}
-  try{const x=await j('https://services.swpc.noaa.gov/json/goes/primary/xrays-6-hour.json'),r=x.filter(e=>e.energy==='0.1-0.8nm').pop();
-    if(r){const L=Math.floor(Math.log10(r.flux)),c={'-8':'A','-7':'B','-6':'C','-5':'M','-4':'X'}[L]||(L>-4?'X':'A');sw.xr=c+(r.flux/10**Math.min(Math.max(L,-8),-4)).toFixed(1)}}catch(e){}
-  try{const w=await j('https://api.open-meteo.com/v1/forecast?latitude='+LAT+'&longitude='+LON+'&current=cloud_cover,temperature_2m&temperature_unit=fahrenheit');sw.cloud=w.current.cloud_cover;sw.temp=Math.round(w.current.temperature_2m)}catch(e){}
-  const kp=sw.kp,aur=kp==null?'—':kp>=8?'Possible tonight!':kp>=7?'Low, watch north':'Very low';
+  try{const x=await j('https://services.swpc.noaa.gov/json/goes/primary/xrays-6-hour.json'),r=x.filter(e=>e.energy==='0.1-0.8nm').pop();if(r){const L=Math.floor(Math.log10(r.flux)),c={'-8':'A','-7':'B','-6':'C','-5':'M','-4':'X'}[L]||(L>-4?'X':'A');sw.xr=c+(r.flux/10**Math.min(Math.max(L,-8),-4)).toFixed(1)}}catch(e){}
+  try{const w=await j(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=cloud_cover,temperature_2m&temperature_unit=fahrenheit`);sw.cloud=w.current.cloud_cover;sw.temp=Math.round(w.current.temperature_2m)}catch(e){}
+  const kp=sw.kp,aur=kp==null||isNaN(kp)?'—':kp>=8?'Possible tonight!':kp>=7?'Low, watch north':'Very low';
   const where=iss?(iss.alt>0?`Above us · ${dir(iss.az)}, ${Math.round(iss.alt)}° high`:`Over ${Math.abs(iss.lat).toFixed(0)}°${iss.lat>=0?'N':'S'}, ${Math.abs(iss.lon).toFixed(0)}°${iss.lon>=0?'E':'W'}`):'—';
-  rows($('space'),[['Space station',where,iss&&iss.alt>0?'hl':''],['Geomagnetic Kp',kp==null?'—':kp.toFixed(1)],['Solar wind',sw.wind?sw.wind+' km/s':'—'],['Aurora in Georgia',aur,kp>=7?'hl':'']]);
-  const T=[['Geomagnetic Kp',kp==null?'—':kp.toFixed(1),sw.kpMax!=null?'24h max '+sw.kpMax.toFixed(1):''],['Solar wind',sw.wind?sw.wind:'—','km/s'],['Magnetic field Bz',sw.bz!=null?sw.bz.toFixed(1):'—',sw.bz<-5?'south, aurora-friendly':'nT'],['Solar flares',sw.xr||'—','X-ray class'],['Aurora in Georgia',aur,''],['Clouds over Perry',sw.cloud!=null?sw.cloud+'%':'—',sw.temp!=null?sw.temp+'°F':'']];
-  $('tiles').innerHTML=T.map(([a,b,c])=>`<div class="tile"><span>${a}</span><b>${b}</b><i>${c}</i></div>`).join('');
+  rows($('space'),[['Space station',where,iss&&iss.alt>0?'hl':''],['Geomagnetic Kp',kp==null||isNaN(kp)?'—':kp.toFixed(1)],['Solar wind',sw.wind?sw.wind+' km/s':'—'],['Aurora in Georgia',aur,kp>=7?'hl':'']]);
+  $('tiles').innerHTML=[['Geomagnetic Kp',kp==null||isNaN(kp)?'—':kp.toFixed(1),sw.kpMax>=0?'24h max '+sw.kpMax.toFixed(1):''],['Solar wind',sw.wind||'—','km/s'],['Magnetic field Bz',sw.bz!=null?sw.bz.toFixed(1):'—',sw.bz<-5?'south, aurora-friendly':'nT'],['Solar flares',sw.xr||'—','X-ray class'],['Aurora in Georgia',aur,''],['Clouds over Perry',sw.cloud!=null?sw.cloud+'%':'—',sw.temp!=null?sw.temp+'°F':'']].map(([a,b,c])=>`<div class="tile"><span>${esc(a)}</span><b>${esc(b)}</b><i>${esc(c)}</i></div>`).join('');
   $('spnote').textContent=ok?'':'Live feeds connect when this runs on the stream.';
 }
+async function launchFeed(){try{const r=await j('https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=6&mode=list');launches=r.results.filter(l=>new Date(l.net)>Date.now()-36e5).map(l=>({name:l.name,net:l.net,loc:l.location||''}));store.set('ons_launch',launches)}catch(e){launches=store.get('ons_launch')||launches}}
 
-function moonDisc(x,y,r,ph,k){
-  cx.fillStyle='rgba(40,45,60,.9)';cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
-  const P=Math.PI,rx=r*Math.abs(2*k-1);cx.fillStyle='#f3efe2';cx.beginPath();
-  if(ph<180){cx.arc(x,y,r,-P/2,P/2);cx.ellipse(x,y,rx,r,0,P/2,-P/2,k<.5)}
-  else{cx.arc(x,y,r,P/2,3*P/2);cx.ellipse(x,y,rx,r,0,-P/2,P/2,k<.5)}
-  cx.fill();
+// images: space weather, LASCO time-lapse, NASA picture, EPIC, gallery
+const IM={im1:'https://services.swpc.noaa.gov/images/animations/suvi/primary/304/latest.png',im2:'https://services.swpc.noaa.gov/images/animations/lasco-c3/latest.jpg',im3:'https://services.swpc.noaa.gov/images/animations/ovation/north/latest.jpg'};
+function swImgs(){const t=Date.now();for(const k in IM)$(k).style.backgroundImage=`url("${IM[k]}?t=${t}")`}
+const loadImg=src=>new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
+let LF=[],LT=null;
+async function lasco(){try{const l=await j('https://services.swpc.noaa.gov/products/animations/lasco-c3.json'),u=l.slice(-48).map(x=>'https://services.swpc.noaa.gov'+x.url);
+  const imgs=await Promise.all(u.map(loadImg));LF=imgs.map((im,i)=>im&&{im,t:u[i].match(/(\d{8})_(\d{4})/)}).filter(Boolean);
+  if(!LT&&LF.length){let k=0;const c=$('lasco').getContext('2d');LT=setInterval(()=>{const f=LF[k++%LF.length];c.drawImage(f.im,0,0,512,512);if(f.t)$('lt').textContent='SOHO LASCO C3 · '+f.t[1].slice(4,6)+'/'+f.t[1].slice(6)+' '+f.t[2].slice(0,2)+':'+f.t[2].slice(2)+' UTC'},140)}}catch(e){}}
+const NKEY=qs.get('nasakey')||'DEMO_KEY',NQ=['James Webb galaxy','Hubble nebula','Hubble galaxy','Webb nebula','Orion Nebula','Andromeda galaxy','star cluster Hubble'];
+async function nasa(){
+  let p=store.get('ons_nasa');if(p&&Date.now()-p.at<6*36e5)return showNasa(p);
+  try{const a=await j(`https://api.nasa.gov/planetary/apod?api_key=${NKEY}`);
+    if(a.media_type==='image'&&!a.copyright){p={at:Date.now(),kick:'Astronomy Picture of the Day',title:a.title,img:a.hdurl||a.url,desc:'',cred:'NASA · '+a.date};return showNasa(store.set('ons_nasa',p)||p)}}catch(e){}
+  try{const q=NQ[Math.floor(Math.random()*NQ.length)],r=await j(`https://images-api.nasa.gov/search?q=${encodeURIComponent(q)}&media_type=image&page_size=40`),items=r.collection.items.filter(i=>i.links&&i.data&&i.data[0]);
+    const it=items[Math.floor(Math.random()*items.length)],dd=it.data[0],img=it.links[0].href;
+    let desc=(dd.description||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();if(desc.length>420)desc=desc.slice(0,desc.lastIndexOf(' ',410))+'…';
+    p={at:Date.now(),kick:'From the NASA image library',title:dd.title,img:img.replace(/^http:/,'https:'),desc,cred:'NASA'+(dd.center?' · '+dd.center:'')+(dd.date_created?' · '+dd.date_created.slice(0,4):'')};store.set('ons_nasa',p);showNasa(p)}catch(e){}
 }
+function showNasa(p){if(!p)return;$('nKick').textContent=p.kick;$('nTitle').textContent=p.title;$('nDesc').textContent=p.desc;$('nCred').textContent=p.cred;
+  const im=$('nImg'),c=[p.img.replace('~thumb','~large'),p.img.replace('~thumb','~medium'),p.img];let k=0;im.onerror=()=>{if(++k<c.length)im.src=c[k]};im.src=c[0]}
+let EP=[],ET=null;
+async function epic(){try{const l=await j('https://epic.gsfc.nasa.gov/api/natural');EP=l.map(x=>{const d=x.date.slice(0,10).replace(/-/g,'/');return {src:`https://epic.gsfc.nasa.gov/archive/natural/${d}/jpg/${x.image}.jpg`,date:x.date}});
+  let k=0;clearInterval(ET);const show=()=>{const e=EP[k++%EP.length];$('eImg').src=e.src;$('eWhen').textContent='Photographed '+new Date(e.date.replace(' ','T')+'Z').toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' Eastern'};show();ET=setInterval(show,6000)}catch(e){}}
+const GAL=["images/night-sky- (1).jpg", "images/night-sky- (10).jpg", "images/night-sky- (11).jpg", "images/night-sky- (12).jpg", "images/night-sky- (16).jpg", "images/night-sky- (17).jpg", "images/night-sky- (18).jpg", "images/night-sky- (19).jpg", "images/night-sky- (20).jpg", "images/night-sky- (21).jpg", "images/night-sky- (22).jpg", "images/night-sky- (23).jpg", "images/night-sky- (24).jpg", "images/night-sky- (25).jpg", "images/night-sky- (26).jpg", "images/night-sky- (28).jpg", "images/night-sky- (29).jpg", "images/night-sky- (30).jpg", "images/night-sky- (31).jpg", "images/night-sky- (32).jpg", "images/night-sky- (33).jpg", "images/night-sky- (35).jpg", "images/night-sky- (36).jpg", "images/night-sky- (37).jpg", "images/night-sky- (38).jpg", "images/night-sky- (39).jpg", "images/night-sky- (40).jpg", "images/night-sky- (41).jpg", "images/night-sky- (43).jpg", "images/night-sky- (44).jpg", "images/night-sky- (45).jpg", "images/night-sky- (46).jpg", "images/night-sky- (47).jpg", "images/night-sky- (48).jpg", "images/night-sky- (6).jpg"],GB='https://raw.githubusercontent.com/NAGOHUSA/OurNightSky_IMAGES/main/';
+let gi=Math.floor(Math.random()*GAL.length),gflip=0;
+function gallery(){const el=$(gflip?'g1':'g2'),old=$(gflip?'g2':'g1');gflip^=1;el.classList.remove('on');void el.offsetWidth;
+  el.style.backgroundImage=`url("${GB+GAL[gi++%GAL.length].split('/').map(encodeURIComponent).join('/')}")`;el.classList.add('on');old.classList.remove('on')}
 
-let lastF=0;
-function draw(t){
-  if(t-lastF<32){requestAnimationFrame(draw);return}lastF=t;
-  cx.clearRect(0,0,W,W);
-  const s=sky.sunAlt,day=Math.max(0,Math.min(1,(s+12)/18));
-  const g=cx.createRadialGradient(C,C,0,C,C,R);
-  g.addColorStop(0,`rgb(${8+day*40},${14+day*80},${34+day*140})`);g.addColorStop(1,`rgb(${14+day*70},${22+day*90},${48+day*130})`);
-  cx.fillStyle=g;cx.beginPath();cx.arc(C,C,R,0,7);cx.fill();
-  cx.save();cx.beginPath();cx.arc(C,C,R,0,7);cx.clip();
-  // alt rings
+// dome drawing + meteors
+function moonDisc(x,y,r,ph,k){cx.fillStyle='rgba(40,45,60,.9)';cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();const P=Math.PI,rx=r*Math.abs(2*k-1);cx.fillStyle='#f3efe2';cx.beginPath();
+  if(ph<180){cx.arc(x,y,r,-P/2,P/2);cx.ellipse(x,y,rx,r,0,P/2,-P/2,k<.5)}else{cx.arc(x,y,r,P/2,3*P/2);cx.ellipse(x,y,rx,r,0,-P/2,P/2,k<.5)}cx.fill()}
+function spawn(t){if(!shower||shower.alt<=0||sky.sunAlt>-12)return;const rate=(shower.near?0.5:0.15)*(MODE==='short'?3:1);if(Math.random()>rate*0.05)return;
+  const [rx,ry]=proj(shower.alt,shower.az),a=Math.random()*Math.PI*2,d0=60+Math.random()*420;
+  meteors.push({x:rx+Math.cos(a)*d0,y:ry+Math.sin(a)*d0,dx:Math.cos(a),dy:Math.sin(a),len:80+Math.random()*180,t0:t,life:700+Math.random()*600})}
+function drawDome(t){
+  const s=sky.sunAlt,day=Math.max(0,Math.min(1,(s+12)/18));cx.clearRect(0,0,W,W);
+  const g=cx.createRadialGradient(C,C,0,C,C,R);g.addColorStop(0,`rgb(${8+day*40},${14+day*80},${34+day*140})`);g.addColorStop(1,`rgb(${14+day*70},${22+day*90},${48+day*130})`);
+  cx.fillStyle=g;cx.beginPath();cx.arc(C,C,R,0,7);cx.fill();cx.save();cx.beginPath();cx.arc(C,C,R,0,7);cx.clip();
   cx.strokeStyle='rgba(159,195,255,.08)';cx.lineWidth=2;[30,60].forEach(a=>{cx.beginPath();cx.arc(C,C,(90-a)/90*R,0,7);cx.stroke()});
   const vis=1-day*.9,map={};pts.forEach(p=>map[p.n]=p);
-  // constellation lines
   cx.strokeStyle=`rgba(127,227,208,${.22*vis})`;cx.lineWidth=2.2;
-  L.forEach(([a,b])=>{const A=map[a],B=map[b];if(!A||!B||A.alt<-2||B.alt<-2)return;const p=proj(A.alt,A.az),q=proj(B.alt,B.az);cx.beginPath();cx.moveTo(...p);cx.lineTo(...q);cx.stroke()});
-  // stars
+  L.forEach(([a,b])=>{const A=map[a],B=map[b];if(!A||!B||A.alt<-2||B.alt<-2)return;cx.beginPath();cx.moveTo(...proj(A.alt,A.az));cx.lineTo(...proj(B.alt,B.az));cx.stroke()});
   pts.forEach(p=>{if(p.alt<0)return;const [x,y]=proj(p.alt,p.az),r=Math.max(2,9-p.m*2.4),tw=.75+.25*Math.sin(t/900+p.tw*3);
     cx.fillStyle=`rgba(235,242,255,${vis*tw})`;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
     if(p.m<1.2&&vis>.4){cx.fillStyle=`rgba(200,214,235,${.75*vis})`;cx.font='24px Inter';cx.fillText(p.n,x+r+8,y+8)}});
   cx.font='500 28px Outfit';cx.fillStyle=`rgba(127,227,208,${.7*vis})`;
-  CN.forEach(([n,s])=>{const p=map[s];if(!p||p.alt<5)return;const [x,y]=proj(p.alt,p.az);cx.fillText(n,x-40,n==='Pleiades'?y-24:y+44)});
-  // planets
+  CN.forEach(([n,st])=>{const p=map[st];if(!p||p.alt<5)return;const [x,y]=proj(p.alt,p.az);cx.fillText(n,x-40,n==='Pleiades'?y-24:y+44)});
+  if(shower&&shower.alt>0&&vis>.3){const [x,y]=proj(shower.alt,shower.az);cx.strokeStyle='rgba(255,210,127,.55)';cx.lineWidth=2;cx.setLineDash([6,8]);cx.beginPath();cx.arc(x,y,26,0,7);cx.stroke();cx.setLineDash([]);
+    cx.fillStyle='rgba(255,210,127,.85)';cx.font='600 24px Outfit';cx.fillText(shower.n+' radiant',x+34,y-22)}
+  spawn(t);meteors=meteors.filter(m=>t-m.t0<m.life);
+  meteors.forEach(m=>{const k=(t-m.t0)/m.life,head=m.len*Math.min(1,k*1.6),hx=m.x+m.dx*head*1.4,hy=m.y+m.dy*head*1.4,tx=hx-m.dx*m.len*.8,ty=hy-m.dy*m.len*.8,a=Math.sin(Math.PI*k);
+    const lg=cx.createLinearGradient(tx,ty,hx,hy);lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(1,`rgba(255,250,235,${.95*a})`);cx.strokeStyle=lg;cx.lineWidth=3;cx.beginPath();cx.moveTo(tx,ty);cx.lineTo(hx,hy);cx.stroke()});
   (sky.pl||[]).forEach(p=>{if(p.alt<0)return;const [x,y]=proj(p.alt,p.az);cx.fillStyle=PC[p.n];cx.shadowColor=PC[p.n];cx.shadowBlur=24;cx.beginPath();cx.arc(x,y,11,0,7);cx.fill();cx.shadowBlur=0;cx.font='600 28px Outfit';cx.fillText(p.n,x+18,y-12)});
-  // moon
   const m=sky.moon;if(m&&m.alt>-1){const [x,y]=proj(Math.max(m.alt,0),m.az);moonDisc(x,y,34,m.ph,m.ill);cx.fillStyle='#f3efe2';cx.font='600 28px Outfit';cx.fillText('Moon',x+44,y+10)}
-  // sun
   if(s>-1){const [x,y]=proj(Math.max(s,0),sky.sunAz);cx.fillStyle='#fff4c2';cx.shadowColor='#ffe08a';cx.shadowBlur=60;cx.beginPath();cx.arc(x,y,30,0,7);cx.fill();cx.shadowBlur=0}
-  // ISS
-  if(iss&&iss.alt>0){const [x,y]=proj(iss.alt,iss.az);cx.strokeStyle='#7fe3d0';cx.lineWidth=4;cx.strokeRect(x-10,y-10,20,20);cx.fillStyle='#7fe3d0';cx.font='600 26px Outfit';cx.fillText('Space station',x+18,y+8)}
-  cx.restore();
-  // horizon ring + compass (looking up: north top, east left)
-  cx.strokeStyle='rgba(159,195,255,.35)';cx.lineWidth=3;cx.beginPath();cx.arc(C,C,R,0,7);cx.stroke();
-  cx.fillStyle='#9fc3ff';cx.font='600 34px Outfit';cx.textAlign='center';
-  [['N',C,C-R-22],['S',C,C+R+48],['E',C-R-34,C+12],['W',C+R+34,C+12]].forEach(([l,x,y])=>cx.fillText(l,x,y));
-  cx.textAlign='start';
-  requestAnimationFrame(draw);
+  if(iss&&iss.alt>0&&MODE!=='short'){const [x,y]=proj(iss.alt,iss.az);cx.strokeStyle='#7fe3d0';cx.lineWidth=4;cx.strokeRect(x-10,y-10,20,20);cx.fillStyle='#7fe3d0';cx.font='600 26px Outfit';cx.fillText('Space station',x+18,y+8)}
+  cx.restore();cx.strokeStyle='rgba(159,195,255,.35)';cx.lineWidth=3;cx.beginPath();cx.arc(C,C,R,0,7);cx.stroke();
+  cx.fillStyle='#9fc3ff';cx.font='600 34px Outfit';cx.textAlign='center';[['N',C,C-R-22],['S',C,C+R+48],['E',C-R-34,C+12],['W',C+R+34,C+12]].forEach(([l,x,y])=>cx.fillText(l,x,y));cx.textAlign='start';
 }
+let lastF=0;function loop(t){if(t-lastF>=32){lastF=t;drawDome(t)}requestAnimationFrame(loop)}
 
-const IM={im1:'https://services.swpc.noaa.gov/images/animations/suvi/primary/304/latest.png',im2:'https://services.swpc.noaa.gov/images/animations/lasco-c3/latest.jpg',im3:'https://services.swpc.noaa.gov/images/animations/ovation/north/latest.jpg'};
-function imgs(){const t=Date.now();for(const k in IM)$(k).style.backgroundImage=`url("${IM[k]}?t=${t}")`}
-const qs=new URLSearchParams(location.search),SKY=+(qs.get('sky')||540),SUN=+(qs.get('sun')||180);
-const COM=+(qs.get('comet')||180);
-const SCN=[['sky',SKY],['sun',SUN],['sky',SKY],['comet',COM]],SUB={sky:'The sky right now over Middle Georgia',sun:'Space weather right now',comet:'Comet Hunter: the Sun\'s neighborhood right now'};
-let si=0;
-function show(n){document.body.classList.toggle('show-sun',n==='sun');document.body.classList.toggle('show-comet',n==='comet');$('sub').textContent=SUB[n];if(n==='comet')lasco()}
-function scene(){si=(si+1)%SCN.length;const [n,d]=SCN[si];show(n);setTimeout(scene,d*1000)}
-// LASCO C3 time-lapse from NOAA SWPC (last ~48 frames)
-let LF=[],LT=null;
-async function lasco(){try{const l=await j('https://services.swpc.noaa.gov/products/animations/lasco-c3.json'),u=l.slice(-48).map(x=>'https://services.swpc.noaa.gov'+x.url);
-  const imgs=await Promise.all(u.map(src=>new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src})));
-  LF=imgs.map((im,i)=>im&&{im,t:u[i].match(/(\d{8})_(\d{4})/)}).filter(Boolean);
-  if(!LT&&LF.length){let k=0;const c=$('lasco').getContext('2d');LT=setInterval(()=>{const f=LF[k%LF.length];c.drawImage(f.im,0,0,512,512);
-    if(f.t)$('lt').textContent='SOHO LASCO C3 · '+f.t[1].slice(4,6)+'/'+f.t[1].slice(6)+' '+f.t[2].slice(0,2)+':'+f.t[2].slice(2)+' UTC';k++},140)}}catch(e){}}
+// scenes
+const F=+(qs.get('fast')||1),dur=(k,v)=>+(qs.get(k)||v)/F;
+const SCN=[['sky',dur('sky',360)],['gallery',dur('gallery',120)],['sun',dur('sun',150)],['sky',dur('sky',360)],['nasa',dur('nasa',120)],['events',dur('events',150)],['sky',dur('sky',360)],['comet',dur('comet',150)],['earth',dur('earth',120)]];
+const SUB={sky:'The sky right now over Middle Georgia',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",nasa:'A picture from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space'};
+let si=0,gT=null;
+function show(n){document.querySelectorAll('.scene').forEach(e=>e.style.opacity=e.id===n?1:0);document.querySelectorAll('.sky').forEach(e=>e.style.opacity=n==='sky'?1:0);
+  $('sub').textContent=SUB[n];clearInterval(gT);
+  if(n==='gallery'){gallery();gT=setInterval(gallery,30000)}if(n==='comet')lasco();if(n==='nasa')nasa();if(n==='earth')epic();if(n==='sun')swImgs();if(n==='events')events(NOW())}
+function scene(){si=(si+1)%SCN.length;show(SCN[si][0]);setTimeout(scene,SCN[si][1]*1000)}
+
+// music for OBS
 if(qs.get('music')==='1'){const au=new Audio('ambient.mp3');au.loop=true;au.volume=+(qs.get('vol')||0.8);const go=()=>au.play().catch(()=>setTimeout(go,3000));go()}
+
+// vertical Short: window.renderAt(ms) draws one frame at a simulated time
+function shortPanel(d){
+  const A=window.Astronomy;computeSky(d);
+  $('shDate').textContent=d.toLocaleDateString('en-US',{timeZone:TZ,weekday:'long',month:'long',day:'numeric'});
+  const it=[];
+  if(shower)it.push(`<span>☄︎</span> ${esc(shower.n)}: up to ${shower.rate}/hr${shower.near?' — peak night!':''}`);
+  const nm=sky.moon.name||'',ill=Math.round(sky.moon.ill*100);it.push(`<span>☾</span> Moon ${ill}% lit`);
+  const ev=new Date(d);ev.setUTCHours(1,30,0,0);const vis=PL.map(n=>{let best=-90;for(let h=0;h<10;h++){const t=new Date(ev.getTime()+h*36e5),e=A.Equator(n,t,obs,true,true),a=A.Horizon(t,obs,e.ra,e.dec,'normal').altitude;best=Math.max(best,a)}return [n,best]}).filter(x=>x[1]>10).map(x=>x[0]);
+  if(vis.length)it.push(`<span>★</span> Planets tonight: ${esc(vis.join(', '))}`);
+  $('shList').innerHTML=it.map(x=>`<div>${x}</div>`).join('');
+  const v=V[d.getUTCDate()%V.length];$('shVerse').innerHTML=`${esc(v[0])}<cite>${esc(v[1])} · ESV</cite>`;
+}
+window.renderAt=(ms,ft)=>{TSIM=ms;const d=new Date(ms);computeSky(d);$('shClock').textContent=d.toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'});drawDome(ft);return true};
+window.shortSetup=ms=>{TSIM=ms;shortPanel(new Date(ms));return true};
+
 function boot(){
-  if(!window.Astronomy){setTimeout(boot,500);return}
-  compute();setInterval(compute,30000);
-  feeds();setInterval(feeds,60000);
-  requestAnimationFrame(draw);
-  if(!document.body.classList.contains('sleep')){imgs();setInterval(imgs,600000);
-    const st=qs.get('scene');if(st){si=SCN.findIndex(x=>x[0]===st);if(si<0)si=0;show(SCN[si][0])}setTimeout(scene,SCN[si][1]*1000)}
+  if(!window.Astronomy){setTimeout(boot,300);return}
+  if(MODE==='short'){window.READY=true;return}
+  compute();setInterval(compute,30000);feeds();setInterval(feeds,60000);launchFeed();setInterval(launchFeed,30*6e4);
+  requestAnimationFrame(loop);
+  if(MODE!=='sleep'){const st=qs.get('scene');si=Math.max(0,SCN.findIndex(x=>x[0]===st));show(SCN[si][0]);setTimeout(scene,SCN[si][1]*1000)}
+  window.READY=true;
 }
 boot();
 }
