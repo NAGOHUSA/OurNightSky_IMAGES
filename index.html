@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Sky Right Now</title>
-<meta name="claude:search" content="A 24/7 live-stream screen for the Our Night Sky YouTube channel showing the real night sky over Middle Georgia as it is right now. An all-sky dome with stars, constellations, the Moon and planets sits between panels for tonight's sky times, planets, the space station and space weather, with a slowly changing Bible verse below. Every few minutes it fades to a space weather scene with live images of the Sun, the solar wind and the aurora forecast. It is built to run in OBS as a calm, ambient broadcast and has a text-free sleep mode.">
+<meta name="claude:search" content="A 24/7 live-stream screen for the Our Night Sky YouTube channel showing the real night sky over Middle Georgia as it is right now. An all-sky dome with stars, constellations, the Moon and planets sits between panels for tonight's sky times, planets, the space station and space weather, with a slowly changing Bible verse below. Every few minutes it fades to a comet-hunting time-lapse from SOHO or a space weather scene with live images of the Sun, the solar wind and the aurora forecast. It is built to run in OBS as a calm, ambient broadcast and has a text-free sleep mode.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;600&family=Inter:wght@400;500&family=Lora:ital@1&display=swap" rel="stylesheet">
 <style>
@@ -82,6 +82,34 @@ body.show-sun .sky{opacity:0}body.show-sun #sun{opacity:1}
     <figure><div class="ph" id="im3"></div><figcaption><b>Northern lights forecast</b>NOAA OVATION aurora oval for the next half hour</figcaption></figure>
   </div>
   <div class="tiles" id="tiles"></div>
+</section>
+<style>
+#comet{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity 2.5s}
+body.show-comet .sky{opacity:0}body.show-comet #comet{opacity:1}
+.cw{position:absolute;left:64px;right:64px;top:170px;display:grid;grid-template-columns:600px 1fr;gap:56px;align-items:start}
+.cv{position:relative;width:600px;height:600px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#000}
+.cv canvas{width:100%;height:100%;display:block}
+.cv span{position:absolute;left:14px;top:12px;font:500 16px Outfit;color:#fff;background:rgba(0,0,0,.55);padding:4px 10px;border-radius:8px}
+.ct h2{font:600 44px/1.1 Outfit;margin:10px 0 18px}
+.ct p{font-size:21px;line-height:1.5;color:#c9d3e3;margin:0 0 18px;max-width:760px}
+.ct .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:26px 0}
+.ct .facts div{background:rgba(10,18,38,.55);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+.ct .facts b{display:block;font:500 34px Outfit;color:var(--acc)}
+.ct .facts span{color:var(--dim);font-size:16px}
+.ct .cta{font:500 24px Outfit;color:var(--ink)}.ct .cta b{color:var(--acc)}
+</style>
+<section id="comet">
+  <div class="cw">
+    <div class="cv"><canvas id="lasco" width="512" height="512"></canvas><span id="lt">SOHO LASCO C3</span></div>
+    <div class="ct">
+      <div style="color:var(--star);font:600 22px Outfit">Comet Hunter</div>
+      <h2>Watching for comets diving into the Sun</h2>
+      <p>This is the last several hours from the SOHO spacecraft. The Sun is hidden behind the disk in the middle so we can see the space around it. Stars drift slowly across, and bright streaks are bursts of solar wind.</p>
+      <p>A tiny dot moving steadily toward the center could be a sungrazing comet. Thousands have been discovered in images just like these, most of them by volunteers looking from home.</p>
+      <div class="facts"><div><b>5,000+</b><span>comets found by SOHO</span></div><div><b>Most</b><span>found by citizen scientists</span></div><div><b>12 min</b><span>between new images</span></div></div>
+      <div class="cta">Hunt with us: <b>comets.ournightsky.us</b></div>
+    </div>
+  </div>
 </section>
 <style>
 .verse{position:absolute;left:540px;right:540px;bottom:64px;text-align:center;transition:opacity 2.5s}
@@ -274,8 +302,18 @@ function draw(t){
 const IM={im1:'https://services.swpc.noaa.gov/images/animations/suvi/primary/304/latest.png',im2:'https://services.swpc.noaa.gov/images/animations/lasco-c3/latest.jpg',im3:'https://services.swpc.noaa.gov/images/animations/ovation/north/latest.jpg'};
 function imgs(){const t=Date.now();for(const k in IM)$(k).style.backgroundImage=`url("${IM[k]}?t=${t}")`}
 const qs=new URLSearchParams(location.search),SKY=+(qs.get('sky')||540),SUN=+(qs.get('sun')||180);
-function scene(sun){document.body.classList.toggle('show-sun',sun);$('sub').textContent=sun?'Space weather right now':'The sky right now over Middle Georgia';
-  setTimeout(()=>scene(!sun),(sun?SUN:SKY)*1000)}
+const COM=+(qs.get('comet')||180);
+const SCN=[['sky',SKY],['sun',SUN],['sky',SKY],['comet',COM]],SUB={sky:'The sky right now over Middle Georgia',sun:'Space weather right now',comet:'Comet Hunter: the Sun\'s neighborhood right now'};
+let si=0;
+function show(n){document.body.classList.toggle('show-sun',n==='sun');document.body.classList.toggle('show-comet',n==='comet');$('sub').textContent=SUB[n];if(n==='comet')lasco()}
+function scene(){si=(si+1)%SCN.length;const [n,d]=SCN[si];show(n);setTimeout(scene,d*1000)}
+// LASCO C3 time-lapse from NOAA SWPC (last ~48 frames)
+let LF=[],LT=null;
+async function lasco(){try{const l=await j('https://services.swpc.noaa.gov/products/animations/lasco-c3.json'),u=l.slice(-48).map(x=>'https://services.swpc.noaa.gov'+x.url);
+  const imgs=await Promise.all(u.map(src=>new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src})));
+  LF=imgs.map((im,i)=>im&&{im,t:u[i].match(/(\d{8})_(\d{4})/)}).filter(Boolean);
+  if(!LT&&LF.length){let k=0;const c=$('lasco').getContext('2d');LT=setInterval(()=>{const f=LF[k%LF.length];c.drawImage(f.im,0,0,512,512);
+    if(f.t)$('lt').textContent='SOHO LASCO C3 · '+f.t[1].slice(4,6)+'/'+f.t[1].slice(6)+' '+f.t[2].slice(0,2)+':'+f.t[2].slice(2)+' UTC';k++},140)}}catch(e){}}
 if(qs.get('music')==='1'){const au=new Audio('ambient.mp3');au.loop=true;au.volume=+(qs.get('vol')||0.8);const go=()=>au.play().catch(()=>setTimeout(go,3000));go()}
 function boot(){
   if(!window.Astronomy){setTimeout(boot,500);return}
@@ -283,7 +321,7 @@ function boot(){
   feeds();setInterval(feeds,60000);
   requestAnimationFrame(draw);
   if(!document.body.classList.contains('sleep')){imgs();setInterval(imgs,600000);
-    if(qs.get('scene')==='sun')scene(true);else setTimeout(()=>scene(true),SKY*1000)}
+    const st=qs.get('scene');if(st){si=SCN.findIndex(x=>x[0]===st);if(si<0)si=0;show(SCN[si][0])}setTimeout(scene,SCN[si][1]*1000)}
 }
 boot();
 }

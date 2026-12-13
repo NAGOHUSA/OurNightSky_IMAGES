@@ -17,5 +17,5 @@ Paste into Advanced options > Management > cloud-init script, with your stream k
 The stream key is a secret: never commit it to this repo.
 
 Design and support by Nagoh Creative.
-- Scene timing: `index.html?sky=540&sun=180` (seconds). `?scene=sun` starts on the space weather scene.
+- Scene rotation: sky (9 min) → space weather (3 min) → sky (9 min) → Comet Hunter SOHO time-lapse (3 min). Timing: `?sky=540&sun=180&comet=180` (seconds); `?scene=sun|comet` starts on that scene.
 - `?music=1` plays ambient.mp3 from the page itself (for OBS browser sources; check "Control audio via OBS"). The server kit adds music with ffmpeg instead.
