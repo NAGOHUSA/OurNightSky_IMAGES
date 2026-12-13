@@ -18,3 +18,4 @@ The stream key is a secret: never commit it to this repo.
 
 Design and support by Nagoh Creative.
 - Scene timing: `index.html?sky=540&sun=180` (seconds). `?scene=sun` starts on the space weather scene.
+- `?music=1` plays ambient.mp3 from the page itself (for OBS browser sources; check "Control audio via OBS"). The server kit adds music with ffmpeg instead.

@@ -276,6 +276,7 @@ function imgs(){const t=Date.now();for(const k in IM)$(k).style.backgroundImage=
 const qs=new URLSearchParams(location.search),SKY=+(qs.get('sky')||540),SUN=+(qs.get('sun')||180);
 function scene(sun){document.body.classList.toggle('show-sun',sun);$('sub').textContent=sun?'Space weather right now':'The sky right now over Middle Georgia';
   setTimeout(()=>scene(!sun),(sun?SUN:SKY)*1000)}
+if(qs.get('music')==='1'){const au=new Audio('ambient.mp3');au.loop=true;au.volume=+(qs.get('vol')||0.8);const go=()=>au.play().catch(()=>setTimeout(go,3000));go()}
 function boot(){
   if(!window.Astronomy){setTimeout(boot,500);return}
   compute();setInterval(compute,30000);
