@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Sky Right Now</title>
-<meta name="claude:search" content="A 24/7 live-stream screen for the Our Night Sky YouTube channel showing the real night sky over Middle Georgia as it is right now, with stars, constellations, the Moon, planets and live meteor showers on an all-sky dome. It rotates through Greg's astrophotography gallery, a NASA picture, Earth from the DSCOVR spacecraft, space weather, a SOHO comet-hunting time-lapse and a calendar of sky events and rocket launches, with Scripture and support QR codes. It also renders vertical Tonight's Sky Shorts and has a text-free sleep mode.">
+<meta name="claude:search" content="A 24/7 live-stream screen for the Our Night Sky YouTube channel showing the real night sky right now over cities across the United States, plus southern-hemisphere skies from Australia, New Zealand, South Africa and Chile, with stars, constellations, the Moon, planets and live meteor showers on an all-sky dome. It rotates through Greg's astrophotography gallery, a NASA picture, Earth from the DSCOVR spacecraft, space weather, live comet-candidate results from the Comet Hunter pipeline, a SOHO time-lapse, a calendar of sky events and rocket launches, and the Our Night Sky Devotionals app, with Scripture and QR codes. It also renders vertical Tonight's Sky Shorts and has a text-free sleep mode.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;600&family=Inter:wght@400;500&family=Lora:ital@1&display=swap" rel="stylesheet">
 <style>
@@ -45,13 +45,14 @@ h1,h2{font-family:Outfit,sans-serif;font-weight:500;margin:0}
 .live{display:inline-flex;align-items:center;gap:8px;margin-left:14px;font:600 15px Outfit;color:#ff6b6b;vertical-align:middle}
 .live i{width:10px;height:10px;border-radius:50%;background:#ff4d4d;animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.25}}
+.vw{display:none;margin-left:12px;font:500 15px Outfit;color:#dfe7f3;background:rgba(10,18,38,.7);border:1px solid var(--line);border-radius:999px;padding:3px 12px;vertical-align:middle}.vw.on{display:inline-block}
 .clock{text-align:right}.clock .big{font:300 64px/1 Outfit}.clock p{margin:6px 0 0;color:var(--dim);font-size:18px}
 #ribbon{position:absolute;left:50%;top:46px;transform:translateX(-50%);max-width:820px;display:none;z-index:3;background:linear-gradient(90deg,rgba(127,227,208,.18),rgba(255,210,127,.18));border:1px solid rgba(255,210,127,.45);border-radius:999px;padding:10px 26px;text-align:center}
 #ribbon b{display:block;font:600 22px Outfit;color:var(--warm)}#ribbon span{font-size:16px;color:#dfe7f3}
 body.event #ribbon{display:block}
 </style>
 <header class="top">
-  <div class="brand"><h1>Our Night Sky<span class="live"><i></i>LIVE</span></h1><p id="sub">The sky right now over Middle Georgia</p></div>
+  <div class="brand"><h1>Our Night Sky<span class="live"><i></i>LIVE</span><span class="vw" id="vw"></span></h1><p id="sub">The sky right now</p></div>
   <div class="clock"><div class="big" id="clk"></div><p id="clk2"></p></div>
 </header>
 <div id="ribbon"><b id="rbT"></b><span id="rbS"></span></div>
@@ -107,6 +108,81 @@ body.event #ribbon{display:block}
     <div class="facts"><div><b>5,000+</b><span>comets found by SOHO</span></div><div><b>Most</b><span>found by citizen scientists</span></div><div><b>12 min</b><span>between new images</span></div></div>
     <div class="cta">Hunt with us: <b>comets.ournightsky.us</b></div></div></div></section>
 
+<!-- COMET CANDIDATES (live results from comets.ournightsky.us) -->
+<style>
+#cand .cw{grid-template-columns:620px 1fr;gap:48px}
+#cand .cv{width:620px;height:620px}
+#cand .cv .b{top:auto;bottom:12px}
+#cand h2{font-size:40px;margin:8px 0 6px}
+#cand .sub2{font-size:19px;color:var(--dim);margin-bottom:18px}
+#cand .tier{display:inline-block;font:600 16px Outfit;padding:3px 12px;border-radius:999px;margin-left:12px;vertical-align:middle;background:rgba(127,227,208,.16);color:var(--acc);border:1px solid rgba(127,227,208,.4)}
+#cand .tier.strong{background:rgba(255,210,127,.18);color:var(--warm);border-color:rgba(255,210,127,.5)}
+#cand .tier.weak{background:rgba(138,151,173,.15);color:var(--dim);border-color:rgba(138,151,173,.35)}
+.crow{display:grid;grid-template-columns:180px 180px 1fr;gap:18px;align-items:start}
+.tl{position:relative;width:180px;height:180px;border-radius:12px;border:1px solid var(--line);background:#000 no-repeat;image-rendering:pixelated}
+.tl+small,.tlc small{display:block;margin-top:6px;color:var(--dim);font-size:14px;line-height:1.3}
+.tl::after{content:'';position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border:2px solid rgba(255,210,127,.7);border-radius:50%}
+.cst{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cst div{background:rgba(10,18,38,.55);border:1px solid var(--line);border-radius:14px;padding:9px 14px}
+.cst b{display:block;font:500 25px Outfit;color:var(--acc)}.cst span{color:var(--dim);font-size:14px}
+.why{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:22px}
+.why h3{font:600 19px Outfit;margin:0 0 8px;color:var(--star)}
+.why li{list-style:none;font-size:17px;line-height:1.35;margin:0 0 7px;padding-left:26px;position:relative;color:#d5deeb}
+.why ul{margin:0;padding:0}.why .y li::before{content:'✓';position:absolute;left:0;color:var(--acc)}.why .n li::before{content:'!';position:absolute;left:6px;color:var(--warm);font-weight:600}
+#cand .cta{font-size:19px;margin-top:10px;color:var(--dim)}#cand .cta b{font-weight:500}
+</style>
+<section class="scene" id="cand"><div class="cw">
+  <div class="cv"><canvas id="cfr" width="620" height="620"></canvas><span id="cfT">Loading the latest scan…</span><span class="b" id="cfB"></span></div>
+  <div class="ct"><div class="k" id="cK">Comet Hunter · latest scan results</div>
+    <h2 id="cH">Checking the newest images…</h2><div class="sub2" id="cS"></div>
+    <div class="crow"><div><div class="tl" id="cTile"></div><small id="cTc">Following the track</small></div>
+      <div class="tlc"><div class="tl" id="cCo"></div><small>All frames stacked: a real object adds up</small></div>
+      <div class="cst" id="cSt"></div></div>
+    <div class="why"><div class="y"><h3>Why it could be a comet</h3><ul id="cY"></ul></div><div class="n"><h3>Reasons for caution</h3><ul id="cN"></ul></div></div>
+    <div class="cta" id="cF"></div></div></div></section>
+
+<!-- ROMAN SPACE TELESCOPE -->
+<style>
+#roman .rbox{position:relative;width:1060px;height:640px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#000}
+#roman .rbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 2s}
+#roman .rbox img.on{opacity:1;animation:kb 34s linear forwards}
+#roman .rf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+#roman .rf div{background:rgba(10,18,38,.55);border:1px solid var(--line);border-radius:14px;padding:10px 14px}#roman .rf b{display:block;font:500 22px Outfit;color:var(--acc)}#roman .rf span{color:var(--dim);font-size:15px}
+</style>
+<section class="scene" id="roman"><div class="cw" style="grid-template-columns:1060px 1fr;gap:48px">
+  <div class="rbox"><img id="rA" alt=""><img id="rB" alt=""></div>
+  <div class="ct"><div class="k">NASA's Roman Space Telescope · first images</div><h2 id="rT" style="font-size:38px"></h2><p id="rD" style="font-size:20px"></p>
+    <div class="rf"><div><b>Aug 30, 2026</b><span>launched on a Falcon Heavy</span></div><div><b>~1 million mi</b><span>from Earth, past the Moon</span></div><div><b>Dec 7, 2026</b><span>first images released</span></div><div><b>Early 2027</b><span>full science begins</span></div></div>
+    <p id="rC" style="color:var(--dim);font-size:15px;margin-top:14px"></p></div></div></section>
+
+<!-- VOYAGER -->
+<style>
+#voyager .vg{position:absolute;left:64px;right:64px;top:165px;display:grid;grid-template-columns:640px 1fr;gap:44px}
+#vmap{width:640px;height:640px;border-radius:18px;border:1px solid var(--line);background:#02040a}
+.vc{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.vc .card{padding:18px 22px}.vc h2{font-size:26px}.vc .row{font-size:17px;padding:4px 0}
+.vbig{font:300 34px/1.1 Outfit;color:var(--acc);font-variant-numeric:tabular-nums;margin:2px 0 8px}
+#vFind{margin-top:20px;font-size:20px;line-height:1.45;color:#dfe7f3;min-height:62px;transition:opacity 1s}#vFind b{color:var(--warm);font-weight:500}
+</style>
+<section class="scene" id="voyager"><div class="vg"><canvas id="vmap" width="640" height="640"></canvas>
+  <div><div class="ct"><div class="k">Voyager right now</div><h2 style="font-size:38px;margin:6px 0 16px">Humanity's farthest travelers, still talking to us</h2></div>
+    <div class="vc"><div class="card"><h2>Voyager 1</h2><div class="vbig" id="v1d"></div><div id="v1"></div></div><div class="card"><h2>Voyager 2</h2><div class="vbig" id="v2d"></div><div id="v2"></div></div></div>
+    <div id="vFind"></div></div></div></section>
+
+<!-- DEVOTIONAL APP -->
+<style>
+#app .aw{position:absolute;left:64px;right:64px;top:230px;display:grid;grid-template-columns:420px 1fr;gap:72px;align-items:center}
+#app .aq{background:#fff;border-radius:28px;padding:22px;width:420px;height:420px}#app .aq svg{width:100%;height:100%;display:block}
+#app h2{font:600 54px/1.1 Outfit;margin:12px 0 18px}#app p{font-size:24px;line-height:1.5;color:#c9d3e3;margin:0 0 16px;max-width:900px}
+#app .k{color:var(--star);font:600 24px Outfit}#app .u{font:500 24px Outfit;color:var(--acc)}
+body.app-on .qr{opacity:0!important}
+</style>
+<section class="scene" id="app"><div class="aw"><div class="aq" id="appQr"></div>
+  <div><div class="k">Take tonight's sky with you</div><h2>Our Night Sky: Devotionals</h2>
+    <p>A daily devotional for iPhone that pairs Scripture and a short reflection with real astronomy from the sky above you.</p>
+    <p>Scan the code with your phone's camera to open it on the App Store.</p>
+    <div class="u">App Store · search "Our Night Sky Devotionals"</div></div></div></section>
+
 <!-- NASA PICTURE -->
 <section class="scene" id="nasa"><div class="cw" style="grid-template-columns:760px 1fr">
   <div class="cv" style="width:760px;height:620px"><img id="nImg" alt="" style="object-fit:contain"><span id="nTag">From NASA</span></div>
@@ -145,7 +221,7 @@ body.sleep #dome{top:50%;margin-top:-500px;width:1000px;height:1000px;margin-lef
 </style>
 <div class="verse" id="verse"><q id="vq"></q><cite id="vr"></cite></div>
 <aside class="qr" id="qr"><span id="qrSvg"></span><div><b id="qrT"></b><span id="qrS"></span><em id="qrU"></em></div></aside>
-<footer class="foot"><span><b>ournightsky.us</b> · Full dashboard: <b>live.ournightsky.us</b> · Keep looking up!</span><span>Data: Astronomy Engine · NOAA SWPC · NASA · ESA/NASA SOHO · Open-Meteo · The Space Devs · Design and support by Nagoh Creative</span></footer>
+<footer class="foot"><span><b>ournightsky.us</b> · Full dashboard: <b>live.ournightsky.us</b> · Keep looking up!</span><span>Data: Astronomy Engine · NOAA SWPC · NASA · ESA/NASA SOHO · Open-Meteo · JPL Horizons · The Space Devs · Comet Hunter · Design and support by Nagoh Creative</span></footer>
 
 <!-- SHORT (vertical) layout -->
 <style>
@@ -163,16 +239,27 @@ body.short #dome{top:330px;left:40px;margin:0;width:1000px;height:1000px}
 #short .sv cite{display:block;font:500 22px Outfit;color:var(--acc);font-style:normal;margin-top:8px}
 #short .sf{position:absolute;left:0;right:0;bottom:36px;text-align:center;font:600 30px Outfit;color:#ff7b7b}
 </style>
-<section id="short"><div class="st"><h1>Tonight's sky over Georgia</h1><p id="shDate"></p></div><div class="sc" id="shClock"></div>
+<section id="short"><div class="st"><h1 id="shTitle">Tonight's sky</h1><p id="shDate"></p></div><div class="sc" id="shClock"></div>
   <div class="sh" id="shList"></div><div class="sv" id="shVerse"></div><div class="sf">🔴 Live 24/7 · Our Night Sky</div></section>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
 <script>
 {
-const LAT=32.4582,LON=-83.7316,TZ='America/New_York';
 const $=id=>document.getElementById(id);
 const qs=new URLSearchParams(location.search);
+// Cities: name, region, lat, lon, time zone, southern?  US cities rotate on the main sky scenes; southern ones on the shorter "south" scenes
+const CITIES={nyc:['New York','NY',40.7128,-74.006,'America/New_York'],chi:['Chicago','IL',41.8781,-87.6298,'America/Chicago'],den:['Denver','CO',39.7392,-104.9903,'America/Denver'],
+  la:['Los Angeles','CA',34.0522,-118.2437,'America/Los_Angeles'],atl:['Atlanta','GA',33.749,-84.388,'America/New_York'],dfw:['Dallas','TX',32.7767,-96.797,'America/Chicago'],
+  phx:['Phoenix','AZ',33.4484,-112.074,'America/Phoenix'],sea:['Seattle','WA',47.6062,-122.3321,'America/Los_Angeles'],kc:['Kansas City','MO',39.0997,-94.5786,'America/Chicago'],
+  bos:['Boston','MA',42.3601,-71.0589,'America/New_York'],anc:['Anchorage','AK',61.2181,-149.9003,'America/Anchorage'],hnl:['Honolulu','HI',21.3069,-157.8583,'Pacific/Honolulu'],
+  syd:['Sydney','Australia',-33.8688,151.2093,'Australia/Sydney',1],akl:['Auckland','New Zealand',-36.8485,174.7633,'Pacific/Auckland',1],per:['Perth','Australia',-31.9505,115.8605,'Australia/Perth',1],
+  cpt:['Cape Town','South Africa',-33.9249,18.4241,'Africa/Johannesburg',1],scl:['Santiago','Chile',-33.4489,-70.6693,'America/Santiago',1]};
+const US=Object.keys(CITIES).filter(k=>!CITIES[k][5]),SOUTH=Object.keys(CITIES).filter(k=>CITIES[k][5]);
+let CK=CITIES[qs.get('city')]?qs.get('city'):(qs.get('mode')==='short'||qs.get('mode')==='sleep'?'kc':'nyc');
+let [CNAME,CREG,LAT,LON,TZ,SOUTHERN]=CITIES[CK];
+const cityLabel=()=>`${CNAME}, ${CREG}`;
+const ptr={us:Math.max(-1,US.indexOf(CK)-1),south:Math.max(-1,SOUTH.indexOf(CK)-1)};
 const MODE=qs.get('mode')||'stream';
 document.body.classList.add(MODE);
 let TSIM=null;const NOW=()=>TSIM?new Date(TSIM):new Date();
@@ -194,7 +281,8 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 
 // clock
 function tick(){const n=NOW();$('clk').textContent=n.toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit',second:'2-digit'});
-  $('clk2').textContent=n.toLocaleDateString('en-US',{timeZone:TZ,weekday:'long',month:'long',day:'numeric'})+' · '+n.toISOString().slice(11,16)+' UTC'}
+  const z=n.toLocaleTimeString('en-US',{timeZone:TZ,timeZoneName:'short'}).split(' ').pop();
+  $('clk2').textContent=`${CNAME} time (${z}) · `+n.toLocaleDateString('en-US',{timeZone:TZ,weekday:'short',month:'short',day:'numeric'})+' · '+n.toISOString().slice(11,16)+' UTC'}
 if(MODE!=='short'){setInterval(tick,1000);tick()}
 
 // Scripture (ESV)
@@ -210,18 +298,20 @@ const V=[['The heavens declare the glory of God, and the sky above proclaims his
 ['The steadfast love of the LORD never ceases; his mercies never come to an end; they are new every morning; great is your faithfulness.','Lamentations 3:22–23']];
 let vi=Math.floor(Date.now()/90000)%V.length;
 function verse(){const [q,r]=V[vi%V.length];$('vq').textContent=q;$('vr').textContent=r+' · ESV';vi++}
-verse();setInterval(()=>{$('verse').style.opacity=0;setTimeout(()=>{verse();$('verse').style.opacity=1},2600)},90000);
+verse();setInterval(()=>{$('verse').style.opacity=0;setTimeout(()=>{verse();$('verse').style.opacity=1},2600)},60000);
 
 // rotating support card
 const QR=__QRS__;
-const QC=[['coffee','Support Our Night Sky','Scan to buy us a coffee','buymeacoffee.com/ournightsky'],['merch','Wear the night sky','Shirts, mugs and prints','ournightsky.printify.me'],['sub','Devotionals and photos','Free weekly letter','ournightsky.us/subscribe']];
-let qi=0;function qcard(){const [k,t,s,u]=QC[qi++%QC.length];$('qr').style.opacity=0;setTimeout(()=>{$('qrSvg').innerHTML=QR[k];$('qrT').textContent=t;$('qrS').textContent=s;$('qrU').textContent=u;$('qr').style.opacity=1},800)}
-qcard();setInterval(qcard,45000);
+const QC=[['app','Get the devotional app','Our Night Sky: Devotionals','On the App Store for iPhone'],['coffee','Support Our Night Sky','Scan to buy us a coffee','buymeacoffee.com/ournightsky'],['sub','Devotionals and photos','Free weekly letter','ournightsky.us/subscribe'],['app','Get the devotional app','Our Night Sky: Devotionals','On the App Store for iPhone'],['merch','Wear the night sky','Shirts, mugs and prints','ournightsky.printify.me']];
+let qi=0;function qcard(){const [k,t,s,u]=QC[qi++%QC.length];$('qr').style.opacity=0;setTimeout(()=>{$('qrSvg').innerHTML=QR[k];$('qrT').textContent=t;$('qrS').textContent=s;$('qrU').textContent=u;$('qr').style.opacity=''},800)}
+qcard();setInterval(qcard,30000);$('appQr').innerHTML=QR.app;
 
 // stars (J2000 RA h, Dec °, mag)
 const S=__STARS__;
 const L=__LINES__;
-const CN=[['Orion','Alnilam'],['Big Dipper','Megrez'],['Cassiopeia','Gamma Cas'],['Cygnus','Sadr'],['Pegasus','Markab'],['Gemini','Pollux'],['Leo','Zosma'],['Scorpius','Antares'],['Pleiades','Alcyone']];
+const CN=[['Orion','Alnilam'],['Big Dipper','Megrez'],['Cassiopeia','Gamma Cas'],['Cygnus','Sadr'],['Pegasus','Markab'],['Gemini','Pollux'],['Leo','Zosma'],['Scorpius','Antares'],['Pleiades','Alcyone'],['Southern Cross','Imai']];
+// Magellanic Clouds: name, RA h, Dec °, glow radius (canvas px)
+const MC=[['Large Magellanic Cloud',5.39,-69.76,46],['Small Magellanic Cloud',.877,-72.83,28]];
 const PL=['Mercury','Venus','Mars','Jupiter','Saturn'],PC={Mercury:'#c9c3b8',Venus:'#fff2c8',Mars:'#ff8a65',Jupiter:'#ffe0b2',Saturn:'#f0d58c'};
 // meteor showers: name, peak UTC, active from/to (UTC), rate under dark skies, radiant RA h, Dec °, where to look
 const SH=[['Geminids','2026-12-14T05:44Z','2026-12-04','2026-12-21',120,7.47,32.5,'Gemini, high in the east by 10 PM'],
@@ -242,6 +332,8 @@ function computeSky(d){
   const A=window.Astronomy;obs=obs||new A.Observer(LAT,LON,100);
   const hz=(ra,dec)=>A.Horizon(d,obs,ra,dec,'normal');
   pts=S.map(([n,ra,dec,m],i)=>{const h=hz(ra,dec);return {n,m,alt:h.altitude,az:h.azimuth,tw:(i*7.13)%6}});
+  sky.mc=MC.map(([n,ra,dec,r])=>{const h=hz(ra,dec);return {n,r,alt:h.altitude,az:h.azimuth}});
+  sky.vy=['v1','v2'].map(k=>{const g=vgeo(k,d),h=hz(g.ra,g.dec);return {n:k==='v1'?'Voyager 1':'Voyager 2',alt:h.altitude,az:h.azimuth}});
   const sun=A.Equator('Sun',d,obs,true,true),sh=hz(sun.ra,sun.dec);sky.sunAlt=sh.altitude;sky.sunAz=sh.azimuth;
   const mo=A.Equator('Moon',d,obs,true,true),mh=hz(mo.ra,mo.dec);
   sky.moon={alt:mh.altitude,az:mh.azimuth,ph:A.MoonPhase(d),ill:A.Illumination('Moon',d).phase_fraction};
@@ -269,7 +361,7 @@ function compute(){
 // event ribbon (takeover)
 function ribbon(d){
   let t='',s='';
-  if(shower&&shower.near){const pn=dayKey(new Date(shower.peak-12*36e5)),td=dayKey(d),tm=dayKey(new Date(d.getTime()+864e5));t=`${shower.n} meteor shower ${pn===tm?'peaks tomorrow night':pn===td?'peaks tonight':'still going tonight'}`;s=`Up to ${shower.rate} an hour under dark skies · look toward ${shower.where}`}
+  if(shower&&shower.near){const pn=dayKey(new Date(shower.peak-12*36e5)),td=dayKey(d),tm=dayKey(new Date(d.getTime()+864e5));t=`${shower.n} meteor shower ${pn===tm?'peaks tomorrow night':pn===td?'peaks tonight':'still going tonight'}`;s=SOUTHERN?`Best from the north; from ${CNAME}, watch the radiant on the map`:`Up to ${shower.rate} an hour under dark skies · look toward ${shower.where}`}
   else{const A=window.Astronomy,fm=A.SearchMoonPhase(180,new Date(d-12*3600e3),2);if(fm&&Math.abs(fm.date-d)<18*3600e3){t='Full moon tonight';s='Rises around sunset · '+dFmt(fm.date)}}
   document.body.classList.toggle('event',!!t);$('rbT').textContent=t;$('rbS').textContent=s;
 }
@@ -282,13 +374,15 @@ function events(d){
   [[0,'New moon','Darkest skies for stargazing'],[90,'First quarter moon','Great for craters along the edge'],[180,'Full moon','Rises at sunset'],[270,'Last quarter moon','Rises around midnight']].forEach(([lon,b,s])=>{const m=A.SearchMoonPhase(lon,d,40);if(m)ev.push({t:m.date,b,s})});
   const se=A.Seasons(d.getFullYear()),se2=A.Seasons(d.getFullYear()+1);
   [[se.mar_equinox,'March equinox'],[se.jun_solstice,'June solstice'],[se.sep_equinox,'September equinox'],[se.dec_solstice,'December solstice'],[se2.mar_equinox,'March equinox']].forEach(([x,b])=>{if(x.date>d)ev.push({t:x.date,b,s:'A new season begins'})});
-  try{const le=A.SearchLunarEclipse(d),mh=(()=>{const e=A.Equator('Moon',le.peak.date,obs,true,true);return A.Horizon(le.peak.date,obs,e.ra,e.dec,'normal').altitude})();
-    ev.push({t:le.peak.date,b:`${le.kind[0].toUpperCase()+le.kind.slice(1)} lunar eclipse`,s:mh>0?'Visible from Georgia':'Not visible from Georgia'})}catch(e){}
-  try{const ge=A.SearchGlobalSolarEclipse(d);ev.push({t:ge.peak.date,b:`${ge.kind[0].toUpperCase()+ge.kind.slice(1)} solar eclipse`,s:'Not visible from Georgia'})}catch(e){}
+  const usObs=['nyc','chi','den','la','anc','hnl'].map(k=>new A.Observer(CITIES[k][2],CITIES[k][3],50));
+  try{const le=A.SearchLunarEclipse(d),up=usObs.some(o=>{const e=A.Equator('Moon',le.peak.date,o,true,true);return A.Horizon(le.peak.date,o,e.ra,e.dec,'normal').altitude>0});
+    ev.push({t:le.peak.date,b:`${le.kind[0].toUpperCase()+le.kind.slice(1)} lunar eclipse`,s:up?'Visible from parts of the US':'Not visible from the US'})}catch(e){}
+  try{const ge=A.SearchGlobalSolarEclipse(d),up=usObs.some(o=>{try{const l=A.SearchLocalSolarEclipse(d,o);return Math.abs(l.peak.time.date-ge.peak.date)<864e5}catch(e){return false}});
+    ev.push({t:ge.peak.date,b:`${ge.kind[0].toUpperCase()+ge.kind.slice(1)} solar eclipse`,s:up?'Visible from parts of the US':'Not visible from the US'})}catch(e){}
   ev.sort((a,b)=>a.t-b.t);
   const seen=new Set(),top=ev.filter(e=>{const k=e.b+dShort(e.t);if(seen.has(k))return false;seen.add(k);return true}).slice(0,6);
   $('evSky').innerHTML=top.map(e=>`<div class="ei"><div class="d">${esc(dShort(e.t))}</div><div><b>${esc(e.b)}</b><small>${esc(e.s)}</small></div><div class="c">${esc(until(e.t-d))}</div></div>`).join('');
-  $('evLaunch').innerHTML=launches.length?launches.slice(0,4).map(l=>`<div class="ei" style="grid-template-columns:1fr auto"><div><b>${esc(l.name)}</b><small>${esc(l.loc)}${/Florida/i.test(l.loc)?' · may be visible from Middle Georgia':''}</small></div><div class="c">${esc(until(new Date(l.net)-d))}</div></div>`).join(''):'<div class="ei" style="grid-template-columns:1fr"><small>Launch schedule loads when this runs on the stream.</small></div>';
+  $('evLaunch').innerHTML=launches.length?launches.slice(0,4).map(l=>`<div class="ei" style="grid-template-columns:1fr auto"><div><b>${esc(l.name)}</b><small>${esc(l.loc)}${/Florida/i.test(l.loc)?' · often visible across the Southeast':/California/i.test(l.loc)?' · often visible across the Southwest':''}</small></div><div class="c">${esc(until(new Date(l.net)-d))}</div></div>`).join(''):'<div class="ei" style="grid-template-columns:1fr"><small>Launch schedule loads when this runs on the stream.</small></div>';
 }
 
 // feeds: ISS, space weather, launches
@@ -303,11 +397,14 @@ async function feeds(){
   try{const p=await j('https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json'),r=p.find(x=>x.active&&x.proton_speed)||p.find(x=>x.proton_speed);sw.wind=r?Math.round(r.proton_speed):null}catch(e){}
   try{const m=await j('https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json'),r=m.find(x=>x.active&&x.bz_gsm!=null)||m.find(x=>x.bz_gsm!=null);sw.bz=r?r.bz_gsm:null}catch(e){}
   try{const x=await j('https://services.swpc.noaa.gov/json/goes/primary/xrays-6-hour.json'),r=x.filter(e=>e.energy==='0.1-0.8nm').pop();if(r){const L=Math.floor(Math.log10(r.flux)),c={'-8':'A','-7':'B','-6':'C','-5':'M','-4':'X'}[L]||(L>-4?'X':'A');sw.xr=c+(r.flux/10**Math.min(Math.max(L,-8),-4)).toFixed(1)}}catch(e){}
-  try{const w=await j(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=cloud_cover,temperature_2m&temperature_unit=fahrenheit`);sw.cloud=w.current.cloud_cover;sw.temp=Math.round(w.current.temperature_2m)}catch(e){}
-  const kp=sw.kp,aur=kp==null||isNaN(kp)?'—':kp>=8?'Possible tonight!':kp>=7?'Low, watch north':'Very low';
+  const unit=SOUTHERN?'C':'F';
+  try{const w=await j(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=cloud_cover,temperature_2m&temperature_unit=${SOUTHERN?'celsius':'fahrenheit'}`);sw.cloud=w.current.cloud_cover;sw.temp=Math.round(w.current.temperature_2m)}catch(e){}
+  // rough Kp needed to see aurora on the horizon at this latitude
+  const kp=sw.kp,al=Math.abs(LAT),need=al>=58?3:al>=50?5:al>=44?6:al>=36?7:al>=28?8:10,pole=SOUTHERN?'south':'north';
+  const aur=kp==null||isNaN(kp)?'—':need>9?'Too far from the poles':kp>=need?'Possible tonight!':kp>=need-1?`Low, watch ${pole}`:'Very low';
   const where=iss?(iss.alt>0?`Above us · ${dir(iss.az)}, ${Math.round(iss.alt)}° high`:`Over ${Math.abs(iss.lat).toFixed(0)}°${iss.lat>=0?'N':'S'}, ${Math.abs(iss.lon).toFixed(0)}°${iss.lon>=0?'E':'W'}`):'—';
-  rows($('space'),[['Space station',where,iss&&iss.alt>0?'hl':''],['Geomagnetic Kp',kp==null||isNaN(kp)?'—':kp.toFixed(1)],['Solar wind',sw.wind?sw.wind+' km/s':'—'],['Aurora in Georgia',aur,kp>=7?'hl':'']]);
-  $('tiles').innerHTML=[['Geomagnetic Kp',kp==null||isNaN(kp)?'—':kp.toFixed(1),sw.kpMax>=0?'24h max '+sw.kpMax.toFixed(1):''],['Solar wind',sw.wind||'—','km/s'],['Magnetic field Bz',sw.bz!=null?sw.bz.toFixed(1):'—',sw.bz<-5?'south, aurora-friendly':'nT'],['Solar flares',sw.xr||'—','X-ray class'],['Aurora in Georgia',aur,''],['Clouds over Perry',sw.cloud!=null?sw.cloud+'%':'—',sw.temp!=null?sw.temp+'°F':'']].map(([a,b,c])=>`<div class="tile"><span>${esc(a)}</span><b>${esc(b)}</b><i>${esc(c)}</i></div>`).join('');
+  rows($('space'),[['Space station',where,iss&&iss.alt>0?'hl':''],['Geomagnetic Kp',kp==null||isNaN(kp)?'—':kp.toFixed(1)],['Solar wind',sw.wind?sw.wind+' km/s':'—'],[`Aurora over ${CNAME}`,aur,kp>=need?'hl':'']]);
+  $('tiles').innerHTML=[['Geomagnetic Kp',kp==null||isNaN(kp)?'—':kp.toFixed(1),sw.kpMax>=0?'24h max '+sw.kpMax.toFixed(1):''],['Solar wind',sw.wind||'—','km/s'],['Magnetic field Bz',sw.bz!=null?sw.bz.toFixed(1):'—',sw.bz<-5?'south, aurora-friendly':'nT'],['Solar flares',sw.xr||'—','X-ray class'],[`Aurora over ${CNAME}`,aur,''],[`Clouds over ${CNAME}`,sw.cloud!=null?sw.cloud+'%':'—',sw.temp!=null?sw.temp+'°'+unit:'']].map(([a,b,c])=>`<div class="tile"><span>${esc(a)}</span><b>${esc(b)}</b><i>${esc(c)}</i></div>`).join('');
   $('spnote').textContent=ok?'':'Live feeds connect when this runs on the stream.';
 }
 async function launchFeed(){try{const r=await j('https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=6&mode=list');launches=r.results.filter(l=>new Date(l.net)>Date.now()-36e5).map(l=>({name:l.name,net:l.net,loc:l.location||''}));store.set('ons_launch',launches)}catch(e){launches=store.get('ons_launch')||launches}}
@@ -320,7 +417,7 @@ let LF=[],LT=null;
 async function lasco(){try{const l=await j('https://services.swpc.noaa.gov/products/animations/lasco-c3.json'),u=l.slice(-48).map(x=>'https://services.swpc.noaa.gov'+x.url);
   const imgs=await Promise.all(u.map(loadImg));LF=imgs.map((im,i)=>im&&{im,t:u[i].match(/(\d{8})_(\d{4})/)}).filter(Boolean);
   if(!LT&&LF.length){let k=0;const c=$('lasco').getContext('2d');LT=setInterval(()=>{const f=LF[k++%LF.length];c.drawImage(f.im,0,0,512,512);if(f.t)$('lt').textContent='SOHO LASCO C3 · '+f.t[1].slice(4,6)+'/'+f.t[1].slice(6)+' '+f.t[2].slice(0,2)+':'+f.t[2].slice(2)+' UTC'},140)}}catch(e){}}
-const NKEY=qs.get('nasakey')||'DEMO_KEY',NQ=['James Webb galaxy','Hubble nebula','Hubble galaxy','Webb nebula','Orion Nebula','Andromeda galaxy','star cluster Hubble'];
+const NKEY=qs.get('nasakey')||'DEMO_KEY',NQ=['Roman Space Telescope','Voyager spacecraft','James Webb galaxy','Hubble nebula','Hubble galaxy','Webb nebula','Orion Nebula','Andromeda galaxy','star cluster Hubble'];
 async function nasa(){
   let p=store.get('ons_nasa');if(p&&Date.now()-p.at<6*36e5)return showNasa(p);
   try{const a=await j(`https://api.nasa.gov/planetary/apod?api_key=${NKEY}`);
@@ -335,6 +432,123 @@ function showNasa(p){if(!p)return;$('nKick').textContent=p.kick;$('nTitle').text
 let EP=[],ET=null;
 async function epic(){try{const l=await j('https://epic.gsfc.nasa.gov/api/natural');EP=l.map(x=>{const d=x.date.slice(0,10).replace(/-/g,'/');return {src:`https://epic.gsfc.nasa.gov/archive/natural/${d}/jpg/${x.image}.jpg`,date:x.date}});
   let k=0;clearInterval(ET);const show=()=>{const e=EP[k++%EP.length];$('eImg').src=e.src;$('eWhen').textContent='Photographed '+new Date(e.date.replace(' ','T')+'Z').toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' Eastern'};show();ET=setInterval(show,6000)}catch(e){}}
+// comet candidates: newest reports from comets.ournightsky.us (CORS-open static JSON + webp frames)
+const CB='https://comets.ournightsky.us/data/',CAM={C2:'SOHO LASCO C2',C3:'SOHO LASCO C3',CCOR1:'GOES-19 CCOR-1',CCOR2:'SOLAR-1 CCOR-2'};
+const CAUTION={chance_alignment_likely:'Random specks could line up like this by chance',intermittent:'Missing from some of the frames',no_signal_between_detections:'No trace of it between sightings',
+  faster_than_escape_speed:'Moving faster than a comet should this close to the Sun',slower_than_freefall:'Slower than a comet falling toward the Sun',diffuse:'Fuzzy, could be a puff of solar wind',
+  radial_outflow:'Heading straight out from the Sun, like solar wind',streak_like:'Streak-shaped, like a cosmic-ray hit on the camera',near_sidereal:'Drifting about as fast as background stars',
+  accelerating:'Speeding up more than expected',degraded_frames:'Some frames are noisy or incomplete',dense_clutter:'Busy part of the image with lots of clutter'};
+let CD={at:0,list:[],stats:null},ci=0,cT=null,cAnim=null;
+async function candFeed(){
+  if(Date.now()-CD.at<15*6e4&&CD.list.length)return;
+  try{const st=await j(CB+'status.json'),list=[],tot={frames:0,cands:0,possible:0,strong:0,cams:0};
+    await Promise.all(Object.entries(st.instruments||{}).map(async([k,v])=>{if(!v.ok||!v.report)return;tot.cams++;tot.frames+=v.frames||0;tot.cands+=v.candidates||0;tot.possible+=v.possible||0;tot.strong+=v.strong||0;
+      try{const r=await j(CB+v.report);(r.candidates||[]).filter(c=>!(c.class==='known'&&c.match&&/star|planet/.test(c.match.kind||''))).slice(0,4).forEach(c=>list.push({c,r}))}catch(e){}}));
+    const rank={strong:3,possible:2,weak:1};list.sort((a,b)=>(rank[b.c.tier]||0)-(rank[a.c.tier]||0)||b.c.score-a.c.score);
+    CD={at:Date.now(),list:list.slice(0,3),stats:{...tot,at:st.generated_at}};store.set('ons_cand_stats',CD.stats)}catch(e){CD.stats=CD.stats||store.get('ons_cand_stats')}
+}
+const hrs=m=>m>=90?(m/60).toFixed(1)+' hours':Math.round(m)+' min';
+function candShow(){
+  const it=CD.list[ci++%Math.max(1,CD.list.length)];clearInterval(cAnim);
+  const st=CD.stats;$('cF').innerHTML=st?`Latest scan: <b>${st.cams} cameras</b> · ${st.frames} images · ${st.cands} moving dots scored · <b>${st.possible+st.strong}</b> worth a closer look. Check them yourself at <b>comets.ournightsky.us</b>`:'Hunt with us at <b>comets.ournightsky.us</b>';
+  if(!it){$('cH').textContent='No new leads in the latest images';$('cS').textContent='The pipeline scans every few hours. Most nights, nothing turns up, and that is normal.';$('cY').innerHTML=$('cN').innerHTML=$('cSt').innerHTML='';$('cfT').textContent='Waiting for the next scan';return}
+  const {c,r}=it,m=c.motion||{},ev=c.evidence||{},tier=c.tier||'weak';
+  $('cK').textContent=`Comet Hunter · lead ${((ci-1)%CD.list.length)+1} of ${CD.list.length} from the latest scan`;
+  const head=c.class==='reported'?'Already reported to Sungrazer':c.class==='known'?'Matches a known object':tier==='strong'?'Strong comet candidate':tier==='possible'?'Possible comet candidate':'Best lead right now';
+  $('cH').innerHTML=`${esc(head)}<span class="tier ${esc(tier)}">${esc(tier)} · ${Math.round(c.score)}/100</span>`;
+  $('cS').textContent=`${CAM[c.instrument]||c.instrument} · seen in ${c.n} of ${c.opportunities||c.n} images over ${hrs(c.span_min||0)} · ${tFmtU(c.first)}–${tFmtU(c.last)} UTC`;
+  const rr=m.r_rsun||[];
+  $('cSt').innerHTML=[[m.speed_km_s_sky!=null?m.speed_km_s_sky+' km/s':'—','speed across the sky'],[rr.length?`${rr[0]}→${rr[1]}`:'—','distance from the Sun, in Sun radii'],
+    [m.sunward?'Toward':'Away','from the Sun'],[c.fit?c.fit.rms_px+' px':'—','wobble from a smooth path']].map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const y=[],n0=[];if(m.sunward&&rr[1]<rr[0])y.push('Heading in toward the Sun, the way sungrazing comets travel');
+  if(c.fit&&c.fit.rms_px<1.2)y.push(`Follows a smooth, steady path (within ${c.fit.rms_px} pixel)`);
+  if(c.n>=4)y.push(`Spotted again and again: ${c.n} separate images`);
+  if(m.sunward&&m.speed_vs_escape!=null&&m.speed_vs_escape<=1&&!c.flags.includes('faster_than_escape_speed'))y.push('Its speed fits something falling toward the Sun');
+  if(!m.sunward)n0.push('Moving away from the Sun; sungrazers usually head in');
+  if(ev.compactness>=.5&&!c.flags.includes('diffuse'))y.push("A compact, star-like point, like a comet's head");
+  if(ev.brightening>=1.15)y.push('Getting brighter as it moves');
+  if(ev.expected_chance!=null&&ev.expected_chance<.1)y.push('Very unlikely to be noise lining up by chance');
+  if(c.group&&c.group.name)y.push(`Lines up with the ${c.group.name} family of sungrazing comets`);
+  if(c.match&&c.match.name)y.push(`Matches ${c.match.name}`);
+  const n=n0.concat((c.flags||[]).map(f=>CAUTION[f]||f.replace(/_/g,' ')));
+  $('cY').innerHTML=(y.length?y:['Moves like a real object, not like the background stars']).slice(0,5).map(x=>`<li>${esc(x)}</li>`).join('');
+  $('cN').innerHTML=(n.length?n:['None flagged, but a person still needs to check it']).slice(0,4).map(x=>`<li>${esc(x)}</li>`).join('')+'<li>A lead to check, not a discovery: NASA/NRL Sungrazer confirms comets</li>';
+  // strip tiles: one 48px cut-out per frame following the track, last tile = stack
+  const sUrl=c.strip?CB+'strips/'+c.strip.file:null,tn=c.strip?c.strip.n:0,k=180/(c.strip?c.strip.tile:48);
+  [$('cTile'),$('cCo')].forEach(el=>{el.style.backgroundImage=sUrl?`url("${sUrl}")`:'none';el.style.backgroundSize=`${tn*180}px 180px`});
+  if(sUrl)$('cCo').style.backgroundPosition=`-${(tn-1)*180}px 0`;
+  // context view: crop of each full frame around the track, with the fitted position circled
+  const fr=(r.frames||[]).map((f,i)=>({...f,i})).filter(f=>f.url),t0=Date.parse(c.first)-60*6e4,t1=Date.parse(c.last)+60*6e4;
+  let use=fr.filter(f=>{const t=Date.parse(f.t);return t>=t0&&t<=t1});if(use.length>18)use=use.filter((f,i)=>i%Math.ceil(use.length/18)===0);
+  const ps=c.positions||[],mx=ps.reduce((a,p)=>a+p.x,0)/ps.length,my=ps.reduce((a,p)=>a+p.y,0)/ps.length,span=Math.max(...ps.map(p=>Math.hypot(p.x-mx,p.y-my)),0),half=Math.max(70,Math.min(260,span*1.8+50));
+  const ft=c.fit,tr=Date.parse(ft?ft.t_ref:c.first),at=t=>{const h=(t-tr)/36e5-(ft?ft.t_ref_h:0);return ft?[ft.cx[0]+ft.cx[1]*h+(ft.cx[2]||0)*h*h,ft.cy[0]+ft.cy[1]*h+(ft.cy[2]||0)*h*h]:[mx,my]};
+  const sc=r.calibration&&r.calibration.sun_center,cvx=$('cfr').getContext('2d');$('cfT').textContent=CAM[c.instrument]||c.instrument;
+  Promise.all(use.map(f=>loadImg(CB+f.url))).then(ims=>{const F=use.map((f,i)=>({...f,im:ims[i]})).filter(f=>f.im);if(!F.length)return;let q=0;
+    cAnim=setInterval(()=>{const f=F[q++%F.length],t=Date.parse(f.t),[px,py]=at(t),W=620,s=W/(2*half);
+      cvx.fillStyle='#000';cvx.fillRect(0,0,W,W);cvx.drawImage(f.im,mx-half,my-half,2*half,2*half,0,0,W,W);
+      const tx=x=>(x-mx+half)*s,ty=y=>(y-my+half)*s;
+      cvx.strokeStyle='rgba(127,227,208,.45)';cvx.setLineDash([4,7]);cvx.lineWidth=2;cvx.beginPath();ps.forEach((p,i)=>{i?cvx.lineTo(tx(p.x),ty(p.y)):cvx.moveTo(tx(p.x),ty(p.y))});cvx.stroke();cvx.setLineDash([]);
+      cvx.strokeStyle='#ffd27f';cvx.lineWidth=3;cvx.beginPath();cvx.arc(tx(px),ty(py),22,0,7);cvx.stroke();
+      if(sc){const a=Math.atan2(sc[1]-my,sc[0]-mx);cvx.fillStyle='rgba(255,210,127,.9)';cvx.font='600 18px Outfit';cvx.save();const lx=Math.min(W-150,Math.max(14,W/2+Math.cos(a)*(W/2-90)-60)),ly=Math.min(W-60,Math.max(70,W/2+Math.sin(a)*(W/2-50)));cvx.translate(lx,ly);cvx.fillText('☉ Sun this way',0,0);cvx.restore()}
+      const d=c.strip?c.strip.frames.indexOf(f.i):-1;$('cfB').textContent=`${tFmtU(f.t)} UTC · ${ps.some(p=>p.frame===f.i)?'detected here':'predicted spot'}`;
+      if(sUrl){const j2=Math.max(0,d);$('cTile').style.backgroundPosition=`-${j2*180}px 0`;$('cTc').textContent=d>=0?(c.strip.detected[d]?'Detected in this image':'Predicted position'):'Following the track'}
+    },450)});
+}
+// Roman first images (NASA/STScI public images, resampled from the official deep-zoom files into roman/)
+const RB=qs.get('rbase')||'https://raw.githubusercontent.com/NAGOHUSA/OurNightSky_IMAGES/live-stream/roman/';
+const RI=[['carina','Carina Nebula Complex','A billion-pixel sweep across a huge star nursery about 8,500 light-years away, stitched from three of Roman\'s fields of view.','NASA, STScI, Caltech/IPAC'],
+ ['lmc','Heart of the Large Magellanic Cloud','The central bar of a small galaxy that circles our Milky Way, 163,000 light-years away. Roman separated roughly 10 to 15 million individual stars here.','NASA, STScI, Caltech/IPAC'],
+ ['orion','The Orion Nebula','The closest large star nursery to Earth, about 1,350 light-years away, seen in infrared light that shines through the dust.','NASA, STScI, Caltech/IPAC'],
+ ['fornax','Fornax A (NGC 1316)','A giant galaxy about 65 million light-years away, wrapped in faint shells of stars left from smaller galaxies it merged with long ago.','NASA, STScI, Caltech/IPAC'],
+ ['milkyway','Toward the center of the Milky Way','Roman built this view of our galaxy\'s crowded core from eight fields in about 10 hours. Older telescopes would have needed weeks.','NASA, STScI, Caltech/IPAC'],
+ ['abell3128','Galaxy cluster Abell 3128','Hundreds of galaxies bound together by gravity, with countless more behind them. Clusters like this help Roman map dark matter.','NASA, Caltech/IPAC, STScI'],
+ ['galactic-center','Young stars near the galactic center','A close-up from Roman\'s look toward the Milky Way\'s core, where new stars glow inside clouds of gas and dust.','NASA']];
+let ri=Math.floor(Math.random()*RI.length),rflip=0,rT=null;
+function roman(){const [f,t,d,c]=RI[ri++%RI.length],el=$(rflip?'rA':'rB'),old=$(rflip?'rB':'rA');rflip^=1;el.classList.remove('on');void el.offsetWidth;el.src=RB+f+'.jpg';el.classList.add('on');old.classList.remove('on');
+  $('rT').textContent=t;$('rD').textContent=d;$('rC').textContent='Image: '+c}
+
+// Voyager: heliocentric J2000 equatorial state (km) from JPL Horizons at two epochs, interpolated (their paths are nearly straight lines now)
+const VY={v1:{a:[2461387.5,-4.824572709305823e9,-2.477393890629099e10,5.46820378762109e9],b:[2462118.5,-4.954856492406199e9,-2.58094491872792e10,5.695782273831007e9],launch:'Sept. 5, 1977',out:'Aug. 2012',on:'2 (magnetometer, plasma waves)'},
+  v2:{a:[2461387.5,5.994011520509829e9,-9.163054458045605e9,-1.867682517201165e10],b:[2462118.5,6.25965930996417e9,-9.419920494876188e9,-1.956678527750097e10],launch:'Aug. 20, 1977',out:'Nov. 2018',on:'3 (cosmic rays, magnetometer, plasma waves)'}};
+const AUKM=149597870.7,CKM=299792.458,MI=1.609344;
+const vpos=(v,d)=>{const jd=d/864e5+2440587.5,k=(jd-v.a[0])/(v.b[0]-v.a[0]);return [1,2,3].map(i=>v.a[i]+(v.b[i]-v.a[i])*k)};
+const vvel=v=>[1,2,3].map(i=>(v.b[i]-v.a[i])/((v.b[0]-v.a[0])*86400));
+function vgeo(key,d){const A=window.Astronomy,p=vpos(VY[key],d),e=A.HelioVector('Earth',d),g=[p[0]-e.x*AUKM,p[1]-e.y*AUKM,p[2]-e.z*AUKM],r=Math.hypot(...g);
+  return {p,g,r,sun:Math.hypot(...p),ra:((Math.atan2(g[1],g[0])*12/Math.PI)+24)%24,dec:Math.asin(g[2]/r)*180/Math.PI}}
+const FIND=[['Interstellar space','Voyager 1 crossed the heliopause, the edge of the Sun\'s bubble, in 2012. Voyager 2 followed in 2018.'],
+ ['One light-day','In November 2026 Voyager 1 became the first spacecraft a full light-day from Earth: a signal takes 24 hours each way.'],
+ ['The hum of interstellar space','Voyager 1\'s plasma wave instrument picked up a faint, steady hum from the thin gas between the stars.'],
+ ['Pale Blue Dot','In 1990 Voyager 1 turned around and photographed Earth from 3.7 billion miles away: a speck in a sunbeam.'],
+ ['The Golden Record','Both carry a gold-plated record of sounds and pictures from Earth, in case anyone out there ever finds them.'],
+ ['The Grand Tour','Voyager 2 is still the only spacecraft to have visited Uranus and Neptune.'],
+ ['Running on about 4 fewer watts a year','Their nuclear power drops every year, so the team turns off heaters and instruments one at a time to keep them going.']];
+let fi=0,vT=null,vF=null;
+const fmtB=km=>(km/MI/1e9).toFixed(6)+' billion mi';
+const fmtLT=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=Math.floor(s%60);return `${h}h ${String(m).padStart(2,'0')}m ${String(x).padStart(2,'0')}s`};
+function voyTick(){const d=NOW();['v1','v2'].forEach(k=>{const g=vgeo(k,d),v=vvel(VY[k]),sp=Math.hypot(...v),v0=VY[k];
+  $(k+'d').textContent=fmtB(g.r);rows($(k),[['From Earth',(g.r/1e9).toFixed(3)+' billion km'],['From the Sun',(g.sun/AUKM).toFixed(2)+' AU'],['Radio signal takes',fmtLT(g.r/CKM)],['Speed',`${sp.toFixed(1)} km/s · ${Math.round(sp*3600/MI).toLocaleString()} mph`],['Launched',v0.launch],['Interstellar since',v0.out],['Instruments still on',v0.on]])})}
+function voyFind(){const [t,x]=FIND[fi++%FIND.length];$('vFind').style.opacity=0;setTimeout(()=>{$('vFind').innerHTML=`<b>${esc(t)}.</b> ${esc(x)}`;$('vFind').style.opacity=1},900)}
+function voyMap(){const A=window.Astronomy,c=$('vmap').getContext('2d'),W=640,M=W/2,d=NOW(),ob=23.4393*Math.PI/180,RMAX=200,sc=r=>255*Math.log(1+r)/Math.log(1+RMAX);
+  const ecl=([x,y,z])=>[x,y*Math.cos(ob)+z*Math.sin(ob)],xy=(v,au)=>{const [x,y]=ecl(v),r=Math.hypot(x,y)||1,R=sc(au);return [M+x/r*R,M-y/r*R]};
+  c.fillStyle='#02040a';c.fillRect(0,0,W,W);
+  const hg=c.createRadialGradient(M,M,sc(90),M,M,sc(122));hg.addColorStop(0,'rgba(127,227,208,0)');hg.addColorStop(1,'rgba(127,227,208,.13)');c.fillStyle=hg;c.beginPath();c.arc(M,M,sc(122),0,7);c.fill();
+  c.strokeStyle='rgba(127,227,208,.45)';c.setLineDash([5,7]);c.beginPath();c.arc(M,M,sc(122),0,7);c.stroke();c.setLineDash([]);
+  c.fillStyle='rgba(127,227,208,.8)';c.font='15px Inter';c.fillText('Edge of the Sun\'s bubble (heliopause)',M-128,M-sc(122)-10);
+  [['Jupiter',5.2],['Saturn',9.58],['Uranus',19.2],['Neptune',30.07],['Earth',1]].forEach(([n,a])=>{c.strokeStyle='rgba(159,195,255,.18)';c.beginPath();c.arc(M,M,sc(a),0,7);c.stroke();
+    const h=A.HelioVector(n,d),[x,y]=xy([h.x,h.y,h.z],a);c.fillStyle=n==='Earth'?'#7fb8ff':PC[n]||'#cfd8e6';c.beginPath();c.arc(x,y,n==='Earth'?5:6,0,7);c.fill();c.font='13px Inter';c.fillStyle='rgba(220,228,240,.8)';c.fillText(n,x+8,y-6)});
+  c.fillStyle='#fff4c2';c.shadowColor='#ffe08a';c.shadowBlur=18;c.beginPath();c.arc(M,M,7,0,7);c.fill();c.shadowBlur=0;
+  ['v1','v2'].forEach(k=>{const g=vgeo(k,d),au=g.sun/AUKM,[x,y]=xy(g.p,au);c.strokeStyle='rgba(255,210,127,.55)';c.lineWidth=2;c.beginPath();c.moveTo(M,M);c.lineTo(x,y);c.stroke();
+    c.fillStyle='#ffd27f';c.beginPath();c.arc(x,y,7,0,7);c.fill();c.font='600 18px Outfit';const ux=(x-M)/Math.hypot(x-M,y-M),uy=(y-M)/Math.hypot(x-M,y-M);c.textAlign='center';c.fillText(k==='v1'?'Voyager 1':'Voyager 2',x+ux*24,y+uy*24+6);c.textAlign='start';c.lineWidth=1});
+  c.fillStyle='rgba(138,151,173,.9)';c.font='14px Inter';c.fillText('Top-down view of the solar system · distances shrunk to fit (log scale)',22,W-18)}
+
+// live viewer count (YouTube Data API): ?ytkey=KEY plus ?vid=VIDEO_ID, or ?ytchan=CHANNEL_ID to find the live video automatically
+const YTK=qs.get('ytkey'),YTC=qs.get('ytchan');let YTV=qs.get('vid')||store.get('ons_vid'),ytSearchAt=0;
+async function viewers(){if(!YTK)return;const el=$('vw');
+  try{if(!YTV&&YTC&&Date.now()-ytSearchAt>30*6e4){ytSearchAt=Date.now();const s=await j(`https://www.googleapis.com/youtube/v3/search?part=id&channelId=${encodeURIComponent(YTC)}&eventType=live&type=video&key=${encodeURIComponent(YTK)}`);YTV=s.items&&s.items[0]&&s.items[0].id.videoId;if(YTV)store.set('ons_vid',YTV)}
+    if(!YTV)throw 0;const v=await j(`https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails&id=${encodeURIComponent(YTV)}&key=${encodeURIComponent(YTK)}`),n=v.items&&v.items[0]&&v.items[0].liveStreamingDetails&&v.items[0].liveStreamingDetails.concurrentViewers;
+    if(n==null){if(!qs.get('vid')){YTV=null;store.set('ons_vid',null)}throw 0}
+    el.textContent=`${(+n).toLocaleString()} watching now`;el.classList.add('on')}catch(e){el.classList.remove('on')}}
+const tFmtU=iso=>iso?String(iso).slice(11,16):'—';
 const GAL=__GALLERY__,GB='https://raw.githubusercontent.com/NAGOHUSA/OurNightSky_IMAGES/main/';
 let gi=Math.floor(Math.random()*GAL.length),gflip=0;
 function gallery(){const el=$(gflip?'g1':'g2'),old=$(gflip?'g2':'g1');gflip^=1;el.classList.remove('on');void el.offsetWidth;
@@ -352,19 +566,22 @@ function drawDome(t){
   cx.fillStyle=g;cx.beginPath();cx.arc(C,C,R,0,7);cx.fill();cx.save();cx.beginPath();cx.arc(C,C,R,0,7);cx.clip();
   cx.strokeStyle='rgba(159,195,255,.08)';cx.lineWidth=2;[30,60].forEach(a=>{cx.beginPath();cx.arc(C,C,(90-a)/90*R,0,7);cx.stroke()});
   const vis=1-day*.9,map={};pts.forEach(p=>map[p.n]=p);
+  (sky.mc||[]).forEach(c=>{if(c.alt<3||vis<.4)return;const [x,y]=proj(c.alt,c.az),gr=cx.createRadialGradient(x,y,0,x,y,c.r);gr.addColorStop(0,`rgba(200,215,240,${.28*vis})`);gr.addColorStop(1,'rgba(200,215,240,0)');
+    cx.fillStyle=gr;cx.beginPath();cx.arc(x,y,c.r,0,7);cx.fill();cx.fillStyle=`rgba(200,214,235,${.6*vis})`;cx.font='22px Inter';cx.fillText(c.n.replace(' Magellanic Cloud',' Mag. Cloud'),x+c.r*.7,y+c.r+18)});
   cx.strokeStyle=`rgba(127,227,208,${.22*vis})`;cx.lineWidth=2.2;
   L.forEach(([a,b])=>{const A=map[a],B=map[b];if(!A||!B||A.alt<-2||B.alt<-2)return;cx.beginPath();cx.moveTo(...proj(A.alt,A.az));cx.lineTo(...proj(B.alt,B.az));cx.stroke()});
   pts.forEach(p=>{if(p.alt<0)return;const [x,y]=proj(p.alt,p.az),r=Math.max(2,9-p.m*2.4),tw=.75+.25*Math.sin(t/900+p.tw*3);
     cx.fillStyle=`rgba(235,242,255,${vis*tw})`;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
     if(p.m<1.2&&vis>.4){cx.fillStyle=`rgba(200,214,235,${.75*vis})`;cx.font='24px Inter';cx.fillText(p.n,x+r+8,y+8)}});
   cx.font='500 28px Outfit';cx.fillStyle=`rgba(127,227,208,${.7*vis})`;
-  CN.forEach(([n,st])=>{const p=map[st];if(!p||p.alt<5)return;const [x,y]=proj(p.alt,p.az);cx.fillText(n,x-40,n==='Pleiades'?y-24:y+44)});
+  CN.forEach(([n,st])=>{const p=map[st];if(!p||p.alt<5)return;const [x,y]=proj(p.alt,p.az);n==='Southern Cross'?cx.fillText(n,x-200,y+10):cx.fillText(n,x-40,n==='Pleiades'?y-24:y+44)});
   if(shower&&shower.alt>0&&vis>.3){const [x,y]=proj(shower.alt,shower.az);cx.strokeStyle='rgba(255,210,127,.55)';cx.lineWidth=2;cx.setLineDash([6,8]);cx.beginPath();cx.arc(x,y,26,0,7);cx.stroke();cx.setLineDash([]);
     cx.fillStyle='rgba(255,210,127,.85)';cx.font='600 24px Outfit';cx.fillText(shower.n+' radiant',x+34,y-22)}
   spawn(t);meteors=meteors.filter(m=>t-m.t0<m.life);
   meteors.forEach(m=>{const k=(t-m.t0)/m.life,head=m.len*Math.min(1,k*1.6),hx=m.x+m.dx*head*1.4,hy=m.y+m.dy*head*1.4,tx=hx-m.dx*m.len*.8,ty=hy-m.dy*m.len*.8,a=Math.sin(Math.PI*k);
     const lg=cx.createLinearGradient(tx,ty,hx,hy);lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(1,`rgba(255,250,235,${.95*a})`);cx.strokeStyle=lg;cx.lineWidth=3;cx.beginPath();cx.moveTo(tx,ty);cx.lineTo(hx,hy);cx.stroke()});
   (sky.pl||[]).forEach(p=>{if(p.alt<0)return;const [x,y]=proj(p.alt,p.az);cx.fillStyle=PC[p.n];cx.shadowColor=PC[p.n];cx.shadowBlur=24;cx.beginPath();cx.arc(x,y,11,0,7);cx.fill();cx.shadowBlur=0;cx.font='600 28px Outfit';cx.fillText(p.n,x+18,y-12)});
+  if(MODE!=='short'&&vis>.3)(sky.vy||[]).forEach(v=>{if(v.alt<3)return;const [x,y]=proj(v.alt,v.az);cx.strokeStyle='rgba(255,210,127,.8)';cx.lineWidth=2;cx.beginPath();cx.moveTo(x,y-9);cx.lineTo(x+9,y);cx.lineTo(x,y+9);cx.lineTo(x-9,y);cx.closePath();cx.stroke();cx.fillStyle='rgba(255,210,127,.85)';cx.font='500 22px Outfit';cx.fillText(v.n,x+14,y+7)});
   const m=sky.moon;if(m&&m.alt>-1){const [x,y]=proj(Math.max(m.alt,0),m.az);moonDisc(x,y,34,m.ph,m.ill);cx.fillStyle='#f3efe2';cx.font='600 28px Outfit';cx.fillText('Moon',x+44,y+10)}
   if(s>-1){const [x,y]=proj(Math.max(s,0),sky.sunAz);cx.fillStyle='#fff4c2';cx.shadowColor='#ffe08a';cx.shadowBlur=60;cx.beginPath();cx.arc(x,y,30,0,7);cx.fill();cx.shadowBlur=0}
   if(iss&&iss.alt>0&&MODE!=='short'){const [x,y]=proj(iss.alt,iss.az);cx.strokeStyle='#7fe3d0';cx.lineWidth=4;cx.strokeRect(x-10,y-10,20,20);cx.fillStyle='#7fe3d0';cx.font='600 26px Outfit';cx.fillText('Space station',x+18,y+8)}
@@ -375,12 +592,24 @@ let lastF=0;function loop(t){if(t-lastF>=32){lastF=t;drawDome(t)}requestAnimatio
 
 // scenes
 const F=+(qs.get('fast')||1),dur=(k,v)=>+(qs.get(k)||v)/F;
-const SCN=[['sky',dur('sky',360)],['gallery',dur('gallery',120)],['sun',dur('sun',150)],['sky',dur('sky',360)],['nasa',dur('nasa',120)],['events',dur('events',150)],['sky',dur('sky',360)],['comet',dur('comet',150)],['earth',dur('earth',120)]];
-const SUB={sky:'The sky right now over Middle Georgia',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",nasa:'A picture from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space'};
+// ~29-minute cycle; no screen stays up longer than 2.5 minutes. Each 'sky' visits the next US city, each 'south' the next southern-hemisphere city (dark ones first).
+const SCN=[['sky',150],['gallery',75],['sun',90],['sky',150],['cand',150],['south',90],['roman',90],['sky',150],['voyager',90],['events',90],['app',40],['earth',75],['sky',150],['nasa',75],['comet',75],['south',90]].map(([k,v])=>[k,dur(k,v)]);
+const SUB={gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',nasa:'A picture from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
+function setCity(k){if(k===CK&&obs)return;CK=k;[CNAME,CREG,LAT,LON,TZ,SOUTHERN]=CITIES[k];obs=null;if(window.Astronomy){compute();tick()}feeds()}
+function nextCity(kind){const L2=kind==='south'?SOUTH:US,A=window.Astronomy;
+  const dark=k=>{try{const c=CITIES[k],o=new A.Observer(c[2],c[3],0),e=A.Equator('Sun',NOW(),o,true,true);return A.Horizon(NOW(),o,e.ra,e.dec,'normal').altitude<-8}catch(e){return true}};
+  for(let i=1;i<=L2.length;i++){const k=L2[(ptr[kind]+i)%L2.length];if(dark(k)){ptr[kind]=(ptr[kind]+i)%L2.length;return k}}
+  ptr[kind]=(ptr[kind]+1)%L2.length;return L2[ptr[kind]]}
 let si=0,gT=null;
-function show(n){document.querySelectorAll('.scene').forEach(e=>e.style.opacity=e.id===n?1:0);document.querySelectorAll('.sky').forEach(e=>e.style.opacity=n==='sky'?1:0);
-  $('sub').textContent=SUB[n];clearInterval(gT);
-  if(n==='gallery'){gallery();gT=setInterval(gallery,30000)}if(n==='comet')lasco();if(n==='nasa')nasa();if(n==='earth')epic();if(n==='sun')swImgs();if(n==='events')events(NOW())}
+function show(n){const isSky=n==='sky'||n==='south';
+  if(isSky)setCity(nextCity(n==='south'?'south':'us'));else if(SOUTHERN)setCity(US[Math.max(0,ptr.us)]);
+  document.querySelectorAll('.scene').forEach(e=>e.style.opacity=e.id===n?1:0);document.querySelectorAll('.sky').forEach(e=>e.style.opacity=isSky?1:0);
+  $('sub').textContent=n==='south'?`Southern skies: right now over ${cityLabel()}`:n==='sky'?`The sky right now over ${cityLabel()}`:SUB[n];clearInterval(gT);clearInterval(cT);clearInterval(cAnim);clearInterval(rT);clearInterval(vT);clearInterval(vF);
+  document.body.classList.toggle('app-on',n==='app');
+  if(n==='gallery'){gallery();gT=setInterval(gallery,30000)}if(n==='comet')lasco();if(n==='nasa')nasa();if(n==='earth')epic();if(n==='sun')swImgs();if(n==='events')events(NOW());
+  if(n==='roman'){roman();rT=setInterval(roman,30000)}
+  if(n==='voyager'){voyMap();voyTick();voyFind();vT=setInterval(()=>{voyTick();voyMap()},1000);vF=setInterval(voyFind,22000)}
+  if(n==='cand'){ci=0;candFeed().then(()=>{candShow();if(CD.list.length>1)cT=setInterval(candShow,Math.max(20,SCN[si][1]/CD.list.length)*1000)})}}
 function scene(){si=(si+1)%SCN.length;show(SCN[si][0]);setTimeout(scene,SCN[si][1]*1000)}
 
 // music for OBS
@@ -389,6 +618,7 @@ if(qs.get('music')==='1'){const au=new Audio('ambient.mp3');au.loop=true;au.volu
 // vertical Short: window.renderAt(ms) draws one frame at a simulated time
 function shortPanel(d){
   const A=window.Astronomy;computeSky(d);
+  $('shTitle').textContent=qs.get('city')?`Tonight's sky over ${CNAME}`:"Tonight's sky across America";
   $('shDate').textContent=d.toLocaleDateString('en-US',{timeZone:TZ,weekday:'long',month:'long',day:'numeric'});
   const it=[];
   if(shower)it.push(`<span>☄︎</span> ${esc(shower.n)}: up to ${shower.rate}/hr${shower.near?' — peak night!':''}`);
@@ -404,7 +634,7 @@ window.shortSetup=ms=>{TSIM=ms;shortPanel(new Date(ms));return true};
 function boot(){
   if(!window.Astronomy){setTimeout(boot,300);return}
   if(MODE==='short'){window.READY=true;return}
-  compute();setInterval(compute,30000);feeds();setInterval(feeds,60000);launchFeed();setInterval(launchFeed,30*6e4);
+  compute();setInterval(compute,30000);feeds();setInterval(feeds,60000);launchFeed();setInterval(launchFeed,30*6e4);viewers();setInterval(viewers,60000);
   requestAnimationFrame(loop);
   if(MODE!=='sleep'){const st=qs.get('scene');si=Math.max(0,SCN.findIndex(x=>x[0]===st));show(SCN[si][0]);setTimeout(scene,SCN[si][1]*1000)}
   window.READY=true;

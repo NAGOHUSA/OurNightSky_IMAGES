@@ -1,8 +1,33 @@
+"""Rebuild index.html from index.src.html.
+usage: python3 build.py index.html   (reads star data, QR codes and gallery from the current index.html)
+Needs: pip install segno  (only to (re)make QR codes)"""
 import json,re,sys
-old=open('index.html').read() if len(sys.argv)<2 else open(sys.argv[1]).read()
+old=open(sys.argv[1] if len(sys.argv)>1 else 'index.html').read()
 S=re.search(r'const S=(\[\[.*?\]\]);',old,re.S).group(1)
 L=re.search(r'const L=(\[\[.*?\]\]);',old,re.S).group(1)
+QR=json.loads(re.search(r'const QR=(\{.*?\});\n',old,re.S).group(1))
+GAL=re.search(r'const GAL=(\[.*?\]),GB',old,re.S).group(1)
+
+# Southern-sky stars and lines (RA h, Dec deg, mag), added once
+EXTRA_S=[['Alpha Centauri',14.660,-60.834,-.27],['Imai',12.252,-58.749,2.79],['Avior',8.375,-59.509,1.86],
+         ['Miaplacidus',9.220,-69.717,1.67],['Peacock',20.427,-56.735,1.94],['Atria',16.811,-69.028,1.91]]
+EXTRA_L=[['Acrux','Gacrux'],['Mimosa','Imai'],['Alpha Centauri','Hadar']]
+for n,ra,de,m in EXTRA_S:
+    if f"'{n}'" not in S: S=S[:-1]+f",['{n}',{ra},{de},{m}]]"
+for a,b in EXTRA_L:
+    if f"['{a}','{b}']" not in L: L=L[:-1]+f",['{a}','{b}']]"
+
+# QR codes (white background, dark modules) for the rotating support card
+URLS={'app':'https://apps.apple.com/us/app/our-night-sky-devotionals/id6751737620'}
+def qr_svg(url):
+    import segno
+    q=segno.make(url,error='m',boost_error=False);m=q.matrix;n=len(m)+4
+    d=''.join(f'M{x+2},{y+2}h1v1h-1z' for y,row in enumerate(m) for x,v in enumerate(row) if v)
+    return f'<svg viewBox="0 0 {n} {n}" shape-rendering="crispEdges"><rect width="{n}" height="{n}" fill="#fff"/><path d="{d}" fill="#04060c"/></svg>'
+for k,u in URLS.items():
+    if k not in QR: QR[k]=qr_svg(u)
+
 src=open('index.src.html').read()
-src=src.replace('__STARS__',S).replace('__LINES__',L).replace('__QRS__',open('/tmp/qrs.json').read()).replace('__GALLERY__',json.dumps(json.load(open('/tmp/gal.json'))))
+src=src.replace('__STARS__',S).replace('__LINES__',L).replace('__QRS__',json.dumps(QR)).replace('__GALLERY__',GAL)
 open('index.new.html','w').write(src)
-print('ok',len(src))
+print('ok',len(src),'-> index.new.html (check it, then rename to index.html)')
