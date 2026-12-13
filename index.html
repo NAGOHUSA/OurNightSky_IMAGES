@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Sky Right Now</title>
+<meta name="claude:search" content="A 24/7 live-stream screen for the Our Night Sky YouTube channel showing the real night sky over Middle Georgia as it is right now. An all-sky dome with stars, constellations, the Moon and planets sits between panels for tonight's sky times, planets, the space station and space weather, with a slowly changing Bible verse below. It is built to run in OBS as a calm, ambient broadcast and has a text-free sleep mode.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;600&family=Inter:wght@400;500&family=Lora:ital@1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04060c;--ink:#e8eef8;--dim:#8a97ad;--star:#9fc3ff;--acc:#7fe3d0;--line:rgba(159,195,255,.16);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;background:radial-gradient(ellipse at 50% 45%,#0b1530 0%,#060a16 55%,#03050a 100%)}
+h1,h2,.big{font-family:Outfit,sans-serif;font-weight:500;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+<style>
+.top{position:absolute;left:64px;right:64px;top:44px;display:flex;justify-content:space-between;align-items:flex-start}
+.brand h1{font-size:40px;line-height:1.05;letter-spacing:.5px}
+.brand p{margin:6px 0 0;color:var(--dim);font-size:20px}
+.live{display:inline-flex;align-items:center;gap:8px;margin-left:14px;font:600 15px Outfit;color:#ff6b6b;vertical-align:middle}
+.live i{width:10px;height:10px;border-radius:50%;background:#ff4d4d;animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.clock{text-align:right}
+.clock .big{font-size:64px;font-weight:300;line-height:1}
+.clock p{margin:6px 0 0;color:var(--dim);font-size:18px}
+</style>
+<header class="top">
+  <div class="brand"><h1>Our Night Sky<span class="live"><i></i>LIVE</span></h1><p>The sky right now over Middle Georgia</p></div>
+  <div class="clock"><div class="big" id="clk"></div><p id="clk2"></p></div>
+</header>
+
+<style>
+.panel{position:absolute;top:190px;width:430px;display:grid;gap:22px}
+.panel.l{left:64px}.panel.r{right:64px}
+.card{background:rgba(10,18,38,.55);border:1px solid var(--line);border-radius:18px;padding:22px 26px;backdrop-filter:blur(6px)}
+.card h2{font-size:22px;font-weight:600;margin-bottom:12px;color:var(--star)}
+.row{display:flex;justify-content:space-between;gap:16px;padding:5px 0;font-size:18px;border-bottom:1px solid rgba(159,195,255,.07)}
+.row:last-child{border:0}
+.row span:first-child{color:var(--dim)}
+.row b{font-weight:500;text-align:right}
+.hl{color:var(--acc)}
+.note{color:var(--dim);font-size:14px;margin-top:8px}
+</style>
+<section class="panel l">
+  <div class="card"><h2>Tonight</h2><div id="tonight"></div></div>
+  <div class="card"><h2>The Moon</h2><div id="moon"></div></div>
+</section>
+<section class="panel r">
+  <div class="card"><h2>Planets</h2><div id="planets"></div></div>
+  <div class="card"><h2>Space station and the Sun</h2><div id="space"></div><div class="note" id="spnote"></div></div>
+</section>
+
+<style>
+#dome{position:absolute;left:50%;top:150px;margin-left:-370px;width:740px;height:740px}
+</style>
+<canvas id="dome" width="1640" height="1640"></canvas>
+
+<style>
+.verse{position:absolute;left:540px;right:540px;bottom:64px;text-align:center;transition:opacity 2.5s}
+.verse q{display:block;font:italic 25px/1.4 Lora,serif;quotes:none}
+.verse cite{display:block;margin-top:8px;font:500 16px Outfit;color:var(--acc);font-style:normal;letter-spacing:.5px}
+.foot{position:absolute;left:64px;right:64px;bottom:40px;display:flex;justify-content:space-between;color:var(--dim);font-size:15px;pointer-events:none}
+.foot b{color:var(--ink);font-weight:500}
+body.sleep .top,body.sleep .panel,body.sleep .verse,body.sleep .foot{display:none}
+body.sleep #dome{top:50%;margin-top:-500px;width:1000px;height:1000px;margin-left:-500px}
+</style>
+<div class="verse" id="verse"><q id="vq"></q><cite id="vr"></cite></div>
+<footer class="foot"><span><b>ournightsky.us</b> · Keep looking up!</span><span>Sky data: Astronomy Engine · NOAA SWPC · wheretheiss.at · Design and support by Nagoh Creative</span></footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script>
+{
+const LAT=32.4582, LON=-83.7316, TZ='America/New_York';
+const $=id=>document.getElementById(id);
+if(new URLSearchParams(location.search).get('mode')==='sleep')document.body.classList.add('sleep');
+
+// fit 1920x1080 stage to any window
+const stage=$('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+
+const tFmt=d=>d?d.toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'}):'—';
+const dayKey=d=>d.toLocaleDateString('en-US',{timeZone:TZ});
+const tDay=d=>!d?'—':(dayKey(d)===dayKey(new Date())?'':'Tomorrow ')+tFmt(d);
+const dFmt=d=>d.toLocaleDateString('en-US',{timeZone:TZ,weekday:'short',month:'short',day:'numeric'});
+const dirs=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const dir=az=>dirs[Math.round(((az%360)+360)%360/22.5)%16];
+const rows=(el,list)=>{el.innerHTML=list.map(([k,v,c])=>`<div class="row"><span>${k}</span><b class="${c||''}">${v}</b></div>`).join('')};
+
+// clock
+function tick(){const n=new Date();
+  $('clk').textContent=n.toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit',second:'2-digit'});
+  $('clk2').textContent=n.toLocaleDateString('en-US',{timeZone:TZ,weekday:'long',month:'long',day:'numeric'})+' · '+n.toISOString().slice(11,16)+' UTC'}
+setInterval(tick,1000);tick();
+
+// Scripture (ESV)
+const V=[
+ ['The heavens declare the glory of God, and the sky above proclaims his handiwork.','Psalm 19:1'],
+ ['When I look at your heavens, the work of your fingers, the moon and the stars, which you have set in place, what is man that you are mindful of him?','Psalm 8:3–4a'],
+ ['He determines the number of the stars; he gives to all of them their names.','Psalm 147:4'],
+ ['Lift up your eyes on high and see: who created these? He who brings out their host by number, calling them all by name.','Isaiah 40:26a'],
+ ['Can you bind the chains of the Pleiades or loose the cords of Orion?','Job 38:31'],
+ ['He made the moon to mark the seasons; the sun knows its time for setting.','Psalm 104:19'],
+ ['Be still, and know that I am God.','Psalm 46:10a'],
+ ['I lift up my eyes to the hills. From where does my help come? My help comes from the LORD, who made heaven and earth.','Psalm 121:1–2'],
+ ['In peace I will both lie down and sleep; for you alone, O LORD, make me dwell in safety.','Psalm 4:8'],
+ ['The steadfast love of the LORD never ceases; his mercies never come to an end; they are new every morning; great is your faithfulness.','Lamentations 3:22–23'],
+];
+let vi=Math.floor(Date.now()/90000)%V.length;
+function verse(){const [q,r]=V[vi%V.length];$('vq').textContent=q;$('vr').textContent=r+' · ESV';vi++}
+verse();
+setInterval(()=>{$('verse').style.opacity=0;setTimeout(()=>{verse();$('verse').style.opacity=1},2600)},90000);
+
+// bright stars: name, RA hours (J2000), Dec deg, magnitude
+const S=[['Sirius',6.752,-16.716,-1.46],['Canopus',6.399,-52.696,-.74],['Arcturus',14.261,19.182,-.05],['Vega',18.616,38.784,.03],['Capella',5.278,45.998,.08],['Rigel',5.242,-8.202,.13],['Procyon',7.655,5.225,.34],['Betelgeuse',5.919,7.407,.5],['Achernar',1.629,-57.237,.46],['Hadar',14.064,-60.373,.61],['Altair',19.846,8.868,.77],['Acrux',12.443,-63.099,.77],['Aldebaran',4.599,16.509,.85],['Antares',16.49,-26.432,.96],['Spica',13.42,-11.161,.97],['Pollux',7.755,28.026,1.14],['Fomalhaut',22.961,-29.622,1.16],['Deneb',20.69,45.28,1.25],['Mimosa',12.795,-59.689,1.25],['Regulus',10.14,11.967,1.35],['Adhara',6.977,-28.972,1.5],['Castor',7.577,31.888,1.58],['Shaula',17.56,-37.104,1.62],['Gacrux',12.519,-57.113,1.63],['Bellatrix',5.419,6.35,1.64],['Elnath',5.438,28.608,1.65],['Alnilam',5.604,-1.202,1.69],['Alnair',22.137,-46.961,1.74],['Alnitak',5.679,-1.943,1.77],['Alioth',12.9,55.96,1.77],['Dubhe',11.062,61.751,1.79],['Mirfak',3.405,49.861,1.79],['Wezen',7.14,-26.393,1.83],['Kaus Australis',18.403,-34.385,1.85],['Alkaid',13.792,49.313,1.86],['Sargas',17.622,-42.998,1.86],['Menkalinan',5.992,44.948,1.9],['Alhena',6.629,16.399,1.92],['Mirzam',6.378,-17.956,1.98],['Alphard',9.46,-8.659,1.98],['Polaris',2.53,89.264,1.98],['Hamal',2.12,23.463,2],['Algieba',10.333,19.842,2.08],['Diphda',.727,-17.987,2.04],['Nunki',18.921,-26.297,2.05],['Alpheratz',.14,29.091,2.06],['Mirach',1.162,35.621,2.06],['Saiph',5.796,-9.67,2.07],['Rasalhague',17.582,12.56,2.07],['Kochab',14.845,74.156,2.08],['Algol',3.136,40.956,2.1],['Almach',2.065,42.33,2.1],['Denebola',11.818,14.572,2.13],['Gamma Cas',.945,60.717,2.15],['Mintaka',5.533,-.299,2.23],['Sadr',20.37,40.257,2.23],['Mizar',13.399,54.925,2.23],['Schedar',.675,56.537,2.24],['Eltanin',17.943,51.489,2.24],['Caph',.153,59.15,2.28],['Dschubba',16.006,-22.622,2.29],['Merak',11.031,56.382,2.37],['Scheat',23.063,28.083,2.42],['Phecda',11.897,53.695,2.44],['Markab',23.079,15.205,2.48],['Gienah',20.77,33.97,2.48],['Menkar',3.038,4.09,2.53],['Zosma',11.235,20.524,2.56],['Arneb',5.546,-17.822,2.58],['Ruchbah',1.43,60.235,2.66],['Algenib',.221,15.184,2.83],['Alcyone',3.791,24.105,2.87],['Delta Cyg',19.75,45.131,2.87],['Albireo',19.512,27.96,3.05],['Megrez',12.257,57.033,3.31],['Segin',1.907,63.67,3.35]];
+const L=[['Betelgeuse','Bellatrix'],['Betelgeuse','Alnitak'],['Bellatrix','Mintaka'],['Mintaka','Alnilam'],['Alnilam','Alnitak'],['Alnitak','Saiph'],['Mintaka','Rigel'],
+['Dubhe','Merak'],['Merak','Phecda'],['Phecda','Megrez'],['Megrez','Dubhe'],['Megrez','Alioth'],['Alioth','Mizar'],['Mizar','Alkaid'],
+['Caph','Schedar'],['Schedar','Gamma Cas'],['Gamma Cas','Ruchbah'],['Ruchbah','Segin'],
+['Deneb','Sadr'],['Sadr','Albireo'],['Gienah','Sadr'],['Sadr','Delta Cyg'],
+['Alpheratz','Scheat'],['Scheat','Markab'],['Markab','Algenib'],['Algenib','Alpheratz'],['Alpheratz','Mirach'],['Mirach','Almach'],
+['Castor','Pollux'],['Sirius','Mirzam'],['Sirius','Wezen'],['Wezen','Adhara'],['Aldebaran','Elnath'],
+['Regulus','Algieba'],['Algieba','Zosma'],['Zosma','Denebola'],['Denebola','Regulus'],
+['Dschubba','Antares'],['Antares','Sargas'],['Sargas','Shaula'],['Polaris','Kochab']];
+const CN=[['Orion','Alnilam'],['Big Dipper','Megrez'],['Cassiopeia','Gamma Cas'],['Cygnus','Sadr'],['Pegasus','Markab'],['Gemini','Pollux'],['Leo','Zosma'],['Scorpius','Antares'],['Pleiades','Alcyone']];
+const PL=['Mercury','Venus','Mars','Jupiter','Saturn'];
+const PC={Mercury:'#c9c3b8',Venus:'#fff2c8',Mars:'#ff8a65',Jupiter:'#ffe0b2',Saturn:'#f0d58c'};
+
+const cv=$('dome'),cx=cv.getContext('2d'),W=cv.width,C=W/2,R=W/2-70;
+let pts=[],sky={sunAlt:-30},iss=null,obs=null;
+const proj=(alt,az)=>{const r=(90-alt)/90*R,a=az*Math.PI/180;return [C-r*Math.sin(a),C-r*Math.cos(a)]};
+
+function compute(){
+  const A=window.Astronomy;if(!A)return;
+  const d=new Date();obs=obs||new A.Observer(LAT,LON,100);
+  const hz=(ra,dec)=>A.Horizon(d,obs,ra,dec,'normal');
+  pts=S.map(([n,ra,dec,m])=>{const h=hz(ra,dec);return {n,m,alt:h.altitude,az:h.azimuth,tw:Math.random()*6}});
+  const sun=A.Equator('Sun',d,obs,true,true),sh=hz(sun.ra,sun.dec);sky.sunAlt=sh.altitude;sky.sunAz=sh.azimuth;
+  const mo=A.Equator('Moon',d,obs,true,true),mh=hz(mo.ra,mo.dec);
+  const ph=A.MoonPhase(d),ill=A.Illumination('Moon',d).phase_fraction;
+  sky.moon={alt:mh.altitude,az:mh.azimuth,ph,ill};
+  sky.pl=PL.map(n=>{const e=A.Equator(n,d,obs,true,true),h=hz(e.ra,e.dec);
+    const rise=h.altitude>0?null:A.SearchRiseSet(n,obs,+1,d,1),set=h.altitude>0?A.SearchRiseSet(n,obs,-1,d,1):null;
+    return {n,alt:h.altitude,az:h.azimuth,rise:rise&&rise.date,set:set&&set.date}});
+
+  // tonight
+  const start=new Date(d.getTime()-12*3600e3);
+  const ss=A.SearchRiseSet('Sun',obs,-1,start,2),sr=A.SearchRiseSet('Sun',obs,+1,d,1);
+  const dusk=A.SearchAltitude('Sun',obs,-1,start,2,-18);
+  const fm=A.SearchMoonPhase(180,d,40),nm=A.SearchMoonPhase(0,d,40);
+  const se=A.Seasons(d.getFullYear()),list=[['March equinox',se.mar_equinox],['June solstice',se.jun_solstice],['September equinox',se.sep_equinox],['December solstice',se.dec_solstice]];
+  let nx=list.find(x=>x[1].date>d);if(!nx){const s2=A.Seasons(d.getFullYear()+1);nx=['March equinox',s2.mar_equinox]}
+  const days=Math.ceil((nx[1].date-d)/864e5);
+  rows($('tonight'),[['Sunset',tFmt(ss&&ss.date)],['Full darkness',tFmt(dusk&&dusk.date)],['Sunrise',tFmt(sr&&sr.date)],[nx[0],days<=1?'Today':`In ${days} days`,'hl']]);
+
+  const pn=ph<10||ph>=350?'New moon':ph<80?'Waxing crescent':ph<100?'First quarter':ph<170?'Waxing gibbous':ph<190?'Full moon':ph<260?'Waning gibbous':ph<280?'Last quarter':'Waning crescent';
+  const mr=A.SearchRiseSet('Moon',obs,+1,d,2),ms=A.SearchRiseSet('Moon',obs,-1,d,2);
+  rows($('moon'),[['Phase',pn,'hl'],['Lit',Math.round(ill*100)+'%'],['Moonrise',tDay(mr&&mr.date)],['Moonset',tDay(ms&&ms.date)],['Next full moon',dFmt(fm.date)],['Next new moon',dFmt(nm.date)]]);
+
+  rows($('planets'),sky.pl.map(p=>[p.n,p.alt>0?`Up now · ${dir(p.az)}, ${Math.round(p.alt)}° high`:(p.rise?`Rises ${tFmt(p.rise)}`:'Below horizon'),p.alt>0?'hl':'']));
+}
+
+// space station + space weather (works in OBS; blocked inside a claude.ai preview)
+async function j(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;return r.json()}
+const last=a=>a[a.length-1];
+let sw={kp:null,wind:null};
+async function feeds(){
+  let ok=0;
+  try{const t=await j('https://api.wheretheiss.at/v1/satellites/25544');
+    const rad=Math.PI/180,Re=6371,f=(la,lo,r)=>[r*Math.cos(la*rad)*Math.cos(lo*rad),r*Math.cos(la*rad)*Math.sin(lo*rad),r*Math.sin(la*rad)];
+    const o=f(LAT,LON,Re),s=f(t.latitude,t.longitude,Re+t.altitude),dv=s.map((v,i)=>v-o[i]),len=Math.hypot(...dv);
+    const up=o.map(v=>v/Re),e=[-Math.sin(LON*rad),Math.cos(LON*rad),0],n=[-Math.sin(LAT*rad)*Math.cos(LON*rad),-Math.sin(LAT*rad)*Math.sin(LON*rad),Math.cos(LAT*rad)];
+    const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+    iss={lat:t.latitude,lon:t.longitude,alt:Math.asin(dot(dv,up)/len)/rad,az:(Math.atan2(dot(dv,e),dot(dv,n))/rad+360)%360,vis:t.visibility};ok++}catch(e){}
+  try{const k=await j('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json'),r=last(k);sw.kp=+(Array.isArray(r)?r[1]:(r.Kp??r.kp_index));ok++}catch(e){}
+  try{const p=await j('https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json'),r=p.find(x=>x.active&&x.proton_speed)||p.find(x=>x.proton_speed);sw.wind=r?Math.round(r.proton_speed):null;ok++}catch(e){}
+  const kp=sw.kp,aur=kp==null?'—':kp>=8?'Possible tonight!':kp>=7?'Low, watch north':'Very low';
+  const where=iss?(iss.alt>0?`Above us · ${dir(iss.az)}, ${Math.round(iss.alt)}° high`:`Over ${Math.abs(iss.lat).toFixed(0)}°${iss.lat>=0?'N':'S'}, ${Math.abs(iss.lon).toFixed(0)}°${iss.lon>=0?'E':'W'}`):'—';
+  rows($('space'),[['Space station',where,iss&&iss.alt>0?'hl':''],['Geomagnetic Kp',kp==null?'—':kp.toFixed(1)],['Solar wind',sw.wind?sw.wind+' km/s':'—'],['Aurora in Georgia',aur,kp>=7?'hl':'']]);
+  $('spnote').textContent=ok?'':'Live feeds connect when this runs on the stream.';
+}
+
+function moonDisc(x,y,r,ph,k){
+  cx.fillStyle='rgba(40,45,60,.9)';cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+  const P=Math.PI,rx=r*Math.abs(2*k-1);cx.fillStyle='#f3efe2';cx.beginPath();
+  if(ph<180){cx.arc(x,y,r,-P/2,P/2);cx.ellipse(x,y,rx,r,0,P/2,-P/2,k<.5)}
+  else{cx.arc(x,y,r,P/2,3*P/2);cx.ellipse(x,y,rx,r,0,-P/2,P/2,k<.5)}
+  cx.fill();
+}
+
+let lastF=0;
+function draw(t){
+  if(t-lastF<32){requestAnimationFrame(draw);return}lastF=t;
+  cx.clearRect(0,0,W,W);
+  const s=sky.sunAlt,day=Math.max(0,Math.min(1,(s+12)/18));
+  const g=cx.createRadialGradient(C,C,0,C,C,R);
+  g.addColorStop(0,`rgb(${8+day*40},${14+day*80},${34+day*140})`);g.addColorStop(1,`rgb(${14+day*70},${22+day*90},${48+day*130})`);
+  cx.fillStyle=g;cx.beginPath();cx.arc(C,C,R,0,7);cx.fill();
+  cx.save();cx.beginPath();cx.arc(C,C,R,0,7);cx.clip();
+  // alt rings
+  cx.strokeStyle='rgba(159,195,255,.08)';cx.lineWidth=2;[30,60].forEach(a=>{cx.beginPath();cx.arc(C,C,(90-a)/90*R,0,7);cx.stroke()});
+  const vis=1-day*.9,map={};pts.forEach(p=>map[p.n]=p);
+  // constellation lines
+  cx.strokeStyle=`rgba(127,227,208,${.22*vis})`;cx.lineWidth=2.2;
+  L.forEach(([a,b])=>{const A=map[a],B=map[b];if(!A||!B||A.alt<-2||B.alt<-2)return;const p=proj(A.alt,A.az),q=proj(B.alt,B.az);cx.beginPath();cx.moveTo(...p);cx.lineTo(...q);cx.stroke()});
+  // stars
+  pts.forEach(p=>{if(p.alt<0)return;const [x,y]=proj(p.alt,p.az),r=Math.max(2,9-p.m*2.4),tw=.75+.25*Math.sin(t/900+p.tw*3);
+    cx.fillStyle=`rgba(235,242,255,${vis*tw})`;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+    if(p.m<1.2&&vis>.4){cx.fillStyle=`rgba(200,214,235,${.75*vis})`;cx.font='24px Inter';cx.fillText(p.n,x+r+8,y+8)}});
+  cx.font='500 28px Outfit';cx.fillStyle=`rgba(127,227,208,${.7*vis})`;
+  CN.forEach(([n,s])=>{const p=map[s];if(!p||p.alt<5)return;const [x,y]=proj(p.alt,p.az);cx.fillText(n,x-40,n==='Pleiades'?y-24:y+44)});
+  // planets
+  (sky.pl||[]).forEach(p=>{if(p.alt<0)return;const [x,y]=proj(p.alt,p.az);cx.fillStyle=PC[p.n];cx.shadowColor=PC[p.n];cx.shadowBlur=24;cx.beginPath();cx.arc(x,y,11,0,7);cx.fill();cx.shadowBlur=0;cx.font='600 28px Outfit';cx.fillText(p.n,x+18,y-12)});
+  // moon
+  const m=sky.moon;if(m&&m.alt>-1){const [x,y]=proj(Math.max(m.alt,0),m.az);moonDisc(x,y,34,m.ph,m.ill);cx.fillStyle='#f3efe2';cx.font='600 28px Outfit';cx.fillText('Moon',x+44,y+10)}
+  // sun
+  if(s>-1){const [x,y]=proj(Math.max(s,0),sky.sunAz);cx.fillStyle='#fff4c2';cx.shadowColor='#ffe08a';cx.shadowBlur=60;cx.beginPath();cx.arc(x,y,30,0,7);cx.fill();cx.shadowBlur=0}
+  // ISS
+  if(iss&&iss.alt>0){const [x,y]=proj(iss.alt,iss.az);cx.strokeStyle='#7fe3d0';cx.lineWidth=4;cx.strokeRect(x-10,y-10,20,20);cx.fillStyle='#7fe3d0';cx.font='600 26px Outfit';cx.fillText('Space station',x+18,y+8)}
+  cx.restore();
+  // horizon ring + compass (looking up: north top, east left)
+  cx.strokeStyle='rgba(159,195,255,.35)';cx.lineWidth=3;cx.beginPath();cx.arc(C,C,R,0,7);cx.stroke();
+  cx.fillStyle='#9fc3ff';cx.font='600 34px Outfit';cx.textAlign='center';
+  [['N',C,C-R-22],['S',C,C+R+48],['E',C-R-34,C+12],['W',C+R+34,C+12]].forEach(([l,x,y])=>cx.fillText(l,x,y));
+  cx.textAlign='start';
+  requestAnimationFrame(draw);
+}
+
+function boot(){
+  if(!window.Astronomy){setTimeout(boot,500);return}
+  compute();setInterval(compute,30000);
+  feeds();setInterval(feeds,60000);
+  requestAnimationFrame(draw);
+}
+boot();
+}
+</script>
+</body>
+</html>

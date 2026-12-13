@@ -1,0 +1,14 @@
+[Unit]
+Description=Our Night Sky - The Sky Right Now (24/7 YouTube stream)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ons
+EnvironmentFile=-/etc/ons/settings.env
+ExecStart=/opt/ons/stream.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
