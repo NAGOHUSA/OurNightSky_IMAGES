@@ -28,6 +28,7 @@ for k,u in URLS.items():
     if k not in QR: QR[k]=qr_svg(u)
 
 src=open('index.src.html').read()
-src=src.replace('__STARS__',S).replace('__LINES__',L).replace('__QRS__',json.dumps(QR)).replace('__GALLERY__',GAL)
+CHAT=open('chatfilter.json').read()
+src=src.replace('__CHATFILTER__',CHAT).replace('__STARS__',S).replace('__LINES__',L).replace('__QRS__',json.dumps(QR)).replace('__GALLERY__',GAL)
 open('index.new.html','w').write(src)
 print('ok',len(src),'-> index.new.html (check it, then rename to index.html)')

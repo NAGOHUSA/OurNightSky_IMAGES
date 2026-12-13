@@ -32,7 +32,7 @@ h1,h2{font-family:Outfit,sans-serif;font-weight:500;margin:0}
 #gallery .ph.on{opacity:1;animation:kb 34s linear forwards}
 @keyframes kb{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.14) translate(-1.5%,-1%)}}
 #gallery .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,5,10,.75) 0,rgba(3,5,10,0) 22%,rgba(3,5,10,0) 70%,rgba(3,5,10,.85) 100%)}
-#gallery .gcap{position:absolute;left:64px;bottom:150px;max-width:430px;font:500 22px Outfit;color:#fff;text-shadow:0 2px 12px #000}
+#gallery .gcap{position:absolute;left:64px;bottom:270px;max-width:430px;font:500 22px Outfit;color:#fff;text-shadow:0 2px 12px #000}
 #gallery .gcap span{display:block;color:var(--warm);font-size:17px;margin-bottom:4px}
 </style>
 <section class="scene" id="gallery"><div class="ph" id="g1"></div><div class="ph" id="g2"></div><div class="shade"></div>
@@ -52,10 +52,23 @@ h1,h2{font-family:Outfit,sans-serif;font-weight:500;margin:0}
 body.event #ribbon{display:block}
 </style>
 <header class="top">
-  <div class="brand"><h1>Our Night Sky<span class="live"><i></i>LIVE</span><span class="vw" id="vw"></span></h1><p id="sub">The sky right now</p></div>
+  <div class="brand"><h1>Our Night Sky<span class="live"><i></i>LIVE</span><span class="vw" id="vw"></span></h1><p id="sub">The sky right now</p><div class="goal" id="goal"><span id="gT"></span><i><b id="gB"></b></i></div></div>
   <div class="clock"><div class="big" id="clk"></div><p id="clk2"></p></div>
 </header>
+<style>
+.goal{display:none;margin-top:10px;font:500 16px Outfit;color:#dfe7f3}.goal.on{display:block}
+.goal i{display:block;width:360px;height:8px;margin-top:6px;border-radius:99px;background:rgba(159,195,255,.15);overflow:hidden}.goal b{display:block;height:100%;width:3%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--warm));transition:width 1.5s}
+#chat{position:absolute;left:64px;bottom:78px;width:470px;z-index:4;background:rgba(10,18,38,.88);border:1px solid rgba(127,227,208,.45);border-radius:18px;padding:16px 22px;opacity:0;transform:translateY(16px);transition:opacity .8s,transform .8s}
+#chat.on{opacity:1;transform:none}#chat small{display:block;color:var(--acc);font:600 15px Outfit}#chat b{display:block;font:600 24px Outfit;margin:2px 0}#chat span{display:block;color:#dfe7f3;font-size:17px;line-height:1.4}
+#lc{position:absolute;left:50%;top:40px;transform:translateX(-50%);z-index:5;display:none;text-align:center;background:rgba(20,10,10,.82);border:1px solid rgba(255,140,100,.6);border-radius:20px;padding:12px 34px}
+#lc.on{display:block}#lc b{display:block;font:600 40px/1.1 Outfit;color:#ffb38a}#lc span{display:block;font:500 20px Outfit}#lc small{color:var(--dim);font-size:15px}
+body.lcon #ribbon{display:none!important}
+#ribbon.alert{background:linear-gradient(90deg,rgba(80,220,140,.3),rgba(160,90,255,.3));border-color:rgba(120,255,170,.7)}#ribbon.alert b{color:#9dffc4}
+body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc,body.short .goal{display:none!important}
+</style>
 <div id="ribbon"><b id="rbT"></b><span id="rbS"></span></div>
+<div id="lc"><b id="lcT"></b><span id="lcN"></span><small id="lcL"></small></div>
+<aside id="chat"><small id="chK"></small><b id="chT"></b><span id="chS"></span></aside>
 
 <!-- SKY -->
 <style>
@@ -244,6 +257,7 @@ body.short #dome{top:330px;left:40px;margin:0;width:1000px;height:1000px}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -367,8 +381,14 @@ function compute(){
 
 // event ribbon (takeover)
 function ribbon(d){
-  let t='',s='';
-  if(shower&&shower.near){const pn=dayKey(new Date(shower.peak-12*36e5)),td=dayKey(d),tm=dayKey(new Date(d.getTime()+864e5));t=`${shower.n} meteor shower ${pn===tm?'peaks tomorrow night':pn===td?'peaks tonight':'still going tonight'}`;s=SOUTHERN?`Best from the north; from ${CNAME}, watch the radiant on the map`:`Up to ${shower.rate} an hour under dark skies · look toward ${shower.where}`}
+  let t='',s='',alert=false;const rb=$('ribbon');
+  const al=Math.abs(LAT),kp=sw&&sw.kp;auroraForce=kp>=6;
+  if(kp>=6&&!SOUTHERN){alert=true;t=`AURORA ALERT · Kp ${kp.toFixed(1)}`;s=kp>=8?'Northern lights possible across much of the US tonight. Look north after dark.':kp>=7?'Northern lights possible across the northern half of the US tonight. Look north after dark.':'Northern lights possible across the northern-tier states tonight. Look north after dark.'}
+  else if(kp>=6&&SOUTHERN){alert=true;t=`AURORA ALERT · Kp ${kp.toFixed(1)}`;s='Southern lights possible from southern Australia, New Zealand and Patagonia. Look south after dark.'}
+  else if(issPass&&passFor===CK&&issPass.start-d<15*6e4&&issPass.start-d>-2*6e4){t=`Space station over ${CNAME} ${issPass.start>d?until(issPass.start-d):'now'}`;s=`Look ${dir(issPass.az0)}, it crosses to the ${dir(issPass.az1)} · a bright, steady moving light`}
+  if(t){rb.classList.toggle('alert',alert);document.body.classList.add('event');$('rbT').textContent=t;$('rbS').textContent=s;return}
+  rb.classList.remove('alert');
+  if(shower&&shower.near){const pn=dayKey(new Date(shower.peak-12*36e5)),td=dayKey(d),tm=dayKey(new Date(d.getTime()+864e5));t=`${shower.n} meteor shower ${pn===tm?'peaks tomorrow night':pn===td?'peaks tonight':'still going tonight'}`;s=SOUTHERN?`Best from the north; from ${CNAME}, watch the radiant on the map`:`Up to ${shower.rate} an hour under dark skies · look toward ${shower.where}`;if(shower.peak>d&&shower.peak-d<40*36e5)s+=` · peak ${until(shower.peak-d)}`}
   else{const A=window.Astronomy,fm=A.SearchMoonPhase(180,new Date(d-12*3600e3),2);if(fm&&Math.abs(fm.date-d)<18*3600e3){t='Full moon tonight';s='Rises around sunset · '+dFmt(fm.date)}}
   document.body.classList.toggle('event',!!t);$('rbT').textContent=t;$('rbS').textContent=s;
 }
@@ -410,7 +430,8 @@ async function feeds(){
   const kp=sw.kp,al=Math.abs(LAT),need=al>=58?3:al>=50?5:al>=44?6:al>=36?7:al>=28?8:10,pole=SOUTHERN?'south':'north';
   const aur=kp==null||isNaN(kp)?'—':need>9?'Too far from the poles':kp>=need?'Possible tonight!':kp>=need-1?`Low, watch ${pole}`:'Very low';
   const where=iss?(iss.alt>0?`Above us · ${dir(iss.az)}, ${Math.round(iss.alt)}° high`:`Over ${Math.abs(iss.lat).toFixed(0)}°${iss.lat>=0?'N':'S'}, ${Math.abs(iss.lon).toFixed(0)}°${iss.lon>=0?'E':'W'}`):'—';
-  rows($('space'),[['Space station',where,iss&&iss.alt>0?'hl':''],['Geomagnetic Kp',kp==null||isNaN(kp)?'—':kp.toFixed(1)],['Solar wind',sw.wind?sw.wind+' km/s':'—'],[`Aurora over ${CNAME}`,aur,kp>=need?'hl':'']]);
+  if(passFor!==CK||Date.now()-passAt>30*6e4)issPasses();
+  rows($('space'),[['Space station',where,iss&&iss.alt>0?'hl':''],['Next visible pass',passText(),issPass&&passFor===CK?'hl':''],['Geomagnetic Kp',kp==null||isNaN(kp)?'—':kp.toFixed(1)],['Solar wind',sw.wind?sw.wind+' km/s':'—'],[`Aurora over ${CNAME}`,aur,kp>=need?'hl':'']]);
   $('tiles').innerHTML=[['Geomagnetic Kp',kp==null||isNaN(kp)?'—':kp.toFixed(1),sw.kpMax>=0?'24h max '+sw.kpMax.toFixed(1):''],['Solar wind',sw.wind||'—','km/s'],['Magnetic field Bz',sw.bz!=null?sw.bz.toFixed(1):'—',sw.bz<-5?'south, aurora-friendly':'nT'],['Solar flares',sw.xr||'—','X-ray class'],[`Aurora over ${CNAME}`,aur,''],[`Clouds over ${CNAME}`,sw.cloud!=null?sw.cloud+'%':'—',sw.temp!=null?sw.temp+'°'+unit:'']].map(([a,b,c])=>`<div class="tile"><span>${esc(a)}</span><b>${esc(b)}</b><i>${esc(c)}</i></div>`).join('');
   $('spnote').textContent=ok?'':'Live feeds connect when this runs on the stream.';
 }
@@ -602,22 +623,27 @@ const F=+(qs.get('fast')||1),dur=(k,v)=>+(qs.get(k)||v)/F;
 // ~29-minute cycle; no screen stays up longer than 2.5 minutes. Each 'sky' visits the next US city, each 'south' the next southern-hemisphere city (dark ones first).
 const SCN=[['sky',150],['gallery',75],['sun',90],['sky',150],['cand',150],['south',90],['roman',90],['sky',150],['voyager',90],['events',90],['app',40],['earth',75],['sky',150],['nasa',75],['comet',75],['south',90]].map(([k,v])=>[k,dur(k,v)]);
 const SUB={gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',nasa:'A picture from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
-function setCity(k){if(k===CK&&obs)return;CK=k;[CNAME,CREG,LAT,LON,TZ,SOUTHERN]=CITIES[k];obs=null;if(window.Astronomy){compute();tick()}feeds()}
-function nextCity(kind){const L2=kind==='south'?SOUTH:US,A=window.Astronomy;
+function setCity(k){if(k===CK&&obs)return;CK=k;[CNAME,CREG,LAT,LON,TZ,SOUTHERN]=CITIES[k];REQBY=CITIES[k][6]||'';obs=null;if(window.Astronomy){compute();tick()}feeds()}
+function nextCity(kind){if(hereQ.length)return hereQ.shift();const L2=kind==='south'?SOUTH:US,A=window.Astronomy;
   const dark=k=>{try{const c=CITIES[k],o=new A.Observer(c[2],c[3],0),e=A.Equator('Sun',NOW(),o,true,true);return A.Horizon(NOW(),o,e.ra,e.dec,'normal').altitude<-8}catch(e){return true}};
   for(let i=1;i<=L2.length;i++){const k=L2[(ptr[kind]+i)%L2.length];if(dark(k)){ptr[kind]=(ptr[kind]+i)%L2.length;return k}}
   ptr[kind]=(ptr[kind]+1)%L2.length;return L2[ptr[kind]]}
-let si=0,gT=null;
+let si=0,gT=null,REQBY='';
 function show(n){const isSky=n==='sky'||n==='south';
   if(isSky)setCity(nextCity(n==='south'?'south':'us'));else if(SOUTHERN)setCity(US[Math.max(0,ptr.us)]);
   document.querySelectorAll('.scene').forEach(e=>e.style.opacity=e.id===n?1:0);document.querySelectorAll('.sky').forEach(e=>e.style.opacity=isSky?1:0);
-  $('sub').textContent=n==='south'?`Southern skies: right now over ${cityLabel()}`:n==='sky'?`The sky right now over ${cityLabel()}`:SUB[n];clearInterval(gT);clearInterval(cT);clearInterval(cAnim);clearInterval(rT);clearInterval(vT);clearInterval(vF);
+  $('sub').textContent=(n==='south'?`Southern skies: right now over ${cityLabel()}`:n==='sky'?`The sky right now over ${cityLabel()}`:SUB[n])+(isSky&&REQBY?` · requested by ${REQBY}`:'');logScene(n);clearInterval(gT);clearInterval(cT);clearInterval(cAnim);clearInterval(rT);clearInterval(vT);clearInterval(vF);
   document.body.classList.toggle('app-on',n==='app');
   if(n==='gallery'){gallery();gT=setInterval(gallery,30000)}if(n==='comet')lasco();if(n==='nasa')nasa();if(n==='earth')epic();if(n==='sun')swImgs();if(n==='events')events(NOW());
   if(n==='roman'){roman();rT=setInterval(roman,30000)}
   if(n==='voyager'){voyMap();voyTick();voyFind();vT=setInterval(()=>{voyTick();voyMap()},1000);vF=setInterval(voyFind,22000)}
   if(n==='cand'){ci=0;candFeed().then(()=>{candShow();if(CD.list.length>1)cT=setInterval(candShow,Math.max(20,SCN[si][1]/CD.list.length)*1000)})}}
-function scene(){si=(si+1)%SCN.length;show(SCN[si][0]);setTimeout(scene,SCN[si][1]*1000)}
+const SKIPT=new Set(['gallery','nasa','earth','comet','roman']);
+function takeover(){return shower&&shower.near&&sky.sunAlt<-12}
+function scene(){for(let i=0;i<SCN.length;i++){si=(si+1)%SCN.length;if(!(takeover()&&SKIPT.has(SCN[si][0])))break}
+  if(auroraForce&&SCN[si][0]!=='sun'&&Date.now()-auroraAt>36e5){auroraAt=Date.now();show('sun');setTimeout(scene,dur('sun',90)*1000);return}
+  show(SCN[si][0]);setTimeout(scene,SCN[si][1]*1000)}
+let auroraForce=false,auroraAt=0;
 
 // music for OBS
 if(qs.get('music')==='1'){const au=new Audio('ambient.mp3');au.loop=true;au.volume=+(qs.get('vol')||0.8);const go=()=>au.play().catch(()=>setTimeout(go,3000));go()}
@@ -625,9 +651,9 @@ if(qs.get('music')==='1'){const au=new Audio('ambient.mp3');au.loop=true;au.volu
 // vertical Short: window.renderAt(ms) draws one frame at a simulated time
 function shortPanel(d){
   const A=window.Astronomy;computeSky(d);
-  $('shTitle').textContent=qs.get('city')?`Tonight's sky over ${CNAME}`:"Tonight's sky across America";
+  $('shTitle').textContent=qs.get('headline')||(qs.get('city')?`Tonight's sky over ${CNAME}`:"Tonight's sky across America");
   $('shDate').textContent=d.toLocaleDateString('en-US',{timeZone:TZ,weekday:'long',month:'long',day:'numeric'});
-  const it=[];
+  const it=[];if(qs.get('note'))it.push(`<span>✦</span> ${esc(qs.get('note'))}`);
   if(shower)it.push(`<span>☄︎</span> ${esc(shower.n)}: up to ${shower.rate}/hr${shower.near?' — peak night!':''}`);
   const nm=sky.moon.name||'',ill=Math.round(sky.moon.ill*100);it.push(`<span>☾</span> Moon ${ill}% lit`);
   const ev=new Date(d);ev.setUTCHours(1,30,0,0);const vis=PL.map(n=>{let best=-90;for(let h=0;h<10;h++){const t=new Date(ev.getTime()+h*36e5),e=A.Equator(n,t,obs,true,true),a=A.Horizon(t,obs,e.ra,e.dec,'normal').altitude;best=Math.max(best,a)}return [n,best]}).filter(x=>x[1]>10).map(x=>x[0]);
@@ -638,10 +664,346 @@ function shortPanel(d){
 window.renderAt=(ms,ft)=>{TSIM=ms;const d=new Date(ms);computeSky(d);$('shClock').textContent=d.toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'});drawDome(ft);return true};
 window.shortSetup=ms=>{TSIM=ms;shortPanel(new Date(ms));return true};
 
+// ===== Live chat on screen, goals, alert takeovers, ISS passes, scene log =====
+// Everything here only runs when the OBS URL has &ytkey=KEY&ytchan=CHANNEL_ID (chat, viewers, likes, subscribers);
+// ISS passes, aurora and launch alerts work without a key.
+
+// --- family-friendly filter: nothing a viewer types reaches the screen unless it passes this ---
+const CF={
+ "_note": "Family-friendly chat filter for the stream. Words are matched after lowercasing, removing accents, undoing leetspeak (0=o 1=i 3=e 4=a 5=s 7=t @=a $=s) and joining spaced-out letters (f u c k). 'exact' must match a whole word; 'stems' match the start of a word unless the word starts with a 'safe' prefix. Anything with a link, email or phone-like number is also blocked.",
+ "exact": [
+  "ass",
+  "asses",
+  "arse",
+  "arses",
+  "hoe",
+  "hoes",
+  "tit",
+  "tits",
+  "titties",
+  "cum",
+  "cums",
+  "sex",
+  "sexy",
+  "sexting",
+  "damn",
+  "dammit",
+  "damnit",
+  "goddamn",
+  "goddam",
+  "wtf",
+  "stfu",
+  "gtfo",
+  "lmfao",
+  "kys",
+  "nsfw",
+  "nazi",
+  "nazis",
+  "hitler",
+  "spic",
+  "spics",
+  "chink",
+  "chinks",
+  "kike",
+  "kikes",
+  "dyke",
+  "dykes",
+  "jap",
+  "japs",
+  "gook",
+  "gooks",
+  "coon",
+  "coons",
+  "fap",
+  "thot",
+  "thots",
+  "simp",
+  "bj",
+  "milf",
+  "dilf",
+  "nude",
+  "nudes",
+  "naked",
+  "horny",
+  "boner",
+  "boners",
+  "anal",
+  "anus",
+  "rape",
+  "raped",
+  "rapes",
+  "raping",
+  "rapist",
+  "incel",
+  "pedo",
+  "pedos",
+  "pedophile",
+  "puta",
+  "puto",
+  "culo",
+  "verga",
+  "joder",
+  "nig",
+  "negro",
+  "negroes",
+  "heil",
+  "screw you",
+  "crap",
+  "crappy",
+  "crapped",
+  "fk",
+  "fkn",
+  "fking",
+  "fkin",
+  "fcking",
+  "sht",
+  "btch",
+  "biotch",
+  "azz",
+  "a55",
+  "phuk"
+ ],
+ "stems": [
+  "fuck",
+  "fuk",
+  "fuq",
+  "fck",
+  "fcuk",
+  "fvck",
+  "phuck",
+  "motherf",
+  "mofo",
+  "shit",
+  "shyt",
+  "sh1t",
+  "bullshit",
+  "bitch",
+  "biatch",
+  "bytch",
+  "cunt",
+  "kunt",
+  "cock",
+  "dick",
+  "pussy",
+  "pussies",
+  "whore",
+  "hoor",
+  "slut",
+  "bastard",
+  "asshole",
+  "arsehole",
+  "asswipe",
+  "jackass",
+  "dumbass",
+  "smartass",
+  "badass",
+  "nigg",
+  "nigr",
+  "negr0",
+  "fag",
+  "faggot",
+  "retard",
+  "tard",
+  "porn",
+  "p0rn",
+  "penis",
+  "vagina",
+  "vulva",
+  "dildo",
+  "jizz",
+  "titty",
+  "boob",
+  "wank",
+  "twat",
+  "tranny",
+  "trannie",
+  "piss",
+  "prick",
+  "bollock",
+  "bugger",
+  "blowjob",
+  "handjob",
+  "rimjob",
+  "orgasm",
+  "orgy",
+  "erotic",
+  "onlyfans",
+  "killyourself",
+  "kill yourself",
+  "suicide",
+  "molest",
+  "hentai",
+  "xxx",
+  "sexual",
+  "semen",
+  "sperm",
+  "scrotum",
+  "testicle",
+  "clit",
+  "horny",
+  "stripper",
+  "hooker",
+  "prostitut",
+  "beaner",
+  "wetback",
+  "raghead",
+  "towelhead",
+  "mierda",
+  "pendej",
+  "chingad",
+  "cabron",
+  "maric",
+  "gilipoll",
+  "hijodeput"
+ ],
+ "safe": [
+  "cockpit",
+  "cockatoo",
+  "cockatiel",
+  "cockroach",
+  "cockle",
+  "dickens",
+  "dickinson",
+  "dickie",
+  "cumul",
+  "cumbia",
+  "shitake",
+  "shiitake",
+  "rapeseed",
+  "assum",
+  "assist",
+  "assess",
+  "assign",
+  "assemb",
+  "assert",
+  "asset",
+  "assort",
+  "assure",
+  "bugger off",
+  "fagin",
+  "titan",
+  "titani",
+  "title",
+  "titus",
+  "tardis",
+  "tardy",
+  "penistone",
+  "pissarro",
+  "boobook",
+  "prickly",
+  "cocktail",
+  "peacock",
+  "hitchcock",
+  "woodcock",
+  "shuttlecock",
+  "babcock",
+  "hancock",
+  "dickey",
+  "scrapbook"
+ ]
+},BADX=new Set(CF.exact),BADS=CF.stems,SAFE=CF.safe;
+const LEET={'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','8':'b','@':'a','$':'s','!':'i','|':'i','+':'t','€':'e'};
+const norm=s=>String(s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[01345789@$!|+€]/g,c=>LEET[c]||c);
+function isBad(s){
+  if(!s)return false;const raw=String(s);
+  if(/https?:|www\.|[a-z0-9-]+\.(com|net|org|ly|gg|io|me|tv|xyz|co|us|info|biz)\b|@[a-z0-9_.-]+\.[a-z]{2,}|\b\d{3}[\s.-]?\d{3}[\s.-]?\d{4}\b/i.test(raw))return true;
+  let w=norm(raw).replace(/[^a-z\s]/g,' ').split(/\s+/).filter(Boolean);
+  // join spaced-out letters: "f u c k" -> "fuck"
+  const out=[];let run='';for(const t of w){if(t.length===1){run+=t;continue}if(run){out.push(run);run=''}out.push(t)}if(run)out.push(run);
+  const joined=out.join(' ');
+  for(const p of BADS)if(p.includes(' ')&&joined.includes(p))return true;
+  for(const x of BADX)if(x.includes(' ')&&joined.includes(x))return true;
+  for(const t of out){const c1=t.replace(/(.)\1{2,}/g,'$1$1'),c2=t.replace(/(.)\1+/g,'$1');
+    for(const v of [t,c1,c2]){if(BADX.has(v))return true;
+      for(const st of BADS){if(!st.includes(' ')&&v.startsWith(st)&&!SAFE.some(x=>v.startsWith(x)))return true}}}
+  return false}
+const cleanName=n=>{n=String(n||'').replace(/^@/,'').replace(/[^\p{L}\p{N} ._'-]/gu,'').trim().slice(0,22);return !n||isBad(n)?'a friend':n};
+
+// --- chat card queue ---
+let chatQ=[],chatBusy=false;
+function chatShow(){if(chatBusy||!chatQ.length)return;chatBusy=true;const m=chatQ.shift(),el=$('chat');
+  if(m.k==='hi'){$('chK').textContent='Welcome to the stream';$('chT').textContent=`Hi, ${m.name}! 👋`;$('chS').textContent=m.from?`Watching from ${m.from}. Keep looking up!`:'So glad you are here. Keep looking up!'}
+  else if(m.k==='pray'){$('chK').textContent='🙏 Prayer request';$('chT').textContent=`From ${m.name}`;$('chS').textContent=`“${m.text}” We are praying with you.`}
+  else if(m.k==='here'){$('chK').textContent='Sky request';$('chT').textContent=`${m.name} asked for ${m.city}`;$('chS').textContent='Coming up next on the sky dome.'}
+  else if(m.k==='herebad'){$('chK').textContent='Sky request';$('chT').textContent=`Sorry, ${m.name}`;$('chS').textContent=`We couldn't find "${m.city}". Try !here followed by a city name.`}
+  el.classList.add('on');setTimeout(()=>{el.classList.remove('on');setTimeout(()=>chatBusy=false,900)},m.k==='pray'?16000:9000)}
+setInterval(chatShow,1000);
+
+// --- !here <city>: next sky scene shows that city ---
+let hereQ=[];
+async function hereCity(q,name){
+  if(hereQ.length>=4)return;
+  try{const r=await j(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=en&format=json`),g=r.results&&r.results[0];
+    if(!g||!g.timezone){chatQ.push({k:'herebad',name,city:q});return}
+    const nm=g.name,rg=g.country_code==='US'?(g.admin1||'USA'):(g.country||g.admin1||'');if(isBad(nm)||isBad(rg))return;
+    const key='v_'+g.id;CITIES[key]=[nm,rg,g.latitude,g.longitude,g.timezone,g.latitude<0?1:0,name];
+    if(!hereQ.includes(key))hereQ.push(key);chatQ.push({k:'here',name,city:`${nm}, ${rg}`})}catch(e){}}
+
+// --- chat messages ---
+let seen=store.get('ons_seen')||{};
+function handleMsg(m){const sn=m.snippet,ad=m.authorDetails||{};if(!sn||sn.type!=='textMessageEvent')return;
+  const text=String(sn.displayMessage||'').trim();if(!text||text.length>200||isBad(text))return;
+  const name=cleanName(ad.displayName),lc=text.toLowerCase(),id=ad.channelId||name;
+  if(lc.startsWith('!here')){const q=text.slice(5).replace(/[^\p{L} .,'-]/gu,'').trim().slice(0,40);if(q.length>1)hereCity(q,name);return}
+  if(lc.startsWith('!pray')){const q=text.slice(5).trim();if(q.length>=3&&q.length<=140&&!/\d{4,}/.test(q))chatQ.push({k:'pray',name,text:q});return}
+  if(lc.startsWith('!verse')){verse();return}
+  const greet=/^(hi|hello|hey|howdy|hiya|greetings|hola|bonjour|good (morning|afternoon|evening|night))\b/i.test(text);
+  let from=(text.match(/\bfrom\s+([\p{L}][\p{L} .,'-]{1,30})/iu)||[])[1];from=from&&!isBad(from)?from.trim().replace(/[.,!]+$/,''):'';
+  if((greet||from)&&(!seen[id]||Date.now()-seen[id]>3*36e5)){seen[id]=Date.now();store.set('ons_seen',seen);if(chatQ.length<6)chatQ.push({k:'hi',name,from})}}
+
+// --- YouTube: viewers, likes and subscribers goals, chat (about 8,800 of the free 10,000 daily quota units) ---
+let liveChat=null,chatTok=null,chatPrimed=false,goal={likes:null,subs:null},gi2=0;
+const nextGoal=n=>{const L3=[10,25,50,100,150,200,250,300,400,500,750,1000,1500,2000,2500,3000,4000,5000,7500,10000,15000,20000,25000,50000,100000];return L3.find(x=>x>n)||Math.ceil((n+1)/50000)*50000};
+function goalShow(){const g=$('goal'),opts=[];if(goal.likes!=null)opts.push(['likes','❤','likes on this stream',goal.likes]);if(goal.subs!=null)opts.push(['subs','★','subscribers',goal.subs]);
+  if(!opts.length){g.classList.remove('on');return}const [k,ic,lab,n]=opts[gi2++%opts.length],t=nextGoal(n),from=[0,10,25,50,100,150,200,250,300,400,500,750,1000,1500,2000,2500,3000,4000,5000,7500,10000,15000,20000,25000,50000,100000].filter(x=>x<t).pop()||0;
+  $('gT').textContent=`${ic} Help us reach ${t.toLocaleString()} ${lab}: ${n.toLocaleString()} so far`;$('gB').style.width=Math.max(3,Math.min(100,(n-from)/(t-from)*100))+'%';g.classList.add('on')}
+setInterval(goalShow,30000);
+let subsAt=0;
+async function yt(){if(!YTK)return;const el=$('vw');
+  try{if(!YTV&&YTC&&Date.now()-ytSearchAt>30*6e4){ytSearchAt=Date.now();const s=await j(`https://www.googleapis.com/youtube/v3/search?part=id&channelId=${encodeURIComponent(YTC)}&eventType=live&type=video&key=${encodeURIComponent(YTK)}`);YTV=s.items&&s.items[0]&&s.items[0].id.videoId;if(YTV)store.set('ons_vid',YTV)}
+    if(!YTV)throw 0;
+    const v=await j(`https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails,statistics&id=${encodeURIComponent(YTV)}&key=${encodeURIComponent(YTK)}`),it=v.items&&v.items[0],ld=it&&it.liveStreamingDetails;
+    if(!ld||ld.actualEndTime||ld.concurrentViewers==null){if(!qs.get('vid')){YTV=null;store.set('ons_vid',null)}liveChat=null;throw 0}
+    el.textContent=`${(+ld.concurrentViewers).toLocaleString()} watching now`;el.classList.add('on');
+    if(it.statistics&&it.statistics.likeCount!=null)goal.likes=+it.statistics.likeCount;
+    if(ld.activeLiveChatId&&ld.activeLiveChatId!==liveChat){liveChat=ld.activeLiveChatId;chatTok=null;chatPrimed=false}
+  }catch(e){el.classList.remove('on')}
+  if(YTC&&Date.now()-subsAt>10*6e4){subsAt=Date.now();try{const c=await j(`https://www.googleapis.com/youtube/v3/channels?part=statistics&id=${encodeURIComponent(YTC)}&key=${encodeURIComponent(YTK)}`),st=c.items&&c.items[0]&&c.items[0].statistics;if(st&&!st.hiddenSubscriberCount)goal.subs=+st.subscriberCount}catch(e){}}
+  if(liveChat){try{const c=await j(`https://www.googleapis.com/youtube/v3/liveChat/messages?liveChatId=${encodeURIComponent(liveChat)}&part=snippet,authorDetails&maxResults=200${chatTok?'&pageToken='+encodeURIComponent(chatTok):''}&key=${encodeURIComponent(YTK)}`);
+    chatTok=c.nextPageToken;if(chatPrimed)(c.items||[]).forEach(handleMsg);chatPrimed=true}catch(e){liveChat=null}}
+  if(goal.likes!=null||goal.subs!=null){if(!$('goal').classList.contains('on'))goalShow()}}
+
+// --- ISS visible passes for the city on screen (TLE from wheretheiss.at, math by satellite.js) ---
+let tle=null,tleAt=0,issPass=null,passFor=null,passAt=0;
+async function issPasses(){if(!window.satellite)return;
+  try{if(!tle||Date.now()-tleAt>12*36e5){const t=await j('https://api.wheretheiss.at/v1/satellites/25544/tles');tle=window.satellite.twoline2satrec(t.line1,t.line2);tleAt=Date.now()}}catch(e){if(!tle)return}
+  const A=window.Astronomy,sat=window.satellite,o=new A.Observer(LAT,LON,50),gd={longitude:sat.degreesToRadians(LON),latitude:sat.degreesToRadians(LAT),height:0.05},Re=6371;
+  let p=null,cur=null;const t0=Date.now();
+  for(let s=0;s<12*3600;s+=20){const d=new Date(t0+s*1000),pv=sat.propagate(tle,d);if(!pv||!pv.position)continue;
+    const gm=sat.gstime(d),la=sat.ecfToLookAngles(gd,sat.eciToEcf(pv.position,gm)),el=la.elevation*180/Math.PI;
+    let vis=false;if(el>10){const se=A.Equator('Sun',d,o,true,true),sa=A.Horizon(d,o,se.ra,se.dec,'normal').altitude;
+      if(sa<-6){const sv=A.GeoVector('Sun',d,true),sl=Math.hypot(sv.x,sv.y,sv.z),u=[sv.x/sl,sv.y/sl,sv.z/sl],r=[pv.position.x,pv.position.y,pv.position.z],dp=r[0]*u[0]+r[1]*u[1]+r[2]*u[2],perp=Math.hypot(r[0]-dp*u[0],r[1]-dp*u[1],r[2]-dp*u[2]);vis=dp>0||perp>Re}}
+    if(vis){const az=la.azimuth*180/Math.PI;if(!cur)cur={start:d,az0:az,max:el,end:d,az1:az};else{cur.end=d;cur.az1=az;cur.max=Math.max(cur.max,el)}}
+    else if(cur){p=cur;break}}
+  if(!p&&cur)p=cur;issPass=p;passFor=CK;passAt=Date.now()}
+const passText=()=>issPass&&passFor===CK?`${tDay(issPass.start)} · ${dir(issPass.az0)} → ${dir(issPass.az1)} · ${Math.max(1,Math.round((issPass.end-issPass.start)/6e4))} min`:'—';
+
+// --- launch countdown takeover ---
+function lcTick(){const el=$('lc');if(!launches.length){el.classList.remove('on');document.body.classList.remove('lcon');return}
+  const now=Date.now(),l=launches.find(x=>{const t=new Date(x.net)-now;return t<20*6e4&&t>-3*6e4});
+  if(!l){el.classList.remove('on');document.body.classList.remove('lcon');return}
+  const t=new Date(l.net)-now,s=Math.abs(Math.round(t/1000)),mm=String(Math.floor(s/60)).padStart(2,'0'),ss=String(s%60).padStart(2,'0');
+  $('lcT').textContent=t>0?`T-minus ${mm}:${ss}`:'Liftoff window open';$('lcN').textContent=`🚀 ${l.name}`;$('lcL').textContent=l.loc;el.classList.add('on');document.body.classList.add('lcon')}
+setInterval(lcTick,1000);
+
+// --- scene log (last 500 scene changes, kept in this browser; open DevTools and run onsLog() to read) ---
+function logScene(n){try{const lg=store.get('ons_log')||[];lg.push([new Date().toISOString(),n,CK]);store.set('ons_log',lg.slice(-500))}catch(e){}}
+window.onsLog=()=>store.get('ons_log');
+
 function boot(){
   if(!window.Astronomy){setTimeout(boot,300);return}
   if(MODE==='short'){window.READY=true;return}
-  compute();setInterval(compute,30000);feeds();setInterval(feeds,60000);launchFeed();setInterval(launchFeed,30*6e4);viewers();setInterval(viewers,60000);
+  compute();setInterval(compute,30000);feeds();setInterval(feeds,60000);launchFeed();setInterval(launchFeed,30*6e4);yt();setInterval(yt,60000);setTimeout(issPasses,4000);setInterval(()=>{if(launches.some(l=>{const t=new Date(l.net)-Date.now();return t>-3e5&&t<2*36e5}))launchFeed()},10*6e4);
   requestAnimationFrame(loop);
   if(MODE!=='sleep'){const st=qs.get('scene');si=Math.max(0,SCN.findIndex(x=>x[0]===st));show(SCN[si][0]);setTimeout(scene,SCN[si][1]*1000)}
   window.READY=true;
