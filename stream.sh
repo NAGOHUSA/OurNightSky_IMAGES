@@ -2,9 +2,11 @@
 # Our Night Sky — one streaming cycle. systemd restarts it after each cycle.
 set -u
 DIR=${ONS_DIR:-/opt/ons}
-RES=${ONS_RES:-1920x1080}
+# 4+ cores: 1080p. Fewer cores (e.g. the 2-core free server): 720p.
+if [ "$(nproc)" -ge 4 ]; then DEF_RES=1920x1080; DEF_BR=4500k; else DEF_RES=1280x720; DEF_BR=2500k; fi
+RES=${ONS_RES:-$DEF_RES}
 FPS=${ONS_FPS:-30}
-BITRATE=${ONS_BITRATE:-4500k}
+BITRATE=${ONS_BITRATE:-$DEF_BR}
 CYCLE=${ONS_CYCLE:-39600}          # 11 hours, so every replay archives (YouTube saves up to 12 h)
 MODE=${ONS_MODE:-}                 # set to "sleep" for the text-free version
 BROWSER=${ONS_BROWSER:-$(find "$DIR/browsers" -type f -name chrome -path '*chrome-linux*' 2>/dev/null | head -1)}
