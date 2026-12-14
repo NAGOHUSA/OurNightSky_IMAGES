@@ -1,0 +1,207 @@
+// Our Night Sky play-along relay (Cloudflare Worker + D1, free plan).
+// Phones (via the QR code on the stream) light up the viewer map, report their sky, and vote / answer trivia.
+// The stream page polls /api/feed every 5 s. Only city-level places are kept; IPs are never stored (only a daily salted hash for rate limits).
+// Shared by the stream page (build.py injects it) and the play-along Worker (play-worker/deploy.py injects it).
+// Rounds follow the clock, so the stream and phones always agree on the current game without talking to each other.
+var VOTE_POOL=[['sun','The Sun and space weather'],['comet','Comet Hunter'],['voyager','Voyager 1 and 2 right now'],['earth','Earth from deep space'],['nasa','NASA picture of the day'],['roman','Roman Space Telescope'],['gallery','Our Night Sky gallery'],['map','The viewer map'],['south','Southern skies']];
+var TRIVIA=[
+ ['Which planet is the largest in our solar system?',['Saturn','Jupiter','Neptune'],1,'Jupiter is more than 11 times as wide as Earth.'],
+ ['How long does sunlight take to reach Earth?',['About 8 minutes','About 8 seconds','About 8 hours'],0,'Light crosses the 93 million miles in about 8 minutes 20 seconds.'],
+ ['Which planet has the most famous rings?',['Uranus','Mars','Saturn'],2,'Saturn\'s rings are mostly ice, some pieces as big as houses.'],
+ ['What is the closest star to Earth?',['Proxima Centauri','The Sun','Sirius'],1,'The Sun! The next closest is Proxima Centauri, 4.2 light-years away.'],
+ ['What is the brightest star in the night sky?',['Polaris','Sirius','Betelgeuse'],1,'Sirius, the Dog Star, in Canis Major.'],
+ ['Which star stays almost still while the sky turns around it?',['Polaris','Vega','Rigel'],0,'Polaris sits almost exactly above Earth\'s north pole.'],
+ ['Which planet is called the Red Planet?',['Venus','Mars','Mercury'],1,'Iron oxide (rust) in its dust makes Mars look red.'],
+ ['Which planet is the hottest?',['Mercury','Venus','Mars'],1,'Venus: its thick clouds trap heat at about 870 °F.'],
+ ['How many days does the Moon take to go through all its phases?',['About 29.5','About 14','About 40'],0,'From new moon to new moon takes about 29.5 days.'],
+ ['What causes a solar eclipse?',['Earth\'s shadow on the Moon','The Moon passing in front of the Sun','Clouds on the Sun'],1,'The Moon blocks the Sun. Earth\'s shadow on the Moon is a lunar eclipse.'],
+ ['What is a shooting star really?',['A falling star','A tiny bit of space dust burning up','A satellite'],1,'Most meteors are specks of dust smaller than a grain of sand.'],
+ ['Which meteor shower peaks every mid-December?',['Perseids','Geminids','Leonids'],1,'The Geminids, one of the best showers of the year.'],
+ ['Which meteor shower peaks every August?',['Perseids','Orionids','Lyrids'],0,'The Perseids, from comet Swift-Tuttle.'],
+ ['How fast does the space station travel?',['About 500 mph','About 5,000 mph','About 17,500 mph'],2,'It circles Earth about every 90 minutes.'],
+ ['What are the northern lights made by?',['Moonlight on ice','Particles from the Sun hitting our air','City lights'],1,'Solar particles guided by Earth\'s magnetic field make the air glow.'],
+ ['What is our galaxy called?',['Andromeda','The Milky Way','Triangulum'],1,'The Milky Way holds 100 to 400 billion stars.'],
+ ['What is the farthest thing you can see with just your eyes?',['The Andromeda Galaxy','Pluto','The Orion Nebula'],0,'Andromeda is about 2.5 million light-years away.'],
+ ['Which spacecraft is the farthest from Earth?',['Voyager 1','New Horizons','Voyager 2'],0,'Voyager 1 launched in 1977 and is in interstellar space.'],
+ ['Who were the first people to walk on the Moon?',['Armstrong and Aldrin','Glenn and Shepard','Collins and Lovell'],0,'Neil Armstrong and Buzz Aldrin, Apollo 11, July 1969.'],
+ ['What is a light-year?',['A unit of time','A distance','A kind of star'],1,'The distance light travels in a year: about 5.9 trillion miles.'],
+ ['Which planet spins on its side?',['Uranus','Jupiter','Mercury'],0,'Uranus is tilted about 98 degrees.'],
+ ['What shape is Orion\'s Belt?',['Three stars in a row','A square','A circle of seven stars'],0,'Alnitak, Alnilam and Mintaka.'],
+ ['What is the Big Dipper part of?',['Orion','Ursa Major, the Great Bear','Cassiopeia'],1,'Its two end stars point to Polaris.'],
+ ['What are the Pleiades?',['A cluster of young stars','A comet','A planet\'s moons'],0,'Also called the Seven Sisters, in Taurus.'],
+ ['How many moons does Earth have?',['One','Two','None'],0,'Just one, about 239,000 miles away.'],
+ ['Which planet has a storm bigger than Earth?',['Jupiter','Mars','Venus'],0,'The Great Red Spot has raged for centuries.'],
+ ['What is the Sun mostly made of?',['Hydrogen and helium','Iron','Oxygen'],0,'About 73% hydrogen and 25% helium.'],
+ ['Which way does the Sun rise?',['West','East','North'],1,'Earth spins west to east, so the Sun rises in the east.'],
+ ['When is the shortest day of the year in the north?',['June solstice','December solstice','March equinox'],1,'The December solstice, around Dec 21.'],
+ ['What is a comet\'s tail made of?',['Fire','Gas and dust pushed by the Sun','Ice crystals in our air'],1,'The tail always points away from the Sun.'],
+ ['Which planet is closest to the Sun?',['Venus','Mercury','Earth'],1,'Mercury, a year there lasts 88 days.'],
+ ['What do we call a full moon that looks extra big and bright?',['Supermoon','Blue moon','Harvest moon'],0,'A supermoon happens when the Moon is near its closest point.'],
+ ['What telescope launched in 2021 sees in infrared?',['Hubble','James Webb','Kepler'],1,'The James Webb Space Telescope.'],
+ ['"The heavens declare the glory of God" opens which Psalm?',['Psalm 19','Psalm 23','Psalm 8'],0,'Psalm 19:1.'],
+ ['Which book of the Bible mentions the Pleiades and Orion?',['Job','Ruth','Jonah'],0,'Job 38:31: "Can you bind the chains of the Pleiades or loose the cords of Orion?"'],
+ ['On which day of creation were the Sun, Moon and stars made, in Genesis 1?',['Day 1','Day 4','Day 7'],1,'Genesis 1:14-19.'],
+ ['What guided the wise men to Jesus?',['A star','A comet tail','The northern lights'],0,'Matthew 2:9: the star went before them.'],
+ ['How long is a day on Mars?',['About 24.6 hours','About 10 hours','About 3 days'],0,'A Mars day, called a sol, is just a bit longer than ours.'],
+ ['What is the solar wind?',['Wind on the Sun\'s surface','A stream of particles from the Sun','Air moving toward the Sun'],1,'It flows past Earth at around 250 to 500 miles a second.'],
+ ['Which is bigger?',['The Moon','Pluto','They are the same'],0,'Our Moon is about 1.5 times as wide as Pluto.']];
+var ROUND_MS=300000,GAME_EPOCH=Date.UTC(2026,0,1);
+function gameRng(n){let a=(n*2654435761)>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+// round n: 'vote' (open 60% of the round), 'trivia' (open 50%), 'board' (leaderboard, nothing to answer)
+function roundAt(ms){const n=Math.floor((ms-GAME_EPOCH)/ROUND_MS),t0=GAME_EPOCH+n*ROUND_MS,k=['vote','trivia','board'][((n%3)+3)%3];
+  const r={n,k,t0,close:t0+(k==='vote'?.6:k==='trivia'?.5:0)*ROUND_MS,end:t0+ROUND_MS};
+  if(k==='vote'){const p=VOTE_POOL.slice(),rnd=gameRng(n);for(let i=p.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[p[i],p[j]]=[p[j],p[i]]}r.opts=p.slice(0,3)}
+  if(k==='trivia'){const T=TRIVIA[((n*7)%TRIVIA.length+TRIVIA.length)%TRIVIA.length];r.q=T[0];r.opts=T[1];r.a=T[2];r.fact=T[3]}
+  return r}
+
+
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'content-type' };
+const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...CORS } });
+const KINDS = ['pin', 'clear', 'cloudy', 'meteor', 'iss'];
+const clip = (s, n) => String(s || '').replace(/[^\p{L}\p{N} .,'-]/gu, '').trim().slice(0, n);
+const BAD = /(fuck|shit|bitch|cunt|dick|cock|pussy|nigg|fag|slut|whore|porn|sex|rape|nazi|hitler|kill|http|www|\.com)/i;
+const cleanName = s => { const n = clip(s, 16).split(' ')[0]; return n.length > 1 && !BAD.test(n) ? n : ''; };
+
+let ready = false;
+async function init(db) {
+  if (ready) return; ready = true;
+  await db.batch([
+    db.prepare('CREATE TABLE IF NOT EXISTS ev(id INTEGER PRIMARY KEY AUTOINCREMENT,t INTEGER,k TEXT,city TEXT,region TEXT,cc TEXT,lat REAL,lon REAL,name TEXT,h TEXT)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS ev_t ON ev(t)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS ev_h ON ev(h,k,t)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS ans(n INTEGER,voter TEXT,choice INTEGER,name TEXT,t INTEGER,PRIMARY KEY(n,voter))'),
+  ]);
+}
+async function ipHash(req) {
+  const ip = req.headers.get('cf-connecting-ip') || '', d = new Date().toISOString().slice(0, 10);
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ons-play|' + d + '|' + ip));
+  return [...new Uint8Array(b)].slice(0, 8).map(x => x.toString(16).padStart(2, '0')).join('');
+}
+function here(req) {
+  const c = req.cf || {};
+  return { city: c.city || '', region: c.country === 'US' ? (c.region || '') : (c.country || ''), cc: c.country || '', lat: c.latitude ? Math.round(+c.latitude * 10) / 10 : null, lon: c.longitude ? Math.round(+c.longitude * 10) / 10 : null };
+}
+function pubRound(now) {
+  const r = roundAt(now), o = { n: r.n, k: r.k, close: r.close, end: r.end, now };
+  if (r.opts) o.opts = r.k === 'vote' ? r.opts.map(x => x[1]) : r.opts;
+  if (r.q) o.q = r.q;
+  if (r.k === 'trivia' && now > r.close) { o.a = r.a; o.fact = r.fact; }
+  return o;
+}
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url), p = url.pathname, now = Date.now();
+    if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+    if (p === '/' || p === '/play') return new Response(PAGE, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } });
+    if (p === '/api/round') return json(pubRound(now));
+    if (p === '/api/hello') return json({ ...here(req), round: pubRound(now) });
+    const db = env.DB; await init(db);
+
+    if (p === '/api/feed') {
+      const since = Math.max(+url.searchParams.get('since') || 0, now - 36e5 * 24), n = +url.searchParams.get('n');
+      const ev = (await db.prepare('SELECT id,t,k,city,region,cc,lat,lon,name FROM ev WHERE t>? ORDER BY t LIMIT 60').bind(since).all()).results;
+      const ans = Number.isFinite(n) ? (await db.prepare('SELECT voter,choice,name,t FROM ans WHERE n=? LIMIT 500').bind(n).all()).results : [];
+      const o = { now, n, ev, ans };
+      if (url.searchParams.get('tot')) {
+        const rows = (await db.prepare('SELECT k,COUNT(*) c,COUNT(DISTINCT region) r FROM ev WHERE t>? GROUP BY k').bind(now - 12 * 36e5).all()).results;
+        const tot = { pin: 0, places: 0, clear: 0, cloudy: 0, meteor: 0, iss: 0 };
+        rows.forEach(x => { tot[x.k] = x.c; if (x.k === 'pin') tot.places = x.r; });
+        o.tot = tot;
+        if (Math.random() < 0.05) await db.batch([db.prepare('DELETE FROM ev WHERE t<?').bind(now - 15 * 864e5), db.prepare('DELETE FROM ans WHERE t<?').bind(now - 2 * 864e5)]);
+      }
+      return json(o);
+    }
+
+    if (req.method !== 'POST') return json({ error: 'not found' }, 404);
+    let b = {}; try { b = await req.json(); } catch (e) { return json({ error: 'bad request' }, 400); }
+    const h = await ipHash(req);
+
+    if (p === '/api/pin' || p === '/api/report') {
+      const k = p === '/api/pin' ? 'pin' : String(b.k || '');
+      if (!KINDS.includes(k) || k === 'pin' && p !== '/api/pin') return json({ error: 'bad kind' }, 400);
+      const wait = k === 'pin' ? 6 * 36e5 : 3 * 6e4;
+      const dup = await db.prepare('SELECT t FROM ev WHERE h=? AND k=? AND t>? LIMIT 1').bind(h, k, now - wait).first();
+      if (dup) return json({ ok: true, dup: true });
+      const hr = here(req);
+      let loc = hr;
+      if (k === 'pin' && b.city && Number.isFinite(+b.lat) && Number.isFinite(+b.lon)) loc = { city: clip(b.city, 40), region: clip(b.region, 40), cc: clip(b.cc, 2), lat: Math.round(+b.lat * 10) / 10, lon: Math.round(+b.lon * 10) / 10 };
+      if (!loc.city || !Number.isFinite(+loc.lat)) { if (k === 'pin') return json({ error: 'no place' }, 400); loc = { city: '', region: '', cc: '', lat: null, lon: null }; }
+      if (BAD.test(loc.city + ' ' + loc.region)) return json({ error: 'bad place' }, 400);
+      await db.prepare('INSERT INTO ev(t,k,city,region,cc,lat,lon,name,h) VALUES(?,?,?,?,?,?,?,?,?)').bind(now, k, loc.city, loc.region, loc.cc, loc.lat, loc.lon, cleanName(b.name), h).run();
+      return json({ ok: true, city: loc.city, region: loc.region });
+    }
+
+    if (p === '/api/answer') {
+      const r = roundAt(now), c = +b.choice, voter = clip(b.voter, 24).replace(/\s/g, '');
+      if (+b.n !== r.n || now > r.close || !(r.k === 'vote' || r.k === 'trivia')) return json({ error: 'closed' }, 409);
+      if (!(c >= 0 && c <= 2) || voter.length < 8) return json({ error: 'bad answer' }, 400);
+      const sql = r.k === 'vote' ? 'INSERT OR REPLACE INTO ans(n,voter,choice,name,t) VALUES(?,?,?,?,?)' : 'INSERT OR IGNORE INTO ans(n,voter,choice,name,t) VALUES(?,?,?,?,?)';
+      await db.prepare(sql).bind(r.n, voter, c, cleanName(b.name), now).run();
+      return json({ ok: true });
+    }
+    return json({ error: 'not found' }, 404);
+  },
+};
+
+const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Play along · Our Night Sky</title><meta name="theme-color" content="#060a16">
+<meta name="description" content="Play along with the Our Night Sky 24/7 live stream: light up the viewer map, report your sky, vote and answer sky trivia.">
+<style>
+:root{--bg:#060a16;--card:#0d1630;--ink:#e8eef8;--dim:#8a97ad;--acc:#7fe3d0;--warm:#ffd27f;--line:rgba(159,195,255,.18)}
+*{box-sizing:border-box}html{background:#060a16}body{margin:0;background:radial-gradient(ellipse at 50% 0,#13224a,#060a16 70%) fixed;color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:18px 16px 40px;max-width:520px;margin:auto}
+h1{font-size:24px;margin:4px 0 2px}h1 span{color:#ff6b6b;font-size:13px;vertical-align:middle;margin-left:6px}.sub{color:var(--dim);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.card h2{font-size:18px;margin:0 0 4px}.card p{color:var(--dim);margin:0 0 12px;font-size:14px}
+button{font:600 17px system-ui,sans-serif;color:var(--ink);background:#1a2a55;border:1px solid var(--line);border-radius:14px;padding:14px;width:100%;cursor:pointer;text-align:left}
+button:active{transform:scale(.98)}button.big{background:linear-gradient(90deg,#1f6f63,#2a5aa8);text-align:center;border:0}
+button.done{background:#173a35;border-color:var(--acc);color:var(--acc)}button:disabled{opacity:.55}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid button{text-align:center;padding:16px 8px}
+.opts{display:grid;gap:10px}.where{font-size:17px;margin-bottom:10px}.where b{color:var(--warm)}
+a{color:var(--acc)}.link{background:none;border:0;color:var(--acc);padding:6px 0;width:auto;font-size:14px;text-decoration:underline}
+input{font:16px system-ui;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#091124;color:var(--ink);margin-bottom:10px}
+.ok{color:var(--acc);font-weight:600;margin-top:10px;min-height:1.2em}.tim{color:var(--warm);font-size:14px;margin-bottom:8px}
+.q{font-size:18px;font-weight:600;margin-bottom:10px}.foot{color:var(--dim);font-size:12px;text-align:center;margin-top:18px}
+.hl{border-color:var(--acc)!important;background:#173a35!important}
+</style></head><body>
+<h1>Our Night Sky <span>● LIVE</span></h1><p class="sub">Play along with the 24/7 live sky. What you tap shows up on the stream in seconds.</p>
+
+<div class="card" id="cMap"><h2>📍 Light up the map</h2><p>Add a glowing light where you're watching from.</p>
+<div class="where" id="where">Finding your city…</div>
+<div id="chg" hidden><input id="cityIn" placeholder="Type your city, e.g. Macon" autocomplete="off"><div class="opts" id="cityRes"></div></div>
+<button class="big" id="pinBtn" disabled>✨ Light my spot</button><button class="link" id="chgBtn">Not right? Change city</button><div class="ok" id="pinOk"></div></div>
+
+<div class="card" id="cGame"><h2 id="gT">🎮 Live game</h2><div class="tim" id="gTim"></div><div class="q" id="gQ"></div><div class="opts" id="gOpts"></div><div class="ok" id="gOk"></div></div>
+
+<div class="card"><h2>🔭 Your sky right now</h2><p>Tell everyone watching what you can see.</p>
+<div class="grid"><button data-k="clear">✨ Clear</button><button data-k="cloudy">☁️ Cloudy</button><button data-k="meteor">☄️ I saw a meteor!</button><button data-k="iss">🛰️ I saw the space station</button></div><div class="ok" id="repOk"></div></div>
+
+<div class="card"><h2>⭐ Your first name (optional)</h2><p>Shows on screen with your light and on the weekly leaderboard when you win trivia.</p><input id="nm" maxlength="16" placeholder="First name" autocomplete="given-name"></div>
+
+<p class="foot"><a href="https://www.youtube.com/@ournightskyus/live">Watch the live stream</a> · We only keep your city, never your exact location.<br>Our Night Sky · Keep looking up!</p>
+<script>
+const $=id=>document.getElementById(id),ls={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let voter=ls.g('ons_voter');if(!voter){voter=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);ls.s('ons_voter',voter)}
+$('nm').value=ls.g('ons_name')||'';$('nm').oninput=()=>ls.s('ons_name',$('nm').value.trim());
+const post=(p,b)=>fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...b,name:$('nm').value.trim()})}).then(r=>r.json());
+let loc=null,skew=0,round=null,picked={};
+const label=l=>l.city+(l.region?', '+l.region:'');
+fetch('/api/hello').then(r=>r.json()).then(h=>{skew=h.round.now-Date.now();if(h.city){loc=h;$('where').innerHTML='Watching from <b></b>?';$('where').querySelector('b').textContent=label(h);$('pinBtn').disabled=false}else{$('where').textContent='Type your city below.';$('chg').hidden=false}showRound(h.round)});
+$('chgBtn').onclick=()=>{$('chg').hidden=false;$('cityIn').focus()};
+let ct;$('cityIn').oninput=()=>{clearTimeout(ct);ct=setTimeout(async()=>{const q=$('cityIn').value.trim();if(q.length<2)return;
+  const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&format=json&name='+encodeURIComponent(q)).then(r=>r.json()).catch(()=>({}));
+  $('cityRes').innerHTML='';(r.results||[]).forEach(g=>{const b=document.createElement('button');const l={city:g.name,region:g.country_code==='US'?(g.admin1||''):(g.country||''),cc:g.country_code||'',lat:g.latitude,lon:g.longitude};b.textContent=label(l)+(g.country_code==='US'?'':'');b.onclick=()=>{loc=l;loc.chosen=1;$('where').innerHTML='Watching from <b></b>';$('where').querySelector('b').textContent=label(l);$('chg').hidden=true;$('pinBtn').disabled=false};$('cityRes').appendChild(b)})},350)};
+$('pinBtn').onclick=async()=>{$('pinBtn').disabled=true;const r=await post('/api/pin',loc&&loc.chosen?loc:{}).catch(()=>({}));
+  if(r.ok){$('pinBtn').textContent='🌟 You\\'re on the map!';$('pinBtn').classList.add('done');$('pinOk').textContent=r.dup?'Your light is already glowing tonight. Look for it on the viewer map!':'Look for your light on the viewer map. It shows up within a few seconds.'}else{$('pinBtn').disabled=false;$('pinOk').textContent='Hmm, that didn\\'t work. Try again or change your city.'}};
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await post('/api/report',{k:b.dataset.k}).catch(()=>({}));b.classList.add('done');
+  $('repOk').textContent=r.ok?(b.dataset.k==='meteor'?'☄️ Wow! Counted. Keep watching!':b.dataset.k==='iss'?'🛰️ Awesome! Wave at the crew!':'Thanks! Shared with everyone watching.'):'Try again in a moment.';setTimeout(()=>{b.disabled=false;b.classList.remove('done')},180000)});
+function showRound(r){round=r;const g=$('gOpts');g.innerHTML='';$('gOk').textContent='';const open=r.k!=='board'&&Date.now()+skew<r.close;
+  if(r.k==='vote'){$('gT').textContent='🔭 You pick what\\'s next';$('gQ').textContent=open?'What should the stream show next?':'Votes are in! Watch the stream.'}
+  else if(r.k==='trivia'){$('gT').textContent='✨ Sky trivia';$('gQ').textContent=r.q}
+  else{$('gT').textContent='🎮 Live game';$('gQ').textContent='Next game starts soon. Leaderboard is on screen now!'}
+  (r.opts||[]).forEach((o,i)=>{const b=document.createElement('button');b.textContent=(r.k==='vote'?(i+1):'ABC'[i])+'   '+o;if(picked[r.n]===i)b.classList.add('hl');if(r.a!=null&&i===r.a)b.classList.add('hl');b.disabled=!open||picked[r.n]!=null&&r.k==='trivia';
+    b.onclick=async()=>{const x=await post('/api/answer',{n:r.n,choice:i,voter}).catch(()=>({}));if(x.ok){picked[r.n]=i;showRound(r);$('gOk').textContent=r.k==='vote'?'Vote counted! You can change it until the round closes.':'Locked in! Watch the stream for the answer.'}else $('gOk').textContent='This round just closed. A new one starts soon!'};g.appendChild(b)});
+  if(r.k==='trivia'&&r.a!=null)$('gOk').textContent=(picked[r.n]===r.a?'⭐ You got it! ':picked[r.n]!=null?'Not this time. ':'')+'Answer: '+r.opts[r.a]+'. '+r.fact}
+setInterval(async()=>{const now=Date.now()+skew;if(round){const left=Math.max(0,Math.round((round.close-now)/1000));$('gTim').textContent=round.k!=='board'&&left>0?'Closes in '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):''}
+  if(!round||now>round.end||(round.k==='trivia'&&now>round.close&&round.a==null)){const r=await fetch('/api/round').then(r=>r.json()).catch(()=>null);if(r){skew=r.now-Date.now();showRound(r)}}},1000);
+</script></body></html>`;
