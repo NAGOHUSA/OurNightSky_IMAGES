@@ -776,7 +776,7 @@ function shortPanel(d){
   $('shTitle').textContent=qs.get('headline')||(qs.get('city')?`Tonight's sky over ${CNAME}`:"Tonight's sky across America");
   $('shDate').textContent=d.toLocaleDateString('en-US',{timeZone:TZ,weekday:'long',month:'long',day:'numeric'});
   const it=[];if(qs.get('note'))it.push(`<span>✦</span> ${esc(qs.get('note'))}`);
-  if(shower)it.push(`<span>☄︎</span> ${esc(shower.n)}: up to ${shower.rate}/hr${shower.near?' — peak night!':''}`);
+  if(shower){const pk=dayKey(new Date(shower.peak-12*36e5)),td=dayKey(d),tm=dayKey(new Date(d.getTime()+864e5));it.push(`<span>☄︎</span> ${esc(shower.n)}: ${pk===td?`up to ${shower.rate}/hr — peak night!`:pk===tm?`peaks tomorrow night, up to ${shower.rate}/hr`:new Date(shower.peak-12*36e5)<d?'past the peak, still active':`peaks ${new Date(shower.peak-12*36e5).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`}`)}
   const nm=sky.moon.name||'',ill=Math.round(sky.moon.ill*100);it.push(`<span>☾</span> Moon ${ill}% lit`);
   const ev=new Date(d);ev.setUTCHours(1,30,0,0);const vis=PL.map(n=>{let best=-90;for(let h=0;h<10;h++){const t=new Date(ev.getTime()+h*36e5),e=A.Equator(n,t,obs,true,true),a=A.Horizon(t,obs,e.ra,e.dec,'normal').altitude;best=Math.max(best,a)}return [n,best]}).filter(x=>x[1]>10).map(x=>x[0]);
   if(vis.length)it.push(`<span>★</span> Planets tonight: ${esc(vis.join(', '))}`);
