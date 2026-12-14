@@ -493,7 +493,7 @@ function ribbon(d){
   else if(issPass&&passFor===CK&&issPass.start-d<15*6e4&&issPass.start-d>-2*6e4){t=`Space station over ${CNAME} ${issPass.start>d?until(issPass.start-d):'now'}`;s=`Look ${dir(issPass.az0)}, it crosses to the ${dir(issPass.az1)} · a bright, steady moving light`}
   if(t){rb.classList.toggle('alert',alert);document.body.classList.add('event');$('rbT').textContent=t;$('rbS').textContent=s;return}
   rb.classList.remove('alert');
-  if(shower&&shower.near){const pn=dayKey(new Date(shower.peak-12*36e5)),td=dayKey(d),tm=dayKey(new Date(d.getTime()+864e5));t=`${shower.n} meteor shower ${pn===tm?'peaks tomorrow night':pn===td?'peaks tonight':'still going tonight'}`;s=SOUTHERN?`Best from the north; from ${CNAME}, watch the radiant on the map`:`Up to ${shower.rate} an hour under dark skies · look toward ${shower.where}`;if(shower.peak>d&&shower.peak-d<40*36e5)s+=` · peak ${until(shower.peak-d)}`}
+  if(shower&&shower.near){const pn=dayKey(new Date(shower.peak-12*36e5)),td=dayKey(d),tm=dayKey(new Date(d.getTime()+864e5));t=`${shower.n} meteor shower ${pn===tm?'peaks tomorrow night':pn===td?'peaks tonight':'still going tonight'}`;s=SOUTHERN?`Best from the north; from ${CNAME}, watch the radiant on the map`:pn!==td&&pn!==tm&&shower.peak<d?`Past the peak, fewer meteors but still worth a look · ${shower.where}`:`Up to ${shower.rate} an hour under dark skies · look toward ${shower.where}`;if(shower.peak>d&&shower.peak-d<40*36e5)s+=` · peak ${until(shower.peak-d)}`}
   else{const A=window.Astronomy,fm=A.SearchMoonPhase(180,new Date(d-12*3600e3),2);if(fm&&Math.abs(fm.date-d)<18*3600e3){t='Full moon tonight';s='Rises around sunset · '+dFmt(fm.date)}}
   document.body.classList.toggle('event',!!t);$('rbT').textContent=t;$('rbS').textContent=s;
 }
