@@ -244,7 +244,7 @@ body:not(.photo-on) .lthird{display:none}body.sleep .lthird,body.short .lthird{d
 </style>
 <section class="scene" id="map"><div class="mw"><canvas id="vmapW" width="1600" height="820"></canvas>
   <div><h2>Watching with us</h2><div class="mn" id="mapN"></div><div class="ml" id="mapL"></div><div class="mh">Type “hi from” and your city, or !here and your city, to add your light to the map.</div></div></div></section>
-<section class="scene" id="meteor"><video id="mvid" muted playsinline loop preload="none"></video><div class="shade"></div><div class="mc"><b id="mcT">Caught on camera</b><span id="mcS"></span></div></section>
+<section class="scene" id="meteor"><video id="mvid" muted playsinline preload="none"></video><div class="shade"></div><div class="mc"><b id="mcT">Caught on camera</b><span id="mcS"></span></div></section>
 <section class="scene" id="prayer"><div class="pw"><h2>Evening prayer</h2><div class="pv" id="prV"></div><div class="pl" id="prL"></div><div class="ph2">Type !pray and a short request, and we will pray with you.</div></div></section>
 <div class="lthird" id="lthird"><small>LIVE SKY</small><span id="lthirdT"></span></div>
 
@@ -853,8 +853,9 @@ let ltT=null;
 // meteor clips Greg caught on camera: meteors/meteors.js sets window.METEORS=[{file,date,place,title}]
 let mi=0;
 function meteorScene(){const L=window.METEORS||[];if(!L.length)return;const m=L[mi++%L.length],v=$('mvid');
+  v.onended=()=>{if(document.body.classList.contains('photo-on')&&$('meteor').style.opacity==='1')meteorScene()};
   v.src='meteors/'+m.file;v.currentTime=0;v.play().catch(()=>{});
-  $('mcT').textContent=m.title||'Caught on camera';$('mcS').textContent=[m.date,m.place].filter(Boolean).join(' · ')+(m.date||m.place?' · ':'')+'Our Night Sky meteor camera'}
+  $('mcT').textContent=m.title||'Caught on camera';$('mcS').textContent=[m.date,m.place].filter(Boolean).join(' · ')+(m.date||m.place?' · ':'')+'Our Night Sky meteor camera · shown again in slow motion'}
 const hasMeteors=()=>(window.METEORS||[]).length>0;
 
 // nightly prayer: 9 PM Eastern, the stream pauses for a few minutes of prayer with that day's !pray requests
