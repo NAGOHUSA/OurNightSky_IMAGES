@@ -704,8 +704,8 @@ let lastF=0;function loop(t){if(t-lastF>=32){lastF=t;drawDome(t)}requestAnimatio
 
 // scenes
 const F=+(qs.get('fast')||1),dur=(k,v)=>+(qs.get(k)||v)/F;
-// ~29-minute cycle; no screen stays up longer than 2.5 minutes. Each 'sky' visits the next US city, each 'south' the next southern-hemisphere city (dark ones first).
-const SCN=[['sky',150],['gallery',75],['santa',45],['sun',90],['map',50],['sky',150],['cand',150],['meteor',60],['santa',45],['south',90],['roman',90],['sky',150],['gallery',75],['voyager',90],['events',90],['app',40],['map',50],['santa',45],['earth',75],['sky',150],['meteor',60],['nasa',75],['comet',75],['south',90]].map(([k,v])=>[k,dur(k,v)]);
+// ~22-minute cycle; screens change about once a minute, nothing stays up longer than 75 seconds. Each 'sky' visits the next US city, each 'south' the next southern-hemisphere city (dark ones first).
+const SCN=[['sky',75],['gallery',50],['santa',35],['sun',60],['map',35],['sky',75],['cand',75],['meteor',45],['santa',35],['south',60],['roman',60],['sky',75],['gallery',50],['voyager',60],['events',60],['app',30],['map',35],['santa',35],['earth',45],['sky',75],['meteor',45],['nasa',45],['comet',45],['south',60]].map(([k,v])=>[k,dur(k,v)]);
 const SUB={santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',nasa:'A picture from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
 function setCity(k){if(k===CK&&obs)return;CK=k;[CNAME,CREG,LAT,LON,TZ,SOUTHERN]=CITIES[k];REQBY=CITIES[k][6]||'';obs=null;if(window.Astronomy){compute();tick()}feeds()}
 function nextCity(kind){if(hereQ.length)return hereQ.shift();const L2=kind==='south'?SOUTH:US,A=window.Astronomy;
@@ -720,8 +720,8 @@ function show(n){const isSky=n==='sky'||n==='south';document.body.classList.togg
   document.body.classList.toggle('app-on',n==='app');document.body.classList.toggle('prayer-on',n==='prayer');document.body.classList.toggle('santa-on',n==='santa');snow(n==='santa');if(n==='santa')santaScene();
   const photo=n==='gallery'||n==='meteor';document.body.classList.toggle('photo-on',photo);clearInterval(ltT);if(photo){ltTick();ltT=setInterval(ltTick,11000)}
   clearInterval(mT);if(n==='map'){mapScene();mT=setInterval(drawMap,120)}if(n==='meteor')meteorScene();if(n==='prayer')prayerScene();else{const v=$('mvid');if(n!=='meteor'&&v)v.pause()}
-  if(n==='gallery'){gallery();gT=setInterval(gallery,30000)}if(n==='comet')lasco();if(n==='nasa')nasa();if(n==='earth')epic();if(n==='sun')swImgs();if(n==='events')events(NOW());
-  if(n==='roman'){roman();rT=setInterval(roman,30000)}
+  if(n==='gallery'){gallery();gT=setInterval(gallery,17000)}if(n==='comet')lasco();if(n==='nasa')nasa();if(n==='earth')epic();if(n==='sun')swImgs();if(n==='events')events(NOW());
+  if(n==='roman'){roman();rT=setInterval(roman,20000)}
   if(n==='voyager'){voyMap();voyTick();voyFind();vT=setInterval(()=>{voyTick();voyMap()},1000);vF=setInterval(voyFind,22000)}
   if(n==='cand'){ci=0;candFeed().then(()=>{candShow();if(CD.list.length>1)cT=setInterval(candShow,Math.max(20,SCN[si][1]/CD.list.length)*1000)})}}
 const SKIPT=new Set(['gallery','nasa','earth','comet','roman','map']);
