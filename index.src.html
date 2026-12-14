@@ -1034,7 +1034,7 @@ let ltT=null;
 let mi=0;
 function meteorScene(){const L=window.METEORS||[];if(!L.length)return;const m=L[mi++%L.length],v=$('mvid');
   v.onended=()=>{if(document.body.classList.contains('photo-on')&&$('meteor').style.opacity==='1')meteorScene()};
-  v.src='meteors/'+m.file;v.currentTime=0;v.play().catch(()=>{});
+  v.src='meteors/'+m.file;v.currentTime=0;v.play().catch(()=>{});$('sub').textContent=m.subtitle||(m.file.startsWith('meteor')?SUB.meteor:'Caught on our sky camera');
   $('mcT').textContent=m.title||'Caught on camera';$('mcS').textContent=m.sub?[m.date,m.sub].filter(Boolean).join(' · '):[m.date,m.place].filter(Boolean).join(' · ')+(m.date||m.place?' · ':'')+'Our Night Sky meteor camera · shown again in slow motion'}
 const hasMeteors=()=>(window.METEORS||[]).length>0;
 

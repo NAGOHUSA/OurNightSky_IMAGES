@@ -1,6 +1,13 @@
 // Meteor clips for the "Caught on camera" scene (from Greg's Wyze sky camera). Each plays at normal speed, then again in slow motion.
 window.METEORS=[
  {
+  "file": "starlink-train.mp4",
+  "date": "Aug 18, 2023",
+  "title": "A Starlink satellite train crossing our sky",
+  "sub": "Our Night Sky sky camera · shown at 2x speed",
+  "subtitle": "Caught on camera: a train of Starlink satellites"
+ },
+ {
   "file": "meteor-01.mp4",
   "date": "Aug 21, 2026",
   "title": "Caught on our meteor camera"
