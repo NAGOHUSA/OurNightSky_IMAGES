@@ -3,7 +3,7 @@
 set -euo pipefail
 set -a; . /etc/ons/stream.env; set +a
 : "${YT_STREAM_KEY:?Set YT_STREAM_KEY in /etc/ons/stream.env}"
-ONS=/home/ubuntu/ons
+ONS=${ONS_DIR:-/home/ubuntu/ons-live}
 export DISPLAY=:99
 export XDG_RUNTIME_DIR=/run/user/$(id -u)
 PROFILE=/home/ubuntu/snap/chromium/common/ons-profile

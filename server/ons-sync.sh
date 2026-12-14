@@ -2,7 +2,7 @@
 # Pulls the latest stream page from GitHub every 2 minutes (ons-sync.timer).
 # The page reloads itself when version.js changes, so no stream restart is needed.
 set -euo pipefail
-cd /home/ubuntu/ons
+cd /home/ubuntu/ons-live
 git fetch -q --depth 1 origin live-stream
 if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/live-stream)" ]; then
   git reset -q --hard origin/live-stream

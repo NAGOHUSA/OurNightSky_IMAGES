@@ -1,7 +1,7 @@
 # Our Night Sky 24/7 live stream page (branch `live-stream`)
 
 This branch IS the live stream. The Oracle Cloud server `ons-stream` (129.80.80.194, Ubuntu 24.04, Always Free
-A1, 2 OCPU/12 GB) pulls this branch every 2 minutes (`server/ons-sync.sh`, systemd timer) and shows
+A1, 2 OCPU/12 GB) pulls this branch into /home/ubuntu/ons-live every 2 minutes (`server/ons-sync.sh`, systemd timer) and shows
 `index.html` full-screen to YouTube with Chromium + ffmpeg (`server/run-stream.sh`).
 
 ## How to ship a page update
