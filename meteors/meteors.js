@@ -8,6 +8,12 @@ window.METEORS=[
   "subtitle": "Caught on camera: a train of Starlink satellites"
  },
  {
+  "file": "moon-turning.mp4",
+  "title": "Why the Moon seems to turn overnight",
+  "sub": "Our telescope timelapse of one night · it's our view tilting as Earth turns, not the Moon spinning",
+  "subtitle": "Caught on camera: the Moon across one night"
+ },
+ {
   "file": "meteor-01.mp4",
   "date": "Aug 21, 2026",
   "title": "Caught on our meteor camera"
