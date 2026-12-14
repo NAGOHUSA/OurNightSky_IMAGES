@@ -18,7 +18,7 @@ for a,b in EXTRA_L:
     if f"['{a}','{b}']" not in L: L=L[:-1]+f",['{a}','{b}']]"
 
 # QR codes (white background, dark modules) for the rotating support card
-URLS={'app':'https://apps.apple.com/us/app/our-night-sky-devotionals/id6751737620'}
+URLS={'app':'https://apps.apple.com/us/app/our-night-sky-devotionals/id6751737620','play':'https://ons-play.round-surf-f7de.workers.dev/?s=qr'}
 def qr_svg(url):
     import segno
     q=segno.make(url,error='m',boost_error=False);m=q.matrix;n=len(m)+4
@@ -32,6 +32,6 @@ CHAT=open('chatfilter.json').read()
 import time as _t
 BUILD=str(int(_t.time()))
 open('version.js','w').write("window.ONS_BUILD='"+BUILD+"';\n")
-src=src.replace('__BUILD__',BUILD).replace('__CHATFILTER__',CHAT).replace('__STARS__',S).replace('__LINES__',L).replace('__QRS__',json.dumps(QR)).replace('__GALLERY__',GAL)
+src=src.replace('__GAMES__',open('games-data.js').read()).replace('__BUILD__',BUILD).replace('__CHATFILTER__',CHAT).replace('__STARS__',S).replace('__LINES__',L).replace('__QRS__',json.dumps(QR)).replace('__GALLERY__',GAL)
 open('index.new.html','w').write(src)
 print('ok',len(src),'-> index.new.html (check it, then rename to index.html)')

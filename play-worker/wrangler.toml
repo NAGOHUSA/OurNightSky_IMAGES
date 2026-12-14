@@ -5,4 +5,4 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "ons-play"
-database_id = "PASTE_D1_ID_HERE"
+database_id = "3097ae02-2d3f-4b60-98bc-08747ea4d175"

@@ -35,3 +35,15 @@ Every ~5 minutes the support-card slot (bottom right) runs a chat round, rotatin
 - **Top stargazers this week** leaderboard (resets Sunday). Stars: vote 1, hello 1 (once per 3 h), !here 2, trivia 3/5.
 Chat commands: `!here <city>`, `!pray <request>`, `!verse`, `!stars`. Test locally with `?gamedemo=1&fast=6`.
 Chat is polled once a minute (YouTube API quota), so rounds stay open at least 2.5 minutes.
+
+## Play along on your phone (QR code)
+- Phone page + API: Cloudflare Worker `ons-play` (https://ons-play.round-surf-f7de.workers.dev, free plan) with D1
+  database `ons-play`. Source `play-worker/worker.src.js`; `python3 play-worker/build.py` makes `play-worker/dist/worker.js`
+  (it injects `games-data.js`). Deploy: `npx wrangler deploy` in play-worker/, or upload dist/worker.js in the dashboard.
+- `games-data.js` (vote options, trivia, `roundAt()`) is shared by the stream page and the Worker. Rounds follow the
+  clock (5-minute rounds: vote, trivia, leaderboard), so phones and stream always agree. Change it in one place, then
+  rebuild BOTH the page (build.py) and the Worker, and deploy the Worker.
+- Phones: light up the viewer map (city from Cloudflare's IP lookup, or typed), report Clear/Cloudy/Meteor/Space station,
+  vote and answer trivia. The page polls `/api/feed` every 5 s and shows pins on the map, toasts, and tonight's totals.
+- Only city-level places are stored; IPs only as a daily salted hash for rate limits. Events are deleted after 15 days.
+- QR codes: the rotating support card, the game card and the map scene (URL in build.py `URLS['play']`).
