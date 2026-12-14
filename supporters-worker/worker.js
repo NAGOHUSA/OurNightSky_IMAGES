@@ -5,6 +5,7 @@
 //  GET  /feed           public JSON for the stream: recent thank-yous, approved dedications, all-time sponsors (no emails, no amounts)
 //  GET  /admin?key=…    Greg's approval page for dedications (ADMIN_KEY)
 //  POST /admin          approve / reject (form post from that page)
+//  GET  /live?ch=UC…     id of the channel's current live video (for the stream's viewer count and chat)
 //
 // Secrets (wrangler secret put …): BMC_SECRET, ADMIN_KEY.  KV binding: SUP.
 // Vars (wrangler.toml): DEDICATE_WORD (word in the Extra's title that marks a dedication), DEDICATE_HOURS.
@@ -85,6 +86,23 @@ async function feed(env) {
   return J({ thanks, dedications: ded, sponsors, at: now }, 200, { 'cache-control': 'public, max-age=20' });
 }
 
+// GET /live?ch=CHANNEL_ID -> {id} of the channel's current live video (YouTube's /live page; the Data API search lags for hours)
+async function liveId(url) {
+  const ch = url.searchParams.get('ch') || '';
+  if (!/^UC[\w-]{22}$/.test(ch)) return J({ ok: false }, 400);
+  const cache = caches.default, key = new Request('https://cache.local/live/' + ch);
+  const hit = await cache.match(key); if (hit) return hit;
+  let id = null;
+  try {
+    const h = await (await fetch(`https://www.youtube.com/channel/${ch}/live`, { headers: { 'accept-language': 'en-US,en', 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36' } })).text();
+    const m = h.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/);
+    if (m && /"isLiveNow":true|"isLive":true/.test(h)) id = m[1];
+  } catch (e) {}
+  const r = J({ id, at: Date.now() }, 200, { 'cache-control': 'public, max-age=120' });
+  await cache.put(key, r.clone());
+  return r;
+}
+
 async function admin(req, env, url) {
   const key = url.searchParams.get('key') || '';
   if (req.method === 'POST') {
@@ -123,6 +141,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET', 'access-control-max-age': '86400' } });
     if (url.pathname === '/bmc' && req.method === 'POST') return onWebhook(req, env);
     if (url.pathname === '/feed') return feed(env);
+    if (url.pathname === '/live') return liveId(url);
     if (url.pathname === '/admin') return admin(req, env, url);
     return new Response('Our Night Sky supporters relay', { headers: { 'content-type': 'text/plain' } });
   }
