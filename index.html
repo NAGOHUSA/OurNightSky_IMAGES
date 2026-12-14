@@ -32,11 +32,16 @@ h1,h2{font-family:Outfit,sans-serif;font-weight:500;margin:0}
 #gallery .ph.on{opacity:1}
 @keyframes kb{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.14) translate(-1.5%,-1%)}}
 #gallery .shade{display:none}
-#gallery .gcap{position:absolute;left:64px;bottom:270px;max-width:430px;font:500 22px Outfit;color:#fff;text-shadow:0 2px 12px #000}
-#gallery .gcap span{display:block;color:var(--warm);font-size:17px;margin-bottom:4px}
+#gallery .gcap{position:absolute;left:64px;bottom:270px;max-width:680px;font:500 22px Outfit;color:#fff;text-shadow:0 2px 12px #000}
+#gallery .gcap span{display:block;color:var(--warm);font-size:18px;margin-bottom:4px}#gallery .gcap b{display:block;font:600 28px/1.2 Outfit}#gallery .gcap em{display:block;font-style:normal;color:var(--acc);font-size:18px;margin-top:8px}#gallery .gcap em:empty{display:none}
+
+#seeC{position:absolute;right:64px;top:200px;width:440px;z-index:3;background:rgba(10,18,38,.88);border:1px solid rgba(255,210,127,.45);border-radius:20px;padding:20px 24px;opacity:0;transition:opacity .8s}
+body.see-on #seeC{opacity:1}#seeC small{display:block;color:var(--warm);font:600 17px Outfit;letter-spacing:.5px}#seeC b{display:block;font:700 26px/1.2 Outfit;margin:6px 0 12px}
+#seeC dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font:500 18px Outfit}#seeC dt{color:var(--dim)}#seeC dd{margin:0;text-align:right}
+#seeC p{margin:14px 0 0;color:var(--acc);font:500 17px/1.35 Outfit}
 </style>
 <section class="scene" id="gallery"><div class="ph" id="g1"></div><div class="ph" id="g2"></div><div class="shade"></div>
-  <div class="gcap"><span>From the Our Night Sky gallery</span>Captured under the same sky you're watching. More at ournightsky.us</div></section>
+  <aside id="seeC"><small>🔭 SEESTAR S50 · HOW IT WAS MADE</small><b id="seT"></b><dl id="seD"></dl><p>Seestar owners: tag your captures #OurNightSky. We love seeing your sky.</p></aside><div class="gcap"><span id="gcK">From the Our Night Sky gallery</span><b id="gcT">Captured under the same sky you're watching. More at ournightsky.us</b><em id="gcS"></em></div></section>
 
 <style>
 .top{position:absolute;left:64px;right:64px;top:44px;display:flex;justify-content:space-between;align-items:flex-start;z-index:3}
@@ -342,7 +347,7 @@ body.game-on #game{opacity:1;transform:none}body.game-on .qr{opacity:0!important
 
 /* photo scenes (gallery + camera clips) have an empty left column: the game card moves there, big, and a play-along panel fills it between rounds */
 body.photo-on #game{left:64px;right:auto;top:190px;bottom:auto;width:680px;padding:18px 24px 16px;border-radius:22px}
-body.photo-on #game small{font-size:21px}body.photo-on #game>b{font-size:31px;line-height:1.18;margin:4px 0 12px}
+body.photo-on #game small{font-size:21px}body.photo-on #game>b{font-size:31px;line-height:1.18;margin:4px 0 12px;-webkit-line-clamp:3}
 body.photo-on .gr{font-size:24px;padding:7px 14px;border-radius:12px}body.photo-on #gmR{gap:8px}
 body.photo-on #gmQr svg{width:190px;height:190px;border-radius:10px}body.photo-on #gmQr:after{font-size:16px;margin-top:4px}body.photo-on #gmQr{margin:0 0 8px 18px}
 body.photo-on #game em{font-size:20px;margin-top:10px}body.photo-on #game>span{font-size:17px}
@@ -717,11 +722,261 @@ async function viewers(){if(!YTK)return;const el=$('vw');
     el.textContent=`${(+n).toLocaleString()} watching now`;el.classList.add('on')}catch(e){el.classList.remove('on')}}
 const tFmtU=iso=>iso?String(iso).slice(11,16):'—';
 const GAL=["images/night-sky- (1).jpg", "images/night-sky- (10).jpg", "images/night-sky- (11).jpg", "images/night-sky- (12).jpg", "images/night-sky- (16).jpg", "images/night-sky- (17).jpg", "images/night-sky- (18).jpg", "images/night-sky- (19).jpg", "images/night-sky- (20).jpg", "images/night-sky- (21).jpg", "images/night-sky- (22).jpg", "images/night-sky- (23).jpg", "images/night-sky- (24).jpg", "images/night-sky- (25).jpg", "images/night-sky- (26).jpg", "images/night-sky- (28).jpg", "images/night-sky- (29).jpg", "images/night-sky- (30).jpg", "images/night-sky- (31).jpg", "images/night-sky- (32).jpg", "images/night-sky- (33).jpg", "images/night-sky- (35).jpg", "images/night-sky- (36).jpg", "images/night-sky- (37).jpg", "images/night-sky- (38).jpg", "images/night-sky- (39).jpg", "images/night-sky- (40).jpg", "images/night-sky- (41).jpg", "images/night-sky- (43).jpg", "images/night-sky- (44).jpg", "images/night-sky- (45).jpg", "images/night-sky- (46).jpg", "images/night-sky- (47).jpg", "images/night-sky- (48).jpg", "images/night-sky- (6).jpg"],GB='https://raw.githubusercontent.com/NAGOHUSA/OurNightSky_IMAGES/main/';
-let gi=Math.floor(Math.random()*GAL.length),gflip=0;
+// gallery: the older GitHub photos alternate with Greg's Seestar S50 captures (gallery/seestar.json, served from this folder)
+const SEE=[
+ {
+  "file": "gallery/seestar/a33c66e3.jpg",
+  "title": "A comet streaming its tail",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/c20.jpg",
+  "title": "The North America Nebula region",
+  "by": "seestar",
+  "frames": 661,
+  "exp": 10,
+  "filter": "light-pollution (LP) filter",
+  "date": "Sep 18, 2026"
+ },
+ {
+  "file": "gallery/seestar/c31.jpg",
+  "title": "The Flaming Star Nebula (IC 405)",
+  "by": "seestar",
+  "frames": 923,
+  "exp": 10,
+  "filter": "UV/IR-cut filter",
+  "date": "Oct 16, 2026"
+ },
+ {
+  "file": "gallery/seestar/c44.jpg",
+  "title": "NGC 7479, a barred spiral galaxy in Pegasus",
+  "by": "seestar",
+  "frames": 877,
+  "exp": 10,
+  "filter": "UV/IR-cut filter",
+  "date": "Sep 16, 2026"
+ },
+ {
+  "file": "gallery/seestar/ic410.jpg",
+  "title": "The Tadpoles Nebula (IC 410)",
+  "by": "seestar",
+  "frames": 715,
+  "exp": 10,
+  "filter": "light-pollution (LP) filter",
+  "date": "Nov 14, 2026"
+ },
+ {
+  "file": "gallery/seestar/ic5070.jpg",
+  "title": "The Pelican Nebula (IC 5070)",
+  "by": "seestar",
+  "frames": 218,
+  "exp": 10,
+  "filter": "light-pollution (LP) filter",
+  "date": "Aug 9, 2026"
+ },
+ {
+  "file": "gallery/seestar/img-1648.jpg",
+  "title": "A nebula through the Seestar",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/img-1692.jpg",
+  "title": "A nebula through the Seestar",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/img-2039.jpg",
+  "title": "The Horsehead Nebula (IC 434)",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/img-2040.jpg",
+  "title": "M42, the Orion Nebula",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/img-2278.jpg",
+  "title": "A comet and its long tail",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/img-3676.jpg",
+  "title": "A green comet",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/img-3796.jpg",
+  "title": "NGC 891, a galaxy seen edge-on",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/img-3957.jpg",
+  "title": "The Christmas Tree Cluster and Cone Nebula (NGC 2264)",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/img-4042.jpg",
+  "title": "Sunrise over the sea",
+  "by": "camera"
+ },
+ {
+  "file": "gallery/seestar/img-4140.jpg",
+  "title": "M81 and M82, Bode's Galaxy and the Cigar Galaxy",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/img-4330.jpg",
+  "title": "The Rosette Nebula (NGC 2244)",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/img-4743.jpg",
+  "title": "M51, the Whirlpool Galaxy",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/img-5071.jpg",
+  "title": "A rocket launch plume lit by sunlight at twilight",
+  "by": "camera"
+ },
+ {
+  "file": "gallery/seestar/img-5093.jpg",
+  "title": "A comet streaming its tail",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/m42-stack.jpg",
+  "title": "M42, the Orion Nebula",
+  "by": "seestar",
+  "frames": 187,
+  "exp": 10,
+  "filter": "light-pollution (LP) filter",
+  "date": "Feb 5, 2026"
+ },
+ {
+  "file": "gallery/seestar/m45.jpg",
+  "title": "M45, the Pleiades",
+  "by": "seestar",
+  "frames": 1105,
+  "exp": 10,
+  "filter": "UV/IR-cut filter",
+  "date": "Nov 10, 2026"
+ },
+ {
+  "file": "gallery/seestar/moon-2025-10-06.jpg",
+  "title": "The Moon \u00b7 Oct 6, 2025",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/moon-2025-11-04.jpg",
+  "title": "The Moon \u00b7 Nov 4, 2025",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/moon-2025-12-27.jpg",
+  "title": "The Moon \u00b7 Dec 27, 2025",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/moon-2026-02-23.jpg",
+  "title": "The Moon \u00b7 Feb 23, 2026",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/moon-2026-02-27.jpg",
+  "title": "The Moon \u00b7 Feb 27, 2026",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/moon-2026-04-14.jpg",
+  "title": "The Moon \u00b7 Apr 14, 2026",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/moon-2026-08-23.jpg",
+  "title": "The Moon \u00b7 Aug 23, 2026",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/moon-2026-09-27.jpg",
+  "title": "The Moon \u00b7 Sep 27, 2026",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/ngc1499.jpg",
+  "title": "The California Nebula (NGC 1499)",
+  "by": "seestar",
+  "frames": 803,
+  "exp": 10,
+  "filter": "light-pollution (LP) filter",
+  "date": "Oct 19, 2026"
+ },
+ {
+  "file": "gallery/seestar/ngc6992a.jpg",
+  "title": "The Eastern Veil Nebula (NGC 6992)",
+  "by": "seestar",
+  "frames": 151,
+  "exp": 10,
+  "filter": "light-pollution (LP) filter",
+  "date": "Sep 9, 2026"
+ },
+ {
+  "file": "gallery/seestar/ngc6992b.jpg",
+  "title": "The Veil Nebula (NGC 6992)",
+  "by": "seestar",
+  "frames": 666,
+  "exp": 10,
+  "filter": "light-pollution (LP) filter",
+  "date": "Aug 18, 2026"
+ },
+ {
+  "file": "gallery/seestar/ngc7000.jpg",
+  "title": "The North America Nebula (NGC 7000)",
+  "by": "seestar",
+  "frames": 686,
+  "exp": 10,
+  "filter": "light-pollution (LP) filter",
+  "date": "Oct 13, 2026"
+ },
+ {
+  "file": "gallery/seestar/ngc7380.jpg",
+  "title": "The Wizard Nebula (NGC 7380)",
+  "by": "seestar",
+  "frames": 2172,
+  "exp": 10,
+  "filter": "",
+  "date": "Sep 15, 2026"
+ },
+ {
+  "file": "gallery/seestar/sun-2026-02-06.jpg",
+  "title": "Sunspots on the Sun, through a solar filter \u00b7 Feb 6, 2026",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/mosaic-unknown.jpg",
+  "title": "A Seestar mosaic of glowing nebula",
+  "by": "seestar",
+  "frames": 1832,
+  "exp": 10,
+  "filter": "light-pollution (LP) filter",
+  "date": "Oct 22, 2026"
+ }
+];
+let gi=Math.floor(Math.random()*GAL.length),si2=Math.floor(Math.random()*SEE.length),gflip=0,gturn=0;
 function gallery(){const el=$(gflip?'g1':'g2'),old=$(gflip?'g2':'g1');gflip^=1;el.classList.remove('on');void el.offsetWidth;
-  const u=GB+GAL[gi++%GAL.length].split('/').map(encodeURIComponent).join('/'),im=new Image();
-  // framed, never enlarged past the photo's own size
-  im.onload=()=>{const k=Math.min(1,1040/im.naturalWidth,585/im.naturalHeight),W=Math.round(im.naturalWidth*k),H=Math.round(im.naturalHeight*k);Object.assign(el.style,{width:W+'px',height:H+'px',right:(110+(1040-W)/2)+'px',top:(185+(585-H)/2)+'px',backgroundSize:'cover'})};im.src=u;
+  const see=SEE.length&&(gturn++%3!==2),it=see?SEE[si2++%SEE.length]:null;
+  const u=see?it.file.split('/').map(encodeURIComponent).join('/'):GB+GAL[gi++%GAL.length].split('/').map(encodeURIComponent).join('/'),im=new Image();
+  $('gcK').textContent=see?(it.by==='seestar'?'🔭 Shot on a Seestar S50 by Our Night Sky':'📷 From the Our Night Sky camera'):'From the Our Night Sky gallery';
+  $('gcT').textContent=see?it.title:"Captured under the same sky you're watching. More at ournightsky.us";
+  $('gcS').textContent=see&&it.by==='seestar'?'Got a Seestar too? Show us your shots: tag #OurNightSky':'';
+  {const on=see&&it.by==='seestar';document.body.classList.toggle('see-on',on);if(on){$('seT').textContent=it.title.split(' · ')[0];const R=[];
+    if(it.frames){const m=Math.round(it.frames*it.exp/60);R.push(['Frames stacked',it.frames.toLocaleString()],['Each exposure',it.exp+' seconds'],['Total light',m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`])}
+    if(it.filter)R.push(['Filter',it.filter]);if(it.date)R.push(['Captured',it.date]);R.push(['Telescope','50 mm, f/5 smart scope']);
+    $('seD').innerHTML='';R.forEach(([a,b])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;$('seD').append(t,d)})}}
+  // framed, never enlarged past the photo's own size; tall Seestar frames get a taller 4:5 window so the target fills it
+  im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight;let W,H,R,T;
+    if(h>w*1.2){H=Math.min(650,h);W=Math.round(H*0.8);R=1920-1360;T=185}else if(see&&it.by==='seestar'){const k=Math.min(1,600/w,650/h);W=Math.round(w*k);H=Math.round(h*k);R=Math.round(1920-1100-W/2);T=185+(650-H)/2}else{const k=Math.min(1,1040/w,585/h);W=Math.round(w*k);H=Math.round(h*k);R=110+(1040-W)/2;T=185+(585-H)/2}
+    Object.assign(el.style,{width:W+'px',height:H+'px',right:R+'px',top:T+'px',backgroundSize:'cover'})};im.src=u;
   el.style.backgroundImage=`url("${u}")`;el.style.backgroundSize='contain';el.classList.add('on');old.classList.remove('on')}
 
 // dome drawing + meteors
@@ -777,7 +1032,7 @@ function show(n){const isSky=n==='sky'||n==='south';document.body.classList.togg
   $('sub').textContent=(n==='south'?`Southern skies: right now over ${cityLabel()}`:n==='sky'?`The sky right now over ${cityLabel()}`:SUB[n])+(isSky&&REQBY?` · requested by ${REQBY}`:'');logScene(n);clearInterval(gT);clearInterval(cT);clearInterval(cAnim);clearInterval(rT);clearInterval(vT);clearInterval(vF);
   document.body.classList.toggle('app-on',n==='app');document.body.classList.toggle('prayer-on',n==='prayer');document.body.classList.toggle('santa-on',n==='santa');snow(n==='santa'&&season()==='christmas');if(n==='santa')santaScene();
   if(typeof sponNext==='function')sponNext(n);
-  const photo=n==='gallery'||n==='meteor';document.body.classList.toggle('photo-on',photo);if(photo&&$('qr').dataset.k==='play')qcard();clearInterval(ltT);if(photo){ltTick();ltT=setInterval(ltTick,11000)}
+  if(n!=='gallery')document.body.classList.remove('see-on');const photo=n==='gallery'||n==='meteor';document.body.classList.toggle('photo-on',photo);if(photo&&$('qr').dataset.k==='play')qcard();clearInterval(ltT);if(photo){ltTick();ltT=setInterval(ltTick,11000)}
   clearInterval(mT);if(n==='map'){mapScene();mT=setInterval(drawMap,120)}if(n==='meteor')meteorScene();if(n==='prayer')prayerScene();else{const v=$('mvid');if(n!=='meteor'&&v)v.pause()}
   if(n==='gallery'){gallery();gT=setInterval(gallery,17000)}if(n==='comet')lasco();if(n==='nasa')nasa();if(n==='earth')epic();if(n==='sun')swImgs();if(n==='events')events(NOW());
   if(n==='roman'){roman();rT=setInterval(roman,20000)}
@@ -1429,7 +1684,7 @@ let snowT=null;function snow(on){const c=$('snow');clearInterval(snowT);if(!on){
   snowT=setInterval(()=>{x.clearRect(0,0,1920,1080);x.fillStyle='rgba(255,255,255,.85)';for(const f of F){f.y+=f.v;f.x+=Math.sin((f.y+f.s*40)/60)*.4;if(f.y>1085){f.y=-5;f.x=Math.random()*1920}x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}},40)}
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1797291408';
+const BUILD='1797292417';
 setInterval(()=>{if(MODE==='short')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
