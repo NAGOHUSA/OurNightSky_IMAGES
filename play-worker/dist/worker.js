@@ -93,7 +93,8 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url), p = url.pathname, now = Date.now();
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
-    if (p === '/' || p === '/play') return new Response(PAGE, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } });
+    // the phone page lives at live.ournightsky.us/play (built from PAGE by make_site_page.js); old links and printed QR codes forward there
+    if (p === '/' || p === '/play' || p === '/play/') return Response.redirect('https://live.ournightsky.us/play/' + url.search, 302);
     if (p === '/api/round') return json(pubRound(now));
     if (p === '/api/hello') return json({ ...here(req), round: pubRound(now) });
     const db = env.DB; await init(db);
