@@ -328,6 +328,15 @@ body.sleep .top,body.sleep .panel,body.sleep .verse,body.sleep .foot,body.sleep 
 body.sleep #dome{top:50%;margin-top:-500px;width:1000px;height:1000px;margin-left:-500px}
 </style>
 <div class="verse" id="verse"><q id="vq"></q><cite id="vr"></cite></div>
+<aside id="game"><small id="gmK"></small><b id="gmQ"></b><div id="gmR"></div><em id="gmT"></em><span id="gmH"></span></aside>
+<style>
+#game{position:absolute;right:64px;bottom:64px;width:470px;z-index:4;background:rgba(10,18,38,.9);border:1px solid rgba(255,210,127,.55);border-radius:18px;padding:12px 20px 12px;opacity:0;transform:translateY(16px);transition:opacity .8s,transform .8s}
+body.game-on #game{opacity:1;transform:none}body.game-on .qr{opacity:0!important}
+#game small{display:block;color:var(--warm);font:600 15px Outfit}#game>b{display:block;font:600 21px/1.2 Outfit;margin:2px 0 7px}#game>b:empty{display:none}
+#gmR{display:grid;gap:5px}.gr{position:relative;display:flex;justify-content:space-between;gap:12px;padding:4px 12px;border-radius:10px;background:rgba(159,195,255,.08);overflow:hidden;font:500 18px Outfit}
+.gr i{position:absolute;left:0;top:0;bottom:0;background:rgba(127,227,208,.22);transition:width .8s}.gr b,.gr span{position:relative;font-weight:500}.gr.hl{outline:1px solid var(--acc)}.gr.hl i{background:rgba(127,227,208,.38)}
+#game em{display:block;font-style:normal;color:var(--acc);font:500 15px Inter;margin-top:6px}#game em:empty{display:none}#game>span{display:block;color:var(--dim);font-size:14px;margin-top:2px}
+</style>
 <aside class="qr" id="qr"><span id="qrSvg"></span><div><b id="qrT"></b><span id="qrS"></span><em id="qrU"></em></div></aside>
 <footer class="foot"><span><b>ournightsky.us</b> · Full dashboard: <b>live.ournightsky.us</b> · Keep looking up!</span><span>Data: Astronomy Engine · NOAA SWPC · NASA · ESA/NASA SOHO · Open-Meteo · JPL Horizons · The Space Devs · Comet Hunter · Design and support by Nagoh Creative</span></footer>
 
@@ -749,6 +758,7 @@ function takeover(){return shower&&shower.near&&sky.sunAlt<-12}
 let santaAt=0;
 function scene(){if(prayerDue()){show('prayer');setTimeout(scene,dur('prayer',180)*1000);return}
   if(santaNow()&&Date.now()-santaAt>8*6e4){santaAt=Date.now();show('santa');setTimeout(scene,60000);return}
+  if(voteNext){const k=voteNext,d=(SCN.find(x=>x[0]===k)||[k,60])[1];voteNext=null;show(k);$('sub').textContent+=' · picked by chat';setTimeout(scene,d*1000);return}
   for(let i=0;i<SCN.length;i++){si=(si+1)%SCN.length;const k=SCN[si][0];if(!(takeover()&&SKIPT.has(k))&&!(k==='meteor'&&!hasMeteors())&&!(k==='santa'&&!season()))break}
   if(auroraForce&&SCN[si][0]!=='sun'&&Date.now()-auroraAt>36e5){auroraAt=Date.now();show('sun');setTimeout(scene,dur('sun',90)*1000);return}
   show(SCN[si][0]);setTimeout(scene,SCN[si][1]*1000)}
@@ -804,9 +814,102 @@ function chatShow(){if(chatBusy||!chatQ.length)return;chatBusy=true;const m=chat
   else if(m.k==='here'){$('chK').textContent='Sky request';$('chT').textContent=`${m.name} asked for ${m.city}`;$('chS').textContent='Coming up next on the sky dome.'}
   else if(m.k==='coffee'){$('chK').textContent=m.again?'⭐ Thank you to our supporters':m.kind==='member'?'⭐ New member':'☕ Supporting the stream';$('chT').textContent=`Thank you, ${m.name}!`;
     $('chS').textContent=m.again?`${m.level?m.level+' member. ':''}You help keep this sky on the air.`:m.kind==='member'?`${m.level?'Welcome, new '+m.level+'!':'Welcome aboard!'} You keep this sky on the air.`:m.kind==='extra'&&m.item?`${m.item}. You keep this sky on the air.`:`${m.count>1?m.count+' coffees! ':''}You keep this sky on the air. buymeacoffee.com/ournightsky`}
+  else if(m.k==='msg'){$('chK').textContent=m.kick;$('chT').textContent=m.title;$('chS').textContent=m.sub}
   else if(m.k==='herebad'){$('chK').textContent='Sky request';$('chT').textContent=`Sorry, ${m.name}`;$('chS').textContent=`We couldn't find "${m.city}". Try !here followed by a city name.`}
   el.classList.add('on');document.body.classList.add('chat-on');setTimeout(()=>{el.classList.remove('on');document.body.classList.remove('chat-on');setTimeout(()=>chatBusy=false,900)},m.k==='pray'?16000:9000)}
 setInterval(chatShow,1000);
+
+// --- Stargazer games: chat votes for the next screen, sky trivia, weekly leaderboard (all from YouTube chat) ---
+// Chat is read once a minute, so every round stays open for at least 2.5 minutes.
+const VOTE_POOL=[['sun','The Sun and space weather'],['meteor','Real meteors caught on camera'],['comet','Comet Hunter'],['voyager','Voyager 1 and 2 right now'],['earth','Earth from deep space'],['nasa','NASA picture of the day'],['roman','Roman Space Telescope'],['gallery','Our Night Sky gallery'],['map','The viewer map'],['south','Southern skies']];
+const TRIVIA=[
+ ['Which planet is the largest in our solar system?',['Saturn','Jupiter','Neptune'],1,'Jupiter is more than 11 times as wide as Earth.'],
+ ['How long does sunlight take to reach Earth?',['About 8 minutes','About 8 seconds','About 8 hours'],0,'Light crosses the 93 million miles in about 8 minutes 20 seconds.'],
+ ['Which planet has the most famous rings?',['Uranus','Mars','Saturn'],2,'Saturn\'s rings are mostly ice, some pieces as big as houses.'],
+ ['What is the closest star to Earth?',['Proxima Centauri','The Sun','Sirius'],1,'The Sun! The next closest is Proxima Centauri, 4.2 light-years away.'],
+ ['What is the brightest star in the night sky?',['Polaris','Sirius','Betelgeuse'],1,'Sirius, the Dog Star, in Canis Major.'],
+ ['Which star stays almost still while the sky turns around it?',['Polaris','Vega','Rigel'],0,'Polaris sits almost exactly above Earth\'s north pole.'],
+ ['Which planet is called the Red Planet?',['Venus','Mars','Mercury'],1,'Iron oxide (rust) in its dust makes Mars look red.'],
+ ['Which planet is the hottest?',['Mercury','Venus','Mars'],1,'Venus: its thick clouds trap heat at about 870 °F.'],
+ ['How many days does the Moon take to go through all its phases?',['About 29.5','About 14','About 40'],0,'From new moon to new moon takes about 29.5 days.'],
+ ['What causes a solar eclipse?',['Earth\'s shadow on the Moon','The Moon passing in front of the Sun','Clouds on the Sun'],1,'The Moon blocks the Sun. Earth\'s shadow on the Moon is a lunar eclipse.'],
+ ['What is a shooting star really?',['A falling star','A tiny bit of space dust burning up','A satellite'],1,'Most meteors are specks of dust smaller than a grain of sand.'],
+ ['Which meteor shower peaks every mid-December?',['Perseids','Geminids','Leonids'],1,'The Geminids, one of the best showers of the year.'],
+ ['Which meteor shower peaks every August?',['Perseids','Orionids','Lyrids'],0,'The Perseids, from comet Swift-Tuttle.'],
+ ['How fast does the space station travel?',['About 500 mph','About 5,000 mph','About 17,500 mph'],2,'It circles Earth about every 90 minutes.'],
+ ['What are the northern lights made by?',['Moonlight on ice','Particles from the Sun hitting our air','City lights'],1,'Solar particles guided by Earth\'s magnetic field make the air glow.'],
+ ['What is our galaxy called?',['Andromeda','The Milky Way','Triangulum'],1,'The Milky Way holds 100 to 400 billion stars.'],
+ ['What is the farthest thing you can see with just your eyes?',['The Andromeda Galaxy','Pluto','The Orion Nebula'],0,'Andromeda is about 2.5 million light-years away.'],
+ ['Which spacecraft is the farthest from Earth?',['Voyager 1','New Horizons','Voyager 2'],0,'Voyager 1 launched in 1977 and is in interstellar space.'],
+ ['Who were the first people to walk on the Moon?',['Armstrong and Aldrin','Glenn and Shepard','Collins and Lovell'],0,'Neil Armstrong and Buzz Aldrin, Apollo 11, July 1969.'],
+ ['What is a light-year?',['A unit of time','A distance','A kind of star'],1,'The distance light travels in a year: about 5.9 trillion miles.'],
+ ['Which planet spins on its side?',['Uranus','Jupiter','Mercury'],0,'Uranus is tilted about 98 degrees.'],
+ ['What shape is Orion\'s Belt?',['Three stars in a row','A square','A circle of seven stars'],0,'Alnitak, Alnilam and Mintaka.'],
+ ['What is the Big Dipper part of?',['Orion','Ursa Major, the Great Bear','Cassiopeia'],1,'Its two end stars point to Polaris.'],
+ ['What are the Pleiades?',['A cluster of young stars','A comet','A planet\'s moons'],0,'Also called the Seven Sisters, in Taurus.'],
+ ['How many moons does Earth have?',['One','Two','None'],0,'Just one, about 239,000 miles away.'],
+ ['Which planet has a storm bigger than Earth?',['Jupiter','Mars','Venus'],0,'The Great Red Spot has raged for centuries.'],
+ ['What is the Sun mostly made of?',['Hydrogen and helium','Iron','Oxygen'],0,'About 73% hydrogen and 25% helium.'],
+ ['Which way does the Sun rise?',['West','East','North'],1,'Earth spins west to east, so the Sun rises in the east.'],
+ ['When is the shortest day of the year in the north?',['June solstice','December solstice','March equinox'],1,'The December solstice, around Dec 21.'],
+ ['What is a comet\'s tail made of?',['Fire','Gas and dust pushed by the Sun','Ice crystals in our air'],1,'The tail always points away from the Sun.'],
+ ['Which planet is closest to the Sun?',['Venus','Mercury','Earth'],1,'Mercury, a year there lasts 88 days.'],
+ ['What do we call a full moon that looks extra big and bright?',['Supermoon','Blue moon','Harvest moon'],0,'A supermoon happens when the Moon is near its closest point.'],
+ ['What telescope launched in 2021 sees in infrared?',['Hubble','James Webb','Kepler'],1,'The James Webb Space Telescope.'],
+ ['"The heavens declare the glory of God" opens which Psalm?',['Psalm 19','Psalm 23','Psalm 8'],0,'Psalm 19:1.'],
+ ['Which book of the Bible mentions the Pleiades and Orion?',['Job','Ruth','Jonah'],0,'Job 38:31: "Can you bind the chains of the Pleiades or loose the cords of Orion?"'],
+ ['On which day of creation were the Sun, Moon and stars made, in Genesis 1?',['Day 1','Day 4','Day 7'],1,'Genesis 1:14-19.'],
+ ['What guided the wise men to Jesus?',['A star','A comet tail','The northern lights'],0,'Matthew 2:9: the star went before them.'],
+ ['How long is a day on Mars?',['About 24.6 hours','About 10 hours','About 3 days'],0,'A Mars day, called a sol, is just a bit longer than ours.'],
+ ['What is the solar wind?',['Wind on the Sun\'s surface','A stream of particles from the Sun','Air moving toward the Sun'],1,'It flows past Earth at around 250 to 500 miles a second.'],
+ ['Which is bigger?',['The Moon','Pluto','They are the same'],0,'Our Moon is about 1.5 times as wide as Pluto.']];
+let game=null,gameNext=Date.now()+120e3/F,gameKind=0,voteNext=null,triI=Math.floor(Math.random()*TRIVIA.length);
+const weekId=()=>{const d=new Date(Date.now()-5*36e5);d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-d.getUTCDay());return d.toISOString().slice(0,10)};
+let board=store.get('ons_board');if(!board||board.week!==weekId())board={week:weekId(),pts:{}};
+function addPts(id,name,p){if(board.week!==weekId())board={week:weekId(),pts:{}};const b=board.pts[id]||(board.pts[id]={n:name,p:0});b.n=name;b.p+=p;store.set('ons_board',board)}
+const ranked=()=>Object.entries(board.pts).map(([id,v])=>({id,...v})).sort((a,b)=>b.p-a.p);
+const mmss=s=>`${Math.floor(s/60)}:${String(Math.max(0,Math.floor(s%60))).padStart(2,'0')}`;
+function gameStart(){const kinds=['vote','trivia','board'];let k=kinds[gameKind++%3];
+  if(k==='board'&&ranked().length<2)k=gameKind%3===1?'vote':'trivia';
+  if(k==='vote'){const pool=VOTE_POOL.filter(([s])=>SCN.some(x=>x[0]===s)&&!(s==='meteor'&&typeof hasMeteors==='function'&&!hasMeteors()));
+    for(let i=pool.length-1;i>0;i--){const j2=Math.floor(Math.random()*(i+1));[pool[i],pool[j2]]=[pool[j2],pool[i]]}
+    game={k,opts:pool.slice(0,3),votes:{},until:Date.now()+180e3/F}}
+  else if(k==='trivia'){const [q,o,a,fact]=TRIVIA[triI++%TRIVIA.length];game={k,q,opts:o,a,fact,ans:{},until:Date.now()+150e3/F}}
+  else game={k,until:Date.now()+25e3/F,result:true};
+  gameDraw();document.body.classList.add('game-on')}
+function gameEnd(){const g=game;
+  if(g.k==='vote'){const t=[0,0,0];Object.values(g.votes).forEach(v=>t[v]++);const n=t[0]+t[1]+t[2];
+    if(!n){gameHide();return}const top=Math.max(...t),win=[0,1,2].filter(i=>t[i]===top),w=win[Math.floor(Math.random()*win.length)];
+    voteNext=g.opts[w][0];g.result={w,n};g.until=Date.now()+14e3/F}
+  else if(g.k==='trivia'){const right=Object.entries(g.ans).filter(([,v])=>v.c===g.a).sort((a,b)=>a[1].t-b[1].t);
+    right.forEach(([id,v],i)=>addPts(id,v.n,i===0?5:3));g.result={n:Object.keys(g.ans).length,right:right.length,first:right[0]&&right[0][1].n};g.until=Date.now()+16e3/F}
+  else{gameHide();return}
+  gameDraw()}
+function gameHide(){game=null;document.body.classList.remove('game-on');gameNext=Date.now()+(gameKind%3===0?300e3:240e3)/F}
+function gameTick(){if(MODE==='short'||MODE==='sleep')return;
+  if(!game){if(Date.now()>gameNext&&!document.body.classList.contains('prayer-on'))gameStart();return}
+  if(Date.now()>game.until){if(game.result)gameHide();else gameEnd();return}
+  const left=(game.until-Date.now())/1000;if(!game.result)$('gmT').textContent=`Closes in ${mmss(left)}`}
+setInterval(gameTick,1000);
+function gameDraw(){const g=game,rows=$('gmR');rows.innerHTML='';const row=(a,b,pct,hl)=>{const d=document.createElement('div');d.className='gr'+(hl?' hl':'');d.innerHTML='<i></i><b></b><span></span>';d.querySelector('b').textContent=a;d.querySelector('span').textContent=b;d.querySelector('i').style.width=(pct||0)+'%';rows.appendChild(d)};
+  if(g.k==='vote'){const t=[0,0,0];Object.values(g.votes).forEach(v=>t[v]++);const n=t[0]+t[1]+t[2];
+    $('gmK').textContent=g.result?'🔭 Chat has spoken':'🔭 You pick what\'s next';$('gmQ').textContent=g.result?`Up next: ${g.opts[g.result.w][1]}`:'What should we show next?';
+    g.opts.forEach((o,i)=>row(`${i+1}  ${o[1]}`,n?`${t[i]}`:'',n?t[i]/n*100:0,g.result&&i===g.result.w));
+    $('gmT').textContent=g.result?`${g.result.n} vote${g.result.n>1?'s':''} · thanks, stargazers!`:`Closes in ${mmss((g.until-Date.now())/1000)}`;$('gmH').textContent=g.result?'':'Type 1, 2 or 3 in chat to vote'}
+  else if(g.k==='trivia'){$('gmK').textContent='✨ Sky trivia';$('gmQ').textContent=g.q;
+    g.opts.forEach((o,i)=>row(`${'ABC'[i]}  ${o}`,'',g.result&&i===g.a?100:0,g.result&&i===g.a));
+    if(g.result){$('gmT').textContent=g.result.first?`First right: ${g.result.first} ⭐ · ${g.result.right} of ${g.result.n} got it`:g.result.n?`${g.result.n} answered · next one is yours!`:'Answer in chat next time for stars ⭐';$('gmH').textContent=g.fact}
+    else{$('gmT').textContent=`Closes in ${mmss((g.until-Date.now())/1000)}`;$('gmH').textContent='Type A, B or C in chat · first right answer wins 5 ⭐'}}
+  else{$('gmK').textContent='⭐ Top stargazers this week';$('gmQ').textContent='';const L=ranked().slice(0,5),mx=L[0]?L[0].p:1;
+    L.forEach((x,i)=>row(`${i+1}  ${x.n}`,`${x.p} ⭐`,x.p/mx*100,i===0));$('gmT').textContent='';$('gmH').textContent='Earn stars in chat: trivia, votes, !here · type !stars to see yours'}}
+// returns true when a chat message was a game move
+function gameMsg(text,name,id,ts){const t=text.trim().toLowerCase().replace(/[.!)]+$/,'');
+  if(game&&!game.result&&game.k==='vote'&&/^[1-3]$/.test(t)){if(game.votes[id]==null)addPts(id,name,1);game.votes[id]=+t-1;gameDraw();return true}
+  if(game&&!game.result&&game.k==='trivia'&&/^[abc]$/.test(t)){if(!game.ans[id])game.ans[id]={n:name,c:'abc'.indexOf(t),t:Date.parse(ts)||Date.now()};return true}
+  if(t==='!stars'){const L=ranked(),i=L.findIndex(x=>x.id===id),p=i<0?0:L[i].p;if(chatQ.length<6)chatQ.push({k:'msg',kick:'⭐ Stargazer stars',title:`${name}: ${p} star${p===1?'':'s'} this week`,sub:i<0?'Vote, answer trivia or type !here to earn stars.':`You're #${i+1} of ${L.length} this week. Keep looking up!`});return true}
+  return false}
+// demo: ?gamedemo=1 fakes chat players for testing
+if(qs.get('gamedemo')){const N=['Sarah','Mike','Grace','Eli','Ruth','Caleb'];setInterval(()=>{const n=N[Math.floor(Math.random()*N.length)];if(game&&!game.result)gameMsg(game.k==='vote'?String(1+Math.floor(Math.random()*3)):'abc'[Math.floor(Math.random()*3)],n,n,new Date().toISOString())},700/F)}
 
 // --- Buy Me a Coffee supporters (relay: supporters-worker/, OBS URL &sup=https://ons-supporters.<you>.workers.dev) ---
 const SUP=(qs.get('sup')||'https://ons-supporters.round-surf-f7de.workers.dev').replace(/\/$/,'');let relayMembers=[],relaySponsors=[];let supSeen=store.get('ons_sup_seen')||{},supPrimed=!!store.get('ons_sup_primed'),dedL=[],dedI=0;
@@ -842,12 +945,13 @@ let seen=store.get('ons_seen')||{};
 function handleMsg(m){const sn=m.snippet,ad=m.authorDetails||{};if(!sn||sn.type!=='textMessageEvent')return;
   const text=String(sn.displayMessage||'').trim();if(!text||text.length>200||isBad(text))return;
   const name=cleanName(ad.displayName),lc=text.toLowerCase(),id=ad.channelId||name;
-  if(lc.startsWith('!here')){const q=text.slice(5).replace(/[^\p{L} .,'-]/gu,'').trim().slice(0,40);if(q.length>1)hereCity(q,name);return}
+  if(gameMsg(text,name,id,sn.publishedAt))return;
+  if(lc.startsWith('!here')){const q=text.slice(5).replace(/[^\p{L} .,'-]/gu,'').trim().slice(0,40);if(q.length>1){hereCity(q,name);addPts(id,name,2)}return}
   if(lc.startsWith('!pray')){const q=text.slice(5).trim();if(q.length>=3&&q.length<=140&&!/\d{4,}/.test(q)){chatQ.push({k:'pray',name,text:q});addPrayer(name,q)}return}
   if(lc.startsWith('!verse')){verse();return}
   const greet=/^(hi|hello|hey|howdy|hiya|greetings|hola|bonjour|good (morning|afternoon|evening|night))\b/i.test(text);
   let from=(text.match(/\bfrom\s+([\p{L}][\p{L} .,'-]{1,30})/iu)||[])[1];from=from&&!isBad(from)?from.trim().replace(/[.,!]+$/,''):'';
-  if((greet||from)&&(!seen[id]||Date.now()-seen[id]>3*36e5)){seen[id]=Date.now();store.set('ons_seen',seen);if(chatQ.length<6)chatQ.push({k:'hi',name,from});if(from)geoPin(from,name)}}
+  if((greet||from)&&(!seen[id]||Date.now()-seen[id]>3*36e5)){seen[id]=Date.now();addPts(id,name,1);store.set('ons_seen',seen);if(chatQ.length<6)chatQ.push({k:'hi',name,from});if(from)geoPin(from,name)}}
 
 // --- YouTube: viewers, likes and subscribers goals, chat (about 8,800 of the free 10,000 daily quota units) ---
 let liveChat=null,chatTok=null,chatPrimed=false,goal={likes:null,subs:null},gi2=0;

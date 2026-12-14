@@ -27,3 +27,11 @@ A1, 2 OCPU/12 GB) pulls this branch into /home/ubuntu/ons-live every 2 minutes (
 - `ons-weekly` (Sundays 10:15 AM ET) joins the last 7 nights into a ~14-minute video with one chapter per night
   in `/home/ubuntu/weekly/`, and uploads it with `server/yt_upload.py`, scheduled for Sunday 4:30 PM ET,
   once `/etc/ons/yt-oauth.json` exists (client_id, client_secret, refresh_token; scope youtube.upload).
+
+## Chat games (in index.src.html, "Stargazer games")
+Every ~5 minutes the support-card slot (bottom right) runs a chat round, rotating:
+- **Vote** (3 min): viewers type 1/2/3 to pick the next screen; the winner plays next, subtitle says "picked by chat".
+- **Sky trivia** (2.5 min): type A/B/C; first right answer 5 stars, others 3. Questions: `TRIVIA` array.
+- **Top stargazers this week** leaderboard (resets Sunday). Stars: vote 1, hello 1 (once per 3 h), !here 2, trivia 3/5.
+Chat commands: `!here <city>`, `!pray <request>`, `!verse`, `!stars`. Test locally with `?gamedemo=1&fast=6`.
+Chat is polled once a minute (YouTube API quota), so rounds stay open at least 2.5 minutes.
