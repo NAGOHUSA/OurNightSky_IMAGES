@@ -223,6 +223,31 @@ body.app-on .qr{opacity:0!important}
 </style>
 <section class="scene" id="events"><div class="ev"><div><h2>Coming up in the sky</h2><div id="evSky"></div></div><div><h2>Next rocket launches</h2><div id="evLaunch"></div></div></div></section>
 
+<!-- VIEWER MAP, METEOR CLIPS, PRAYER, LOWER THIRD -->
+<style>
+#map .mw{position:absolute;left:64px;right:64px;top:190px;bottom:200px;display:grid;grid-template-columns:1fr 420px;gap:40px;align-items:center}
+#map canvas{width:100%;height:auto;display:block}
+#map h2{font:600 40px Outfit;color:var(--ink);margin-bottom:8px}#map .mn{font:500 22px Outfit;color:var(--acc);margin-bottom:22px}
+#map .ml div{font:400 20px Outfit;padding:9px 0;border-bottom:1px solid rgba(159,195,255,.1)}#map .ml span{color:var(--dim)}
+#map .mh{margin-top:24px;font:500 21px Outfit;color:var(--warm)}
+#meteor video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#meteor .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,5,10,.7) 0,rgba(3,5,10,0) 22%,rgba(3,5,10,0) 70%,rgba(3,5,10,.85) 100%)}
+#meteor .mc{position:absolute;left:64px;bottom:270px;max-width:520px;text-shadow:0 2px 12px #000}#meteor .mc b{display:block;font:600 34px Outfit}#meteor .mc span{display:block;font:500 19px Outfit;color:var(--warm);margin-top:6px}
+#prayer .pw{position:absolute;left:260px;right:260px;top:230px;text-align:center}
+#prayer h2{font:600 46px Outfit;margin-bottom:20px}#prayer .pv{font:italic 32px/1.45 Lora,serif}#prayer .pv cite{display:block;font:500 20px Outfit;color:var(--acc);font-style:normal;margin-top:10px}
+#prayer .pl{margin:44px auto 0;max-width:1100px;display:grid;gap:12px}#prayer .pl div{font:400 24px Outfit;background:rgba(10,18,38,.6);border:1px solid var(--line);border-radius:16px;padding:14px 22px}#prayer .pl span{color:var(--dim)}
+#prayer .ph2{margin-top:30px;font:500 22px Outfit;color:var(--warm)}
+body.prayer-on .verse{opacity:0}
+.lthird{position:absolute;left:64px;bottom:150px;max-width:420px;z-index:3;background:rgba(10,18,38,.78);border:1px solid var(--line);border-left:0;border-radius:14px;padding:14px 22px;font:500 21px/1.35 Outfit;opacity:0;transform:translateX(-14px);transition:opacity .7s,transform .7s}
+.lthird.on{opacity:1;transform:none}.lthird small{display:block;font:600 14px Outfit;letter-spacing:2px;color:var(--acc);margin-bottom:4px}
+body:not(.photo-on) .lthird{display:none}body.sleep .lthird,body.short .lthird{display:none!important}
+</style>
+<section class="scene" id="map"><div class="mw"><canvas id="vmapW" width="1600" height="820"></canvas>
+  <div><h2>Watching with us</h2><div class="mn" id="mapN"></div><div class="ml" id="mapL"></div><div class="mh">Type “hi from” and your city, or !here and your city, to add your light to the map.</div></div></div></section>
+<section class="scene" id="meteor"><video id="mvid" muted playsinline loop preload="none"></video><div class="shade"></div><div class="mc"><b id="mcT">Caught on camera</b><span id="mcS"></span></div></section>
+<section class="scene" id="prayer"><div class="pw"><h2>Evening prayer</h2><div class="pv" id="prV"></div><div class="pl" id="prL"></div><div class="ph2">Type !pray and a short request, and we will pray with you.</div></div></section>
+<div class="lthird" id="lthird"><small>LIVE SKY</small><span id="lthirdT"></span></div>
+
 <!-- VERSE, SUPPORT, FOOTER -->
 <style>
 .verse{position:absolute;left:540px;right:540px;bottom:64px;text-align:center;transition:opacity 2.5s;z-index:3}
@@ -262,6 +287,10 @@ body.short #dome{top:330px;left:40px;margin:0;width:1000px;height:1000px}
 
 <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<script src="meteors/meteors.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -618,8 +647,8 @@ let lastF=0;function loop(t){if(t-lastF>=32){lastF=t;drawDome(t)}requestAnimatio
 // scenes
 const F=+(qs.get('fast')||1),dur=(k,v)=>+(qs.get(k)||v)/F;
 // ~29-minute cycle; no screen stays up longer than 2.5 minutes. Each 'sky' visits the next US city, each 'south' the next southern-hemisphere city (dark ones first).
-const SCN=[['sky',150],['gallery',75],['sun',90],['sky',150],['cand',150],['south',90],['roman',90],['sky',150],['voyager',90],['events',90],['app',40],['earth',75],['sky',150],['nasa',75],['comet',75],['south',90]].map(([k,v])=>[k,dur(k,v)]);
-const SUB={gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',nasa:'A picture from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
+const SCN=[['sky',150],['gallery',75],['sun',90],['map',50],['sky',150],['cand',150],['meteor',60],['south',90],['roman',90],['sky',150],['gallery',75],['voyager',90],['events',90],['app',40],['map',50],['earth',75],['sky',150],['meteor',60],['nasa',75],['comet',75],['south',90]].map(([k,v])=>[k,dur(k,v)]);
+const SUB={map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',nasa:'A picture from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
 function setCity(k){if(k===CK&&obs)return;CK=k;[CNAME,CREG,LAT,LON,TZ,SOUTHERN]=CITIES[k];REQBY=CITIES[k][6]||'';obs=null;if(window.Astronomy){compute();tick()}feeds()}
 function nextCity(kind){if(hereQ.length)return hereQ.shift();const L2=kind==='south'?SOUTH:US,A=window.Astronomy;
   const dark=k=>{try{const c=CITIES[k],o=new A.Observer(c[2],c[3],0),e=A.Equator('Sun',NOW(),o,true,true);return A.Horizon(NOW(),o,e.ra,e.dec,'normal').altitude<-8}catch(e){return true}};
@@ -630,14 +659,17 @@ function show(n){const isSky=n==='sky'||n==='south';document.body.classList.togg
   if(isSky)setCity(nextCity(n==='south'?'south':'us'));else if(SOUTHERN)setCity(US[Math.max(0,ptr.us)]);
   document.querySelectorAll('.scene').forEach(e=>e.style.opacity=e.id===n?1:0);document.querySelectorAll('.sky').forEach(e=>e.style.opacity=isSky?1:0);
   $('sub').textContent=(n==='south'?`Southern skies: right now over ${cityLabel()}`:n==='sky'?`The sky right now over ${cityLabel()}`:SUB[n])+(isSky&&REQBY?` · requested by ${REQBY}`:'');logScene(n);clearInterval(gT);clearInterval(cT);clearInterval(cAnim);clearInterval(rT);clearInterval(vT);clearInterval(vF);
-  document.body.classList.toggle('app-on',n==='app');
+  document.body.classList.toggle('app-on',n==='app');document.body.classList.toggle('prayer-on',n==='prayer');
+  const photo=n==='gallery'||n==='meteor';document.body.classList.toggle('photo-on',photo);clearInterval(ltT);if(photo){ltTick();ltT=setInterval(ltTick,11000)}
+  clearInterval(mT);if(n==='map'){mapScene();mT=setInterval(drawMap,120)}if(n==='meteor')meteorScene();if(n==='prayer')prayerScene();else{const v=$('mvid');if(n!=='meteor'&&v)v.pause()}
   if(n==='gallery'){gallery();gT=setInterval(gallery,30000)}if(n==='comet')lasco();if(n==='nasa')nasa();if(n==='earth')epic();if(n==='sun')swImgs();if(n==='events')events(NOW());
   if(n==='roman'){roman();rT=setInterval(roman,30000)}
   if(n==='voyager'){voyMap();voyTick();voyFind();vT=setInterval(()=>{voyTick();voyMap()},1000);vF=setInterval(voyFind,22000)}
   if(n==='cand'){ci=0;candFeed().then(()=>{candShow();if(CD.list.length>1)cT=setInterval(candShow,Math.max(20,SCN[si][1]/CD.list.length)*1000)})}}
-const SKIPT=new Set(['gallery','nasa','earth','comet','roman']);
+const SKIPT=new Set(['gallery','nasa','earth','comet','roman','map']);
 function takeover(){return shower&&shower.near&&sky.sunAlt<-12}
-function scene(){for(let i=0;i<SCN.length;i++){si=(si+1)%SCN.length;if(!(takeover()&&SKIPT.has(SCN[si][0])))break}
+function scene(){if(prayerDue()){show('prayer');setTimeout(scene,dur('prayer',180)*1000);return}
+  for(let i=0;i<SCN.length;i++){si=(si+1)%SCN.length;const k=SCN[si][0];if(!(takeover()&&SKIPT.has(k))&&!(k==='meteor'&&!hasMeteors()))break}
   if(auroraForce&&SCN[si][0]!=='sun'&&Date.now()-auroraAt>36e5){auroraAt=Date.now();show('sun');setTimeout(scene,dur('sun',90)*1000);return}
   show(SCN[si][0]);setTimeout(scene,SCN[si][1]*1000)}
 let auroraForce=false,auroraAt=0;
@@ -712,7 +744,7 @@ async function hereCity(q,name){
   try{const r=await j(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=en&format=json`),g=r.results&&r.results[0];
     if(!g||!g.timezone){chatQ.push({k:'herebad',name,city:q});return}
     const nm=g.name,rg=g.country_code==='US'?(g.admin1||'USA'):(g.country||g.admin1||'');if(isBad(nm)||isBad(rg))return;
-    const key='v_'+g.id;CITIES[key]=[nm,rg,g.latitude,g.longitude,g.timezone,g.latitude<0?1:0,name];
+    const key='v_'+g.id;CITIES[key]=[nm,rg,g.latitude,g.longitude,g.timezone,g.latitude<0?1:0,name];addPin(nm,rg,g.latitude,g.longitude,name);
     if(!hereQ.includes(key))hereQ.push(key);chatQ.push({k:'here',name,city:`${nm}, ${rg}`})}catch(e){}}
 
 // --- chat messages ---
@@ -721,11 +753,11 @@ function handleMsg(m){const sn=m.snippet,ad=m.authorDetails||{};if(!sn||sn.type!
   const text=String(sn.displayMessage||'').trim();if(!text||text.length>200||isBad(text))return;
   const name=cleanName(ad.displayName),lc=text.toLowerCase(),id=ad.channelId||name;
   if(lc.startsWith('!here')){const q=text.slice(5).replace(/[^\p{L} .,'-]/gu,'').trim().slice(0,40);if(q.length>1)hereCity(q,name);return}
-  if(lc.startsWith('!pray')){const q=text.slice(5).trim();if(q.length>=3&&q.length<=140&&!/\d{4,}/.test(q))chatQ.push({k:'pray',name,text:q});return}
+  if(lc.startsWith('!pray')){const q=text.slice(5).trim();if(q.length>=3&&q.length<=140&&!/\d{4,}/.test(q)){chatQ.push({k:'pray',name,text:q});addPrayer(name,q)}return}
   if(lc.startsWith('!verse')){verse();return}
   const greet=/^(hi|hello|hey|howdy|hiya|greetings|hola|bonjour|good (morning|afternoon|evening|night))\b/i.test(text);
   let from=(text.match(/\bfrom\s+([\p{L}][\p{L} .,'-]{1,30})/iu)||[])[1];from=from&&!isBad(from)?from.trim().replace(/[.,!]+$/,''):'';
-  if((greet||from)&&(!seen[id]||Date.now()-seen[id]>3*36e5)){seen[id]=Date.now();store.set('ons_seen',seen);if(chatQ.length<6)chatQ.push({k:'hi',name,from})}}
+  if((greet||from)&&(!seen[id]||Date.now()-seen[id]>3*36e5)){seen[id]=Date.now();store.set('ons_seen',seen);if(chatQ.length<6)chatQ.push({k:'hi',name,from});if(from)geoPin(from,name)}}
 
 // --- YouTube: viewers, likes and subscribers goals, chat (about 8,800 of the free 10,000 daily quota units) ---
 let liveChat=null,chatTok=null,chatPrimed=false,goal={likes:null,subs:null},gi2=0;
@@ -775,6 +807,64 @@ setInterval(lcTick,1000);
 // --- scene log (last 500 scene changes, kept in this browser; open DevTools and run onsLog() to read) ---
 function logScene(n){try{const lg=store.get('ons_log')||[];lg.push([new Date().toISOString(),n,CK]);store.set('ons_log',lg.slice(-500))}catch(e){}}
 window.onsLog=()=>store.get('ons_log');
+
+// ===== Viewer map, live lower third, meteor clips, nightly prayer =====
+// viewer pins: every city named in chat ("hi from Ohio", !here Denver) glows on a world map for 14 days
+let pins=(store.get('ons_pins')||[]).filter(p=>Date.now()-p.at<14*864e5);
+function addPin(name,rg,lat,lon,by){if(!isFinite(lat)||!isFinite(lon))return;
+  const k=(name+'|'+rg).toLowerCase(),ex=pins.find(p=>p.k===k);
+  if(ex){ex.at=Date.now();ex.n=(ex.n||1)+1;ex.by=by||ex.by}else pins.push({k,name,rg,lat,lon,by,at:Date.now(),n:1});
+  pins=pins.sort((a,b)=>b.at-a.at).slice(0,300);store.set('ons_pins',pins)}
+async function geoPin(q,by){try{const r=await j(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=en&format=json`),g=r.results&&r.results[0];
+  if(!g)return;const rg=g.country_code==='US'?(g.admin1||'USA'):(g.country||'');if(isBad(g.name)||isBad(rg))return;addPin(g.name,rg,g.latitude,g.longitude,by)}catch(e){}}
+let land=null,landLoading=false;
+async function loadLand(){if(land||landLoading||!window.d3||!window.topojson)return;landLoading=true;
+  try{const w=await j('https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json');land=topojson.feature(w,w.objects.land)}catch(e){}landLoading=false}
+function drawMap(){const cv=$('vmapW'),c=cv.getContext('2d'),W=cv.width,H=cv.height;c.clearRect(0,0,W,H);
+  if(!window.d3)return;const pr=d3.geoNaturalEarth1().fitExtent([[10,10],[W-10,H-10]],{type:'Sphere'}),pa=d3.geoPath(pr,c);
+  c.beginPath();pa({type:'Sphere'});c.fillStyle='rgba(20,34,70,.35)';c.fill();c.strokeStyle='rgba(159,195,255,.25)';c.lineWidth=2;c.stroke();
+  c.beginPath();pa(d3.geoGraticule10());c.strokeStyle='rgba(159,195,255,.07)';c.lineWidth=1;c.stroke();
+  if(land){c.beginPath();pa(land);c.fillStyle='rgba(127,160,220,.22)';c.fill();c.strokeStyle='rgba(159,195,255,.35)';c.lineWidth=1;c.stroke()}
+  const t=Date.now()/1000;
+  pins.forEach((p,i)=>{const xy=pr([p.lon,p.lat]);if(!xy)return;const fresh=Date.now()-p.at<36e5,r=fresh?7:5,pul=1+0.35*Math.sin(t*2+i);
+    const g=c.createRadialGradient(xy[0],xy[1],0,xy[0],xy[1],r*5*pul);g.addColorStop(0,fresh?'rgba(255,210,127,.85)':'rgba(127,227,208,.6)');g.addColorStop(1,'rgba(0,0,0,0)');
+    c.fillStyle=g;c.beginPath();c.arc(xy[0],xy[1],r*5*pul,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(xy[0],xy[1],r*.55,0,7);c.fill()});
+  c.font='500 22px Outfit';c.fillStyle='#e8eef8';c.shadowColor='#000';c.shadowBlur=8;
+  pins.slice(0,10).forEach(p=>{const xy=pr([p.lon,p.lat]);if(xy)c.fillText(p.name,xy[0]+12,xy[1]-10)});c.shadowBlur=0}
+function mapScene(){loadLand().then(drawMap);drawMap();
+  const n=pins.length,places=new Set(pins.map(p=>p.rg)).size;
+  $('mapN').textContent=n?`${n} ${n===1?'place':'places'} in ${places} ${places===1?'state or country':'states and countries'} this week`:'Be the first pin on the map tonight';
+  $('mapL').innerHTML=pins.slice(0,6).map(p=>`<div><b>${esc(p.name)}</b>, ${esc(p.rg)}${p.by&&p.by!=='a friend'?` <span>· ${esc(p.by)}</span>`:''}</div>`).join('')}
+
+// lower third on the photo scenes: live facts for the city we just showed
+let ltI=0,mT=null;
+function ltFacts(){const f=[],d=NOW();try{computeSky(d)}catch(e){return f}
+  const up=sky.pl.filter(p=>p.alt>5).sort((a,b)=>b.alt-a.alt);
+  if(sky.sunAlt<-6&&up.length)f.push(`Right now over ${CNAME}: ${up.map(p=>`${p.n} in the ${dir(p.az)}`).slice(0,2).join(' and ')}`);
+  f.push(`The Moon is ${Math.round(sky.moon.ill*100)}% lit${sky.moon.alt>0?` and up in the ${dir(sky.moon.az)}`:''}`);
+  if(shower)f.push(`${shower.n} meteor shower: up to ${shower.rate} an hour under dark skies`);
+  if(issPass&&passFor===CK)f.push(`Next space station pass over ${CNAME}: ${passText()}`);
+  if(sw&&sw.kp!=null)f.push(sw.kp>=5?`Geomagnetic storm: Kp ${sw.kp.toFixed(1)}. Watch for aurora`:`Space weather is calm: Kp ${sw.kp.toFixed(1)}`);
+  f.push('Say hi in the chat and tell us where you are watching from');
+  return f}
+function ltTick(){const f=ltFacts();if(!f.length)return;const el=$('lthird');el.classList.remove('on');setTimeout(()=>{$('lthirdT').textContent=f[ltI++%f.length];el.classList.add('on')},700)}
+let ltT=null;
+
+// meteor clips Greg caught on camera: meteors/meteors.js sets window.METEORS=[{file,date,place,title}]
+let mi=0;
+function meteorScene(){const L=window.METEORS||[];if(!L.length)return;const m=L[mi++%L.length],v=$('mvid');
+  v.src='meteors/'+m.file;v.currentTime=0;v.play().catch(()=>{});
+  $('mcT').textContent=m.title||'Caught on camera';$('mcS').textContent=[m.date,m.place].filter(Boolean).join(' · ')+(m.date||m.place?' · ':'')+'Our Night Sky meteor camera'}
+const hasMeteors=()=>(window.METEORS||[]).length>0;
+
+// nightly prayer: 9 PM Eastern, the stream pauses for a few minutes of prayer with that day's !pray requests
+let prayers=(store.get('ons_prayers')||[]).filter(p=>Date.now()-p.at<864e5);
+function addPrayer(name,text){prayers.push({name,text,at:Date.now()});prayers=prayers.slice(-30);store.set('ons_prayers',prayers)}
+function prayerDue(){const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'numeric',hour12:false,year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()),g=k=>+(p.find(x=>x.type===k)||{}).value;
+  const day=`${g('year')}-${g('month')}-${g('day')}`;if(g('hour')===21&&g('minute')<20&&store.get('ons_prayed')!==day){store.set('ons_prayed',day);return true}return false}
+function prayerScene(){prayers=prayers.filter(p=>Date.now()-p.at<864e5);const v=V[new Date().getUTCDate()%V.length];
+  $('prV').innerHTML=`${esc(v[0])}<cite>${esc(v[1])} · ESV</cite>`;
+  $('prL').innerHTML=prayers.length?prayers.slice(-6).map(p=>`<div>“${esc(p.text)}” <span>· ${esc(p.name)}</span></div>`).join(''):'<div>Whatever you are carrying tonight, you are not carrying it alone.</div>'}
 
 function boot(){
   if(!window.Astronomy){setTimeout(boot,300);return}
