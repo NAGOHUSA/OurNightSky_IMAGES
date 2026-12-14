@@ -1,0 +1,6 @@
+[Unit]
+Description=Prune Our Night Sky stream recordings
+[Service]
+Type=oneshot
+User=ubuntu
+ExecStart=/usr/local/bin/ons-keep

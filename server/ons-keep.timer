@@ -1,0 +1,7 @@
+[Unit]
+Description=Prune stream recordings hourly
+[Timer]
+OnCalendar=hourly
+Persistent=true
+[Install]
+WantedBy=timers.target

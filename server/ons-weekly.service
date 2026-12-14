@@ -1,0 +1,8 @@
+[Unit]
+Description=Build and upload the weekly Our Night Sky highlights video
+After=network-online.target
+[Service]
+Type=oneshot
+User=ubuntu
+Nice=19
+ExecStart=/usr/local/bin/ons-weekly

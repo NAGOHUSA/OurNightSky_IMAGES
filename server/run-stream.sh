@@ -7,6 +7,7 @@ ONS=${ONS_DIR:-/home/ubuntu/ons-live}
 export DISPLAY=:99
 export XDG_RUNTIME_DIR=/run/user/$(id -u)
 PROFILE=/home/ubuntu/snap/chromium/common/ons-profile
+REC=/home/ubuntu/rec; mkdir -p "$REC"   # 1-minute recordings of the stream (UTC names), pruned by ons-keep
 mkdir -p "$PROFILE"
 
 cleanup(){ kill $(jobs -p) 2>/dev/null || true; pulseaudio --kill 2>/dev/null || true; }
@@ -32,4 +33,5 @@ exec ffmpeg -hide_banner -loglevel warning \
   -c:v libx264 -preset veryfast -tune zerolatency -b:v "${VIDEO_KBPS:-3000}k" -maxrate "${VIDEO_KBPS:-3000}k" \
   -bufsize "$(( ${VIDEO_KBPS:-3000} * 2 ))k" -force_key_frames "expr:gte(t,n_forced*2)" -r "${FPS:-30}" \
   -c:a aac -b:a 128k -ar 44100 \
-  -f flv "rtmp://a.rtmp.youtube.com/live2/$YT_STREAM_KEY"
+  -map 0:v -map 1:a -flags +global_header -f tee \
+  "[f=flv:onfail=abort]rtmp://a.rtmp.youtube.com/live2/$YT_STREAM_KEY|[f=segment:segment_time=60:segment_atclocktime=1:strftime=1:reset_timestamps=1:onfail=ignore]$REC/%Y%m%d-%H%M.ts"

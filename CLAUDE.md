@@ -20,3 +20,10 @@ A1, 2 OCPU/12 GB) pulls this branch into /home/ubuntu/ons-live every 2 minutes (
 - Stream output: 1280x720, 24 fps, keyframe every 2 s, ~3 Mbps, about 80% CPU. Heavier animations can drop frames.
 - The server ends and restarts the broadcast every 11 hours so each replay is archived.
 - The old `stream.sh`/`setup.sh`/`ons-stream.service` at the branch root are the earlier kit, not what runs now.
+
+## Weekly highlights video (automatic)
+- The stream is also saved as 1-minute recordings in `/home/ubuntu/rec` (no extra CPU: same encoded stream via
+  ffmpeg tee). `ons-keep` (hourly) keeps only the 9:30-9:31 PM ET minutes for 9 days.
+- `ons-weekly` (Sundays 10:15 AM ET) joins the last 7 nights into a ~14-minute video with one chapter per night
+  in `/home/ubuntu/weekly/`, and uploads it with `server/yt_upload.py`, scheduled for Sunday 4:30 PM ET,
+  once `/etc/ons/yt-oauth.json` exists (client_id, client_secret, refresh_token; scope youtube.upload).
