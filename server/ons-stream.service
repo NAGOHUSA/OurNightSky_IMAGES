@@ -1,0 +1,16 @@
+[Unit]
+Description=Our Night Sky 24/7 YouTube stream
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+ExecStart=/usr/local/bin/ons-run-stream
+# End each broadcast after 11 hours so every YouTube replay is kept (YouTube only archives streams under 12 h),
+# then start a new one 45 seconds later. Also restarts after any crash or reboot.
+RuntimeMaxSec=11h
+Restart=always
+RestartSec=45
+
+[Install]
+WantedBy=multi-user.target

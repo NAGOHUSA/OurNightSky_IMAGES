@@ -1,0 +1,22 @@
+# Our Night Sky 24/7 live stream page (branch `live-stream`)
+
+This branch IS the live stream. The Oracle Cloud server `ons-stream` (129.80.80.194, Ubuntu 24.04, Always Free
+A1, 2 OCPU/12 GB) pulls this branch every 2 minutes (`server/ons-sync.sh`, systemd timer) and shows
+`index.html` full-screen to YouTube with Chromium + ffmpeg (`server/run-stream.sh`).
+
+## How to ship a page update
+1. Edit `index.src.html` (or `supporters.js`, `meteors/meteors.js`, `roman/`), then `python3 build.py index.html`
+   and rename `index.new.html` to `index.html`. build.py also writes a new `version.js`.
+2. If you edit `index.html` directly instead, bump `version.js` (`window.ONS_BUILD='<unix time>'`) yourself.
+   The page on the stream only reloads when this value changes.
+3. Commit and push to `live-stream`. It is on the stream within about 2-3 minutes. No server login needed.
+
+## Rules
+- Never commit secrets. The YouTube stream key and the YouTube API key (`ytkey`) live only in
+  `/etc/ons/stream.env` on the server (`YT_STREAM_KEY`, `PAGE_QUERY`).
+- Page settings come from the URL query, set in `PAGE_QUERY` on the server (currently music=1, ytchan, ytkey).
+- `server/` holds the live server scripts. A changed `server/run-stream.sh` is installed automatically and
+  restarts the stream (a short gap on YouTube), so change it only when needed.
+- Stream output: 1280x720, 24 fps, keyframe every 2 s, ~3 Mbps, about 80% CPU. Heavier animations can drop frames.
+- The server ends and restarts the broadcast every 11 hours so each replay is archived.
+- The old `stream.sh`/`setup.sh`/`ons-stream.service` at the branch root are the earlier kit, not what runs now.

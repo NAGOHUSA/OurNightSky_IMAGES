@@ -1,0 +1,35 @@
+#!/bin/bash
+# Started by systemd (ons-stream.service). One run = one YouTube broadcast segment.
+set -euo pipefail
+set -a; . /etc/ons/stream.env; set +a
+: "${YT_STREAM_KEY:?Set YT_STREAM_KEY in /etc/ons/stream.env}"
+ONS=/home/ubuntu/ons
+export DISPLAY=:99
+export XDG_RUNTIME_DIR=/run/user/$(id -u)
+PROFILE=/home/ubuntu/snap/chromium/common/ons-profile
+mkdir -p "$PROFILE"
+
+cleanup(){ kill $(jobs -p) 2>/dev/null || true; pulseaudio --kill 2>/dev/null || true; }
+trap cleanup EXIT
+
+# Virtual screen at the page's design size (1920x1080) and a virtual sound card.
+Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp &
+pulseaudio --start --exit-idle-time=-1
+pactl load-module module-null-sink sink_name=ons sink_properties=device.description=ons >/dev/null
+pactl set-default-sink ons
+sleep 2
+
+chromium --kiosk --no-first-run --noerrdialogs --disable-infobars --disable-session-crashed-bubble \
+  --autoplay-policy=no-user-gesture-required --allow-file-access-from-files \
+  --user-data-dir="$PROFILE" --window-position=0,0 --window-size=1920,1080 \
+  "file://$ONS/index.html?$PAGE_QUERY" >/dev/null 2>&1 &
+sleep 20   # let the page load its data before going live
+
+exec ffmpeg -hide_banner -loglevel warning \
+  -thread_queue_size 1024 -f x11grab -video_size 1920x1080 -framerate "${FPS:-30}" -draw_mouse 0 -i :99 \
+  -thread_queue_size 1024 -f pulse -i ons.monitor \
+  -vf "scale=${OUT_SIZE:-1280x720}:flags=bicubic,format=yuv420p" \
+  -c:v libx264 -preset veryfast -tune zerolatency -b:v "${VIDEO_KBPS:-3000}k" -maxrate "${VIDEO_KBPS:-3000}k" \
+  -bufsize "$(( ${VIDEO_KBPS:-3000} * 2 ))k" -force_key_frames "expr:gte(t,n_forced*2)" -r "${FPS:-30}" \
+  -c:a aac -b:a 128k -ar 44100 \
+  -f flv "rtmp://a.rtmp.youtube.com/live2/$YT_STREAM_KEY"

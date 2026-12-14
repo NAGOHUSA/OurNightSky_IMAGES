@@ -1,0 +1,7 @@
+[Unit]
+Description=Pull the Our Night Sky stream page from GitHub
+After=network-online.target
+[Service]
+Type=oneshot
+User=ubuntu
+ExecStart=/usr/local/bin/ons-sync
