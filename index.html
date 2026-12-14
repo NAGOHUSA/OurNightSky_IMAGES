@@ -52,12 +52,12 @@ h1,h2{font-family:Outfit,sans-serif;font-weight:500;margin:0}
 body.event #ribbon{display:block}
 </style>
 <header class="top">
-  <div class="brand"><h1>Our Night Sky<span class="live"><i></i>LIVE</span><span class="vw" id="vw"></span></h1><p id="sub">The sky right now</p><p id="ded"><b>✨ Tonight's sky is dedicated</b><span id="dedT"></span></p><div class="snpill" id="snPill" style="display:none"></div><div class="goal" id="goal"><span id="gT"></span><i><b id="gB"></b></i></div></div>
+  <div class="brand"><h1>Our Night Sky<span class="live"><i></i>LIVE</span><span class="vw" id="vw"></span></h1><p id="sub">The sky right now</p><p id="ded"><b>✨ Tonight's sky is dedicated</b><span id="dedT"></span></p><div class="hrow"><div class="snpill" id="snPill" style="display:none"></div><div class="goal" id="goal"><span id="gT"></span><i><b id="gB"></b></i></div></div></div>
   <div class="clock"><div class="big" id="clk"></div><p id="clk2"></p></div>
 </header>
 <style>
-.goal{display:none;margin-top:10px;font:500 16px Outfit;color:#dfe7f3}.goal.on{display:block}
-.goal i{display:block;width:360px;height:8px;margin-top:6px;border-radius:99px;background:rgba(159,195,255,.15);overflow:hidden}.goal b{display:block;height:100%;width:3%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--warm));transition:width 1.5s}
+.goal{display:none;margin-top:10px;white-space:nowrap;font:500 16px Outfit;color:#dfe7f3}.goal.on{display:block}
+.goal i{display:block;width:230px;height:8px;margin-top:6px;border-radius:99px;background:rgba(159,195,255,.15);overflow:hidden}.goal b{display:block;height:100%;width:3%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--warm));transition:width 1.5s}
 #ded{display:none;margin:10px 0 0;max-width:560px;background:linear-gradient(90deg,rgba(255,210,127,.16),rgba(127,227,208,.08));border:1px solid rgba(255,210,127,.4);border-radius:14px;padding:8px 16px;transition:opacity 1s}
 #ded b{display:block;font:600 15px Outfit;color:var(--warm)}#ded span{display:block;font:italic 400 20px/1.35 Lora,serif;color:#f1f4fa}
 body.sky-on.ded-on #ded{display:block}body.sky-on.ded-on .panel.l{transform:translateY(64px)}.panel.l{transition:transform .8s}body.sleep #ded,body.short #ded{display:none!important}
@@ -87,7 +87,7 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
 
 <!-- SPACE WEATHER -->
 <style>
-.imgs{position:absolute;left:64px;right:64px;top:180px;display:grid;grid-template-columns:repeat(3,1fr);gap:48px}
+.imgs{position:absolute;left:64px;right:64px;top:195px;display:grid;grid-template-columns:repeat(3,1fr);gap:48px}
 .imgs figure{margin:0}.imgs .ph{height:425px;border-radius:18px;background:#000 center/contain no-repeat;border:1px solid var(--line)}
 .imgs figcaption{margin-top:12px;font-size:18px;color:var(--dim)}.imgs figcaption b{display:block;font:600 22px Outfit;color:var(--star)}
 .tiles{position:absolute;left:64px;right:64px;top:728px;display:grid;grid-template-columns:repeat(6,1fr);gap:20px}
@@ -105,7 +105,7 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
 
 <!-- COMET HUNTER -->
 <style>
-.cw{position:absolute;left:64px;right:64px;top:170px;display:grid;grid-template-columns:600px 1fr;gap:56px;align-items:start}
+.cw{position:absolute;left:64px;right:64px;top:195px;display:grid;grid-template-columns:600px 1fr;gap:56px;align-items:start}
 .cv{position:relative;width:600px;height:600px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#000}
 .cv canvas,.cv img{width:100%;height:100%;display:block;object-fit:cover}
 .cv span{position:absolute;left:14px;top:12px;font:500 16px Outfit;color:#fff;background:rgba(0,0,0,.55);padding:4px 10px;border-radius:8px}
@@ -174,7 +174,7 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
 
 <!-- VOYAGER -->
 <style>
-#voyager .vg{position:absolute;left:64px;right:64px;top:165px;display:grid;grid-template-columns:640px 1fr;gap:44px}
+#voyager .vg{position:absolute;left:64px;right:64px;top:195px;display:grid;grid-template-columns:640px 1fr;gap:44px}
 #vmap{width:640px;height:640px;border-radius:18px;border:1px solid var(--line);background:#02040a}
 .vc{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 .vc .card{padding:18px 22px}.vc h2{font-size:26px}.vc .row{font-size:17px;padding:4px 0}
@@ -215,7 +215,7 @@ body.app-on .qr{opacity:0!important}
 
 <!-- EVENTS -->
 <style>
-.ev{position:absolute;left:64px;right:64px;top:175px;display:grid;grid-template-columns:1.25fr 1fr;gap:40px}
+.ev{position:absolute;left:64px;right:64px;top:195px;display:grid;grid-template-columns:1.25fr 1fr;gap:40px}
 .ev h2{font:600 32px Outfit;margin:0 0 16px}
 .ei{display:grid;grid-template-columns:120px 1fr auto;gap:18px;align-items:center;padding:13px 18px;border-radius:14px;background:rgba(10,18,38,.55);border:1px solid var(--line);margin-bottom:12px}
 .ei .d{font:600 20px Outfit;color:var(--warm)}.ei b{font:500 21px Outfit;display:block}.ei small{color:var(--dim);font-size:15px}
@@ -228,7 +228,7 @@ body.app-on .qr{opacity:0!important}
 #garland{position:absolute;left:0;right:0;top:0;height:46px;z-index:6;pointer-events:none;display:none}
 body.xmas #garland{display:block}body.short #garland,body.sleep #garland{display:none!important}
 #garland .bulb{animation:tw 2.4s ease-in-out infinite}@keyframes tw{0%,100%{opacity:1}50%{opacity:.35}}
-.snpill{display:inline-block;margin-top:10px;font:600 18px Outfit;color:#ffd27f;background:rgba(120,20,30,.45);border:1px solid rgba(255,210,127,.4);border-radius:99px;padding:5px 14px}
+.hrow{display:flex;gap:16px;align-items:center;margin-top:10px;flex-wrap:nowrap}.hrow .goal{margin-top:0}.snpill{display:inline-block;margin-top:0;white-space:nowrap;font:600 18px Outfit;color:#ffd27f;background:rgba(120,20,30,.45);border:1px solid rgba(255,210,127,.4);border-radius:99px;padding:5px 14px}
 body.ny .snpill{background:rgba(40,40,90,.5);color:#e8e0ff}
 #santa .sw{position:absolute;left:200px;right:200px;top:210px;text-align:center}
 #santa .k{font:600 22px Outfit;letter-spacing:3px;text-transform:uppercase;color:#ff9a8a}
@@ -1063,7 +1063,7 @@ let liveChat=null,chatTok=null,chatPrimed=false,goal={likes:null,subs:null},gi2=
 const nextGoal=n=>{const L3=[10,25,50,100,150,200,250,300,400,500,750,1000,1500,2000,2500,3000,4000,5000,7500,10000,15000,20000,25000,50000,100000];return L3.find(x=>x>n)||Math.ceil((n+1)/50000)*50000};
 function goalShow(){const g=$('goal'),opts=[];if(goal.likes!=null)opts.push(['likes','❤','likes on this stream',goal.likes]);if(goal.subs!=null)opts.push(['subs','★','subscribers',goal.subs]);
   if(!opts.length){g.classList.remove('on');return}const [k,ic,lab,n]=opts[gi2++%opts.length],t=nextGoal(n),from=[0,10,25,50,100,150,200,250,300,400,500,750,1000,1500,2000,2500,3000,4000,5000,7500,10000,15000,20000,25000,50000,100000].filter(x=>x<t).pop()||0;
-  $('gT').textContent=`${ic} Help us reach ${t.toLocaleString()} ${lab}: ${n.toLocaleString()} so far`;$('gB').style.width=Math.max(3,Math.min(100,(n-from)/(t-from)*100))+'%';g.classList.add('on')}
+  $('gT').textContent=`${ic} ${n.toLocaleString()} of ${t.toLocaleString()} ${k==='likes'?'likes':'subscribers'}`;$('gB').style.width=Math.max(3,Math.min(100,(n-from)/(t-from)*100))+'%';g.classList.add('on')}
 setInterval(goalShow,30000);
 let subsAt=0;
 async function yt(){if(!YTK)return;const el=$('vw');
@@ -1208,7 +1208,7 @@ let snowT=null;function snow(on){const c=$('snow');clearInterval(snowT);if(!on){
   snowT=setInterval(()=>{x.clearRect(0,0,1920,1080);x.fillStyle='rgba(255,255,255,.85)';for(const f of F){f.y+=f.v;f.x+=Math.sin((f.y+f.s*40)/60)*.4;if(f.y>1085){f.y=-5;f.x=Math.random()*1920}x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}},40)}
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1797259928';
+const BUILD='1797260211';
 setInterval(()=>{if(MODE==='short')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
