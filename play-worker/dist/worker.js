@@ -163,8 +163,11 @@ input{font:16px system-ui;width:100%;padding:12px;border-radius:12px;border:1px 
 .ok{color:var(--acc);font-weight:600;margin-top:10px;min-height:1.2em}.tim{color:var(--warm);font-size:14px;margin-bottom:8px}
 .q{font-size:18px;font-weight:600;margin-bottom:10px}.foot{color:var(--dim);font-size:12px;text-align:center;margin-top:18px}
 .hl{border-color:var(--acc)!important;background:#173a35!important}
+.nrow{display:flex;gap:10px}.nrow input{flex:1;min-width:0;margin:0}.nrow button{flex:0 0 auto;width:auto;padding:0 22px;text-align:center}
 </style></head><body>
 <h1>Our Night Sky <span>● LIVE</span></h1><p class="sub">Play along with the 24/7 live sky. What you tap shows up on the stream in seconds.</p>
+
+<div class="card"><h2>⭐ Your first name (optional)</h2><p>Shows on screen with your light, your sky reports and your trivia wins.</p><div class="nrow"><input id="nm" maxlength="16" placeholder="First name" autocomplete="given-name" enterkeyhint="done"><button id="nmBtn" type="button">Save</button></div><div class="ok" id="nmOk"></div></div>
 
 <div class="card" id="cMap"><h2>📍 Light up the map</h2><p>Add a glowing light where you're watching from.</p>
 <div class="where" id="where">Finding your city…</div>
@@ -176,13 +179,14 @@ input{font:16px system-ui;width:100%;padding:12px;border-radius:12px;border:1px 
 <div class="card"><h2>🔭 Your sky right now</h2><p>Tell everyone watching what you can see.</p>
 <div class="grid"><button data-k="clear">✨ Clear</button><button data-k="cloudy">☁️ Cloudy</button><button data-k="meteor">☄️ I saw a meteor!</button><button data-k="iss">🛰️ I saw the space station</button></div><div class="ok" id="repOk"></div></div>
 
-<div class="card"><h2>⭐ Your first name (optional)</h2><p>Shows on screen with your light and on the weekly leaderboard when you win trivia.</p><input id="nm" maxlength="16" placeholder="First name" autocomplete="given-name"></div>
 
 <p class="foot"><a href="https://www.youtube.com/@ournightskyus/live">Watch the live stream</a> · We only keep your city, never your exact location.<br>Our Night Sky · Keep looking up!</p>
 <script>
 const $=id=>document.getElementById(id),ls={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let voter=ls.g('ons_voter');if(!voter){voter=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);ls.s('ons_voter',voter)}
-$('nm').value=ls.g('ons_name')||'';$('nm').oninput=()=>ls.s('ons_name',$('nm').value.trim());
+$('nm').value=ls.g('ons_name')||'';if($('nm').value)$('nmBtn').textContent='✓ Saved';
+const saveName=()=>{const n=$('nm').value.trim();ls.s('ons_name',n);$('nmBtn').textContent='✓ Saved';$('nmOk').textContent=n?'Saved! Hi '+n+' 👋 Your name now goes with everything you tap.':'Saved. You will show as a stargazer.';$('nm').blur()};
+$('nmBtn').onclick=saveName;$('nm').onkeydown=e=>{if(e.key==='Enter')saveName()};$('nm').oninput=()=>{$('nmBtn').textContent='Save';$('nmOk').textContent=''};
 const post=(p,b)=>fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...b,name:$('nm').value.trim()})}).then(r=>r.json());
 let loc=null,skew=0,round=null,picked={};
 const label=l=>l.city+(l.region?', '+l.region:'');

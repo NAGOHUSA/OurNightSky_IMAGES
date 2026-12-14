@@ -18,14 +18,14 @@ for a,b in EXTRA_L:
     if f"['{a}','{b}']" not in L: L=L[:-1]+f",['{a}','{b}']]"
 
 # QR codes (white background, dark modules) for the rotating support card
-URLS={'app':'https://apps.apple.com/us/app/our-night-sky-devotionals/id6751737620','play':'https://ons-play.round-surf-f7de.workers.dev/?s=qr'}
+URLS={'app':'https://apps.apple.com/us/app/our-night-sky-devotionals/id6751737620','play':'https://live.ournightsky.us/play/?s=qr'}
 def qr_svg(url):
     import segno
     q=segno.make(url,error='m',boost_error=False);m=q.matrix;n=len(m)+4
     d=''.join(f'M{x+2},{y+2}h1v1h-1z' for y,row in enumerate(m) for x,v in enumerate(row) if v)
     return f'<svg viewBox="0 0 {n} {n}" shape-rendering="crispEdges"><rect width="{n}" height="{n}" fill="#fff"/><path d="{d}" fill="#04060c"/></svg>'
 for k,u in URLS.items():
-    if k not in QR: QR[k]=qr_svg(u)
+    QR[k]=qr_svg(u)   # always rebuilt, so a changed URL can never leave a stale code on screen
 
 src=open('index.src.html').read()
 CHAT=open('chatfilter.json').read()

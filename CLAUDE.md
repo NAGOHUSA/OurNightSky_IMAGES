@@ -37,7 +37,7 @@ Chat commands: `!here <city>`, `!pray <request>`, `!verse`, `!stars`. Test local
 Chat is polled once a minute (YouTube API quota), so rounds stay open at least 2.5 minutes.
 
 ## Play along on your phone (QR code)
-- Phone page + API: Cloudflare Worker `ons-play` (https://ons-play.round-surf-f7de.workers.dev, free plan) with D1
+- Phone page: https://live.ournightsky.us/play/ (repo NAGOHUSA/ONSLIVE, play/index.html, built with `node play-worker/make_site_page.js <onslive>/play/index.html`). API: Cloudflare Worker `ons-play` (https://ons-play.round-surf-f7de.workers.dev, free plan) with D1
   database `ons-play`. Source `play-worker/worker.src.js`; `python3 play-worker/build.py` makes `play-worker/dist/worker.js`
   (it injects `games-data.js`). Deploy: `npx wrangler deploy` in play-worker/, or upload dist/worker.js in the dashboard.
 - `games-data.js` (vote options, trivia, `roundAt()`) is shared by the stream page and the Worker. Rounds follow the
