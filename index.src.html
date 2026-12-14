@@ -664,11 +664,16 @@ function voyMap(){const A=window.Astronomy,c=$('vmap').getContext('2d'),W=640,M=
 
 // live viewer count (YouTube Data API): ?ytkey=KEY plus ?vid=VIDEO_ID, or ?ytchan=CHANNEL_ID to find the live video automatically
 const YTK=qs.get('ytkey'),YTC=qs.get('ytchan');let YTV=qs.get('vid')||store.get('ons_vid'),ytSearchAt=0;
-// find the channel's live video: our relay reads YouTube's /live page (fast, no quota); the Data API search is the fallback (it can lag for hours and costs 100 units)
-let liveAt=0,relayWatch=null;
+// find the channel's live video: (1) our relay reads YouTube's /live page (no quota), (2) the channel's uploads playlist + video details (2 quota units),
+// (3) the Data API search as a last resort (100 units, can lag for hours)
+let liveAt=0,relayWatch=null,relayAt=0;
+async function relayLive(){try{const r=await j(SUP+'/live?ch='+encodeURIComponent(YTC));relayAt=Date.now();if(r){relayWatch=r.watching;return r.id||null}}catch(e){}return null}
 async function findLive(){if(Date.now()-liveAt<5*6e4)return;liveAt=Date.now();
-  try{const r=await j(SUP+'/live?ch='+encodeURIComponent(YTC));if(r&&r.id){YTV=r.id;store.set('ons_vid',YTV);relayWatch=r.watching;return}}catch(e){}
-  if(Date.now()-ytSearchAt>30*6e4){ytSearchAt=Date.now();try{const s=await j(`https://www.googleapis.com/youtube/v3/search?part=id&channelId=${encodeURIComponent(YTC)}&eventType=live&type=video&key=${encodeURIComponent(YTK)}`);YTV=s.items&&s.items[0]&&s.items[0].id.videoId;if(YTV)store.set('ons_vid',YTV)}catch(e){}}}
+  let id=await relayLive();
+  if(!id){try{const pl=await j(`https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&maxResults=10&playlistId=UU${encodeURIComponent(YTC.slice(2))}&key=${encodeURIComponent(YTK)}`),ids=(pl.items||[]).map(x=>x.contentDetails.videoId).join(',');
+    if(ids){const v=await j(`https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails&id=${ids}&key=${encodeURIComponent(YTK)}`);const it=(v.items||[]).find(x=>x.liveStreamingDetails&&x.liveStreamingDetails.actualStartTime&&!x.liveStreamingDetails.actualEndTime);if(it)id=it.id}}catch(e){}}
+  if(!id&&Date.now()-ytSearchAt>30*6e4){ytSearchAt=Date.now();try{const s=await j(`https://www.googleapis.com/youtube/v3/search?part=id&channelId=${encodeURIComponent(YTC)}&eventType=live&type=video&key=${encodeURIComponent(YTK)}`);id=s.items&&s.items[0]&&s.items[0].id.videoId}catch(e){}}
+  if(id){YTV=id;store.set('ons_vid',YTV)}}
 async function viewers(){if(!YTK)return;const el=$('vw');
   try{if(!YTV&&YTC)await findLive();
     if(!YTV)throw 0;const v=await j(`https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails&id=${encodeURIComponent(YTV)}&key=${encodeURIComponent(YTK)}`),n=v.items&&v.items[0]&&v.items[0].liveStreamingDetails&&v.items[0].liveStreamingDetails.concurrentViewers;
@@ -858,7 +863,7 @@ async function yt(){if(!YTK)return;const el=$('vw');
     const v=await j(`https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails,statistics&id=${encodeURIComponent(YTV)}&key=${encodeURIComponent(YTK)}`),it=v.items&&v.items[0],ld=it&&it.liveStreamingDetails;
     if(!ld||ld.actualEndTime){if(!qs.get('vid')){YTV=null;store.set('ons_vid',null)}liveChat=null;throw 0}
     // count: the Data API's concurrentViewers, or the relay's reading of YouTube's own "watching now" when the API leaves it out
-    if(ld.concurrentViewers==null){liveAt=0;await findLive()}
+    if(ld.concurrentViewers==null&&Date.now()-relayAt>2*6e4)await relayLive();
     const nv=ld.concurrentViewers!=null?+ld.concurrentViewers:relayWatch;
     if(nv!=null){el.textContent=`${nv.toLocaleString()} watching now`;el.classList.add('on')}else el.classList.remove('on');
     if(it.statistics&&it.statistics.likeCount!=null)goal.likes=+it.statistics.likeCount;
