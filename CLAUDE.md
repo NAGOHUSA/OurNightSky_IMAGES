@@ -47,3 +47,13 @@ Chat is polled once a minute (YouTube API quota), so rounds stay open at least 2
   vote and answer trivia. The page polls `/api/feed` every 5 s and shows pins on the map, toasts, and tonight's totals.
 - Only city-level places are stored; IPs only as a daily salted hash for rate limits. Events are deleted after 15 days.
 - QR codes: the rotating support card, the game card and the map scene (URL in build.py `URLS['play']`).
+
+## Thumbnails (thumbs/)
+`python3 thumbs/make_thumb.py --theme meteor --t1 "GEMINIDS" --t2 "PEAK TONIGHT" --kicker "LIVE NOW" --out thumb.jpg`
+1280x720 JPEG with big two-line text over Greg's own astrophotography (themes listed in make_thumb.py; `--bg file` for any other image, `--calm` for a teal kicker instead of red).
+Keep it to 2-5 words, never the whole title. Every new video and every live title change gets a fresh thumbnail.
+
+## Weekly video
+`ons-weekly` (server, Sundays 10:15 AM ET) makes week-<start>.mp4: 25 s from each night's 9:30 PM ET minute, 720p, under 3.7 MB
+(the browser upload tool's limit is 3.8 MB), plus week-<start>.full.mp4. It force-pushes the small file and chapters to this repo's
+`weekly` branch when the deploy key /home/ubuntu/.ssh/ons_weekly_deploy exists; the Sunday 2:23 PM scheduled task uploads it from there.
