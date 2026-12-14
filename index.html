@@ -52,7 +52,7 @@ h1,h2{font-family:Outfit,sans-serif;font-weight:500;margin:0}
 body.event #ribbon{display:block}
 </style>
 <header class="top">
-  <div class="brand"><h1>Our Night Sky<span class="live"><i></i>LIVE</span><span class="vw" id="vw"></span></h1><p id="sub">The sky right now</p><p id="ded"><b>✨ Tonight's sky is dedicated</b><span id="dedT"></span></p><div class="goal" id="goal"><span id="gT"></span><i><b id="gB"></b></i></div></div>
+  <div class="brand"><h1>Our Night Sky<span class="live"><i></i>LIVE</span><span class="vw" id="vw"></span></h1><p id="sub">The sky right now</p><p id="ded"><b>✨ Tonight's sky is dedicated</b><span id="dedT"></span></p><div class="snpill" id="snPill" style="display:none"></div><div class="goal" id="goal"><span id="gT"></span><i><b id="gB"></b></i></div></div>
   <div class="clock"><div class="big" id="clk"></div><p id="clk2"></p></div>
 </header>
 <style>
@@ -222,6 +222,64 @@ body.app-on .qr{opacity:0!important}
 .ei .c{font:500 18px Outfit;color:var(--acc);text-align:right;white-space:nowrap}
 </style>
 <section class="scene" id="events"><div class="ev"><div><h2>Coming up in the sky</h2><div id="evSky"></div></div><div><h2>Next rocket launches</h2><div id="evLaunch"></div></div></div></section>
+
+<!-- SEASONS: Christmas garland + countdown + Santa + North Pole weather; New Year -->
+<style>
+#garland{position:absolute;left:0;right:0;top:0;height:46px;z-index:6;pointer-events:none;display:none}
+body.xmas #garland{display:block}body.short #garland,body.sleep #garland{display:none!important}
+#garland .bulb{animation:tw 2.4s ease-in-out infinite}@keyframes tw{0%,100%{opacity:1}50%{opacity:.35}}
+.snpill{display:inline-block;margin-top:10px;font:600 18px Outfit;color:#ffd27f;background:rgba(120,20,30,.45);border:1px solid rgba(255,210,127,.4);border-radius:99px;padding:5px 14px}
+body.ny .snpill{background:rgba(40,40,90,.5);color:#e8e0ff}
+#santa .sw{position:absolute;left:200px;right:200px;top:210px;text-align:center}
+#santa .k{font:600 22px Outfit;letter-spacing:3px;text-transform:uppercase;color:#ff9a8a}
+#santa .big{font:700 92px/1.05 Outfit;margin:16px 0 18px;text-shadow:0 4px 30px rgba(255,80,80,.35)}
+#santa .ln{font:500 32px/1.35 Outfit;color:#e8eef8;max-width:1200px;margin:0 auto}
+#santa .wx{display:inline-flex;gap:26px;align-items:center;margin-top:36px;background:rgba(10,18,38,.7);border:1px solid var(--line);border-radius:20px;padding:18px 30px}
+#santa .wx b{font:600 54px Outfit;color:#bfe6ff}#santa .wx span{display:block;text-align:left;font:500 22px Outfit}#santa .wx small{display:block;text-align:left;color:var(--dim);font-size:18px}
+#santa .vv{margin-top:34px;font:italic 28px/1.4 Lora,serif;color:#f3eadf;max-width:1250px;margin-left:auto;margin-right:auto}#santa .vv cite{display:block;font:500 19px Outfit;color:var(--acc);font-style:normal;margin-top:8px}
+#snow{position:absolute;inset:0;pointer-events:none;z-index:1}
+body.santa-on .verse{opacity:0}
+</style>
+<svg id="garland" viewBox="0 0 1920 46" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 6 Q 60 34 120 6 T 240 6 T 360 6 T 480 6 T 600 6 T 720 6 T 840 6 T 960 6 T 1080 6 T 1200 6 T 1320 6 T 1440 6 T 1560 6 T 1680 6 T 1800 6 T 1920 6" fill="none" stroke="#1f6b3a" stroke-width="9" stroke-linecap="round"/>
+<path d="M0 6 Q 60 34 120 6 T 240 6 T 360 6 T 480 6 T 600 6 T 720 6 T 840 6 T 960 6 T 1080 6 T 1200 6 T 1320 6 T 1440 6 T 1560 6 T 1680 6 T 1800 6 T 1920 6" fill="none" stroke="#2f9150" stroke-width="3" stroke-dasharray="2 7"/>
+<g class="bulb" style="animation-delay:0.00s"><rect x="28" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="30" cy="28.255272708720796" rx="5" ry="8" fill="#ff4d4d"/><ellipse cx="30" cy="28.255272708720796" rx="11" ry="14" fill="#ff4d4d" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:0.37s"><rect x="88" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="90" cy="28.255272708720796" rx="5" ry="8" fill="#ffd27f"/><ellipse cx="90" cy="28.255272708720796" rx="11" ry="14" fill="#ffd27f" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:0.74s"><rect x="148" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="150" cy="28.255272708720796" rx="5" ry="8" fill="#4dd2ff"/><ellipse cx="150" cy="28.255272708720796" rx="11" ry="14" fill="#4dd2ff" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:1.11s"><rect x="208" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="210" cy="28.255272708720796" rx="5" ry="8" fill="#7dff8a"/><ellipse cx="210" cy="28.255272708720796" rx="11" ry="14" fill="#7dff8a" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:1.48s"><rect x="268" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="270" cy="28.255272708720796" rx="5" ry="8" fill="#ff8af0"/><ellipse cx="270" cy="28.255272708720796" rx="11" ry="14" fill="#ff8af0" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:1.85s"><rect x="328" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="330" cy="28.255272708720796" rx="5" ry="8" fill="#ff4d4d"/><ellipse cx="330" cy="28.255272708720796" rx="11" ry="14" fill="#ff4d4d" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:2.22s"><rect x="388" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="390" cy="28.255272708720796" rx="5" ry="8" fill="#ffd27f"/><ellipse cx="390" cy="28.255272708720796" rx="11" ry="14" fill="#ffd27f" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:0.19s"><rect x="448" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="450" cy="28.255272708720796" rx="5" ry="8" fill="#4dd2ff"/><ellipse cx="450" cy="28.255272708720796" rx="11" ry="14" fill="#4dd2ff" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:0.56s"><rect x="508" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="510" cy="28.255272708720796" rx="5" ry="8" fill="#7dff8a"/><ellipse cx="510" cy="28.255272708720796" rx="11" ry="14" fill="#7dff8a" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:0.93s"><rect x="568" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="570" cy="28.255272708720796" rx="5" ry="8" fill="#ff8af0"/><ellipse cx="570" cy="28.255272708720796" rx="11" ry="14" fill="#ff8af0" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:1.30s"><rect x="628" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="630" cy="28.255272708720796" rx="5" ry="8" fill="#ff4d4d"/><ellipse cx="630" cy="28.255272708720796" rx="11" ry="14" fill="#ff4d4d" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:1.67s"><rect x="688" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="690" cy="28.255272708720796" rx="5" ry="8" fill="#ffd27f"/><ellipse cx="690" cy="28.255272708720796" rx="11" ry="14" fill="#ffd27f" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:2.04s"><rect x="748" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="750" cy="28.255272708720796" rx="5" ry="8" fill="#4dd2ff"/><ellipse cx="750" cy="28.255272708720796" rx="11" ry="14" fill="#4dd2ff" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:0.01s"><rect x="808" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="810" cy="28.255272708720796" rx="5" ry="8" fill="#7dff8a"/><ellipse cx="810" cy="28.255272708720796" rx="11" ry="14" fill="#7dff8a" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:0.38s"><rect x="868" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="870" cy="28.255272708720796" rx="5" ry="8" fill="#ff8af0"/><ellipse cx="870" cy="28.255272708720796" rx="11" ry="14" fill="#ff8af0" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:0.75s"><rect x="928" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="930" cy="28.255272708720796" rx="5" ry="8" fill="#ff4d4d"/><ellipse cx="930" cy="28.255272708720796" rx="11" ry="14" fill="#ff4d4d" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:1.12s"><rect x="988" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="990" cy="28.255272708720796" rx="5" ry="8" fill="#ffd27f"/><ellipse cx="990" cy="28.255272708720796" rx="11" ry="14" fill="#ffd27f" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:1.49s"><rect x="1048" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="1050" cy="28.255272708720796" rx="5" ry="8" fill="#4dd2ff"/><ellipse cx="1050" cy="28.255272708720796" rx="11" ry="14" fill="#4dd2ff" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:1.86s"><rect x="1108" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="1110" cy="28.255272708720796" rx="5" ry="8" fill="#7dff8a"/><ellipse cx="1110" cy="28.255272708720796" rx="11" ry="14" fill="#7dff8a" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:2.23s"><rect x="1168" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="1170" cy="28.255272708720796" rx="5" ry="8" fill="#ff8af0"/><ellipse cx="1170" cy="28.255272708720796" rx="11" ry="14" fill="#ff8af0" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:0.20s"><rect x="1228" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="1230" cy="28.255272708720796" rx="5" ry="8" fill="#ff4d4d"/><ellipse cx="1230" cy="28.255272708720796" rx="11" ry="14" fill="#ff4d4d" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:0.57s"><rect x="1288" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="1290" cy="28.255272708720796" rx="5" ry="8" fill="#ffd27f"/><ellipse cx="1290" cy="28.255272708720796" rx="11" ry="14" fill="#ffd27f" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:0.94s"><rect x="1348" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="1350" cy="28.255272708720796" rx="5" ry="8" fill="#4dd2ff"/><ellipse cx="1350" cy="28.255272708720796" rx="11" ry="14" fill="#4dd2ff" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:1.31s"><rect x="1408" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="1410" cy="28.255272708720796" rx="5" ry="8" fill="#7dff8a"/><ellipse cx="1410" cy="28.255272708720796" rx="11" ry="14" fill="#7dff8a" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:1.68s"><rect x="1468" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="1470" cy="28.255272708720796" rx="5" ry="8" fill="#ff8af0"/><ellipse cx="1470" cy="28.255272708720796" rx="11" ry="14" fill="#ff8af0" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:2.05s"><rect x="1528" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="1530" cy="28.255272708720796" rx="5" ry="8" fill="#ff4d4d"/><ellipse cx="1530" cy="28.255272708720796" rx="11" ry="14" fill="#ff4d4d" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:0.02s"><rect x="1588" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="1590" cy="28.255272708720796" rx="5" ry="8" fill="#ffd27f"/><ellipse cx="1590" cy="28.255272708720796" rx="11" ry="14" fill="#ffd27f" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:0.39s"><rect x="1648" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="1650" cy="28.255272708720796" rx="5" ry="8" fill="#4dd2ff"/><ellipse cx="1650" cy="28.255272708720796" rx="11" ry="14" fill="#4dd2ff" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:0.76s"><rect x="1708" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="1710" cy="28.255272708720796" rx="5" ry="8" fill="#7dff8a"/><ellipse cx="1710" cy="28.255272708720796" rx="11" ry="14" fill="#7dff8a" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:1.13s"><rect x="1768" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="1770" cy="28.255272708720796" rx="5" ry="8" fill="#ff8af0"/><ellipse cx="1770" cy="28.255272708720796" rx="11" ry="14" fill="#ff8af0" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:1.50s"><rect x="1828" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="1830" cy="28.255272708720796" rx="5" ry="8" fill="#ff4d4d"/><ellipse cx="1830" cy="28.255272708720796" rx="11" ry="14" fill="#ff4d4d" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:1.87s"><rect x="1888" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="1890" cy="28.255272708720796" rx="5" ry="8" fill="#ffd27f"/><ellipse cx="1890" cy="28.255272708720796" rx="11" ry="14" fill="#ffd27f" opacity=".25"/></g>
+<g class="bulb" style="animation-delay:2.24s"><rect x="1948" y="18.255272708720796" width="4" height="5" fill="#3a3a3a"/><ellipse cx="1950" cy="28.255272708720796" rx="5" ry="8" fill="#4dd2ff"/><ellipse cx="1950" cy="28.255272708720796" rx="11" ry="14" fill="#4dd2ff" opacity=".25"/></g>
+</svg>
+<section class="scene" id="santa"><canvas id="snow" width="1920" height="1080"></canvas><div class="sw"><div class="k" id="snK"></div><div class="big" id="snBig"></div><div class="ln" id="snL"></div>
+  <div class="wx" id="snWx"><b id="snWxT">—</b><div><span>Weather at the North Pole right now</span><small id="snWxS"></small></div></div>
+  <div class="vv" id="snV"></div></div></section>
 
 <!-- VIEWER MAP, METEOR CLIPS, PRAYER, LOWER THIRD -->
 <style>
@@ -654,8 +712,8 @@ let lastF=0;function loop(t){if(t-lastF>=32){lastF=t;drawDome(t)}requestAnimatio
 // scenes
 const F=+(qs.get('fast')||1),dur=(k,v)=>+(qs.get(k)||v)/F;
 // ~29-minute cycle; no screen stays up longer than 2.5 minutes. Each 'sky' visits the next US city, each 'south' the next southern-hemisphere city (dark ones first).
-const SCN=[['sky',150],['gallery',75],['sun',90],['map',50],['sky',150],['cand',150],['meteor',60],['south',90],['roman',90],['sky',150],['gallery',75],['voyager',90],['events',90],['app',40],['map',50],['earth',75],['sky',150],['meteor',60],['nasa',75],['comet',75],['south',90]].map(([k,v])=>[k,dur(k,v)]);
-const SUB={map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',nasa:'A picture from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
+const SCN=[['sky',150],['gallery',75],['santa',45],['sun',90],['map',50],['sky',150],['cand',150],['meteor',60],['santa',45],['south',90],['roman',90],['sky',150],['gallery',75],['voyager',90],['events',90],['app',40],['map',50],['santa',45],['earth',75],['sky',150],['meteor',60],['nasa',75],['comet',75],['south',90]].map(([k,v])=>[k,dur(k,v)]);
+const SUB={santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',nasa:'A picture from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
 function setCity(k){if(k===CK&&obs)return;CK=k;[CNAME,CREG,LAT,LON,TZ,SOUTHERN]=CITIES[k];REQBY=CITIES[k][6]||'';obs=null;if(window.Astronomy){compute();tick()}feeds()}
 function nextCity(kind){if(hereQ.length)return hereQ.shift();const L2=kind==='south'?SOUTH:US,A=window.Astronomy;
   const dark=k=>{try{const c=CITIES[k],o=new A.Observer(c[2],c[3],0),e=A.Equator('Sun',NOW(),o,true,true);return A.Horizon(NOW(),o,e.ra,e.dec,'normal').altitude<-8}catch(e){return true}};
@@ -666,7 +724,7 @@ function show(n){const isSky=n==='sky'||n==='south';document.body.classList.togg
   if(isSky)setCity(nextCity(n==='south'?'south':'us'));else if(SOUTHERN)setCity(US[Math.max(0,ptr.us)]);
   document.querySelectorAll('.scene').forEach(e=>e.style.opacity=e.id===n?1:0);document.querySelectorAll('.sky').forEach(e=>e.style.opacity=isSky?1:0);
   $('sub').textContent=(n==='south'?`Southern skies: right now over ${cityLabel()}`:n==='sky'?`The sky right now over ${cityLabel()}`:SUB[n])+(isSky&&REQBY?` · requested by ${REQBY}`:'');logScene(n);clearInterval(gT);clearInterval(cT);clearInterval(cAnim);clearInterval(rT);clearInterval(vT);clearInterval(vF);
-  document.body.classList.toggle('app-on',n==='app');document.body.classList.toggle('prayer-on',n==='prayer');
+  document.body.classList.toggle('app-on',n==='app');document.body.classList.toggle('prayer-on',n==='prayer');document.body.classList.toggle('santa-on',n==='santa');snow(n==='santa');if(n==='santa')santaScene();
   const photo=n==='gallery'||n==='meteor';document.body.classList.toggle('photo-on',photo);clearInterval(ltT);if(photo){ltTick();ltT=setInterval(ltTick,11000)}
   clearInterval(mT);if(n==='map'){mapScene();mT=setInterval(drawMap,120)}if(n==='meteor')meteorScene();if(n==='prayer')prayerScene();else{const v=$('mvid');if(n!=='meteor'&&v)v.pause()}
   if(n==='gallery'){gallery();gT=setInterval(gallery,30000)}if(n==='comet')lasco();if(n==='nasa')nasa();if(n==='earth')epic();if(n==='sun')swImgs();if(n==='events')events(NOW());
@@ -675,8 +733,10 @@ function show(n){const isSky=n==='sky'||n==='south';document.body.classList.togg
   if(n==='cand'){ci=0;candFeed().then(()=>{candShow();if(CD.list.length>1)cT=setInterval(candShow,Math.max(20,SCN[si][1]/CD.list.length)*1000)})}}
 const SKIPT=new Set(['gallery','nasa','earth','comet','roman','map']);
 function takeover(){return shower&&shower.near&&sky.sunAlt<-12}
+let santaAt=0;
 function scene(){if(prayerDue()){show('prayer');setTimeout(scene,dur('prayer',180)*1000);return}
-  for(let i=0;i<SCN.length;i++){si=(si+1)%SCN.length;const k=SCN[si][0];if(!(takeover()&&SKIPT.has(k))&&!(k==='meteor'&&!hasMeteors()))break}
+  if(santaNow()&&Date.now()-santaAt>8*6e4){santaAt=Date.now();show('santa');setTimeout(scene,60000);return}
+  for(let i=0;i<SCN.length;i++){si=(si+1)%SCN.length;const k=SCN[si][0];if(!(takeover()&&SKIPT.has(k))&&!(k==='meteor'&&!hasMeteors())&&!(k==='santa'&&!season()))break}
   if(auroraForce&&SCN[si][0]!=='sun'&&Date.now()-auroraAt>36e5){auroraAt=Date.now();show('sun');setTimeout(scene,dur('sun',90)*1000);return}
   show(SCN[si][0]);setTimeout(scene,SCN[si][1]*1000)}
 let auroraForce=false,auroraAt=0;
@@ -1106,10 +1166,51 @@ function prayerScene(){prayers=prayers.filter(p=>Date.now()-p.at<864e5);const v=
   $('prV').innerHTML=`${esc(v[0])}<cite>${esc(v[1])} · ESV</cite>`;
   $('prL').innerHTML=prayers.length?prayers.slice(-6).map(p=>`<div>“${esc(p.text)}” <span>· ${esc(p.name)}</span></div>`).join(''):'<div>Whatever you are carrying tonight, you are not carrying it alone.</div>'}
 
+// ===== Seasons: Christmas (garland, countdown, Santa updates, North Pole weather, Christmas Eve Santa tracker) and New Year =====
+// Dates use Eastern time. Santa tracker on Dec 24 is our own just-for-fun estimate; the screen points families to NORAD Tracks Santa for the official one.
+const ETp=d=>{const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(d),g=k=>+(p.find(x=>x.type===k)||{}).value;return {y:g('year'),m:g('month'),d:g('day'),h:g('hour')%24,mi:g('minute')}};
+function season(){const t=ETp(NOW()),q=qs.get('season');if(q)return q;
+  if((t.m===11&&t.d>=28)||(t.m===12&&t.d<=25))return 'christmas';if(t.m===12&&t.d>=26)return 'newyear';if(t.m===1&&t.d===1)return 'newyear';return ''}
+const xmasAt=()=>{const t=ETp(NOW());return new Date(Date.UTC(t.m===12&&t.d>25?t.y+1:t.y,11,25,5,0))}; // Christmas morning, midnight ET
+const nyAt=()=>{const t=ETp(NOW());return new Date(Date.UTC(t.m===1?t.y:t.y+1,0,1,5,0))};
+const SANTA=['Santa is checking the list one more time.','The reindeer are on their practice flights over the Arctic.','Mrs. Claus is baking cookies for the elves tonight.','The elves are painting toy trains in the workshop.','Rudolph’s nose is shining bright for the big trip.','Santa is studying the weather maps for Christmas Eve.','The sleigh just got new runners and a fresh coat of red.','The elves are wrapping presents around the clock.','Santa says: be kind to someone today.','The North Pole post office is sorting letters from every country.','The reindeer had extra oats today. They’re ready!','Santa is planning the route: it starts over the Pacific, where Christmas comes first.','The workshop choir is practicing “Silent Night.”','The sleigh is loaded and the reindeer are hitched. Almost time!'];
+function santaLine(days){if(days<=0)return 'Merry Christmas! For unto you is born this day a Savior, who is Christ the Lord.';return SANTA[(days-1)%SANTA.length]}
+let npWx=null,npAt=0;
+async function northPole(){if(Date.now()-npAt<30*6e4&&npWx)return;try{const r=await j('https://api.open-meteo.com/v1/forecast?latitude=90&longitude=0&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code&temperature_unit=fahrenheit&wind_speed_unit=mph');npWx=r.current;npAt=Date.now()}catch(e){}}
+const WX={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Cloudy',45:'Fog',48:'Freezing fog',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',85:'Snow showers',86:'Heavy snow showers'};
+// Christmas Eve, for fun: Santa follows midnight west around the world from 6 AM ET Dec 24 (midnight at the date line) to about 7 AM ET Dec 25
+const SPOTS=[[178,'Fiji'],[174.8,'New Zealand'],[151.2,'Sydney, Australia'],[139.7,'Tokyo, Japan'],[121.5,'Manila, Philippines'],[100.5,'Bangkok, Thailand'],[77.2,'New Delhi, India'],[55.3,'Dubai'],[37.6,'Moscow, Russia'],[31.2,'Cairo, Egypt'],[12.5,'Rome, Italy'],[2.35,'Paris, France'],[-0.13,'London, England'],[-21.9,'Reykjavik, Iceland'],[-43.2,'Rio de Janeiro, Brazil'],[-63.6,'Halifax, Canada'],[-74,'New York City'],[-77,'Washington, D.C.'],[-84.4,'Atlanta, Georgia'],[-87.6,'Chicago, Illinois'],[-96.8,'Dallas, Texas'],[-105,'Denver, Colorado'],[-112,'Phoenix, Arizona'],[-118.2,'Los Angeles, California'],[-122.4,'San Francisco, California'],[-149.9,'Anchorage, Alaska'],[-157.9,'Honolulu, Hawaii']];
+function santaNow(){const d=NOW(),t=ETp(d);if(!(t.m===12&&((t.d===24&&t.h>=6)||(t.d===25&&t.h<7))))return null;
+  // the longitude where it's about midnight right now
+  const utcH=d.getUTCHours()+d.getUTCMinutes()/60;let lon=(24-utcH)*15;lon=((lon+180)%360+360)%360-180;
+  let best=SPOTS[0];for(const s of SPOTS){if(s[0]>=lon-4){best=s}}return {lon,place:best[1]}}
+function santaScene(){northPole().then(santaFill);santaFill()}
+function santaFill(){const s=season(),now=NOW();
+  if(s==='newyear'){const ms=nyAt()-now,dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mm=Math.floor(ms%36e5/6e4);
+    $('snK').textContent='Countdown to the New Year';$('snBig').textContent=ms>0?(dd?`${dd} day${dd>1?'s':''}, ${hh} hr`:`${hh} hr ${mm} min`):'Happy New Year!';
+    $('snL').textContent=ms>0?'Until midnight in New York. Join us for the countdown!':'Thank you for watching the sky with us. Keep looking up in 2027!';
+    $('snV').innerHTML='“Behold, I am making all things new.”<cite>Revelation 21:5 · ESV</cite>';$('snWx').style.display='none';return}
+  const ms=xmasAt()-now,days=Math.max(0,Math.ceil(ms/864e5)),sn=santaNow();
+  $('snK').textContent=sn?'Christmas Eve Santa tracker (just for fun)':'Countdown to Christmas';
+  $('snBig').textContent=sn?`Santa is near ${sn.place}`:days>1?`${days} days until Christmas`:days===1?'Christmas is tomorrow!':'Merry Christmas!';
+  $('snL').textContent=sn?'Following midnight around the world. For the official tracker, visit NORAD Tracks Santa at noradsanta.org':`From the North Pole: ${santaLine(days)}`;
+  $('snV').innerHTML=days<=1?'“For unto you is born this day in the city of David a Savior, who is Christ the Lord.”<cite>Luke 2:11 · ESV</cite>':'“For to us a child is born, to us a son is given… and his name shall be called Wonderful Counselor, Mighty God, Everlasting Father, Prince of Peace.”<cite>Isaiah 9:6 · ESV</cite>';
+  const w=npWx;$('snWx').style.display='';$('snWxT').textContent=w?`${Math.round(w.temperature_2m)}°F`:'—';
+  $('snWxS').textContent=w?`${WX[w.weather_code]||'Arctic sky'} · feels like ${Math.round(w.apparent_temperature)}°F · wind ${Math.round(w.wind_speed_10m)} mph`:'Checking the weather at the top of the world…'}
+function seasonTick(){const s=season();document.body.classList.toggle('xmas',s==='christmas');document.body.classList.toggle('ny',s==='newyear');
+  const p=$('snPill');if(!s){p.style.display='none';return}p.style.display='';
+  if(s==='christmas'){const days=Math.max(0,Math.ceil((xmasAt()-NOW())/864e5));p.textContent=days>1?`🎄 ${days} days until Christmas`:days===1?'🎄 Christmas is tomorrow!':'🎄 Merry Christmas!'}
+  else{const ms=nyAt()-NOW();p.textContent=ms>0?`✨ ${Math.ceil(ms/864e5)} day${Math.ceil(ms/864e5)>1?'s':''} to the New Year`:'✨ Happy New Year!'}}
+setInterval(seasonTick,60000);
+// snowfall for the Christmas scene
+let snowT=null;function snow(on){const c=$('snow');clearInterval(snowT);if(!on){c.getContext('2d').clearRect(0,0,c.width,c.height);return}
+  const x=c.getContext('2d'),F=Array.from({length:140},()=>({x:Math.random()*1920,y:Math.random()*1080,r:1+Math.random()*2.6,v:.4+Math.random()*1.1,s:Math.random()*6}));
+  snowT=setInterval(()=>{x.clearRect(0,0,1920,1080);x.fillStyle='rgba(255,255,255,.85)';for(const f of F){f.y+=f.v;f.x+=Math.sin((f.y+f.s*40)/60)*.4;if(f.y>1085){f.y=-5;f.x=Math.random()*1920}x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}},40)}
+
 function boot(){
   if(!window.Astronomy){setTimeout(boot,300);return}
   if(MODE==='short'){window.READY=true;return}
-  compute();setInterval(compute,30000);feeds();setInterval(feeds,60000);launchFeed();setInterval(launchFeed,30*6e4);yt();setInterval(yt,60000);setTimeout(issPasses,4000);setInterval(()=>{if(launches.some(l=>{const t=new Date(l.net)-Date.now();return t>-3e5&&t<2*36e5}))launchFeed()},10*6e4);
+  seasonTick();compute();setInterval(compute,30000);feeds();setInterval(feeds,60000);launchFeed();setInterval(launchFeed,30*6e4);yt();setInterval(yt,60000);setTimeout(issPasses,4000);setInterval(()=>{if(launches.some(l=>{const t=new Date(l.net)-Date.now();return t>-3e5&&t<2*36e5}))launchFeed()},10*6e4);
   requestAnimationFrame(loop);
   if(MODE!=='sleep'){const st=qs.get('scene');si=Math.max(0,SCN.findIndex(x=>x[0]===st));show(SCN[si][0]);setTimeout(scene,SCN[si][1]*1000)}
   window.READY=true;
