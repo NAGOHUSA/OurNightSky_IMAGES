@@ -349,6 +349,7 @@ body.short #dome{top:330px;left:40px;margin:0;width:1000px;height:1000px}
 <script src="https://cdn.jsdelivr.net/npm/d3-geo@3"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
 <script src="meteors/meteors.js"></script>
+<script src="supporters.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1021,8 +1022,8 @@ function chatShow(){if(chatBusy||!chatQ.length)return;chatBusy=true;const m=chat
   if(m.k==='hi'){$('chK').textContent='Welcome to the stream';$('chT').textContent=`Hi, ${m.name}! 👋`;$('chS').textContent=m.from?`Watching from ${m.from}. Keep looking up!`:'So glad you are here. Keep looking up!'}
   else if(m.k==='pray'){$('chK').textContent='🙏 Prayer request';$('chT').textContent=`From ${m.name}`;$('chS').textContent=`“${m.text}” We are praying with you.`}
   else if(m.k==='here'){$('chK').textContent='Sky request';$('chT').textContent=`${m.name} asked for ${m.city}`;$('chS').textContent='Coming up next on the sky dome.'}
-  else if(m.k==='coffee'){$('chK').textContent=m.kind==='member'?'⭐ New monthly supporter':'☕ Supporting the stream';$('chT').textContent=`Thank you, ${m.name}!`;
-    $('chS').textContent=m.kind==='member'?`Welcome${m.level?' to '+m.level:''}. You keep this sky on the air.`:m.kind==='extra'&&m.item?`${m.item}. You keep this sky on the air.`:`${m.count>1?m.count+' coffees! ':''}You keep this sky on the air. buymeacoffee.com/ournightsky`}
+  else if(m.k==='coffee'){$('chK').textContent=m.again?'⭐ Thank you to our supporters':m.kind==='member'?'⭐ New member':'☕ Supporting the stream';$('chT').textContent=`Thank you, ${m.name}!`;
+    $('chS').textContent=m.again?`${m.level?m.level+' member. ':''}You help keep this sky on the air.`:m.kind==='member'?`${m.level?'Welcome, new '+m.level+'!':'Welcome aboard!'} You keep this sky on the air.`:m.kind==='extra'&&m.item?`${m.item}. You keep this sky on the air.`:`${m.count>1?m.count+' coffees! ':''}You keep this sky on the air. buymeacoffee.com/ournightsky`}
   else if(m.k==='herebad'){$('chK').textContent='Sky request';$('chT').textContent=`Sorry, ${m.name}`;$('chS').textContent=`We couldn't find "${m.city}". Try !here followed by a city name.`}
   el.classList.add('on');setTimeout(()=>{el.classList.remove('on');setTimeout(()=>chatBusy=false,900)},m.k==='pray'?16000:9000)}
 setInterval(chatShow,1000);
@@ -1034,6 +1035,12 @@ async function supFeed(){if(!SUP)return;try{const f=await j(SUP+'/feed');
   for(const k in supSeen)if(Date.now()-supSeen[k]>15*864e5)delete supSeen[k];store.set('ons_sup_seen',supSeen);if(!supPrimed){supPrimed=true;store.set('ons_sup_primed',1)}
   dedL=(f.dedications||[]).filter(d=>Date.now()<d.until&&!isBad(d.text));document.body.classList.toggle('ded-on',dedL.length>0);dedShow()}catch(e){}}
 function dedShow(){if(!dedL.length)return;const d=dedL[dedI++%dedL.length];$('dedT').textContent=`${d.text}${d.from&&d.from!=='a friend'?' · from '+cleanName(d.from):''}`}
+// supporters added by hand in supporters.js (works with or without the relay): welcome card when new, then a thank-you card every 30 min
+let supI=0;const supList=()=>(window.SUPPORTERS||[]).filter(x=>x&&x.name&&!isBad(x.name));
+function supLocal(){supList().forEach(x=>{if(supSeen[x.id])return;supSeen[x.id]=Date.now();store.set('ons_sup_seen',supSeen);if(Date.now()-Date.parse(x.added||0)<7*864e5&&chatQ.length<6)chatQ.push({k:'coffee',name:cleanName(x.name),kind:x.kind||'member',level:x.level&&!isBad(x.level)?x.level:'',count:1})})}
+function supAgain(){const L=supList();if(!L.length||chatQ.length>2)return;const x=L[supI++%L.length];chatQ.push({k:'coffee',again:true,name:cleanName(x.name),kind:x.kind||'member',level:x.level&&!isBad(x.level)?x.level:'',count:1})}
+function supReload(){const sc=document.createElement('script');sc.src='supporters.js?t='+Date.now();sc.onload=()=>{sc.remove();supLocal()};sc.onerror=()=>sc.remove();document.head.appendChild(sc)}
+if(MODE!=='short'){setTimeout(supLocal,8000);setInterval(supReload,3*6e4);setInterval(supAgain,30*6e4)}
 window.supFeed=supFeed;if(SUP){supFeed();setInterval(supFeed,30000);setInterval(dedShow,20000)}
 
 // --- !here <city>: next sky scene shows that city ---
@@ -1144,6 +1151,7 @@ function ltFacts(){const f=[],d=NOW();try{computeSky(d)}catch(e){return f}
   if(shower)f.push(`${shower.n} meteor shower: up to ${shower.rate} an hour under dark skies`);
   if(issPass&&passFor===CK)f.push(`Next space station pass over ${CNAME}: ${passText()}`);
   if(sw&&sw.kp!=null)f.push(sw.kp>=5?`Geomagnetic storm: Kp ${sw.kp.toFixed(1)}. Watch for aurora`:`Space weather is calm: Kp ${sw.kp.toFixed(1)}`);
+  {const L=(window.SUPPORTERS||[]).filter(x=>x&&x.name&&!isBad(x.name)).map(x=>cleanName(x.name));if(L.length)f.push(`Thank you to our supporters: ${L.slice(0,4).join(', ')}${L.length>4?' and more':''}`)}
   f.push('Say hi in the chat and tell us where you are watching from');
   return f}
 function ltTick(){const f=ltFacts();if(!f.length)return;const el=$('lthird');el.classList.remove('on');setTimeout(()=>{$('lthirdT').textContent=f[ltI++%f.length];el.classList.add('on')},700)}
@@ -1208,7 +1216,7 @@ let snowT=null;function snow(on){const c=$('snow');clearInterval(snowT);if(!on){
   snowT=setInterval(()=>{x.clearRect(0,0,1920,1080);x.fillStyle='rgba(255,255,255,.85)';for(const f of F){f.y+=f.v;f.x+=Math.sin((f.y+f.s*40)/60)*.4;if(f.y>1085){f.y=-5;f.x=Math.random()*1920}x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}},40)}
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1797264355';
+const BUILD='1797266895';
 setInterval(()=>{if(MODE==='short')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
