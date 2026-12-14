@@ -298,8 +298,9 @@ body.santa-on .verse{opacity:0}
 #map .mh{margin-top:24px;font:500 21px Outfit;color:var(--warm)}
 #map .mt{margin-top:14px;font:500 17px Outfit;color:var(--warm)}#map .mt:empty{display:none}
 #map .mq{display:flex;gap:16px;align-items:center;margin-top:18px;background:rgba(10,18,38,.7);border:1px solid rgba(255,210,127,.45);border-radius:16px;padding:12px}#mapQr{flex:0 0 110px}#map .mq svg{width:110px;height:110px;border-radius:6px;display:block}#map .mq b{display:block;font:600 22px Outfit;color:var(--warm)}#map .mq div{font:400 16px/1.35 Inter;color:var(--dim)}
-#meteor video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
-#meteor .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,5,10,.7) 0,rgba(3,5,10,0) 22%,rgba(3,5,10,0) 70%,rgba(3,5,10,.85) 100%)}
+#meteor video{position:absolute;right:110px;top:185px;width:1040px;height:585px;object-fit:contain;background:#000;border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#meteor.sq video{width:540px;height:540px;right:360px;top:205px}
+#meteor .shade{display:none}
 #meteor .mc{position:absolute;left:64px;bottom:270px;max-width:520px;text-shadow:0 2px 12px #000}#meteor .mc b{display:block;font:600 34px Outfit}#meteor .mc span{display:block;font:500 19px Outfit;color:var(--warm);margin-top:6px}
 #prayer .pw{position:absolute;left:260px;right:260px;top:230px;text-align:center}
 #prayer h2{font:600 46px Outfit;margin-bottom:20px}#prayer .pv{font:italic 32px/1.45 Lora,serif}#prayer .pv cite{display:block;font:500 20px Outfit;color:var(--acc);font-style:normal;margin-top:10px}
@@ -1034,7 +1035,7 @@ let ltT=null;
 let mi=0;
 function meteorScene(){const L=window.METEORS||[];if(!L.length)return;const m=L[mi++%L.length],v=$('mvid');
   v.onended=()=>{if(document.body.classList.contains('photo-on')&&$('meteor').style.opacity==='1')meteorScene()};
-  v.src='meteors/'+m.file;v.currentTime=0;v.play().catch(()=>{});$('sub').textContent=m.subtitle||(m.file.startsWith('meteor')?SUB.meteor:'Caught on our sky camera');
+  v.onloadedmetadata=()=>$('meteor').classList.toggle('sq',v.videoWidth&&v.videoWidth/v.videoHeight<1.2);v.src='meteors/'+m.file;v.currentTime=0;v.play().catch(()=>{});$('sub').textContent=m.subtitle||(m.file.startsWith('meteor')?SUB.meteor:'Caught on our sky camera');
   $('mcT').textContent=m.title||'Caught on camera';$('mcS').textContent=m.sub?[m.date,m.sub].filter(Boolean).join(' · '):[m.date,m.place].filter(Boolean).join(' · ')+(m.date||m.place?' · ':'')+'Our Night Sky meteor camera · shown again in slow motion'}
 const hasMeteors=()=>(window.METEORS||[]).length>0;
 
