@@ -1031,8 +1031,8 @@ setInterval(chatShow,1000);
 // --- Buy Me a Coffee supporters (relay: supporters-worker/, OBS URL &sup=https://ons-supporters.<you>.workers.dev) ---
 const SUP=(qs.get('sup')||'https://ons-supporters.round-surf-f7de.workers.dev').replace(/\/$/,'');let relayMembers=[];let supSeen=store.get('ons_sup_seen')||{},supPrimed=!!store.get('ons_sup_primed'),dedL=[],dedI=0;
 async function supFeed(){if(!SUP)return;try{const f=await j(SUP+'/feed');
-  relayMembers=(f.thanks||[]).filter(t=>t.kind==='member'&&t.name&&t.name!=='a friend').map(t=>({id:t.id,name:t.name,kind:'member',level:t.level||''}));
-  (f.thanks||[]).slice().reverse().forEach(t=>{if(supSeen[t.id])return;supSeen[t.id]=t.ts;if(supPrimed&&Date.now()-t.ts<6*36e5&&chatQ.length<6)chatQ.push({k:'coffee',name:cleanName(t.name),kind:t.kind,count:t.count||1,level:t.level&&!isBad(t.level)?t.level:'',item:t.item&&!isBad(t.item)?t.item:''})});
+  relayMembers=(f.thanks||[]).filter(t=>String(t.id)!=='1'&&t.kind==='member'&&t.name&&t.name!=='a friend').map(t=>({id:t.id,name:t.name,kind:'member',level:t.level||''}));
+  (f.thanks||[]).filter(t=>String(t.id)!=='1').slice().reverse().forEach(t=>{if(supSeen[t.id])return;supSeen[t.id]=t.ts;if(supPrimed&&Date.now()-t.ts<6*36e5&&chatQ.length<6)chatQ.push({k:'coffee',name:cleanName(t.name),kind:t.kind,count:t.count||1,level:t.level&&!isBad(t.level)?t.level:'',item:t.item&&!isBad(t.item)?t.item:''})});
   for(const k in supSeen)if(Date.now()-supSeen[k]>15*864e5)delete supSeen[k];store.set('ons_sup_seen',supSeen);if(!supPrimed){supPrimed=true;store.set('ons_sup_primed',1)}
   dedL=(f.dedications||[]).filter(d=>Date.now()<d.until&&!isBad(d.text));document.body.classList.toggle('ded-on',dedL.length>0);dedShow()}catch(e){}}
 function dedShow(){if(!dedL.length)return;const d=dedL[dedI++%dedL.length];$('dedT').textContent=`${d.text}${d.from&&d.from!=='a friend'?' · from '+cleanName(d.from):''}`}
@@ -1217,7 +1217,7 @@ let snowT=null;function snow(on){const c=$('snow');clearInterval(snowT);if(!on){
   snowT=setInterval(()=>{x.clearRect(0,0,1920,1080);x.fillStyle='rgba(255,255,255,.85)';for(const f of F){f.y+=f.v;f.x+=Math.sin((f.y+f.s*40)/60)*.4;if(f.y>1085){f.y=-5;f.x=Math.random()*1920}x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}},40)}
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1797266928';
+const BUILD='1797268410';
 setInterval(()=>{if(MODE==='short')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
