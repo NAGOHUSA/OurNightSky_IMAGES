@@ -968,6 +968,11 @@ let snowT=null;function snow(on){const c=$('snow');clearInterval(snowT);if(!on){
   const x=c.getContext('2d'),F=Array.from({length:140},()=>({x:Math.random()*1920,y:Math.random()*1080,r:1+Math.random()*2.6,v:.4+Math.random()*1.1,s:Math.random()*6}));
   snowT=setInterval(()=>{x.clearRect(0,0,1920,1080);x.fillStyle='rgba(255,255,255,.85)';for(const f of F){f.y+=f.v;f.x+=Math.sin((f.y+f.s*40)/60)*.4;if(f.y>1085){f.y=-5;f.x=Math.random()*1920}x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}},40)}
 
+// hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
+const BUILD='__BUILD__';
+setInterval(()=>{if(MODE==='short')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
+  sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
+
 function boot(){
   if(!window.Astronomy){setTimeout(boot,300);return}
   if(MODE==='short'){window.READY=true;return}

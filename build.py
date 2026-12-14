@@ -29,6 +29,9 @@ for k,u in URLS.items():
 
 src=open('index.src.html').read()
 CHAT=open('chatfilter.json').read()
-src=src.replace('__CHATFILTER__',CHAT).replace('__STARS__',S).replace('__LINES__',L).replace('__QRS__',json.dumps(QR)).replace('__GALLERY__',GAL)
+import time as _t
+BUILD=str(int(_t.time()))
+open('version.js','w').write("window.ONS_BUILD='"+BUILD+"';\n")
+src=src.replace('__BUILD__',BUILD).replace('__CHATFILTER__',CHAT).replace('__STARS__',S).replace('__LINES__',L).replace('__QRS__',json.dumps(QR)).replace('__GALLERY__',GAL)
 open('index.new.html','w').write(src)
 print('ok',len(src),'-> index.new.html (check it, then rename to index.html)')
