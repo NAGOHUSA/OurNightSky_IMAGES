@@ -1154,7 +1154,7 @@ let mi=0;
 function meteorScene(){const L=window.METEORS||[];if(!L.length)return;const m=L[mi++%L.length],v=$('mvid');
   v.onended=()=>{if(document.body.classList.contains('photo-on')&&$('meteor').style.opacity==='1')meteorScene()};
   v.src='meteors/'+m.file;v.currentTime=0;v.play().catch(()=>{});
-  $('mcT').textContent=m.title||'Caught on camera';$('mcS').textContent=[m.date,m.place].filter(Boolean).join(' · ')+(m.date||m.place?' · ':'')+'Our Night Sky meteor camera · shown again in slow motion'}
+  $('mcT').textContent=m.title||'Caught on camera';$('mcS').textContent=m.sub?[m.date,m.sub].filter(Boolean).join(' · '):[m.date,m.place].filter(Boolean).join(' · ')+(m.date||m.place?' · ':'')+'Our Night Sky meteor camera · shown again in slow motion'}
 const hasMeteors=()=>(window.METEORS||[]).length>0;
 
 // nightly prayer: 9 PM Eastern, the stream pauses for a few minutes of prayer with that day's !pray requests
@@ -1208,7 +1208,7 @@ let snowT=null;function snow(on){const c=$('snow');clearInterval(snowT);if(!on){
   snowT=setInterval(()=>{x.clearRect(0,0,1920,1080);x.fillStyle='rgba(255,255,255,.85)';for(const f of F){f.y+=f.v;f.x+=Math.sin((f.y+f.s*40)/60)*.4;if(f.y>1085){f.y=-5;f.x=Math.random()*1920}x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}},40)}
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1797260212';
+const BUILD='1797262884';
 setInterval(()=>{if(MODE==='short')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
