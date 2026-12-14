@@ -2,7 +2,7 @@
 // Buy Me a Coffee webhook -> KV -> the 24/7 stream reads /feed every 30 s.
 //
 //  POST /bmc            Buy Me a Coffee webhook (signature checked with BMC_SECRET)
-//  GET  /feed           public JSON for the stream: recent thank-yous + approved dedications (no emails, no amounts)
+//  GET  /feed           public JSON for the stream: recent thank-yous, approved dedications, all-time sponsors (no emails, no amounts)
 //  GET  /admin?key=…    Greg's approval page for dedications (ADMIN_KEY)
 //  POST /admin          approve / reject (form post from that page)
 //
@@ -27,7 +27,11 @@ const putList = (env, k, v) => env.SUP.put(k, JSON.stringify(v));
 function displayName(d) {
   const t = String(d.supporter_name_type || '').toLowerCase(), n = String(d.supporter_name || '').trim();
   if (!n || t.includes('anon') || /^someone$/i.test(n)) return 'a friend';
-  return n.split(/\s+/)[0].replace(/[^\p{L}\p{N}'-]/gu, '').slice(0, 20) || 'a friend';
+  if (n.startsWith('@')) return n.replace(/[^\p{L}\p{N}@._'-]/gu, '').slice(0, 22) || 'a friend';
+  const w = n.split(/\s+/).map(x => x.replace(/[^\p{L}\p{N}'-]/gu, '')).filter(Boolean);
+  if (!w.length) return 'a friend';
+  // first name plus last initial, e.g. "Brian H."
+  return (w.length > 1 ? w[0] + ' ' + w[w.length - 1][0].toUpperCase() + '.' : w[0]).slice(0, 22);
 }
 
 async function onWebhook(req, env) {
@@ -40,6 +44,7 @@ async function onWebhook(req, env) {
   if (await env.SUP.get('seen:' + id)) return J({ ok: true, dup: true });
   await env.SUP.put('seen:' + id, '1', { expirationTtl: 7 * 86400 });
   if (/refund|cancel|paused|updated/.test(type)) return J({ ok: true, ignored: type });
+  if (ev.live_mode === false) return J({ ok: true, test: true }); // Buy Me a Coffee test events: signature checked, nothing shown
 
   const name = displayName(d), now = Date.now();
   let kind = 'coffee', count = d.coffee_count || 1;
@@ -50,6 +55,14 @@ async function onWebhook(req, env) {
   const thanks = await getList(env, 'thanks');
   thanks.unshift({ id, ts: now, name, kind, count, level: d.membership_level_name || null, item: kind === 'extra' ? ((d.extras || [])[0] || {}).title || null : null });
   await putList(env, 'thanks', thanks.slice(0, 30));
+
+  // permanent sponsors list: everyone who has ever supported ("This page sponsored by" on the stream)
+  if (name !== 'a friend' && kind !== 'other') {
+    const sp = await getList(env, 'sponsors'), k = name.toLowerCase(), ex = sp.find(x => x.name.toLowerCase() === k);
+    if (ex) { if (kind === 'member') { ex.kind = 'member'; ex.level = d.membership_level_name || ex.level || null; } }
+    else sp.push({ id, ts: now, name, kind, level: d.membership_level_name || null });
+    await putList(env, 'sponsors', sp.slice(-1000));
+  }
 
   // "Dedicate tonight's sky" Extra -> waits for Greg's approval
   const word = (env.DEDICATE_WORD || 'dedicat').toLowerCase();
@@ -68,7 +81,8 @@ async function feed(env) {
   const now = Date.now(), hrs = +(env.DEDICATE_HOURS || 24);
   const thanks = (await getList(env, 'thanks')).filter(t => now - t.ts < 14 * 86400).slice(0, 20);
   const ded = (await getList(env, 'approved')).filter(x => now - x.approved < hrs * 36e5).map(({ id, text, from, approved }) => ({ id, text, from, until: approved + hrs * 36e5 }));
-  return J({ thanks, dedications: ded, at: now }, 200, { 'cache-control': 'public, max-age=20' });
+  const sponsors = (await getList(env, 'sponsors')).map(({ id, name, kind, level }) => ({ id, name, kind, level }));
+  return J({ thanks, dedications: ded, sponsors, at: now }, 200, { 'cache-control': 'public, max-age=20' });
 }
 
 async function admin(req, env, url) {
