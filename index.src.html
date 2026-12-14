@@ -665,9 +665,9 @@ function voyMap(){const A=window.Astronomy,c=$('vmap').getContext('2d'),W=640,M=
 // live viewer count (YouTube Data API): ?ytkey=KEY plus ?vid=VIDEO_ID, or ?ytchan=CHANNEL_ID to find the live video automatically
 const YTK=qs.get('ytkey'),YTC=qs.get('ytchan');let YTV=qs.get('vid')||store.get('ons_vid'),ytSearchAt=0;
 // find the channel's live video: our relay reads YouTube's /live page (fast, no quota); the Data API search is the fallback (it can lag for hours and costs 100 units)
-let liveAt=0;
+let liveAt=0,relayWatch=null;
 async function findLive(){if(Date.now()-liveAt<5*6e4)return;liveAt=Date.now();
-  try{const r=await j(SUP+'/live?ch='+encodeURIComponent(YTC));if(r&&r.id){YTV=r.id;store.set('ons_vid',YTV);return}}catch(e){}
+  try{const r=await j(SUP+'/live?ch='+encodeURIComponent(YTC));if(r&&r.id){YTV=r.id;store.set('ons_vid',YTV);relayWatch=r.watching;return}}catch(e){}
   if(Date.now()-ytSearchAt>30*6e4){ytSearchAt=Date.now();try{const s=await j(`https://www.googleapis.com/youtube/v3/search?part=id&channelId=${encodeURIComponent(YTC)}&eventType=live&type=video&key=${encodeURIComponent(YTK)}`);YTV=s.items&&s.items[0]&&s.items[0].id.videoId;if(YTV)store.set('ons_vid',YTV)}catch(e){}}}
 async function viewers(){if(!YTK)return;const el=$('vw');
   try{if(!YTV&&YTC)await findLive();
@@ -856,8 +856,11 @@ async function yt(){if(!YTK)return;const el=$('vw');
   try{if(!YTV&&YTC)await findLive();
     if(!YTV)throw 0;
     const v=await j(`https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails,statistics&id=${encodeURIComponent(YTV)}&key=${encodeURIComponent(YTK)}`),it=v.items&&v.items[0],ld=it&&it.liveStreamingDetails;
-    if(!ld||ld.actualEndTime||ld.concurrentViewers==null){if(!qs.get('vid')){YTV=null;store.set('ons_vid',null)}liveChat=null;throw 0}
-    el.textContent=`${(+ld.concurrentViewers).toLocaleString()} watching now`;el.classList.add('on');
+    if(!ld||ld.actualEndTime){if(!qs.get('vid')){YTV=null;store.set('ons_vid',null)}liveChat=null;throw 0}
+    // count: the Data API's concurrentViewers, or the relay's reading of YouTube's own "watching now" when the API leaves it out
+    if(ld.concurrentViewers==null){liveAt=0;await findLive()}
+    const nv=ld.concurrentViewers!=null?+ld.concurrentViewers:relayWatch;
+    if(nv!=null){el.textContent=`${nv.toLocaleString()} watching now`;el.classList.add('on')}else el.classList.remove('on');
     if(it.statistics&&it.statistics.likeCount!=null)goal.likes=+it.statistics.likeCount;
     if(ld.activeLiveChatId&&ld.activeLiveChatId!==liveChat){liveChat=ld.activeLiveChatId;chatTok=null;chatPrimed=false}
   }catch(e){el.classList.remove('on')}

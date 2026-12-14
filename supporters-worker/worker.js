@@ -92,13 +92,15 @@ async function liveId(url) {
   if (!/^UC[\w-]{22}$/.test(ch)) return J({ ok: false }, 400);
   const cache = caches.default, key = new Request('https://cache.local/live/' + ch);
   const hit = await cache.match(key); if (hit) return hit;
-  let id = null;
+  let id = null, watching = null;
   try {
     const h = await (await fetch(`https://www.youtube.com/channel/${ch}/live`, { headers: { 'accept-language': 'en-US,en', 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36' } })).text();
     const m = h.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/);
     if (m && /"isLiveNow":true|"isLive":true/.test(h)) id = m[1];
+    const w = h.match(/"text":"([\d,]+)"\},\{"text":" watching now"/) || h.match(/"originalViewCount":"(\d+)"/);
+    if (id && w) watching = +String(w[1]).replace(/,/g, '');
   } catch (e) {}
-  const r = J({ id, at: Date.now() }, 200, { 'cache-control': 'public, max-age=120' });
+  const r = J({ id, watching, at: Date.now() }, 200, { 'cache-control': 'public, max-age=120' });
   await cache.put(key, r.clone());
   return r;
 }
