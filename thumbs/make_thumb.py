@@ -19,7 +19,25 @@ a.add_argument('--theme', default='', help='use one of Greg\'s own photos: '+', 
 a.add_argument('--pose', default='random', help='cam-wave, cam-point, sampeek, duo, rocket or random (default: a different one each time)');a.add_argument('--kicker', default=''); a.add_argument('--calm', action='store_true'); a.add_argument('--out', default='thumb.jpg')
 o = a.parse_args()
 import datetime as _dt
-_d = _dt.date.today(); XMAS = _d.month == 12 or (_d.month == 1 and _d.day <= 6)
+_d = _dt.date.today()
+def sam_hat(d):
+    # same calendar as the stream page (samHat in index.src.html)
+    import datetime as D
+    md = (d.month, d.day)
+    if md in ((12, 31), (1, 1)): return 'ny'
+    if d.month == 2 and 10 <= d.day <= 14: return 'val'
+    if d.month == 3 and 14 <= d.day <= 17: return 'pat'
+    y = d.year; a = y % 19; b = y // 100; c = y % 100; e = (19*a + b - b//4 - (b - (b+8)//25 + 1)//3 + 15) % 30; f = (32 + 2*(b % 4) + 2*(c//4) - e - c % 4) % 7; m = (a + 11*e + 22*f) // 451
+    east = D.date(y, (e + f - 7*m + 114) // 31, (e + f - 7*m + 114) % 31 + 1)
+    if 0 <= (east - d).days <= 6: return 'easter'
+    if d.month == 7 and d.day <= 4: return 'jul4'
+    if d.month == 10 and d.day >= 20: return 'fall'
+    if d.month == 11:
+        th = D.date(y, 11, 1); th = th + D.timedelta(days=(3 - th.weekday()) % 7 + 21)
+        if -3 <= (d - th).days <= 1: return 'thx'
+    return ''
+HAT = sam_hat(_d)
+XMAS = (_d.month == 12 or (_d.month == 1 and _d.day <= 6)) and HAT != 'ny'
 POSES = ['cam-wave', 'cam-point', 'sampeek', 'duo', 'rocket']
 if o.pose == 'random':
     try: _last = pathlib.Path(__file__).with_name('.last_pose').read_text().strip()
@@ -37,13 +55,13 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 1280, 'height': 720})
         url = pathlib.Path(__file__).with_name('thumb.html').resolve().as_uri() + '?' + urllib.parse.urlencode(
-            {'t1': o.t1, 't2': o.t2, 'kicker': o.kicker, 'pose': 'cam' if o.pose.startswith('cam') else o.pose, **({'xmas': '1'} if XMAS else {}), **({'calm': '1'} if o.calm else {})})
+            {'t1': o.t1, 't2': o.t2, 'kicker': o.kicker, 'pose': 'cam' if o.pose.startswith('cam') else o.pose, **({'xmas': '1'} if XMAS else {}), **({'hat': HAT} if HAT else {}), **({'calm': '1'} if o.calm else {})})
         await pg.goto(url)
         if bg: await pg.evaluate("u=>{for(const id of ['bg','hero'])document.getElementById(id).style.backgroundImage=`url(\"${u}\")`}", bg)
         C = pathlib.Path(__file__).resolve().parent.parent / 'chars'
         import re as _re
         def pre(t, k): t = _re.sub(r'id="([^"]+)"', lambda m: f'id="{k}{m.group(1)}"', t); return _re.sub(r'url\(#([^)]+)\)', lambda m: f'url(#{k}{m.group(1)})', t)
-        cam = (C / 'cam.svg').read_text().replace('class="c-root"', 'class="c-root ' + ('point' if o.pose == 'cam-point' else 'wave') + (' xmas' if XMAS else '') + '"')
+        cam = (C / 'cam.svg').read_text().replace('class="c-root"', 'class="c-root ' + ('point' if o.pose == 'cam-point' else 'wave') + (' xmas' if XMAS else '') + (' hat-' + HAT if HAT else '') + '"')
         await pg.evaluate("a=>{document.getElementById('cam').innerHTML=a[0];document.getElementById('samT').innerHTML=a[1];document.getElementById('gregT').innerHTML=a[2]}", [pre(cam, 'c_'), pre((C / 'sam.svg').read_text(), 's_'), pre((C / 'greg.svg').read_text(), 'g_')])
         await pg.wait_for_timeout(2500)
         await pg.wait_for_function('window.READY===true', timeout=20000); await pg.wait_for_timeout(500)

@@ -71,7 +71,7 @@ body.short #samA,body.short #gregA,body.short #samB,body.sleep #samA,body.sleep 
 .lthird{left:258px!important;max-width:332px!important}
 body.short #cam,body.sleep #cam{display:none!important}
 
-body:not(.hats) .xhat{display:none}
+body:not(.hats) .xhat{display:none}.shat{display:none}body.hat-ny #samA .shat-ny{display:inline}body.hat-val #samA .shat-val{display:inline}body.hat-pat #samA .shat-pat{display:inline}body.hat-jul4 #samA .shat-jul4{display:inline}body.hat-fall #samA .shat-fall{display:inline}body.hat-thx #samA .shat-thx{display:inline}body.hat-easter #samA .shat-easter{display:inline}body.hat-bday #samA .shat-bday{display:inline}
 #camB{position:absolute;left:258px;bottom:96px;width:332px;z-index:5;background:#fff;color:#141a2b;border-radius:20px 20px 20px 6px;padding:14px 18px;font:600 19px/1.32 Outfit;box-shadow:0 8px 28px rgba(0,0,0,.5);opacity:0;transform:translateY(10px) scale(.96);transform-origin:0 100%;transition:opacity .45s,transform .45s;pointer-events:none}
 #camB.on{opacity:1;transform:none}#camB small{display:block;font:700 13px Outfit;letter-spacing:1.5px;color:#1f7a6c;margin-bottom:4px;text-transform:uppercase}
 body.camtalk .lthird{opacity:0!important}
@@ -190,12 +190,14 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
 @keyframes cSpin{0%{transform:rotate(0)}50%{transform:rotate(180deg) translateY(-14px)}100%{transform:rotate(360deg)}}
 .c-root.spin .c-smile{transform:scale(1.15,1.4)}
 .c-root:not(.xmas) .xhat{display:none}
+.shat{display:none}.c-root.hat-ny .shat-ny{display:inline}.c-root.hat-val .shat-val{display:inline}.c-root.hat-pat .shat-pat{display:inline}.c-root.hat-jul4 .shat-jul4{display:inline}.c-root.hat-fall .shat-fall{display:inline}.c-root.hat-thx .shat-thx{display:inline}.c-root.hat-easter .shat-easter{display:inline}.c-root.hat-bday .shat-bday{display:inline}
 .c-props>g{opacity:0;transition:opacity .35s,transform .5s cubic-bezier(.3,1.4,.5,1)}
-.c-root.coffee .p-mug,.c-root.map .p-map,.c-root.bino .p-bino,.c-root.scope .p-scope,.c-root.shades .p-shades,.c-root.bone .p-bone,.c-root.huh .p-huh,.c-root.love .p-love,.c-root.meteor .p-meteor,.c-root.confetti .p-confetti,.c-root.snow .p-snow{opacity:1}
+.c-root.phone .p-phone,.c-root.coffee .p-mug,.c-root.map .p-map,.c-root.bino .p-bino,.c-root.scope .p-scope,.c-root.shades .p-shades,.c-root.bone .p-bone,.c-root.huh .p-huh,.c-root.love .p-love,.c-root.meteor .p-meteor,.c-root.confetti .p-confetti,.c-root.snow .p-snow{opacity:1}
 .p-mug{transform:translateY(120px)}.c-root.coffee .p-mug{transform:none}
 .p-mug .mallow{display:none}.c-root.xmas .p-mug .mallow{display:block}.c-root.xmas .p-mug .band{fill:#2e8b57}
 .p-mug .steam{animation:pSteam 1.6s ease-in-out infinite}.p-mug .s2{animation-delay:.8s}@keyframes pSteam{0%{opacity:0;transform:translateY(8px)}50%{opacity:.9}100%{opacity:0;transform:translateY(-10px)}}
 .c-root.coffee .c-smile{transform:scale(.6,.5)}.c-root.coffee .c-gp{animation:none;transform:translate(-2px,2px)}
+.p-phone{transform:translateY(130px)}.c-root.phone .p-phone{transform:none}.c-root.phone .c-gp{animation:none;transform:translate(-3px,5px)}.p-phone .glow{animation:pGlow 1.2s ease-in-out infinite alternate}@keyframes pGlow{to{fill:#bff5ea}}
 .p-map{transform:translateY(120px)}.c-root.map .p-map{transform:none}.c-root.map .c-gp{animation:none;transform:translate(-3px,4px)}
 .p-bino,.p-scope,.p-shades{transform:translateY(60px)}.c-root.bino .p-bino,.c-root.scope .p-scope,.c-root.shades .p-shades{transform:none}
 .c-root.bino .sam-head,.c-root.scope .sam-head{animation:none;transform:rotate(-6deg)}
@@ -324,6 +326,14 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
  <path class="sam-tongue" d="M191 246 q9 26 18 0 Z" fill="#ff8fa3" stroke="#e06a83" stroke-width="2"/>
  <g stroke="#9aa3b4" stroke-width="1.6" stroke-linecap="round" opacity=".8"><path d="M156 222 l-30 -6M156 230 l-30 4M244 222 l30 -6M244 230 l30 4"/></g>
  <g class="xhat" transform="translate(204 98) rotate(9) scale(1 1)"><path d="M-80 4 C-68 -55 -20 -100 8 -102 C56 -105 100 -75 112 -30 C96 -45 76 -40 72 4 Z" fill="#d62839" stroke="#7a1020" stroke-width="3"/><path d="M-48 -50 C-24 -80 0 -90 24 -92" fill="none" stroke="#ff5a6a" stroke-width="5" stroke-linecap="round" opacity=".6"/><circle cx="114" cy="-28" r="19" fill="#fff" stroke="#d8dde6" stroke-width="2"/><rect x="-88" y="-13" width="176" height="35" rx="18" fill="#fff" stroke="#d8dde6" stroke-width="2"/></g>
+ <g class="shat shat-ny" transform="translate(206 96) rotate(10)"><path d="M-30 6 L4 -78 L34 6 Z" fill="#6a3fc4" stroke="#2d1a5e" stroke-width="3"/><path d="M-18 -22 L22 -22 M-24 -6 L28 -6 M-10 -44 L14 -44" stroke="#ffd27f" stroke-width="6"/><circle cx="4" cy="-82" r="10" fill="#ffd27f" stroke="#b38a2e" stroke-width="2"/><path d="M4 -92 l-6 -12 M4 -92 l6 -12 M4 -92 l0 -14" stroke="#ff5a6a" stroke-width="3"/></g>
+ <g class="shat shat-val" transform="translate(200 100)"><path d="M-70 10 Q0 -40 70 10" fill="none" stroke="#ff5a7a" stroke-width="7" stroke-linecap="round"/><path d="M-30 -18 q-6 -26 -14 -44 M30 -18 q6 -26 14 -44" fill="none" stroke="#c9d1dd" stroke-width="3"/><path d="M-44 -62 c-10 -12 -28 -2 -18 12 l18 16 l18 -16 c10 -14 -8 -24 -18 -12z" fill="#ff3d6e"/><path d="M44 -62 c-10 -12 -28 -2 -18 12 l18 16 l18 -16 c10 -14 -8 -24 -18 -12z" fill="#ff3d6e"/></g>
+ <g class="shat shat-pat" transform="translate(204 92) rotate(8)"><rect x="-50" y="-6" width="100" height="14" rx="6" fill="#127a3c" stroke="#0a4a24" stroke-width="3"/><rect x="-32" y="-70" width="64" height="66" rx="6" fill="#16924a" stroke="#0a4a24" stroke-width="3"/><rect x="-32" y="-24" width="64" height="14" fill="#111"/><rect x="-10" y="-27" width="20" height="20" rx="3" fill="none" stroke="#ffd27f" stroke-width="4"/></g>
+ <g class="shat shat-jul4" transform="translate(204 92) rotate(8)"><rect x="-50" y="-6" width="100" height="14" rx="6" fill="#1f3c8a" stroke="#0e1f4a" stroke-width="3"/><rect x="-32" y="-72" width="64" height="68" rx="6" fill="#fff" stroke="#8a1f2a" stroke-width="3"/><rect x="-32" y="-72" width="64" height="7" fill="#d62839"/><rect x="-32" y="-58" width="64" height="7" fill="#d62839"/><rect x="-32" y="-44" width="64" height="7" fill="#d62839"/><rect x="-32" y="-30" width="64" height="7" fill="#d62839"/><rect x="-32" y="-22" width="64" height="16" fill="#1f3c8a"/><g fill="#fff"><circle cx="-18" cy="-14" r="3"/><circle cx="0" cy="-14" r="3"/><circle cx="18" cy="-14" r="3"/></g></g>
+ <g class="shat shat-fall" transform="translate(204 104) rotate(6)"><path d="M-62 6 C-60 -60 60 -60 62 6 Z" fill="#f08a24" stroke="#a5520c" stroke-width="3"/><path d="M-62 6 h124" stroke="#c86a14" stroke-width="12" stroke-linecap="round"/><path d="M-30 -40 v38 M0 -48 v46 M30 -40 v38" stroke="#d1721a" stroke-width="3"/><path d="M0 -50 c4 -14 12 -18 22 -16 c-2 10 -10 16 -22 16z" fill="#3c9a3c"/><rect x="-4" y="-62" width="8" height="14" rx="3" fill="#6b4a2a"/></g>
+ <g class="shat shat-thx" transform="translate(204 92) rotate(8)"><rect x="-52" y="-6" width="104" height="14" rx="6" fill="#222" stroke="#000" stroke-width="3"/><path d="M-30 -4 L-24 -66 L24 -66 L30 -4 Z" fill="#2b2b2b" stroke="#000" stroke-width="3"/><rect x="-28" y="-24" width="56" height="12" fill="#5a3b1c"/><rect x="-10" y="-27" width="20" height="18" rx="2" fill="none" stroke="#ffd27f" stroke-width="4"/></g>
+ <g class="shat shat-easter" transform="translate(200 104)"><path d="M-74 6 Q0 -34 74 6" fill="none" stroke="#5aa05a" stroke-width="6"/><g transform="translate(-62 -2)"><circle r="9" fill="#ff9ad5"/><circle r="4" fill="#ffe27a"/></g><g transform="translate(-36 -16)"><circle r="9" fill="#fff"/><circle r="4" fill="#ffe27a"/></g><g transform="translate(-10 -22)"><circle r="9" fill="#b49aff"/><circle r="4" fill="#ffe27a"/></g><g transform="translate(16 -22)"><circle r="9" fill="#ff9ad5"/><circle r="4" fill="#ffe27a"/></g><g transform="translate(42 -16)"><circle r="9" fill="#fff"/><circle r="4" fill="#ffe27a"/></g><g transform="translate(66 -2)"><circle r="9" fill="#b49aff"/><circle r="4" fill="#ffe27a"/></g></g>
+ <g class="shat shat-bday" transform="translate(206 96) rotate(10)"><path d="M-30 6 L4 -78 L34 6 Z" fill="#ff5a7a" stroke="#a3203f" stroke-width="3"/><g fill="#ffd27f"><circle cx="-6" cy="-16" r="5"/><circle cx="14" cy="-34" r="5"/><circle cx="0" cy="-54" r="4"/><circle cx="18" cy="-6" r="4"/></g><circle cx="4" cy="-82" r="10" fill="#7fe3d0" stroke="#2f8f7f" stroke-width="2"/></g>
 </g>
 </g></g>
 <g class="c-props">
@@ -364,6 +374,12 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
  <g class="p-shades"><g transform="translate(302 286)">
   <rect x="-40" y="-14" width="32" height="24" rx="8" fill="#0b0c10"/><rect x="8" y="-14" width="32" height="24" rx="8" fill="#0b0c10"/>
   <path d="M-8 -6 h16" stroke="#0b0c10" stroke-width="5"/><path d="M-34 -8 l10 0" stroke="#5a6480" stroke-width="3" stroke-linecap="round"/><path d="M14 -8 l10 0" stroke="#5a6480" stroke-width="3" stroke-linecap="round"/></g></g>
+ <!-- Greg checks his phone -->
+ <g class="p-phone"><g transform="translate(150 300) rotate(-10)">
+  <rect x="-24" y="-44" width="48" height="84" rx="8" fill="#1b1f2a" stroke="#0b0d12" stroke-width="3"/>
+  <rect x="-19" y="-36" width="38" height="66" rx="4" fill="#7fe3d0" class="glow"/>
+  <circle cx="-4" cy="-10" r="5" fill="#ffd27f"/><path d="M-14 10 h28 M-14 18 h20" stroke="#0d3b38" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="0" cy="38" rx="20" ry="13" fill="#f3cdae" stroke="#c58f6b" stroke-width="2.5"/></g></g>
  <!-- Sam's biscuit -->
  <g class="p-bone"><g transform="translate(302 330) rotate(-6)">
   <rect x="-22" y="-6" width="44" height="12" rx="6" fill="#e7c48a" stroke="#a8803f" stroke-width="2.5"/>
@@ -417,6 +433,14 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
  <path class="sam-tongue" d="M191 246 q9 26 18 0 Z" fill="#ff8fa3" stroke="#e06a83" stroke-width="2"/>
  <g stroke="#9aa3b4" stroke-width="1.6" stroke-linecap="round" opacity=".8"><path d="M156 222 l-30 -6M156 230 l-30 4M244 222 l30 -6M244 230 l30 4"/></g>
  <g class="xhat" transform="translate(204 98) rotate(9) scale(1 1)"><path d="M-80 4 C-68 -55 -20 -100 8 -102 C56 -105 100 -75 112 -30 C96 -45 76 -40 72 4 Z" fill="#d62839" stroke="#7a1020" stroke-width="3"/><path d="M-48 -50 C-24 -80 0 -90 24 -92" fill="none" stroke="#ff5a6a" stroke-width="5" stroke-linecap="round" opacity=".6"/><circle cx="114" cy="-28" r="19" fill="#fff" stroke="#d8dde6" stroke-width="2"/><rect x="-88" y="-13" width="176" height="35" rx="18" fill="#fff" stroke="#d8dde6" stroke-width="2"/></g>
+ <g class="shat shat-ny" transform="translate(206 96) rotate(10)"><path d="M-30 6 L4 -78 L34 6 Z" fill="#6a3fc4" stroke="#2d1a5e" stroke-width="3"/><path d="M-18 -22 L22 -22 M-24 -6 L28 -6 M-10 -44 L14 -44" stroke="#ffd27f" stroke-width="6"/><circle cx="4" cy="-82" r="10" fill="#ffd27f" stroke="#b38a2e" stroke-width="2"/><path d="M4 -92 l-6 -12 M4 -92 l6 -12 M4 -92 l0 -14" stroke="#ff5a6a" stroke-width="3"/></g>
+ <g class="shat shat-val" transform="translate(200 100)"><path d="M-70 10 Q0 -40 70 10" fill="none" stroke="#ff5a7a" stroke-width="7" stroke-linecap="round"/><path d="M-30 -18 q-6 -26 -14 -44 M30 -18 q6 -26 14 -44" fill="none" stroke="#c9d1dd" stroke-width="3"/><path d="M-44 -62 c-10 -12 -28 -2 -18 12 l18 16 l18 -16 c10 -14 -8 -24 -18 -12z" fill="#ff3d6e"/><path d="M44 -62 c-10 -12 -28 -2 -18 12 l18 16 l18 -16 c10 -14 -8 -24 -18 -12z" fill="#ff3d6e"/></g>
+ <g class="shat shat-pat" transform="translate(204 92) rotate(8)"><rect x="-50" y="-6" width="100" height="14" rx="6" fill="#127a3c" stroke="#0a4a24" stroke-width="3"/><rect x="-32" y="-70" width="64" height="66" rx="6" fill="#16924a" stroke="#0a4a24" stroke-width="3"/><rect x="-32" y="-24" width="64" height="14" fill="#111"/><rect x="-10" y="-27" width="20" height="20" rx="3" fill="none" stroke="#ffd27f" stroke-width="4"/></g>
+ <g class="shat shat-jul4" transform="translate(204 92) rotate(8)"><rect x="-50" y="-6" width="100" height="14" rx="6" fill="#1f3c8a" stroke="#0e1f4a" stroke-width="3"/><rect x="-32" y="-72" width="64" height="68" rx="6" fill="#fff" stroke="#8a1f2a" stroke-width="3"/><rect x="-32" y="-72" width="64" height="7" fill="#d62839"/><rect x="-32" y="-58" width="64" height="7" fill="#d62839"/><rect x="-32" y="-44" width="64" height="7" fill="#d62839"/><rect x="-32" y="-30" width="64" height="7" fill="#d62839"/><rect x="-32" y="-22" width="64" height="16" fill="#1f3c8a"/><g fill="#fff"><circle cx="-18" cy="-14" r="3"/><circle cx="0" cy="-14" r="3"/><circle cx="18" cy="-14" r="3"/></g></g>
+ <g class="shat shat-fall" transform="translate(204 104) rotate(6)"><path d="M-62 6 C-60 -60 60 -60 62 6 Z" fill="#f08a24" stroke="#a5520c" stroke-width="3"/><path d="M-62 6 h124" stroke="#c86a14" stroke-width="12" stroke-linecap="round"/><path d="M-30 -40 v38 M0 -48 v46 M30 -40 v38" stroke="#d1721a" stroke-width="3"/><path d="M0 -50 c4 -14 12 -18 22 -16 c-2 10 -10 16 -22 16z" fill="#3c9a3c"/><rect x="-4" y="-62" width="8" height="14" rx="3" fill="#6b4a2a"/></g>
+ <g class="shat shat-thx" transform="translate(204 92) rotate(8)"><rect x="-52" y="-6" width="104" height="14" rx="6" fill="#222" stroke="#000" stroke-width="3"/><path d="M-30 -4 L-24 -66 L24 -66 L30 -4 Z" fill="#2b2b2b" stroke="#000" stroke-width="3"/><rect x="-28" y="-24" width="56" height="12" fill="#5a3b1c"/><rect x="-10" y="-27" width="20" height="18" rx="2" fill="none" stroke="#ffd27f" stroke-width="4"/></g>
+ <g class="shat shat-easter" transform="translate(200 104)"><path d="M-74 6 Q0 -34 74 6" fill="none" stroke="#5aa05a" stroke-width="6"/><g transform="translate(-62 -2)"><circle r="9" fill="#ff9ad5"/><circle r="4" fill="#ffe27a"/></g><g transform="translate(-36 -16)"><circle r="9" fill="#fff"/><circle r="4" fill="#ffe27a"/></g><g transform="translate(-10 -22)"><circle r="9" fill="#b49aff"/><circle r="4" fill="#ffe27a"/></g><g transform="translate(16 -22)"><circle r="9" fill="#ff9ad5"/><circle r="4" fill="#ffe27a"/></g><g transform="translate(42 -16)"><circle r="9" fill="#fff"/><circle r="4" fill="#ffe27a"/></g><g transform="translate(66 -2)"><circle r="9" fill="#b49aff"/><circle r="4" fill="#ffe27a"/></g></g>
+ <g class="shat shat-bday" transform="translate(206 96) rotate(10)"><path d="M-30 6 L4 -78 L34 6 Z" fill="#ff5a7a" stroke="#a3203f" stroke-width="3"/><g fill="#ffd27f"><circle cx="-6" cy="-16" r="5"/><circle cx="14" cy="-34" r="5"/><circle cx="0" cy="-54" r="4"/><circle cx="18" cy="-6" r="4"/></g><circle cx="4" cy="-82" r="10" fill="#7fe3d0" stroke="#2f8f7f" stroke-width="2"/></g>
 </g>
 </svg><div class="helm"></div></div><div id="gregA"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 540">
 <defs>
@@ -1398,11 +1422,14 @@ const SEE=[
   "by": "seestar"
  }
 ];
+// Sam's Telescope Pick: one Seestar photo per night (same for everyone), shown in the gallery at least every 40 minutes and announced from the cam
+let pickShown=0;function samPick(){const L=SEE.filter(x=>x.by==='seestar');if(!L.length)return null;const d=new Date(Date.now()-12*36e5-5*36e5),k=d.getUTCFullYear()*400+d.getUTCMonth()*32+d.getUTCDate();return L[(k*2654435761>>>0)%L.length]}
 let gi=Math.floor(Math.random()*GAL.length),si2=Math.floor(Math.random()*SEE.length),gflip=0,gturn=0;
 function gallery(){const el=$(gflip?'g1':'g2'),old=$(gflip?'g2':'g1');gflip^=1;el.classList.remove('on');void el.offsetWidth;
-  const see=SEE.length&&(gturn++%3!==2),it=see?SEE[si2++%SEE.length]:null;
+  const pick=samPick(),usePick=pick&&Date.now()-pickShown>40*6e4;
+  const see=SEE.length&&(usePick||gturn++%3!==2),it=see?(usePick?pick:SEE[si2++%SEE.length]):null;if(usePick)pickShown=Date.now();const isPick=see&&it===pick;
   const u=see?it.file.split('/').map(encodeURIComponent).join('/'):GB+GAL[gi++%GAL.length].split('/').map(encodeURIComponent).join('/'),im=new Image();
-  $('gcK').textContent=see?(it.by==='seestar'?'🔭 Shot on a Seestar S50 by Our Night Sky':'📷 From the Our Night Sky camera'):'From the Our Night Sky gallery';
+  $('gcK').textContent=isPick?"🐶🔭 Sam's Telescope Pick tonight · Shot on a Seestar S50":see?(it.by==='seestar'?'🔭 Shot on a Seestar S50 by Our Night Sky':'📷 From the Our Night Sky camera'):'From the Our Night Sky gallery';
   $('gcT').textContent=see?it.title:"Captured under the same sky you're watching. More at ournightsky.us";
   $('gcS').textContent=see&&it.by==='seestar'?'Got a Seestar too? Show us your shots: tag #OurNightSky':'';
   {const on=see&&it.by==='seestar';document.body.classList.toggle('see-on',on);if(on){$('seT').textContent=it.title.split(' · ')[0];const R=[];
@@ -1411,7 +1438,7 @@ function gallery(){const el=$(gflip?'g1':'g2'),old=$(gflip?'g2':'g1');gflip^=1;e
     $('seD').innerHTML='';R.forEach(([a,b])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;$('seD').append(t,d)})}}
   // framed, never enlarged past the photo's own size; tall Seestar frames get a taller 4:5 window so the target fills it
   im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight;let W,H,R,T;
-    if(h>w*1.2){H=Math.min(650,h);W=Math.round(H*0.8);R=1920-1360;T=185}else if(see&&it.by==='seestar'){const k=Math.min(1,600/w,650/h);W=Math.round(w*k);H=Math.round(h*k);R=Math.round(1920-1100-W/2);T=185+(650-H)/2}else{const k=Math.min(1,1040/w,585/h);W=Math.round(w*k);H=Math.round(h*k);R=110+(1040-W)/2;T=185+(585-H)/2}
+    if(h>w*1.2){H=Math.min(600,h);W=Math.round(H*0.8);R=1920-1360;T=185}else if(see&&it.by==='seestar'){const k=Math.min(1,600/w,600/h);W=Math.round(w*k);H=Math.round(h*k);R=Math.round(1920-1100-W/2);T=185+(600-H)/2}else{const k=Math.min(1,1040/w,585/h);W=Math.round(w*k);H=Math.round(h*k);R=110+(1040-W)/2;T=185+(585-H)/2}
     Object.assign(el.style,{width:W+'px',height:H+'px',right:R+'px',top:T+'px',backgroundSize:'cover'})};im.src=u;
   el.style.backgroundImage=`url("${u}")`;el.style.backgroundSize='contain';el.classList.add('on');old.classList.remove('on')}
 
@@ -1884,6 +1911,7 @@ function gameMove(id,name,t,ts){if(!game||game.result||game.done)return false;
   if(game.k==='trivia'&&/^[abc]$/.test(t)){if(!game.ans[id])game.ans[id]={n:name,c:'abc'.indexOf(t),t:Date.parse(ts)||Date.now()};return true}
   return false}
 function gameMsg(text,name,id,ts){const t=text.trim().toLowerCase().replace(/[.!)]+$/,'');
+  if(/happy\s*b(irth)?day/.test(t)&&samHat(etNow())==='bday'){camPose('love',4000);if(chatQ.length<5)chatQ.push({k:'msg',kick:'🎂 Birthday wishes for Sam',title:`Thank you, ${name}!`,sub:'Sam says: best. birthday. ever. 🐾'});return true}
   if(/^(!?sam|i see sam|i spot(ted)? sam|spotted sam|sam!+|found sam|there'?s sam)\b/.test(t)&&samSpot(id,name,ts))return true;
   if(gameMove(id,name,t,ts))return true;
   if(t==='!stars'){const L=ranked(),i=L.findIndex(x=>x.id===id),p=i<0?0:L[i].p;if(chatQ.length<6)chatQ.push({k:'msg',kick:'⭐ Stargazer stars',title:`${name}: ${p} star${p===1?'':'s'} this week`,sub:i<0?'Vote, answer trivia or type !here to earn stars.':`You're #${i+1} of ${L.length} this week. Keep looking up!`});return true}
@@ -1895,7 +1923,7 @@ async function playFeed(){if(!PLAY||MODE==='short')return;
   try{const r=roundAt(Date.now()),f=await j(`${PLAY}/api/feed?since=${playSince}&ss=${samSince}&n=${r.n}${playN++%12===0?'&tot=1':''}`);
     if(f.tot)playTot=f.tot;
     (f.ev||[]).forEach(e=>{playSince=Math.max(playSince,e.t);const nm=e.name&&!isBad(e.name)?cleanName(e.name):'';const place=e.city&&!isBad(e.city)?e.city:'';const rg=e.region&&!isBad(e.region)?e.region:'';
-      if(e.k==='pin'&&place){addPin(place,rg,+e.lat,+e.lon,nm||'a friend');if(document.body.classList.contains('map-pins')||$('map').style.opacity==='1')mapScene();if(!playFirst)playToast('pin',{k:'msg',kick:'📍 New light on the map',title:nm?`${nm} in ${place}${rg?', '+rg:''}`:`Someone in ${place}${rg?', '+rg:''}`,sub:'Scan the code to add your light!'})}
+      if(e.k==='pin'&&place){addPin(place,rg,+e.lat,+e.lon,nm||'a friend');if(!playFirst&&!camBusy&&!(camRoot()&&camRoot().classList.contains('sleep'))){camPose('phone',5200);camSay('g',`Ooh, my phone! ${nm||'Someone'} just lit up the map from ${place}! 📱✨`,8000)}if(document.body.classList.contains('map-pins')||$('map').style.opacity==='1')mapScene();if(!playFirst)playToast('pin',{k:'msg',kick:'📍 New light on the map',title:nm?`${nm} in ${place}${rg?', '+rg:''}`:`Someone in ${place}${rg?', '+rg:''}`,sub:'Scan the code to add your light!'})}
       if(!playFirst&&e.k==='meteor')playToast('meteor',{k:'msg',kick:'☄️ Meteor spotted!',title:`A viewer ${place?'in '+place+' ':''}just saw one`,sub:`${playTot?playTot.meteor+1:'Another'} spotted by viewers tonight. Look up!`});
       if(!playFirst&&e.k==='iss')playToast('iss',{k:'msg',kick:'🛰️ Space station sighting',title:`Seen ${place?'from '+place:'by a viewer'}!`,sub:'Wave! There are people up there right now.'});
       if(!playFirst&&e.k==='clear')playToast('clear',{k:'msg',kick:'✨ Clear skies report',title:`Clear tonight ${place?'in '+place:''}`,sub:'Is your sky clear? Scan the code and tell us.'})});
@@ -2170,11 +2198,22 @@ var CAM_GAGS=[['boop','s','Boop! 👃 Your nose looked lonely, Greg.'],['boop','
 ['love','s','I love you all. Even the cat people. 💕'],
 ['snow','s','Catching snowflakes! Each one is a tiny star. ❄️👅']];
 
+// Sam's birthday (MM-DD). Leave '' until Greg says when it is.
+var SAM_BDAY='';
+var SAM_BDAY_LINES=['It\'s my BIRTHDAY! 🎂 Type HAPPY BIRTHDAY SAM in chat!','Birthday pup coming through! Party hat: on. 🥳','I\'m one year closer to being an astronaut. 🚀🎂','Greg says no cake for dogs. I say it\'s my birthday. 🎂🐾'];
+
 const camRoot=()=>document.querySelector('#cam svg');
 const etNow=()=>{const d=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'}));return d};
-const isXmas=()=>{const d=etNow(),m=d.getMonth(),dd=d.getDate();return m===11||(m===0&&dd<=6)};
+// Sam's hat for the day (Santa hats for both Dec 1-Jan 6, except New Year's Eve/Day); same calendar as thumbs/make_thumb.py
+function samHat(d){const y=d.getFullYear(),m=d.getMonth()+1,dd=d.getDate(),md=`${String(m).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;
+  if(typeof SAM_BDAY==='string'&&SAM_BDAY===md)return 'bday';if(md==='12-31'||md==='01-01')return 'ny';if(m===2&&dd>=10&&dd<=14)return 'val';if(m===3&&dd>=14&&dd<=17)return 'pat';
+  const a=y%19,b=Math.floor(y/100),c=y%100,e=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,f=(32+2*(b%4)+2*Math.floor(c/4)-e-c%4)%7,mm=Math.floor((a+11*e+22*f)/451);
+  const east=new Date(y,Math.floor((e+f-7*mm+114)/31)-1,(e+f-7*mm+114)%31+1),dE=Math.round((east-new Date(y,m-1,dd))/864e5);if(dE>=0&&dE<=6)return 'easter';
+  if(m===7&&dd<=4)return 'jul4';if(m===10&&dd>=20)return 'fall';
+  if(m===11){const t=new Date(y,10,1);const th=1+((4-t.getDay()+7)%7)+21,dT=dd-th;if(dT>=-3&&dT<=1)return 'thx'}return ''}
+const isXmas=()=>{const d=etNow(),m=d.getMonth(),dd=d.getDate();return (m===11||(m===0&&dd<=6))&&samHat(d)!=='ny'&&samHat(d)!=='bday'};
 const isNight=()=>{const d=etNow(),h=d.getHours()+d.getMinutes()/60;return h>=23.5||h<5};
-function camSeason(){const c=camRoot();document.body.classList.toggle('hats',isXmas());if(!c)return;c.classList.toggle('xmas',isXmas());c.classList.toggle('sleep',isNight()&&!qs.get('awake')||!!qs.get('asleep'))}
+function camSeason(){const c=camRoot(),h=samHat(etNow());document.body.classList.toggle('hats',isXmas());for(const k of['ny','val','pat','jul4','fall','thx','easter','bday']){document.body.classList.toggle('hat-'+k,h===k);if(c)c.classList.toggle('hat-'+k,h===k)}if(!c)return;c.classList.toggle('xmas',isXmas());c.classList.toggle('sleep',isNight()&&!qs.get('awake')||!!qs.get('asleep'))}
 camSeason();setInterval(camSeason,60000);
 // shuffled decks that survive page reloads, so viewers rarely hear a repeat
 function deck(name,n){let d=store.get('ons_deck_'+name);if(!d||d.n!==n||d.i>=d.o.length){const o=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}d={n,o,i:0}}const v=d.o[d.i++];store.set('ons_deck_'+name,d);return v}
@@ -2187,7 +2226,7 @@ function camTalk(){const c=camRoot();if(!c||document.hidden||MODE==='short'||MOD
   const k=camK++%7;
   if(k===0||k===2||k===4){const f=CAM_FACTS[deck('facts',CAM_FACTS.length)];if(camSay('g',f))camPose(Math.random()<.5?'point':'look',4600)}
   else if(k===1||k===5){const [w,t]=CAM_JOKES[deck('jokes',CAM_JOKES.length)];camSay(w,t)}
-  else if(k===3){camSay('s',SAM_ISMS[deck('samisms',SAM_ISMS.length)])}
+  else if(k===3){if(samHat(etNow())==='bday'&&camK%2){camPose('confetti',4500);camSay('s',SAM_BDAY_LINES[deck('bday',SAM_BDAY_LINES.length)])}else if(camK%3===0&&samPick()){camPose('scope',5200);camSay('s',`My Telescope Pick tonight: ${samPick().title.split(' · ')[0]}! It's coming up in the gallery. 🔭🐾`)}else camSay('s',SAM_ISMS[deck('samisms',SAM_ISMS.length)])}
   else{let G=CAM_GAGS[deck('gags',CAM_GAGS.length)];if(G[0]==='snow'&&!isXmas())G=CAM_GAGS[0];const [g,w,t]=G;if(camSay(w,t))camPose(g,g==='moon'||g==='sneeze'?2600:g==='meteor'?2400:5200)}}
 // they react to what is on screen
 let camReactAt=0;function camReact(n){const c=camRoot();if(!c||c.classList.contains('sleep')||Date.now()-camReactAt<4*6e4)return;
@@ -2447,7 +2486,7 @@ let snowT=null;function snow(on){const c=$('snow');clearInterval(snowT);if(!on){
   snowT=setInterval(()=>{x.clearRect(0,0,1920,1080);x.fillStyle='rgba(255,255,255,.85)';for(const f of F){f.y+=f.v;f.x+=Math.sin((f.y+f.s*40)/60)*.4;if(f.y>1085){f.y=-5;f.x=Math.random()*1920}x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}},40)}
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1797300649';
+const BUILD='1797300991';
 setInterval(()=>{if(MODE==='short')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 

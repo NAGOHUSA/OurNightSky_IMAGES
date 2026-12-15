@@ -71,12 +71,14 @@ css='''<style>
 @keyframes cSpin{0%{transform:rotate(0)}50%{transform:rotate(180deg) translateY(-14px)}100%{transform:rotate(360deg)}}
 .c-root.spin .c-smile{transform:scale(1.15,1.4)}
 .c-root:not(.xmas) .xhat{display:none}
+.shat{display:none}.c-root.hat-ny .shat-ny{display:inline}.c-root.hat-val .shat-val{display:inline}.c-root.hat-pat .shat-pat{display:inline}.c-root.hat-jul4 .shat-jul4{display:inline}.c-root.hat-fall .shat-fall{display:inline}.c-root.hat-thx .shat-thx{display:inline}.c-root.hat-easter .shat-easter{display:inline}.c-root.hat-bday .shat-bday{display:inline}
 .c-props>g{opacity:0;transition:opacity .35s,transform .5s cubic-bezier(.3,1.4,.5,1)}
-.c-root.coffee .p-mug,.c-root.map .p-map,.c-root.bino .p-bino,.c-root.scope .p-scope,.c-root.shades .p-shades,.c-root.bone .p-bone,.c-root.huh .p-huh,.c-root.love .p-love,.c-root.meteor .p-meteor,.c-root.confetti .p-confetti,.c-root.snow .p-snow{opacity:1}
+.c-root.phone .p-phone,.c-root.coffee .p-mug,.c-root.map .p-map,.c-root.bino .p-bino,.c-root.scope .p-scope,.c-root.shades .p-shades,.c-root.bone .p-bone,.c-root.huh .p-huh,.c-root.love .p-love,.c-root.meteor .p-meteor,.c-root.confetti .p-confetti,.c-root.snow .p-snow{opacity:1}
 .p-mug{transform:translateY(120px)}.c-root.coffee .p-mug{transform:none}
 .p-mug .mallow{display:none}.c-root.xmas .p-mug .mallow{display:block}.c-root.xmas .p-mug .band{fill:#2e8b57}
 .p-mug .steam{animation:pSteam 1.6s ease-in-out infinite}.p-mug .s2{animation-delay:.8s}@keyframes pSteam{0%{opacity:0;transform:translateY(8px)}50%{opacity:.9}100%{opacity:0;transform:translateY(-10px)}}
 .c-root.coffee .c-smile{transform:scale(.6,.5)}.c-root.coffee .c-gp{animation:none;transform:translate(-2px,2px)}
+.p-phone{transform:translateY(130px)}.c-root.phone .p-phone{transform:none}.c-root.phone .c-gp{animation:none;transform:translate(-3px,5px)}.p-phone .glow{animation:pGlow 1.2s ease-in-out infinite alternate}@keyframes pGlow{to{fill:#bff5ea}}
 .p-map{transform:translateY(120px)}.c-root.map .p-map{transform:none}.c-root.map .c-gp{animation:none;transform:translate(-3px,4px)}
 .p-bino,.p-scope,.p-shades{transform:translateY(60px)}.c-root.bino .p-bino,.c-root.scope .p-scope,.c-root.shades .p-shades{transform:none}
 .c-root.bino .sam-head,.c-root.scope .sam-head{animation:none;transform:rotate(-6deg)}
@@ -146,6 +148,12 @@ svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" class="c-r
  <g class="p-shades"><g transform="translate(302 286)">
   <rect x="-40" y="-14" width="32" height="24" rx="8" fill="#0b0c10"/><rect x="8" y="-14" width="32" height="24" rx="8" fill="#0b0c10"/>
   <path d="M-8 -6 h16" stroke="#0b0c10" stroke-width="5"/><path d="M-34 -8 l10 0" stroke="#5a6480" stroke-width="3" stroke-linecap="round"/><path d="M14 -8 l10 0" stroke="#5a6480" stroke-width="3" stroke-linecap="round"/></g></g>
+ <!-- Greg checks his phone -->
+ <g class="p-phone"><g transform="translate(150 300) rotate(-10)">
+  <rect x="-24" y="-44" width="48" height="84" rx="8" fill="#1b1f2a" stroke="#0b0d12" stroke-width="3"/>
+  <rect x="-19" y="-36" width="38" height="66" rx="4" fill="#7fe3d0" class="glow"/>
+  <circle cx="-4" cy="-10" r="5" fill="#ffd27f"/><path d="M-14 10 h28 M-14 18 h20" stroke="#0d3b38" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="0" cy="38" rx="20" ry="13" fill="#f3cdae" stroke="#c58f6b" stroke-width="2.5"/></g></g>
  <!-- Sam's biscuit -->
  <g class="p-bone"><g transform="translate(302 330) rotate(-6)">
   <rect x="-22" y="-6" width="44" height="12" rx="6" fill="#e7c48a" stroke="#a8803f" stroke-width="2.5"/>

@@ -226,3 +226,7 @@ var CAM_GAGS=[['boop','s','Boop! 👃 Your nose looked lonely, Greg.'],['boop','
 ['meteor','g','WHOA, did you see that?! Make a wish! ☄️'],['meteor','s','A shooting star! I wished for more biscuits. 🌠'],
 ['love','s','I love you all. Even the cat people. 💕'],
 ['snow','s','Catching snowflakes! Each one is a tiny star. ❄️👅']];
+
+// Sam's birthday (MM-DD). Leave '' until Greg says when it is.
+var SAM_BDAY='';
+var SAM_BDAY_LINES=['It\'s my BIRTHDAY! 🎂 Type HAPPY BIRTHDAY SAM in chat!','Birthday pup coming through! Party hat: on. 🥳','I\'m one year closer to being an astronaut. 🚀🎂','Greg says no cake for dogs. I say it\'s my birthday. 🎂🐾'];
