@@ -63,3 +63,8 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Sam's random entrances follow the clock (samAt/samNear in games-data.js, shared with the play Worker). Spot Sam: chat "SAM" or the phone button (POST /api/sam); 5 stars first, 3 after; results card only for visits the page showed.
 - Test: index.html?scene=gallery&sam=3&samact=peekL|peekR|trot|rocket|hang|duo
 - Every thumbnail from thumbs/make_thumb.py carries the cam bubble (waving) bottom-left.
+- Sam Spotter leaderboard: the Worker keeps every spot in D1 table `sam` (phones by voter id + typed YouTube name, chat as `yt:<channelId>` + YouTube name).
+  The stream page relays chat spots to POST /api/samchat with `samkey` from `local.js` (server only, gitignored; only its SHA-256 is in worker.src.js). GET /api/samboard = week (Sunday ET) + all-time. The game's leaderboard round alternates Top Stargazers / Top Sam Spotters; a "New Top Dog" card when #1 changes.
+- Cam bubble (chars/cam.svg, gen_cam.py): states wave, point, look, boop, sneeze, moon, yawn, spin, wiggle, samout, sleep (11:30 PM-5 AM ET), xmas (Dec 1-Jan 6 Santa hats). Talks every ~70 s from chars/lines.js (facts, jokes, gags, Sam-isms, sleep talk); decks are shuffled and remembered across reloads. Test: ?asleep=1 / ?awake=1.
+- Sam gets wiggly and announces himself ~1 minute before each visit. A new coffee/supporter = Sam happy spin and "A treat for me?!".
+- Thumbnails: make_thumb.py picks a random pose (cam-wave, cam-point, sampeek, duo, rocket), never the same twice in a row; Santa hats in season. Older videos: branch `thumbs` (redo/<id>.jpg, batches.tsv).
