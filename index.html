@@ -2283,7 +2283,7 @@ var CAM_GAGS=[['boop','s','Boop! 👃 Your nose looked lonely, Greg.'],['boop','
 ['snow','s','Catching snowflakes! Each one is a tiny star. ❄️👅']];
 
 // Sam's birthday (MM-DD). Leave '' until Greg says when it is.
-var SAM_BDAY='';
+var SAM_BDAY='11-15';
 var SAM_BDAY_LINES=['It\'s my BIRTHDAY! 🎂 Type HAPPY BIRTHDAY SAM in chat!','Birthday pup coming through! Party hat: on. 🥳','I\'m one year closer to being an astronaut. 🚀🎂','Greg says no cake for dogs. I say it\'s my birthday. 🎂🐾'];
 
 const camRoot=()=>document.querySelector('#cam svg');
@@ -2612,7 +2612,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Santa Tracker",sub:`Live right here from 6 AM Eastern on Dec 24. Sam rides along in the sleigh! Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1797302135';
+const BUILD='1797303114';
 setInterval(()=>{if(MODE==='short')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
