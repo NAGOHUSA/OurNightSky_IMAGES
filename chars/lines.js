@@ -201,7 +201,7 @@ var CAM_JOKES=[
 ['s','Does Santa\'s sleigh have room for a co-pilot? I have experience. 🎅🐾'],
 ['g','Rudolph\'s nose is red. Mars is red. Coincidence? Probably.'],
 ['s','I\'m on the nice list. Mostly. The sock incident was an accident.']];
-var SAM_ISMS=['Psst! I sneak onto the stream when nobody\'s looking. Spot me for stars! 🐾',
+var SAM_ISMS=['Santa Tracker launches Christmas Eve! I\'m riding in the sleigh. 🛷🐾','Christmas Eve, 6 AM Eastern: Greg & Sam\'s Santa Tracker! Don\'t miss it! 🎅','Psst! I sneak onto the stream when nobody\'s looking. Spot me for stars! 🐾',
 'Type SAM in chat the second you see me running around!','I\'m getting wiggly… I might sneak off soon. Keep watching! 👀',
 'The Top Dog on the leaderboard gets a shout-out every week! 🏆','Scan the code to spot me from your phone! 📱',
 'I hide in different places every time. Bet you can\'t find me!','First to spot me gets 5 stars! Everyone else gets 3. ⭐'];
