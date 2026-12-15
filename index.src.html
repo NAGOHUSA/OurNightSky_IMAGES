@@ -77,6 +77,15 @@ body:not(.hats) .xhat{display:none}
 body.camtalk .lthird{opacity:0!important}
 #cam .c-root.wiggle .c-sam{animation:camWig .22s ease-in-out 12 alternate}@keyframes camWig{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateY(-4px)}}
 body.short #camB,body.sleep #camB{display:none!important}
+
+/* TV-safe corner: YouTube's TV app draws chat and pinned messages over the lower right of the video.
+   Keep QR codes and the chat game out of it (bottom center); the verse sits on the right instead. */
+.qr{right:auto!important;left:50%;transform:translateX(-50%)}
+body:not(.photo-on) #game{right:auto;left:50%;transform:translate(-50%,16px)}
+body:not(.photo-on).game-on #game{transform:translateX(-50%)}
+.verse{left:auto!important;right:64px!important;width:440px;text-align:right}
+.verse q{font-size:21px!important;line-height:1.38!important}
+.verse cite{font-size:15px}
 </style>
 <script src="local.js"></script><!-- server-only settings (not in git): window.ONS_LOCAL={samkey:"…"} -->
 </head>
@@ -909,14 +918,15 @@ const cleanName=n=>{n=String(n||'').replace(/[^\p{L}\p{N} ._'@-]/gu,'').trim().s
 // --- chat card queue ---
 let chatQ=[],chatBusy=false;
 function chatShow(){if(chatBusy||!chatQ.length)return;chatBusy=true;const m=chatQ.shift(),el=$('chat');el.classList.toggle('coffee',m.k==='coffee');
-  if(m.k==='hi'){$('chK').textContent='Welcome to the stream';$('chT').textContent=`Hi, ${m.name}! 👋`;$('chS').textContent=m.from?`Watching from ${m.from}. Keep looking up!`:'So glad you are here. Keep looking up!'}
+  if(m.k==='hi'&&m.more&&m.more.length){const L=[m.name,...m.more],n=L.length;$('chK').textContent='Welcome to the stream';$('chT').textContent=n<=3?`Hi, ${L.slice(0,-1).join(', ')} and ${L[n-1]}! 👋`:`Hi, ${L.slice(0,2).join(', ')} and ${n-2} others! 👋`;$('chS').textContent=`${n} stargazers just said hello. Keep looking up!`}
+  else if(m.k==='hi'){$('chK').textContent='Welcome to the stream';$('chT').textContent=`Hi, ${m.name}! 👋`;$('chS').textContent=m.from?`Watching from ${m.from}. Keep looking up!`:'So glad you are here. Keep looking up!'}
   else if(m.k==='pray'){$('chK').textContent='🙏 Prayer request';$('chT').textContent=`From ${m.name}`;$('chS').textContent=`“${m.text}” We are praying with you.`}
   else if(m.k==='here'){$('chK').textContent='Sky request';$('chT').textContent=`${m.name} asked for ${m.city}`;$('chS').textContent='Coming up next on the sky dome.'}
   else if(m.k==='coffee'){$('chK').textContent=m.again?'⭐ Thank you to our supporters':m.kind==='member'?'⭐ New member':'☕ Supporting the stream';$('chT').textContent=`Thank you, ${m.name}!`;
     $('chS').textContent=m.again?`${m.level?m.level+' member. ':''}You help keep this sky on the air.`:m.kind==='member'?`${m.level?'Welcome, new '+m.level+'!':'Welcome aboard!'} You keep this sky on the air.`:m.kind==='extra'&&m.item?`${m.item}. You keep this sky on the air.`:`${m.count>1?m.count+' coffees! ':''}You keep this sky on the air. buymeacoffee.com/ournightsky`}
   else if(m.k==='msg'){$('chK').textContent=m.kick;$('chT').textContent=m.title;$('chS').textContent=m.sub}
   else if(m.k==='herebad'){$('chK').textContent='Sky request';$('chT').textContent=`Sorry, ${m.name}`;$('chS').textContent=`We couldn't find "${m.city}". Try !here followed by a city name.`}
-  el.classList.add('on');document.body.classList.add('chat-on');setTimeout(()=>{el.classList.remove('on');document.body.classList.remove('chat-on');setTimeout(()=>chatBusy=false,900)},m.k==='pray'?16000:9000)}
+  el.classList.add('on');document.body.classList.add('chat-on');setTimeout(()=>{el.classList.remove('on');document.body.classList.remove('chat-on');setTimeout(()=>chatBusy=false,900)},m.k==='pray'?(chatQ.length>3?11000:16000):(chatQ.length>3?6000:9000))}
 setInterval(chatShow,1000);
 
 // --- Stargazer games: chat votes for the next screen, sky trivia, weekly leaderboard (all from YouTube chat) ---
@@ -1105,7 +1115,7 @@ function handleMsg(m){const sn=m.snippet,ad=m.authorDetails||{};if(!sn||sn.type!
   if(lc.startsWith('!verse')){verse();return}
   const greet=/^(hi|hello|hey|howdy|hiya|greetings|hola|bonjour|good (morning|afternoon|evening|night))\b/i.test(text);
   let from=(text.match(/\bfrom\s+([\p{L}][\p{L} .,'-]{1,30})/iu)||[])[1];from=from&&!isBad(from)?from.trim().replace(/[.,!]+$/,''):'';
-  if((greet||from)&&(!seen[id]||Date.now()-seen[id]>3*36e5)){seen[id]=Date.now();addPts(id,name,1);store.set('ons_seen',seen);if(chatQ.length<6)chatQ.push({k:'hi',name,from});if(from)geoPin(from,name)}}
+  if((greet||from)&&(!seen[id]||Date.now()-seen[id]>3*36e5)){seen[id]=Date.now();addPts(id,name,1);store.set('ons_seen',seen);const g=chatQ.find(x=>x.k==='hi');if(g){(g.more||(g.more=[])).push(name)}else if(chatQ.length<6)chatQ.push({k:'hi',name,from});if(from)geoPin(from,name)}}
 
 // --- YouTube: viewers, likes and subscribers goals, chat (about 8,800 of the free 10,000 daily quota units) ---
 let liveChat=null,chatTok=null,chatPrimed=false,goal={likes:null,subs:null},gi2=0;
