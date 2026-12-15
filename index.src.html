@@ -69,14 +69,16 @@ body.short #samA,body.short #gregA,body.short #samB,body.sleep #samA,body.sleep 
 @keyframes camLive{50%{opacity:.25}}
 #chat{left:258px!important;width:332px!important}
 .lthird{left:258px!important;max-width:332px!important}
-body.short #cam,body.sleep #cam{display:none!important}
+body.sleep #cam{display:none!important}
+body.short #cam{left:44px;top:206px;bottom:auto;width:212px;height:212px}body.short #camN{font-size:17px}
+body.short #camB{display:block!important;left:274px;top:214px;bottom:auto;width:520px;font-size:27px;border-radius:24px 24px 24px 6px;padding:16px 22px}body.short #camB small{font-size:16px}
 
 body:not(.hats) .xhat{display:none}.shat{display:none}body.hat-ny #samA .shat-ny{display:inline}body.hat-val #samA .shat-val{display:inline}body.hat-pat #samA .shat-pat{display:inline}body.hat-jul4 #samA .shat-jul4{display:inline}body.hat-fall #samA .shat-fall{display:inline}body.hat-thx #samA .shat-thx{display:inline}body.hat-easter #samA .shat-easter{display:inline}body.hat-bday #samA .shat-bday{display:inline}
 #camB{position:absolute;left:258px;bottom:96px;width:332px;z-index:5;background:#fff;color:#141a2b;border-radius:20px 20px 20px 6px;padding:14px 18px;font:600 19px/1.32 Outfit;box-shadow:0 8px 28px rgba(0,0,0,.5);opacity:0;transform:translateY(10px) scale(.96);transform-origin:0 100%;transition:opacity .45s,transform .45s;pointer-events:none}
 #camB.on{opacity:1;transform:none}#camB small{display:block;font:700 13px Outfit;letter-spacing:1.5px;color:#1f7a6c;margin-bottom:4px;text-transform:uppercase}
 body.camtalk .lthird{opacity:0!important}
 #cam .c-root.wiggle .c-sam{animation:camWig .22s ease-in-out 12 alternate}@keyframes camWig{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateY(-4px)}}
-body.short #camB,body.sleep #camB{display:none!important}
+body.sleep #camB{display:none!important}
 
 /* TV-safe corner: YouTube's TV app draws chat and pinned messages over the lower right of the video.
    Keep QR codes and the chat game out of it (bottom center); the verse sits on the right instead. */
@@ -892,7 +894,25 @@ function shortPanel(d){
   $('shList').innerHTML=it.map(x=>`<div>${x}</div>`).join('');
   const v=V[d.getUTCDate()%V.length];$('shVerse').innerHTML=`${esc(v[0])}<cite>${esc(v[1])} · ESV</cite>`;
 }
-window.renderAt=(ms,ft)=>{TSIM=ms;const d=new Date(ms);computeSky(d);$('shClock').textContent=d.toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'});drawDome(ft);return true};
+window.renderAt=(ms,ft)=>{TSIM=ms;const d=new Date(ms);computeSky(d);$('shClock').textContent=d.toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'});drawDome(ft);try{shortCam(ft)}catch(e){}return true};
+// Shorts as reaction videos: the Greg & Sam cam reacts to the time-lapse (poses and lines follow the video's clock, so every frame is exact)
+let shortScript=null;
+function shortCam(t){const c=camRoot();if(!c)return;if(!shortScript){const seed=Math.floor((TSIM||Date.now())/864e5),pick=(L,k)=>L[(seed*7+k*13)%L.length];
+    const F=CAM_FACTS.filter(x=>x.length<120&&!x.startsWith('"'));
+    shortScript=[[0,'wave','g',pick(['Hey stargazers! Here\'s your sky tonight. 👇','Grab a cocoa, here\'s tonight\'s sky! ☕✨','Sam and I checked the sky for you tonight! 🔭'],1)],
+      [5200,'point','s',pick(['Wait… is that a giant tennis ball up there? 🎾','Greg, I can see my house from here! 🐾','Ooh, which one is the Dog Star? ⭐'],2)],
+      [11000,'bino','s',pick(['Scanning for meteors… keep watching! 👀','Binoculars ready. Nothing gets past me! 🔭','I\'m on comet patrol tonight. 🐾'],3)],
+      [17000,'meteor','g',pick(['WHOA! Did you see that?! Make a wish! ☄️','There goes one! Keep looking up! 🌠','Shooting star! Sam, did you wish for biscuits? ☄️'],4)],
+      [23500,'map','g',pick(F,5)],
+      (()=>{const J=pick(CAM_JOKES.filter(x=>x[1].length<110),6);return[31000,'coffee',J[0],J[1]]})(),
+      [38500,'wave','s',pick(['Watch us LIVE 24/7 and try to spot me on the stream! 🐾','Come hang out on the live stream! I hide there. 🐾','Subscribe and keep looking up with us! ✨'],7)]];
+    c.classList.add('awake')}
+  let cur=shortScript[0];for(const x of shortScript)if(t>=x[0])cur=x;
+  for(const k of['wave','point','bino','meteor','map','coffee','huh'])c.classList.toggle(k,k===cur[1]&&t-cur[0]<5600);
+  const xm=isXmas();c.classList.toggle('xmas',xm);c.classList.remove('sleep');
+  if($('camBt').dataset.k!==String(cur[0])){$('camBt').dataset.k=String(cur[0]);$('camBk').textContent=cur[2]==='s'?'🐶 Sam':'🔭 Greg';$('camBt').textContent=cur[3]}
+  $('camB').classList.toggle('on',t-cur[0]>400);
+  for(const an of c.getAnimations({subtree:true})){an.pause();an.currentTime=t}}
 window.shortSetup=ms=>{TSIM=ms;shortPanel(new Date(ms));return true};
 
 // ===== Live chat on screen, goals, alert takeovers, ISS passes, scene log =====
