@@ -71,7 +71,7 @@ body.short #samA,body.short #gregA,body.short #samB,body.sleep #samA,body.sleep 
 .lthird{left:258px!important;max-width:332px!important}
 body.short #cam,body.sleep #cam{display:none!important}
 
-body:not(.xmas) .xhat{display:none}
+body:not(.hats) .xhat{display:none}
 #camB{position:absolute;left:258px;bottom:96px;width:332px;z-index:5;background:#fff;color:#141a2b;border-radius:20px 20px 20px 6px;padding:14px 18px;font:600 19px/1.32 Outfit;box-shadow:0 8px 28px rgba(0,0,0,.5);opacity:0;transform:translateY(10px) scale(.96);transform-origin:0 100%;transition:opacity .45s,transform .45s;pointer-events:none}
 #camB.on{opacity:1;transform:none}#camB small{display:block;font:700 13px Outfit;letter-spacing:1.5px;color:#1f7a6c;margin-bottom:4px;text-transform:uppercase}
 body.camtalk .lthird{opacity:0!important}
@@ -2084,7 +2084,7 @@ const camRoot=()=>document.querySelector('#cam svg');
 const etNow=()=>{const d=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'}));return d};
 const isXmas=()=>{const d=etNow(),m=d.getMonth(),dd=d.getDate();return m===11||(m===0&&dd<=6)};
 const isNight=()=>{const d=etNow(),h=d.getHours()+d.getMinutes()/60;return h>=23.5||h<5};
-function camSeason(){const c=camRoot();document.body.classList.toggle('xmas',isXmas());if(!c)return;c.classList.toggle('xmas',isXmas());c.classList.toggle('sleep',isNight()&&!qs.get('awake')||!!qs.get('asleep'))}
+function camSeason(){const c=camRoot();document.body.classList.toggle('hats',isXmas());if(!c)return;c.classList.toggle('xmas',isXmas());c.classList.toggle('sleep',isNight()&&!qs.get('awake')||!!qs.get('asleep'))}
 camSeason();setInterval(camSeason,60000);
 // shuffled decks that survive page reloads, so viewers rarely hear a repeat
 function deck(name,n){let d=store.get('ons_deck_'+name);if(!d||d.n!==n||d.i>=d.o.length){const o=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}d={n,o,i:0}}const v=d.o[d.i++];store.set('ons_deck_'+name,d);return v}
@@ -2337,13 +2337,21 @@ function seasonTick(){const s=season();document.body.classList.toggle('xmas',s==
   if(s==='christmas'){const days=Math.max(0,Math.ceil((xmasAt()-NOW())/864e5));p.textContent=days>1?`🎄 ${days} days until Christmas`:days===1?'🎄 Christmas is tomorrow!':'🎄 Merry Christmas!'}
   else{const ms=nyAt()-NOW();p.textContent=ms>0?`✨ ${Math.ceil(ms/864e5)} day${Math.ceil(ms/864e5)>1?'s':''} to the New Year`:'✨ Happy New Year!'}}
 setInterval(seasonTick,60000);
+// live countdowns (days, hours, minutes, seconds) for Christmas and New Year, on the pill and the big countdown screen
+const cdFmt=ms=>{const t=Math.max(0,Math.floor(ms/1000)),d=Math.floor(t/86400),h=Math.floor(t%86400/3600),m=Math.floor(t%3600/60),x=t%60,p=n=>String(n).padStart(2,'0');return (d?`${d}d `:'')+`${d?p(h):h}h ${p(m)}m ${p(x)}s`};
+function cdTick(){const s=season();if(s!=='christmas'&&s!=='newyear')return;const now=NOW(),p=$('snPill');
+  if(s==='christmas'){const ms=xmasAt()-now;p.textContent=ms>0?`🎄 ${cdFmt(ms)} until Christmas`:'🎄 Merry Christmas!';
+    if(document.body.classList.contains('santa-on')&&!santaNow()&&ms>0){$('snBig').textContent=`${cdFmt(ms)} until Christmas`;$('snK').textContent=`Countdown to Christmas · New Year in ${cdFmt(nyAt()-now)}`}}
+  else{const ms=nyAt()-now;p.textContent=ms>0?`✨ ${cdFmt(ms)} to the New Year`:'✨ Happy New Year!';
+    if(document.body.classList.contains('santa-on')&&ms>0)$('snBig').textContent=cdFmt(ms)}}
+setInterval(cdTick,1000);
 // snowfall for the Christmas scene
 let snowT=null;function snow(on){const c=$('snow');clearInterval(snowT);if(!on){c.getContext('2d').clearRect(0,0,c.width,c.height);return}
   const x=c.getContext('2d'),F=Array.from({length:140},()=>({x:Math.random()*1920,y:Math.random()*1080,r:1+Math.random()*2.6,v:.4+Math.random()*1.1,s:Math.random()*6}));
   snowT=setInterval(()=>{x.clearRect(0,0,1920,1080);x.fillStyle='rgba(255,255,255,.85)';for(const f of F){f.y+=f.v;f.x+=Math.sin((f.y+f.s*40)/60)*.4;if(f.y>1085){f.y=-5;f.x=Math.random()*1920}x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}},40)}
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1797297815';
+const BUILD='1797299242';
 setInterval(()=>{if(MODE==='short')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
