@@ -15,14 +15,24 @@ html,body{width:1280px;height:720px;overflow:hidden;background:#04060c;font-fami
 #t1,#t2{display:block;font-weight:900;line-height:.95;text-transform:uppercase;letter-spacing:-1px;-webkit-text-stroke:3px #04060c;paint-order:stroke fill;text-shadow:0 8px 30px rgba(0,0,0,.8)}
 #t1{color:#fff;font-size:122px}#t2{color:#ffd27f;font-size:108px;margin-top:6px}
 #cam{position:absolute;left:40px;bottom:30px;width:200px;height:200px;border-radius:50%;box-shadow:0 0 0 5px rgba(4,6,12,.7),0 10px 30px rgba(0,0,0,.7)}#cam svg{width:100%;height:100%}
+#samT,#gregT{position:absolute;display:none}#samT svg,#gregT svg{width:100%;height:100%;filter:drop-shadow(0 10px 24px rgba(0,0,0,.7))}
+body.p-sampeek #samT{display:block;left:34px;bottom:-70px;width:250px;height:294px;transform:rotate(-6deg)}
+body.p-duo #gregT{display:block;right:150px;bottom:-40px;width:400px;height:490px}body.p-duo #samT{display:block;right:-10px;bottom:-30px;width:230px;height:270px}
+body.p-rocket #samT{display:block;right:70px;top:40px;width:220px;height:259px;transform:rotate(-14deg)}
+#helm{display:none;position:absolute;right:98px;top:44px;width:166px;height:166px;border-radius:50%;border:6px solid rgba(220,235,255,.9);background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.5),rgba(160,200,255,.12) 45%,rgba(160,200,255,.05));transform:rotate(-14deg)}
+#flame{display:none;position:absolute;right:250px;top:172px;width:170px;height:60px;border-radius:50%;background:radial-gradient(ellipse at 100% 50%,#fff 0,#ffd27f 25%,#ff7a3d 55%,transparent 72%);transform:rotate(-14deg)}
+body.p-rocket #helm,body.p-rocket #flame{display:block}
+body:not(.p-cam) #cam{display:none}body.p-sampeek #brand,body.p-duo #brand,body.p-rocket #brand{left:300px}body.p-duo #brand,body.p-rocket #brand{left:58px}
+body:not(.xmas) .xhat{display:none}
 #brand{position:absolute;left:262px;bottom:52px;color:#e8eef8;font:600 30px Outfit;opacity:.95;text-shadow:0 2px 10px #000}#brand b{color:#7fe3d0}
 </style></head><body>
 <div id="bg"></div><div id="hero"></div><div id="glow"></div><div id="shade"></div>
 <div id="txt"><span id="kick"><i></i><span id="kt"></span></span><b id="t1"></b><b id="t2"></b></div>
-<div id="cam"></div><div id="brand"><b>●</b> Our Night Sky<br><small style="font-size:22px;color:#ffd27f">with Greg &amp; Sam</small></div>
+<div id="flame"></div><div id="gregT"></div><div id="samT"></div><div id="helm"></div><div id="cam"></div><div id="brand"><b>●</b> Our Night Sky<br><small style="font-size:22px;color:#ffd27f">with Greg &amp; Sam</small></div>
 <script>
 const q=new URLSearchParams(location.search),$=id=>document.getElementById(id);
 
+document.body.classList.add('p-'+(q.get('pose')||'cam'));if(q.get('xmas'))document.body.classList.add('xmas');
 $('t1').textContent=q.get('t1')||'';$('t2').textContent=q.get('t2')||'';
 const k=q.get('kicker');if(k){$('kt').textContent=k;if(q.get('calm'))$('kick').classList.add('calm')}else $('kick').style.display='none';
 // shrink long lines so each fits on one line

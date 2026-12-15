@@ -16,8 +16,17 @@ from playwright.async_api import async_playwright
 a = argparse.ArgumentParser()
 a.add_argument('--bg', default='', help='image file or URL; or use --theme')
 a.add_argument('--theme', default='', help='use one of Greg\'s own photos: '+', '.join(sorted(THEMES))); a.add_argument('--t1', required=True); a.add_argument('--t2', default='')
-a.add_argument('--kicker', default=''); a.add_argument('--calm', action='store_true'); a.add_argument('--out', default='thumb.jpg')
+a.add_argument('--pose', default='random', help='cam-wave, cam-point, sampeek, duo, rocket or random (default: a different one each time)');a.add_argument('--kicker', default=''); a.add_argument('--calm', action='store_true'); a.add_argument('--out', default='thumb.jpg')
 o = a.parse_args()
+import datetime as _dt
+_d = _dt.date.today(); XMAS = _d.month == 12 or (_d.month == 1 and _d.day <= 6)
+POSES = ['cam-wave', 'cam-point', 'sampeek', 'duo', 'rocket']
+if o.pose == 'random':
+    try: _last = pathlib.Path(__file__).with_name('.last_pose').read_text().strip()
+    except Exception: _last = ''
+    o.pose = random.choice([p for p in POSES if p != _last])
+    try: pathlib.Path(__file__).with_name('.last_pose').write_text(o.pose)
+    except Exception: pass
 bg = ''
 if o.theme and not o.bg:
     import urllib.parse as _u; o.bg = GB + _u.quote(random.choice(THEMES[o.theme]))
@@ -28,13 +37,16 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 1280, 'height': 720})
         url = pathlib.Path(__file__).with_name('thumb.html').resolve().as_uri() + '?' + urllib.parse.urlencode(
-            {'t1': o.t1, 't2': o.t2, 'kicker': o.kicker, **({'calm': '1'} if o.calm else {})})
+            {'t1': o.t1, 't2': o.t2, 'kicker': o.kicker, 'pose': 'cam' if o.pose.startswith('cam') else o.pose, **({'xmas': '1'} if XMAS else {}), **({'calm': '1'} if o.calm else {})})
         await pg.goto(url)
         if bg: await pg.evaluate("u=>{for(const id of ['bg','hero'])document.getElementById(id).style.backgroundImage=`url(\"${u}\")`}", bg)
-        cam = (pathlib.Path(__file__).resolve().parent.parent / 'chars' / 'cam.svg').read_text().replace('class="c-root"', 'class="c-root wave"')
-        await pg.evaluate("s=>{document.getElementById('cam').innerHTML=s}", cam)
+        C = pathlib.Path(__file__).resolve().parent.parent / 'chars'
+        import re as _re
+        def pre(t, k): t = _re.sub(r'id="([^"]+)"', lambda m: f'id="{k}{m.group(1)}"', t); return _re.sub(r'url\(#([^)]+)\)', lambda m: f'url(#{k}{m.group(1)})', t)
+        cam = (C / 'cam.svg').read_text().replace('class="c-root"', 'class="c-root ' + ('point' if o.pose == 'cam-point' else 'wave') + (' xmas' if XMAS else '') + '"')
+        await pg.evaluate("a=>{document.getElementById('cam').innerHTML=a[0];document.getElementById('samT').innerHTML=a[1];document.getElementById('gregT').innerHTML=a[2]}", [pre(cam, 'c_'), pre((C / 'sam.svg').read_text(), 's_'), pre((C / 'greg.svg').read_text(), 'g_')])
         await pg.wait_for_timeout(2500)
         await pg.wait_for_function('window.READY===true', timeout=20000); await pg.wait_for_timeout(500)
         await pg.screenshot(path=o.out, type='jpeg', quality=90); await b.close()
-    print('ok', o.out, os.path.getsize(o.out), 'bytes')
+    print('ok', o.pose, o.out, os.path.getsize(o.out), 'bytes')
 asyncio.run(main())
