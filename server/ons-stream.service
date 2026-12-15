@@ -6,8 +6,8 @@ Wants=network-online.target
 [Service]
 User=ubuntu
 ExecStart=/usr/local/bin/ons-run-stream
-# ons-watch ends each YouTube broadcast at 11 hours (replays are only archived under 12 h) and reconnects if YouTube goes dark.
-# RuntimeMaxSec is the backstop if the watchdog can't read YouTube. Restart covers crashes and reboots.
+# Ends each broadcast before YouTube's 12 h archive limit. WARNING: YouTube may not go live again by itself (see CLAUDE.md).
+# Restart covers crashes and reboots.
 RuntimeMaxSec=11h 30min
 Restart=always
 RestartSec=45

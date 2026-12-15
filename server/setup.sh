@@ -36,7 +36,8 @@ sudo install -m 644 ons-stream.service /etc/systemd/system/ons-stream.service
 sudo loginctl enable-linger ubuntu   # keeps /run/user/<uid> for the sound server
 sudo install -m 644 ons-watch.service ons-watch.timer /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable ons-stream ons-watch.timer
+# ons-watch.timer stays off: its restarts can take the channel dark (see CLAUDE.md)
+sudo systemctl enable ons-stream
 echo
 echo "Done. Next:"
 echo " 1. Copy the stream page into $ONS (index.html, supporters.js, version.js, ambient.mp3, meteors/, videos)."

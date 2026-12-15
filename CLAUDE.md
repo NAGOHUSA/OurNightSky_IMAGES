@@ -18,10 +18,13 @@ A1, 2 OCPU/12 GB) pulls this branch into /home/ubuntu/ons-live every 2 minutes (
 - `server/` holds the live server scripts. A changed `server/run-stream.sh` is installed automatically and
   restarts the stream (a short gap on YouTube), so change it only when needed.
 - Stream output: 1280x720, 24 fps, keyframe every 2 s, ~3 Mbps, about 80% CPU. Heavier animations can drop frames.
-- The server ends and restarts the broadcast every 11 hours so each replay is archived.
-- `server/ons-watch.py` (systemd timer, every 2 min) does that per YouTube broadcast, with a 3-minute gap, and reconnects if YouTube
-  shows nothing while the server is sending. Log: `journalctl -u ons-watch`. State: `~/.ons-watch.json`. A short gap (45 s) is not enough:
-  YouTube may still be closing the old broadcast, and then no new one starts.
+- **Unattended restarts can take the channel dark (found 2026-12-15).** After a broadcast ends, the stream key alone did not start a new one:
+  it stayed dark after a 45 s gap and again after a 3-minute gap, with the server sending normally. Both times it went live only after
+  Studio's Live Control Room was opened (a new broadcast appeared, stuck on "Preparing stream") and `ons-stream` was then stopped and started
+  (60 s and 15 s gaps both worked). Why YouTube needs the Control Room is not confirmed.
+- `RuntimeMaxSec` in `ons-stream.service` still ends the stream every 11.5 h so replays fit YouTube's 12-hour archive limit. Someone has to do the step above afterwards.
+- `server/ons-watch.py` (reconnects when YouTube looks dark) is **disabled on the server; do not enable it**. Its 3-minute gap ends the broadcast and nothing replaces it.
+  A real fix probably needs YouTube API sign-in (OAuth) so the server can create each broadcast itself.
 - The old `stream.sh`/`setup.sh`/`ons-stream.service` at the branch root are the earlier kit, not what runs now.
 
 ## Weekly highlights video (automatic)
