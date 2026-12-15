@@ -960,6 +960,31 @@ const SEE=[
   "exp": 10,
   "filter": "light-pollution (LP) filter",
   "date": "Oct 22, 2026"
+ },
+ {
+  "file": "gallery/seestar/3i-atlas.jpg",
+  "title": "Interstellar comet 3I/ATLAS, a visitor from another star",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/venus-day.jpg",
+  "title": "Venus in broad daylight",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/m45-tuned.jpg",
+  "title": "The Pleiades (M45), the Seven Sisters",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/ic5146.jpg",
+  "title": "The Cocoon Nebula (IC 5146)",
+  "by": "seestar"
+ },
+ {
+  "file": "gallery/seestar/m33.jpg",
+  "title": "The Triangulum Galaxy (M33)",
+  "by": "seestar"
  }
 ];
 let gi=Math.floor(Math.random()*GAL.length),si2=Math.floor(Math.random()*SEE.length),gflip=0,gturn=0;
@@ -1684,7 +1709,7 @@ let snowT=null;function snow(on){const c=$('snow');clearInterval(snowT);if(!on){
   snowT=setInterval(()=>{x.clearRect(0,0,1920,1080);x.fillStyle='rgba(255,255,255,.85)';for(const f of F){f.y+=f.v;f.x+=Math.sin((f.y+f.s*40)/60)*.4;if(f.y>1085){f.y=-5;f.x=Math.random()*1920}x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}},40)}
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1797292417';
+const BUILD='1797293256';
 setInterval(()=>{if(MODE==='short')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
