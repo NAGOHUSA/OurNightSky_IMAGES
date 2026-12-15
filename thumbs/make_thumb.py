@@ -2,6 +2,7 @@
 """Make a catchy 1280x720 YouTube thumbnail (JPEG under 2 MB) from thumbs/thumb.html.
 usage: python3 thumbs/make_thumb.py --bg FRAME.jpg --t1 "GEMINIDS" --t2 "PEAK TONIGHT" [--kicker "LIVE NOW"] [--calm] --out thumb.jpg
 Themes: moon (crescent close-up; use for any Moon topic), blood-moon (ONLY lunar eclipses), eclipse (solar), meteor, comet, planets, christmas (star over a nativity silhouette), stars, nebula, galaxy.
+Every thumbnail carries the Greg & Sam cam bubble (chars/cam.svg) bottom-left, so viewers learn the faces.
 Rules for good thumbnails: 2-5 big words total, t1 = the subject, t2 = the payoff or time ("TONIGHT", "THIS WEEK");
 bright, uncluttered background frame (Moon, meteor, colorful sky); never repeat the full title. Needs: pip install playwright && playwright install chromium"""
 GB = 'https://raw.githubusercontent.com/NAGOHUSA/OurNightSky_IMAGES/main/images/'
@@ -30,6 +31,8 @@ async def main():
             {'t1': o.t1, 't2': o.t2, 'kicker': o.kicker, **({'calm': '1'} if o.calm else {})})
         await pg.goto(url)
         if bg: await pg.evaluate("u=>{for(const id of ['bg','hero'])document.getElementById(id).style.backgroundImage=`url(\"${u}\")`}", bg)
+        cam = (pathlib.Path(__file__).resolve().parent.parent / 'chars' / 'cam.svg').read_text().replace('class="c-root"', 'class="c-root wave"')
+        await pg.evaluate("s=>{document.getElementById('cam').innerHTML=s}", cam)
         await pg.wait_for_timeout(2500)
         await pg.wait_for_function('window.READY===true', timeout=20000); await pg.wait_for_timeout(500)
         await pg.screenshot(path=o.out, type='jpeg', quality=90); await b.close()

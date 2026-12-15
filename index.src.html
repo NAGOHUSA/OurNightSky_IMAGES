@@ -60,6 +60,16 @@ h1,h2{font-family:Outfit,sans-serif;font-weight:500;margin:0}
 #gregA.on{display:block;animation:samUp var(--d) ease-out forwards}
 @keyframes samUp{0%{transform:translateY(110%)}8%,92%{transform:translateY(0)}100%{transform:translateY(110%)}}
 body.short #samA,body.short #gregA,body.short #samB,body.sleep #samA,body.sleep #gregA,body.sleep #samB{display:none!important}
+
+/* --- the Greg & Sam "streamer cam" bubble, bottom-left; chat cards and the live-sky line sit to its right --- */
+#cam{position:absolute;left:52px;bottom:84px;width:184px;height:184px;z-index:5;border-radius:50%;box-shadow:0 0 0 4px rgba(6,10,22,.6),0 10px 34px rgba(0,0,0,.6),0 0 30px rgba(127,227,208,.25)}
+#cam svg{width:100%;height:100%;display:block}
+#camN{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);white-space:nowrap;background:#0d1630;border:1px solid rgba(127,227,208,.6);border-radius:999px;padding:4px 14px;font:600 15px Outfit;color:#e8eef8}
+#camN i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff4d4d;margin-right:7px;vertical-align:1px;animation:camLive 1.6s infinite}
+@keyframes camLive{50%{opacity:.25}}
+#chat{left:258px!important;width:332px!important}
+.lthird{left:258px!important;max-width:332px!important}
+body.short #cam,body.sleep #cam{display:none!important}
 </style>
 </head>
 <body>
@@ -116,6 +126,7 @@ body.lcon #ribbon{display:none!important}
 #ribbon.alert{background:linear-gradient(90deg,rgba(80,220,140,.3),rgba(160,90,255,.3));border-color:rgba(120,255,170,.7)}#ribbon.alert b{color:#9dffc4}
 body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc,body.short .goal{display:none!important}
 </style>
+<div id="cam">__CAM_SVG__<div id="camN"><i></i>Greg &amp; Sam</div></div>
 <div id="samA"><div class="rope"></div><div class="flame"></div>__SAM_SVG__<div class="helm"></div></div><div id="gregA">__GREG_SVG__</div><div id="samB"></div>
 <div id="ribbon"><b id="rbT"></b><span id="rbS"></span></div>
 <div id="lc"><b id="lcT"></b><span id="lcN"></span><small id="lcL"></small></div>
@@ -980,26 +991,32 @@ const SAM_LINES={peekL:['Psst… is that the Moon or a giant tennis ball? 🎾',
  rocket:['Sam to Mission Control: liftoff! 🚀','One small step for dog… 🐾','First pup on the Moon! Save me a biscuit. 🌕','Next stop: the Dog Star, Sirius! ⭐'],
  hang:['Just checking the Christmas lights! 🎄','Best view in the whole house!','Hanging out with the stars. 😎','Is this how astronauts float? 🧑‍🚀'],
  duo:['Hi from Greg and Sam in Middle Georgia! 👋','Greg points the telescope. I supervise. 🔭','We\'re looking up with you tonight!','Clear skies, friends! Woof! 🐾']};
-let samCur=null,samSpots={},samDone={};
+let samCur=null,samSpots={},samDone={},samSeen={};
 if(qs.get('sam')){const T0=Date.now()+(+qs.get('sam'))*1000,real=samAt;samAt=n=>{const a=real(n)||real(n+1)||{n,v:.5,act:qs.get('samact')||'trot'};const t=T0;return n===Math.floor((t-GAME_EPOCH)/SAM_SLOT)?{...a,n,start:t,end:t+SAM_SHOW,act:qs.get('samact')||a.act}:null}}
 function samTick(){if(MODE==='short'||MODE==='sleep'||document.body.classList.contains('prayer-on'))return;const now=Date.now(),n=Math.floor((now-GAME_EPOCH)/SAM_SLOT),a=samAt(n);
   if(a&&now>=a.start&&now<a.end&&(!samCur||samCur.n!==a.n))samShow(a);
   // results card once chat (read once a minute) and phones have had time to report
-  for(const k of[n,n-1]){const b=samAt(k);if(b&&!samDone[k]&&now>b.end+95e3){samDone[k]=1;samResult(b)}}}
-function samShow(a){samCur=a;const el=$('samA'),g=$('gregA'),bb=$('samB'),d=a.end-a.start;el.className='';void el.offsetWidth;
+  for(const k of[n,n-1]){const b=samAt(k);if(b&&!samDone[k]&&now>b.end+95e3){samDone[k]=1;if(samSeen[b.n])samResult(b)}}}
+function samShow(a){samCur=a;samSeen[a.n]=1;camRoot()&&camRoot().classList.add('samout');const el=$('samA'),g=$('gregA'),bb=$('samB'),d=a.end-a.start;el.className='';void el.offsetWidth;
   el.style.cssText='--d:'+d+'ms';el.classList.add('on',a.act);
   if(a.act==='duo'){g.style.cssText='--d:'+d+'ms';g.classList.remove('on');void g.offsetWidth;g.classList.add('on')}
   const L=SAM_LINES[a.act],line=L[Math.floor(a.v*L.length)%L.length];
   const pos={peekL:'left:170px;top:470px',peekR:'right:170px;top:470px',trot:'left:50%;top:760px;transform:translateX(-50%)',rocket:'left:50%;top:230px;transform:translateX(-50%)',hang:'left:640px;top:150px',duo:'left:480px;bottom:300px'}[a.act];
   setTimeout(()=>{if(samCur!==a)return;bb.style.cssText=pos;bb.innerHTML='';bb.append(line);const sm=document.createElement('small');sm.textContent='🐾 Spotted Sam? Type SAM in chat or tap Spot Sam on your phone!';bb.appendChild(sm);bb.classList.remove('on');void bb.offsetWidth;bb.classList.add('on')},a.act==='trot'||a.act==='rocket'?1500:2200);
   setTimeout(()=>{bb.classList.remove('on')},d-2200);
-  setTimeout(()=>{el.className='';g.classList.remove('on');if(samCur===a)samCur=null},d+300)}
+  setTimeout(()=>{el.className='';g.classList.remove('on');if(samCur===a)samCur=null;const c=camRoot();if(c)c.classList.remove('samout')},d+300)}
 function samSpot(id,name,ts){const t=Date.parse(ts)||Date.now(),a=samNear(t,95e3);if(!a)return false;const S=samSpots[a.n]||(samSpots[a.n]={});
   if(S[id])return true;S[id]={n:name,t};const first=Object.keys(S).length===1;if(name&&name!=='a friend'||String(id).startsWith('p:'))addPts(id,name||'a stargazer',first?5:3);return true}
 function samResult(a){const S=Object.values(samSpots[a.n]||{}).sort((x,y)=>x.t-y.t);delete samSpots[a.n];
   if(chatQ.length>4)return;
   if(!S.length)chatQ.push({k:'msg',kick:'🐾 Sam snuck by!',title:'Nobody spotted Sam that time',sub:'He pops in at random. Type SAM in chat or tap Spot Sam on your phone when you see him.'});
   else{const f=S.find(x=>x.n&&x.n!=='a friend');chatQ.push({k:'msg',kick:'🐾 Sam was spotted!',title:f?`First to spot him: ${f.n} ⭐`:`${S.length} stargazer${S.length>1?'s':''} spotted Sam!`,sub:`${S.length} spotter${S.length>1?'s':''} this time. First gets 5 stars, everyone else 3.`})}}
+
+// cam bubble: Greg and Sam look around and blink on their own (CSS); every so often Greg waves or points up at what's on screen
+const camRoot=()=>document.querySelector('#cam svg');let camI=0;
+function camGesture(){const c=camRoot();if(!c||document.hidden)return;const g=['point','wave','point','look'][camI++%4];if(g==='look'||c.classList.contains('samout'))return;
+  c.classList.add(g);setTimeout(()=>c.classList.remove(g),g==='wave'?3600:4600)}
+setTimeout(()=>{camGesture();setInterval(camGesture,15000)},4000);
 setInterval(samTick,500);
 
 // --- Buy Me a Coffee supporters (relay: supporters-worker/, OBS URL &sup=https://ons-supporters.<you>.workers.dev) ---

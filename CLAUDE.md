@@ -57,3 +57,9 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 `ons-weekly` (server, Sundays 10:15 AM ET) makes week-<start>.mp4: 25 s from each night's 9:30 PM ET minute, 720p, under 3.7 MB
 (the browser upload tool's limit is 3.8 MB), plus week-<start>.full.mp4. It force-pushes the small file and chapters to this repo's
 `weekly` branch when the deploy key /home/ubuntu/.ssh/ons_weekly_deploy exists; the Sunday 2:23 PM scheduled task uploads it from there.
+
+## Sam the mascot and the Greg & Sam cam (2026-12-14)
+- chars/sam.svg (from gen_sam.py), chars/greg.svg, chars/cam.svg (from gen_cam.py: round "streamer cam", state classes wave / point / samout on the root svg). build.py inlines them with id prefixes.
+- Sam's random entrances follow the clock (samAt/samNear in games-data.js, shared with the play Worker). Spot Sam: chat "SAM" or the phone button (POST /api/sam); 5 stars first, 3 after; results card only for visits the page showed.
+- Test: index.html?scene=gallery&sam=3&samact=peekL|peekR|trot|rocket|hang|duo
+- Every thumbnail from thumbs/make_thumb.py carries the cam bubble (waving) bottom-left.
