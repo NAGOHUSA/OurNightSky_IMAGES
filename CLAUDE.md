@@ -104,3 +104,9 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Use the source's own release date. News sites repost NASA releases a week later as new.
 - The scene hides itself when news.js is over 48 hours old. A scheduled task updates it every morning before 7 AM ET.
 - Test: `?scene=news`.
+
+## Greg & Sam cartoon Shorts (2026-12-15)
+- `python3 shorts/cartoon.py joke.json out.mp4` draws a 17-21 s vertical cartoon: joke, confetti, TRUE SPACE FACT, then a plug for the live stream. Voices, music and effects are generated, nothing to license. Takes about 1-2 minutes. Examples in `shorts/examples/`; `--still 0,6,12 x.jpg` saves test frames.
+- Every joke used goes in `shorts/jokes.tsv`; never repeat one. Every fact is checked against NASA first.
+- A scheduled task makes two a day (12:30 PM and 7:30 PM ET). Upload settings: not made for kids, Related video = the current live broadcast (that is the link viewers can tap), live link in the description.
+- Greg's full body comes from `chars/field.svg`, so rerun `chars/gen_field.py` after changing greg.svg.

@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Greg & Sam cartoon Shorts: a space joke, a true fact, then a plug for the live stream. 1080x1920, about 20 s, under 3.7 MB.
+usage: python3 shorts/cartoon.py joke.json out.mp4 [--still 3.0 still.jpg]      (needs playwright + chromium, numpy, ffmpeg)
+joke.json: {"pill": "SPACE JOKE TIME 🚀", "scene": "moon" | "haircut" | "party", "lines": [["g","..."],["s","..."]], "fact": "..."}
+ - lines: "g" = Greg, "s" = Sam, 2 to 4 lines, at most 75 characters each. The LAST line is the punchline. fact: at most 120 characters.
+ - the first line fills the first frame, which is also the Short's cover: make it the hook.
+ - scenes: "haircut" eclipses the Moon at the punchline and "party" brings party planets; use "moon" for every other joke.
+Voices, music and sound effects are made here from scratch, so there is nothing to license. Log each joke in shorts/jokes.tsv."""
+import asyncio
+import json
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
+import wave
+
+import numpy as np
+
+D = pathlib.Path(__file__).resolve().parent
+SR, FPS = 44100, 30
+
+
+def plan(j):
+    assert 2 <= len(j['lines']) <= 4 and len(j['fact']) <= 120, 'need 2-4 lines and a fact of at most 120 characters'
+    t, L = 0.0, []
+    for i, (who, text) in enumerate(j['lines']):
+        assert who in 'gs' and len(text) <= 75 and not re.search('[–—]', text), f'line too long or has a long dash: {text}'
+        talk = .35 + len(text) * .043
+        hold = .9 if i + 1 < len(j['lines']) else 2.0
+        L.append({'who': who, 'text': text, 't0': t, 'talk': t + talk, 't1': t + talk + hold})
+        t += talk + hold
+    punch = L[-1]['talk']
+    tf = t
+    te = tf + 2.2 + len(j['fact']) * .05
+    import datetime
+    d = datetime.date.today()
+    return {'pill': j.get('pill', 'SPACE JOKE TIME 🚀'), 'scene': j.get('scene', 'moon'), 'lines': L, 'fact': j['fact'], 'punch': punch, 'tf': tf, 'te': te,
+            'end': te + 3.6, 'hats': (d.month, d.day) >= (11, 28) and (d.month, d.day) <= (12, 25) if d.month > 10 else False}
+
+
+def sound(sp, out):
+    n = int(sp['end'] * SR)
+    mix, rng = np.zeros(n + SR), np.random.default_rng(4)
+
+    def put(t, x, g=1.0):
+        i = int(t * SR)
+        x = x[:len(mix) - i]
+        mix[i:i + len(x)] += x * g
+
+    def env(m, a=.004, r=.03):
+        e = np.ones(m); k, q = int(a * SR), int(r * SR)
+        e[:k] = np.linspace(0, 1, k); e[-q:] *= np.linspace(1, 0, q)
+        return e
+
+    def pluck(f, d=.9):          # soft ukulele-like string
+        p = int(SR / f); b = np.convolve(rng.uniform(-1, 1, p), np.ones(4) / 4, 'same'); m = int(d * SR); y = np.empty(m)
+        for i in range(0, m, p):
+            k = min(p, m - i); y[i:i + k] = b[:k]; b = .5 * (b + np.roll(b, 1)) * .992
+        return y * env(m, .002, .08)
+
+    def voice(f, d, v):          # one cartoon syllable: a buzzy tone through two moving vowel peaks
+        m = int(d * SR); t = np.arange(m) / SR; ph = 2 * np.pi * np.cumsum(f * (1 + .06 * np.sin(np.pi * t / d))) / SR
+        y = np.zeros(m)
+        for h in range(1, 16):
+            fh = f * h; y += np.sin(ph * h) * (np.exp(-((fh - v[0]) / 220) ** 2) + .55 * np.exp(-((fh - v[1]) / 330) ** 2) + .06 / h)
+        return y * env(m, .008, .025)
+    vow = [(730, 1250), (520, 1850), (320, 2250), (480, 950), (350, 800)]
+    chords = [[262, 330, 392], [196, 247, 392], [220, 262, 330], [175, 262, 349]]
+    beat = 60 / 116
+    for b in range(int(sp['end'] / beat)):
+        c = chords[(b // 4) % 4]
+        put(b * beat, pluck(c[0] / 2, .7), .10)
+        for k, f in enumerate(c):
+            put((b + .5) * beat + k * .012, pluck(f * 2 if k == 0 else f, .5), .055)
+    for l in sp['lines']:
+        if l['t0'] > 0:
+            m = int(.09 * SR); put(l['t0'], np.sin(2 * np.pi * np.cumsum(np.linspace(380, 900, m)) / SR) * env(m), .22)
+        t, i = l['t0'] + .12, 0
+        while t < l['talk'] - .05:
+            up = 1 + .25 * max(0, 1 - (l['talk'] - t) / .4) if l['text'].endswith('?') else 1
+            f = (rng.uniform(118, 165) if l['who'] == 'g' else rng.uniform(370, 520)) * up
+            d = rng.uniform(.075, .12)
+            if rng.random() > .13:
+                put(t, voice(f, d, np.array(rng.choice(vow)) * (1 if l['who'] == 'g' else 1.35)), .16 if l['who'] == 'g' else .13)
+            t += d + .02
+
+    def drum(f, d, g, t, noise=.3):
+        m = int(d * SR); x = np.arange(m) / SR
+        put(t, (np.sin(2 * np.pi * f * x * (1 + .4 * np.exp(-x * 30))) + noise * rng.uniform(-1, 1, m)) * np.exp(-x * 16), g)
+    P = sp['punch'] + .05        # ba-dum tss, then two happy yips
+    drum(190, .25, .4, P); drum(130, .3, .45, P + .17)
+    m = int(.9 * SR); put(P + .38, np.diff(rng.uniform(-1, 1, m + 1)) * np.exp(-np.arange(m) / SR * 5), .16)
+    for k in (.75, 1.0):
+        m = int(.13 * SR); f = np.concatenate([np.linspace(520, 980, m // 3), np.linspace(980, 430, m - m // 3)]); ph = 2 * np.pi * np.cumsum(f) / SR
+        put(P + k, (np.sin(ph) + .5 * np.sin(2 * ph) + .3 * np.sin(3 * ph) + .15 * rng.uniform(-1, 1, m)) * env(m, .01, .05), .17)
+    for base in (sp['tf'], sp['te']):
+        for k, f in enumerate((784, 988, 1175, 1568)):
+            m = int(.5 * SR); x = np.arange(m) / SR; put(base + k * .07, np.sin(2 * np.pi * f * x) * np.exp(-x * 7), .11)
+    y = np.tanh(mix[:n] * 1.5); y *= .8 / np.abs(y).max(); y[-SR // 3:] *= np.linspace(1, 0, SR // 3)
+    with wave.open(str(out), 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((y * 32767).astype('<i2').tobytes())
+
+
+def page(sp):
+    field = (D.parent / 'chars/field.svg').read_text()
+    g = re.search(r'<svg viewBox="0 -40 440 860".*?</svg>', field, re.S).group(0)
+    g = re.sub(r'<svg [^>]*>', '<svg viewBox="0 -40 440 860" y="-40" width="440" height="860">', g, count=1)
+    s = re.sub(r'(id="|url\(#|href="#)', r'\1sm_', (D.parent / 'chars/sam.svg').read_text())
+    font = '\n'.join(re.findall(r'<link[^>]+fonts[^>]+>', (D.parent / 'index.src.html').read_text())) + '<style>' + '\n'.join(re.findall(r'@font-face\{.*?\}', (D.parent / 'index.html').read_text(), re.S)) + '</style>'
+    h = (D / 'cartoon.html').read_text()
+    for k, v in (('__FONT__', font), ('__GREG__', json.dumps(g)), ('__SAM__', json.dumps(s)), ('__SPEC__', json.dumps(sp))):
+        h = h.replace(k, v.replace('</', '<\\/') if k != '__FONT__' else v, 1)
+    return h
+
+
+async def shots(sp, times, name):
+    from playwright.async_api import async_playwright
+    f = pathlib.Path(tempfile.mkdtemp()) / 'p.html'; f.write_text(page(sp))
+    async with async_playwright() as p:
+        b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 1080, 'height': 1920}); bad = []
+        pg.on('pageerror', lambda e: bad.append(str(e)))
+        await pg.goto(f.as_uri()); await pg.evaluate('document.fonts.load("700 60px Outfit").then(()=>document.fonts.ready)')
+        for i, t in enumerate(times):
+            await pg.evaluate(f'draw({t:.4f})'); await pg.screenshot(path=name(i), type='jpeg', quality=93)
+        await b.close()
+        assert not bad, bad
+
+
+def main():
+    j = json.loads(pathlib.Path(sys.argv[1]).read_text()); sp = plan(j)
+    if '--still' in sys.argv:
+        k = sys.argv.index('--still'); ts = [float(x) for x in sys.argv[k + 1].split(',')]
+        asyncio.run(shots(sp, ts, lambda i: sys.argv[k + 2].replace('.jpg', f'-{i}.jpg')))
+        print({k: v for k, v in sp.items() if isinstance(v, float)}); return
+    tmp = pathlib.Path(tempfile.mkdtemp()); sound(sp, tmp / 'a.wav')
+    n = int(sp['end'] * FPS)
+    asyncio.run(shots(sp, [i / FPS for i in range(n)], lambda i: str(tmp / f'{i:05d}.jpg')))
+    for crf in (21, 24, 27, 30, 33):
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', str(tmp / '%05d.jpg'), '-i', str(tmp / 'a.wav'), '-c:v', 'libx264', '-preset', 'slow', '-crf', str(crf),
+                        '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-shortest', '-movflags', '+faststart', sys.argv[2]], check=True)
+        if pathlib.Path(sys.argv[2]).stat().st_size < 3_700_000:
+            break
+    print(sys.argv[2], f"{sp['end']:.1f} s, crf {crf}, {pathlib.Path(sys.argv[2]).stat().st_size / 1e6:.2f} MB")
+
+
+main()
