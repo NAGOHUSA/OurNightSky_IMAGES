@@ -92,9 +92,12 @@ body:not(.photo-on).game-on #game{transform:translateX(-50%)}
 /* --- Greg & Sam's Santa Tracker: preview flights until Christmas Eve 6 AM ET, then live (just for fun) until Christmas morning --- */
 #santamap .stw{position:absolute;left:64px;right:64px;top:190px;bottom:200px;display:grid;grid-template-columns:1fr 470px;gap:36px;align-items:center}
 #santamap .stm{position:relative;max-width:1060px}#stCv{width:100%;height:auto;display:block}
-#stSleigh{position:absolute;width:150px;height:84px;margin:-60px 0 0 -40px;pointer-events:none;filter:drop-shadow(0 4px 14px rgba(255,210,127,.55));transition:left .9s linear,top .9s linear}
-#stSleigh .deer{position:absolute;left:-58px;top:20px;font-size:34px;animation:stBob .6s ease-in-out infinite alternate}
-#stSleigh svg.sl{position:absolute;left:0;top:26px;width:110px;height:56px}#stSleigh .sm{position:absolute;left:30px;top:-12px;width:54px;height:64px}#stSleigh .sm svg{width:100%;height:100%}
+#stSleigh{position:absolute;width:240px;height:96px;margin:-62px 0 0 -184px;pointer-events:none;filter:drop-shadow(0 4px 14px rgba(255,210,127,.5));transition:left .9s linear,top .9s linear}
+#stSleigh .rig{position:absolute;inset:0;transition:transform .6s}#stSleigh.east .rig{transform:scaleX(-1)}
+#stSleigh svg.rb,#stSleigh svg.rf{position:absolute;left:0;top:0;width:240px;height:96px;overflow:visible}
+#stSleigh .sm{position:absolute;left:162px;top:-14px;width:50px;height:59px}#stSleigh .sm svg{width:100%;height:100%}
+#stSleigh .dr{animation:stGal .45s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes stGal{to{transform:translateY(-3px) rotate(-3deg)}}
 @keyframes stBob{to{transform:translateY(-6px)}}
 #santamap .sk{font:700 18px Outfit;letter-spacing:2px;color:#ff8a8a;text-transform:uppercase}#santamap h2{font:800 44px/1.05 Outfit;margin:6px 0 10px}
 #santamap .sb{font:800 38px Outfit;color:var(--warm);margin:6px 0 8px}#santamap .sl2{font:500 21px/1.4 Outfit;color:#dfe7f3}
@@ -399,8 +402,30 @@ body.prayer-on .verse{opacity:0}
 body:not(.photo-on) .lthird{display:none}body.sleep .lthird,body.short .lthird{display:none!important}
 </style>
 <section class="scene" id="santamap"><div class="stw"><div class="stm"><canvas id="stCv" width="1500" height="780"></canvas>
-  <div id="stSleigh"><span class="deer">🦌🦌</span><svg class="sl" viewBox="0 0 110 56"><path d="M8 6 h62 q18 0 22 18 l4 14 h-88 z" fill="#d62839" stroke="#7a1020" stroke-width="3"/><path d="M14 14 h50" stroke="#ffd27f" stroke-width="3"/><path d="M2 46 h96 q10 0 10 -10" fill="none" stroke="#ffd27f" stroke-width="5" stroke-linecap="round"/><path d="M24 38 v8 M76 38 v8" stroke="#ffd27f" stroke-width="4"/><rect x="62" y="-6" width="22" height="18" rx="3" fill="#2e8b57" stroke="#14532d" stroke-width="2"/><path d="M73 -6 v18 M62 3 h22" stroke="#ffd27f" stroke-width="3"/></svg><div class="sm">__SAM_SVG2__</div></div></div>
-  <div><div class="prev" id="stPrev">PREVIEW</div><div class="sk" id="stK">🎅 Greg &amp; Sam's Santa Tracker</div><h2 id="stH"></h2><div class="sb" id="stB"></div><div class="sl2" id="stL"></div>
+  <div id="stSleigh"><div class="rig"><svg class="rb" viewBox="0 0 300 120"><path d="M182 60 Q150 46 120 54 Q96 58 72 52" stroke="#e8c36a" stroke-width="2" fill="none"/><path d="M182 64 Q140 70 112 62" stroke="#e8c36a" stroke-width="2" fill="none"/><g transform="translate(96 44) scale(0.82)"><g class="dr" style="animation-delay:0.15s">
+  <path d="M10 -8 q-6 -14 4 -22 M10 -16 l-8 -4 M14 -24 l-4 -8 M18 -8 q2 -16 14 -20 M24 -18 l4 -8 M28 -24 l8 -2" stroke="#d9b98a" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M30 40 l-10 16 M38 40 l-4 18" stroke="#5e3a1e" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M62 40 l8 15 M70 38 l14 10" stroke="#5e3a1e" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <ellipse cx="50" cy="32" rx="28" ry="13" fill="#8a5a32"/>
+  <path d="M78 26 q10 -6 8 4 q-4 2 -8 0z" fill="#c89a6a"/>
+  <path d="M30 30 q-8 -10 -10 -22 l12 -2 q4 12 10 18z" fill="#8a5a32"/>
+  <ellipse cx="14" cy="4" rx="13" ry="9" fill="#8a5a32"/>
+  <path d="M22 -2 l8 -6 l0 8z" fill="#5e3a1e"/>
+  <circle cx="10" cy="1" r="2.2" fill="#111"/><circle cx="9.4" cy=".4" r=".8" fill="#fff"/>
+  <circle cx="2" cy="7" r="4.5" fill="#2a1a10"/>
+  <path d="M26 22 q14 8 34 4" stroke="#d62839" stroke-width="4" fill="none"/><circle cx="36" cy="25" r="2.6" fill="#ffd27f"/><circle cx="48" cy="26" r="2.6" fill="#ffd27f"/>
+  </g></g><g transform="translate(10 40) scale(0.82)"><g class="dr" style="animation-delay:0s">
+  <path d="M10 -8 q-6 -14 4 -22 M10 -16 l-8 -4 M14 -24 l-4 -8 M18 -8 q2 -16 14 -20 M24 -18 l4 -8 M28 -24 l8 -2" stroke="#d9b98a" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M30 40 l-10 16 M38 40 l-4 18" stroke="#5e3a1e" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M62 40 l8 15 M70 38 l14 10" stroke="#5e3a1e" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <ellipse cx="50" cy="32" rx="28" ry="13" fill="#8a5a32"/>
+  <path d="M78 26 q10 -6 8 4 q-4 2 -8 0z" fill="#c89a6a"/>
+  <path d="M30 30 q-8 -10 -10 -22 l12 -2 q4 12 10 18z" fill="#8a5a32"/>
+  <ellipse cx="14" cy="4" rx="13" ry="9" fill="#8a5a32"/>
+  <path d="M22 -2 l8 -6 l0 8z" fill="#5e3a1e"/>
+  <circle cx="10" cy="1" r="2.2" fill="#111"/><circle cx="9.4" cy=".4" r=".8" fill="#fff"/>
+  <circle cx="2" cy="10" r="9" fill="#ff4040" opacity=".45"/><circle cx="2" cy="7" r="4.5" fill="#ff2a2a"/>
+  <path d="M26 22 q14 8 34 4" stroke="#d62839" stroke-width="4" fill="none"/><circle cx="36" cy="25" r="2.6" fill="#ffd27f"/><circle cx="48" cy="26" r="2.6" fill="#ffd27f"/>
+  </g></g></svg><div class="sm">__SAM_SVG2__</div><svg class="rf" viewBox="0 0 300 120"><g transform="translate(176 40)"><path d="M10 12 q-8 0 -8 14 q0 20 22 22 h86 l6 -46 q-30 6 -50 -2 z" fill="#d62839" stroke="#7a1020" stroke-width="3" stroke-linejoin="round"/><path d="M8 26 q30 6 98 0" stroke="#ffd27f" stroke-width="3" fill="none"/><path d="M-14 62 q-14 0 -12 -12 q2 -6 8 -4 M-12 62 h118 q10 0 12 -8" fill="none" stroke="#ffd27f" stroke-width="5" stroke-linecap="round"/><path d="M22 48 v14 M88 48 v14" stroke="#ffd27f" stroke-width="4"/><g transform="translate(92 -14)"><path d="M0 18 q-2 -20 14 -22 q16 2 14 22 z" fill="#8b5a2b" stroke="#5a3515" stroke-width="2"/><path d="M8 -2 q6 4 12 0" stroke="#5a3515" stroke-width="3" fill="none"/><rect x="6" y="-12" width="10" height="9" rx="1.5" fill="#2e8b57"/><path d="M11 -12 v9" stroke="#ffd27f" stroke-width="2"/></g></g></svg></div></div></div>
+  <div><div class="prev" id="stPrev">PREVIEW</div><div class="sk" id="stK">🎅 Greg &amp; Sam's Sam-ta Tracker</div><h2 id="stH"></h2><div class="sb" id="stB"></div><div class="sl2" id="stL"></div>
   <div class="ss"><div><b id="stS1">—</b><span id="stS1k"></span></div><div><b id="stS2">—</b><span id="stS2k"></span></div></div><div class="sn" id="stN"></div></div></div></section>
 <section class="scene" id="map"><div class="mw"><canvas id="vmapW" width="1600" height="820"></canvas>
   <div><h2>Watching with us</h2><div class="mn" id="mapN"></div><div class="ml" id="mapL"></div><div class="mt" id="mapT"></div><div class="mq"><span id="mapQr"></span><div><b>Light up the map</b>Scan with your phone camera, or type “hi from” and your city in chat.</div></div></div></div></section>
@@ -864,7 +889,7 @@ let lastF=0;function loop(t){if(t-lastF>=32){lastF=t;drawDome(t)}requestAnimatio
 const F=+(qs.get('fast')||1),dur=(k,v)=>+(qs.get(k)||v)/F;
 // ~22-minute cycle; screens change about once a minute, nothing stays up longer than 75 seconds. Each 'sky' visits the next US city, each 'south' the next southern-hemisphere city (dark ones first).
 const SCN=[['sky',75],['gallery',50],['santamap',45],['sun',60],['map',35],['sky',75],['cand',75],['meteor',45],['santa',35],['south',60],['roman',60],['sky',75],['gallery',50],['voyager',60],['events',60],['app',30],['map',35],['santa',35],['earth',45],['santamap',45],['sky',75],['meteor',45],['nasa',45],['comet',45],['south',60]].map(([k,v])=>[k,dur(k,v)]);
-const SUB={santamap:"Greg & Sam's Santa Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',nasa:'A picture from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
+const SUB={santamap:"Greg & Sam's Sam-ta Tracker · our Santa Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',nasa:'A picture from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
 function setCity(k){if(k===CK&&obs)return;CK=k;[CNAME,CREG,LAT,LON,TZ,SOUTHERN]=CITIES[k];REQBY=CITIES[k][6]||'';obs=null;if(window.Astronomy){compute();tick()}feeds()}
 function nextCity(kind){if(hereQ.length)return hereQ.shift();const L2=kind==='south'?SOUTH:US,A=window.Astronomy;
   const dark=k=>{try{const c=CITIES[k],o=new A.Observer(c[2],c[3],0),e=A.Equator('Sun',NOW(),o,true,true);return A.Horizon(NOW(),o,e.ra,e.dec,'normal').altitude<-8}catch(e){return true}};
@@ -1332,7 +1357,7 @@ function santaFill(){const s=season(),now=NOW();
     $('snL').textContent=ms>0?'Until midnight in New York. Join us for the countdown!':'Thank you for watching the sky with us. Keep looking up in 2027!';
     $('snV').innerHTML='“Behold, I am making all things new.”<cite>Revelation 21:5 · ESV</cite>';$('snWx').style.display='none';return}
   const ms=xmasAt()-now,days=Math.max(0,Math.ceil(ms/864e5)),sn=santaNow();
-  $('snK').textContent=sn?'Christmas Eve Santa tracker (just for fun)':'Countdown to Christmas';
+  $('snK').textContent=sn?'Christmas Eve Sam-ta Tracker (just for fun)':'Countdown to Christmas';
   $('snBig').textContent=sn?`Santa is near ${sn.place}`:days>1?`${days} days until Christmas`:days===1?'Christmas is tomorrow!':'Merry Christmas!';
   $('snL').textContent=sn?'Following midnight around the world. For the official tracker, visit NORAD Tracks Santa at noradsanta.org':`From the North Pole: ${santaLine(days)}`;
   $('snV').innerHTML=days<=1?'“For unto you is born this day in the city of David a Savior, who is Christ the Lord.”<cite>Luke 2:11 · ESV</cite>':'“For to us a child is born, to us a son is given… and his name shall be called Wonderful Counselor, Mighty God, Everlasting Father, Prince of Peace.”<cite>Isaiah 9:6 · ESV</cite>';
@@ -1382,25 +1407,25 @@ function stDraw(p){const cv=$('stCv'),c=cv.getContext('2d'),W=cv.width,H=cv.heig
   const done=L.slice(0,p.i+1).concat([[p.lon,p.lat]]);c.beginPath();pa({type:'LineString',coordinates:done});c.strokeStyle='rgba(255,210,127,.95)';c.lineWidth=4;c.stroke();
   ST_ROUTE.forEach((r,k)=>{const xy=pr([r[0],r[1]]);if(!xy)return;c.fillStyle=k<=p.i?'#ffd27f':'rgba(255,255,255,.55)';c.beginPath();c.arc(xy[0],xy[1],k<=p.i?5:3.5,0,7);c.fill()});
   const h=pr([-83.7,32.6]);if(h){c.font='600 20px Outfit';c.fillStyle='#7fe3d0';c.fillText('🏠 Greg & Sam',h[0]+10,h[1]+24)}
-  const xy=pr([p.lon,p.lat]);if(xy){const el=$('stSleigh'),sc=cv.clientWidth/W;el.style.left=(xy[0]*sc)+'px';el.style.top=(xy[1]*sc)+'px'}}
+  const xy=pr([p.lon,p.lat]);if(xy){const el=$('stSleigh'),sc=cv.clientWidth/W,nx=xy[0]*sc,ox=parseFloat(el.style.left);if(!isNaN(ox)&&Math.abs(nx-ox)>1&&Math.abs(nx-ox)<300)el.classList.toggle('east',nx>ox);el.style.left=nx+'px';el.style.top=(xy[1]*sc)+'px'}}
 function stTick(){const live=stLive(),now=NOW();let p;
-  if(live){p=live;$('stPrev').style.display='none';$('stH').textContent='Santa is on his way!';$('stB').textContent=`Near ${p.prev[2]}`;
+  if(live){p=live;$('stPrev').style.display='none';$('stH').textContent='Santa & Sam are on their way!';$('stB').textContent=`Near ${p.prev[2]}`;
     const minsNext=Math.max(1,Math.round((p.lon-p.next[0])/15*60));$('stL').textContent=`Next stop: ${p.next[2]} in about ${minsNext} min. Following midnight around the world. Just for fun; for the official tracker, visit noradsanta.org`;
     $('stS1').textContent=Math.round(p.f*2.4e9).toLocaleString();$('stS1k').textContent='presents delivered (our fun estimate)';$('stS2').textContent=Math.round(p.f*3.1e8).toLocaleString();$('stS2k').textContent='cookies eaten 🍪';
     $('stN').textContent='Sam is riding along in the sleigh. Say hi in chat and tell us when Santa reaches your town! 🐾';
     if(p.prev[2]!==stLastStop){stLastStop=p.prev[2];if(!camBusy){camPose('point',5000);camSay(p.prev[2].includes('Greg')?'s':'g',p.prev[2].includes('Greg')?"SANTA'S AT OUR HOUSE!! Greg, did we leave the cookies out?! 🍪🐾":`Santa just reached ${p.prev[2]}! 🎅✨`,9000)}}}
   else{const f=((Date.now()/1000)%80)/80;p=stPos(f);$('stPrev').style.display='';const ms=stLaunch()-now;
     $('stH').textContent=ms>0?'Coming Christmas Eve!':'Merry Christmas!';$('stB').textContent=ms>0?`Takes off in ${cdFmt(ms)}`:'Thanks for tracking Santa with us!';
-    $('stL').textContent="Ride along with Greg and Sam as Santa's sleigh follows midnight around the world, live right here from 6 AM Eastern on Christmas Eve. This is a preview flight!";
+    $('stL').textContent="It's the Santa Tracker, Sam-style! Ride along with Greg and Sam as Santa's sleigh follows midnight around the world, live right here from 6 AM Eastern on Christmas Eve. This is a preview flight!";
     $('stS1').textContent='Dec 24';$('stS1k').textContent='6:00 AM Eastern, live on this stream';$('stS2').textContent=ST_ROUTE.length+' stops';$('stS2k').textContent="including Greg & Sam's house 🏠";
     $('stN').textContent='🔔 Subscribe and tap the bell so you don\'t miss takeoff. Just for fun; NORAD runs the official tracker at noradsanta.org'}
   stDraw(p)}
 function stStart(){loadLand().then(()=>stTick());stTick();clearInterval(stT);stT=setInterval(stTick,1000)}
 function stStop(){clearInterval(stT);stT=null}
 // promos: corner pill alternates with the Santa Tracker countdown, and a card every 40 minutes
-setInterval(()=>{if(season()!=='christmas'||santaNow())return;const ms=stLaunch()-NOW();if(ms<=0)return;if(Math.floor(Date.now()/8000)%3===2)$('snPill').textContent=`🛷 Santa Tracker takes off in ${cdFmt(ms)}`},1000);
+setInterval(()=>{if(season()!=='christmas'||santaNow())return;const ms=stLaunch()-NOW();if(ms<=0)return;if(Math.floor(Date.now()/8000)%3===2)$('snPill').textContent=`🛷 Sam-ta Tracker takes off in ${cdFmt(ms)}`},1000);
 setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)return;const ms=stLaunch()-NOW();
-  if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Santa Tracker",sub:`Live right here from 6 AM Eastern on Dec 24. Sam rides along in the sleigh! Preview on the stream now.`})},40*6e4);
+  if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Our Santa Tracker, Sam-style! Live right here from 6 AM Eastern on Dec 24. Sam rides in the sleigh! Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
 const BUILD='__BUILD__';
