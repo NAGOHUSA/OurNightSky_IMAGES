@@ -55,9 +55,11 @@ function roundAt(ms){const n=Math.floor((ms-GAME_EPOCH)/ROUND_MS),t0=GAME_EPOCH+
   return r}
 // Spot Sam: Greg's pup Sam sneaks onto the stream at random times. Like the game rounds, his schedule follows the clock,
 // so the stream, the chat reader and the phone Worker all agree on when he was on screen.
-var SAM_SLOT=600000,SAM_SHOW=26000,SAM_ACTS=['peekL','peekR','trot','rocket','hang','duo','peekL','trot'];
-function samAt(n){const t0=GAME_EPOCH+n*SAM_SLOT,r=gameRng(n*97+13);if(r()>0.72)return null;
-  const start=t0+40000+Math.floor(r()*(SAM_SLOT-120000));return{n,start,end:start+SAM_SHOW,act:SAM_ACTS[Math.floor(r()*SAM_ACTS.length)],v:r()}}
+var SAM_SLOT=480000,SAM_SHOW=26000,SAM_ACTS=['peekL','peekR','trot','rocket','hang','duo','peekL','trot'];
+// he shows up in about 4 of every 5 eight-minute windows, and never skips two windows in a row (so the longest wait is about 16 minutes)
+function samRaw(n){return gameRng(n*97+13)()<=0.8}
+function samAt(n){if(!samRaw(n)&&samRaw(n-1))return null;const t0=GAME_EPOCH+n*SAM_SLOT,r=gameRng(n*97+13);r();
+  const start=t0+35000+Math.floor(r()*(SAM_SLOT-100000));return{n,start,end:start+SAM_SHOW,act:SAM_ACTS[Math.floor(r()*SAM_ACTS.length)],v:r()}}
 // the appearance a spot at time ms belongs to; grace covers stream delay and chat being read once a minute
 function samNear(ms,grace){const n=Math.floor((ms-GAME_EPOCH)/SAM_SLOT);for(const k of[n,n-1]){const a=samAt(k);if(a&&ms>=a.start-3000&&ms<=a.end+grace)return a}return null}
 
