@@ -47,6 +47,29 @@ css='''<style>
 .c-sam{transition:transform .8s ease-in,opacity .8s}.c-root.samout .c-sam{transform:translate(160px,60px);opacity:0}
 .c-root.samout .c-gp{animation:cHunt 2.4s ease-in-out infinite}
 @keyframes cHunt{0%,100%{transform:translate(-6px,1px)}50%{transform:translate(6px,1px)}}
+.c-root:not(.xmas) .xhat{display:none}
+.c-zzz,.c-dim{display:none}.c-root.sleep .c-zzz,.c-root.sleep .c-dim{display:block}
+.c-zzz text{font:800 34px Outfit,Arial;fill:#cfe0ff;opacity:0;animation:cZ 3.6s ease-out infinite}
+.c-zzz text:nth-child(2){animation-delay:1.2s;font-size:26px}.c-zzz text:nth-child(3){animation-delay:2.4s;font-size:20px}
+@keyframes cZ{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}100%{opacity:0;transform:translate(26px,-70px)}}
+.c-root.sleep .c-glid ellipse,.c-root.sleep .c-slid ellipse{animation:none;transform:scaleY(1)}
+.c-root.sleep .c-gp,.c-root.sleep .c-sp{animation:none}
+.c-root.sleep .c-ghead{animation:cSnore 5s ease-in-out infinite}@keyframes cSnore{0%,100%{transform:rotate(6deg)}50%{transform:rotate(8deg) translateY(3px)}}
+.c-root.sleep .sam-head{animation:none;transform:rotate(-12deg)}
+.c-root.sleep .c-smile{transform:scale(.6,.4)}
+.c-root.sleep .sam-tongue{display:none}
+.c-root.boop .c-sam{transform:translate(-62px,-58px) rotate(-14deg);transition:transform .45s cubic-bezier(.3,1.5,.6,1)}
+.c-root.boop .c-glid ellipse{animation:none;transform:scaleY(.65)}
+.c-root.sneeze .sam-head{animation:cSneeze 1.1s ease-in-out 2}
+@keyframes cSneeze{0%,30%{transform:rotate(0)}45%{transform:rotate(-8deg) translateY(-10px)}55%{transform:rotate(12deg) translateY(12px)}70%,100%{transform:rotate(0)}}
+.c-root.sneeze .c-glid ellipse{animation:none;transform:scaleY(.5)}
+.c-root.moon .c-sp{animation:none;transform:translate(5px,-7px)}.c-root.moon .sam-head{animation:cBark .35s ease-in-out 6 alternate}
+@keyframes cBark{from{transform:rotate(-4deg)}to{transform:rotate(-12deg) translateY(-6px)}}
+.c-root.moon .c-gp{animation:none;transform:translate(4px,-4px)}
+.c-root.yawn .c-smile{transform:scale(1.1,3)}.c-root.yawn .c-glid ellipse{animation:none;transform:scaleY(.7)}
+.c-root.spin .c-sam{transform-origin:300px 300px;animation:cSpin .9s ease-in-out 2}
+@keyframes cSpin{0%{transform:rotate(0)}50%{transform:rotate(180deg) translateY(-14px)}100%{transform:rotate(360deg)}}
+.c-root.spin .c-smile{transform:scale(1.15,1.4)}
 </style>'''
 svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" class="c-root">
 {css}
@@ -57,6 +80,7 @@ svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" class="c-r
  <rect width="400" height="400" fill="url(#cbg)"/>
  <g fill="#fff"><circle cx="60" cy="70" r="2"/><circle cx="120" cy="40" r="1.4"/><circle cx="330" cy="60" r="2.2"/><circle cx="360" cy="140" r="1.3"/><circle cx="40" cy="160" r="1.5"/><circle cx="280" cy="30" r="1.2"/><circle cx="90" cy="120" r="1"/></g>
  <path d="M300 40 a28 28 0 1 0 22 46 a22 22 0 1 1 -22 -46z" fill="#ffe7a8" opacity=".9"/>
+ <rect class="c-dim" width="400" height="400" fill="#020410" opacity=".45"/>
  <g transform="translate(-46 22) scale(.86)">
   <g class="c-gbody">{body}{collar}</g>
   <g class="c-wave">{arm}</g>{point}
@@ -64,6 +88,7 @@ svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" class="c-r
  </g>
  <g class="c-sam"><g transform="translate(196 196) scale(.53)">{sbody}</g></g>
 </g>
+<g class="c-zzz"><text x="40" y="150">Z</text><text x="62" y="124">z</text><text x="80" y="104">z</text></g>
 <circle cx="200" cy="200" r="196" fill="none" stroke="#7fe3d0" stroke-width="7"/>
 </svg>'''
 open('cam.svg','w').write(svg); print(len(svg))

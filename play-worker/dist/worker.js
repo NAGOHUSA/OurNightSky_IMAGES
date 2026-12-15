@@ -69,6 +69,17 @@ const clip = (s, n) => String(s || '').replace(/[^\p{L}\p{N} .,'-]/gu, '').trim(
 const BAD = /(fuck|shit|bitch|cunt|dick|cock|pussy|nigg|fag|slut|whore|porn|sex|rape|nazi|hitler|kill|http|www|\.com)/i;
 const cleanName = s => { const n = clip(s, 16).split(' ')[0]; return n.length > 1 && !BAD.test(n) ? n : ''; };
 
+// The stream page posts chat spotters with a key that only the stream server has (local.js, not in git); only its hash lives here.
+const SAMKEY_HASH = 'c9206a5513b4a17dd61e2e9e3e8b50d9693839f7bc02a535fc802bd4257b2dcc';
+const ytName = s => { const n = String(s || '').replace(/[^\p{L}\p{N} ._'@-]/gu, '').trim().slice(0, 24); return n.length > 1 && !BAD.test(n) ? n : ''; };
+async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+// Sunday 00:00 Eastern (UTC-5), the same week the stream page uses
+function weekStart(now) { const d = new Date(now - 5 * 36e5); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() - d.getUTCDay()); return d.getTime() + 5 * 36e5; }
+async function samBoard(db, since, lim) {
+  const r = await db.prepare("SELECT voter, MAX(name) name, SUM(CASE WHEN rk=1 THEN 5 ELSE 3 END) pts, COUNT(*) c, SUM(CASE WHEN rk=1 THEN 1 ELSE 0 END) f FROM (SELECT voter,name,n,ROW_NUMBER() OVER (PARTITION BY n ORDER BY t) rk FROM sam WHERE t>?) GROUP BY voter ORDER BY pts DESC, c DESC LIMIT ?").bind(since, lim).all();
+  return r.results.map(x => ({ name: x.name || ('Stargazer ' + String(x.voter).slice(-3).toUpperCase()), pts: x.pts, spots: x.c, firsts: x.f, yt: String(x.voter).startsWith('yt:') }));
+}
+
 let ready = false;
 async function init(db) {
   if (ready) return; ready = true;
@@ -121,9 +132,15 @@ export default {
         rows.forEach(x => { tot[x.k] = x.c; if (x.k === 'pin') tot.places = x.r; });
         tot.sam = ((await db.prepare('SELECT COUNT(*) c FROM sam WHERE t>?').bind(now - 12 * 36e5).first()) || {}).c || 0;
         o.tot = tot;
-        if (Math.random() < 0.05) await db.batch([db.prepare('DELETE FROM ev WHERE t<?').bind(now - 15 * 864e5), db.prepare('DELETE FROM ans WHERE t<?').bind(now - 2 * 864e5), db.prepare('DELETE FROM sam WHERE t<?').bind(now - 15 * 864e5), db.prepare('DELETE FROM samx WHERE t<?').bind(now - 864e5)]);
+        if (Math.random() < 0.05) await db.batch([db.prepare('DELETE FROM ev WHERE t<?').bind(now - 15 * 864e5), db.prepare('DELETE FROM ans WHERE t<?').bind(now - 2 * 864e5), db.prepare('DELETE FROM sam WHERE t<?').bind(now - 400 * 864e5), db.prepare('DELETE FROM samx WHERE t<?').bind(now - 864e5)]);
       }
       return json(o);
+    }
+
+    if (p === '/api/samboard') {
+      const wk = weekStart(now);
+      const [week, all, today] = await Promise.all([samBoard(db, wk, 10), samBoard(db, 0, 5), db.prepare('SELECT COUNT(*) c, COUNT(DISTINCT n) v FROM sam WHERE t>?').bind(now - 864e5).first()]);
+      return json({ now, wk, week, all, today: today || { c: 0, v: 0 } });
     }
 
     if (req.method !== 'POST') return json({ error: 'not found' }, 404);
@@ -145,6 +162,19 @@ export default {
       return json({ ok: true, city: loc.city, region: loc.region });
     }
 
+    if (p === '/api/samchat') {
+      // chat spotters (YouTube channel id + display name) relayed by the stream page
+      if (await sha(String(b.key || '')) !== SAMKEY_HASH) return json({ error: 'forbidden' }, 403);
+      const st = [];
+      for (const x of (Array.isArray(b.spots) ? b.spots.slice(0, 60) : [])) {
+        const a = samAt(+x.n), t = +x.t, id = clip(x.id, 40).replace(/\s/g, '');
+        if (!a || !id || !(t >= a.start - 3000 && t <= a.end + 12e4)) continue;
+        st.push(db.prepare('INSERT OR IGNORE INTO sam(n,voter,name,t) VALUES(?,?,?,?)').bind(a.n, 'yt:' + id, ytName(x.name), t));
+      }
+      if (st.length) await db.batch(st);
+      return json({ ok: true, n: st.length });
+    }
+
     if (p === '/api/sam') {
       // a tap counts if Sam was on screen within the last ~90 s (the stream runs a little behind real time)
       const voter = clip(b.voter, 24).replace(/\s/g, '');
@@ -153,7 +183,7 @@ export default {
       if (miss && miss.c >= 4) return json({ ok: true, hit: false, wait: true });
       const a = samNear(now, 9e4);
       if (!a) { await db.prepare('INSERT INTO samx(voter,t) VALUES(?,?)').bind(voter, now).run(); return json({ ok: true, hit: false }); }
-      await db.prepare('INSERT OR IGNORE INTO sam(n,voter,name,t) VALUES(?,?,?,?)').bind(a.n, voter, cleanName(b.name), now).run();
+      await db.prepare('INSERT OR IGNORE INTO sam(n,voter,name,t) VALUES(?,?,?,?)').bind(a.n, voter, ytName(b.name), now).run();
       const r = await db.prepare('SELECT COUNT(*) c FROM sam WHERE n=? AND t<=(SELECT t FROM sam WHERE n=? AND voter=?)').bind(a.n, a.n, voter).first();
       return json({ ok: true, hit: true, rank: r ? r.c : 1 });
     }
@@ -190,11 +220,12 @@ input{font:16px system-ui;width:100%;padding:12px;border-radius:12px;border:1px 
 .q{font-size:18px;font-weight:600;margin-bottom:10px}.foot{color:var(--dim);font-size:12px;text-align:center;margin-top:18px}
 .hl{border-color:var(--acc)!important;background:#173a35!important}
 .samrow{display:flex;gap:12px;align-items:center;margin-bottom:10px}.samimg{flex:0 0 74px;height:88px}.samimg svg{width:100%;height:100%}.samrow p{margin:0}
+.bd{margin:0;padding-left:26px;font-size:16px}.bd li{padding:5px 0;border-bottom:1px solid var(--line)}.bd li b{color:var(--warm);float:right}.bd li:first-child{font-weight:700}
 .nrow{display:flex;gap:10px}.nrow input{flex:1;min-width:0;margin:0}.nrow button{flex:0 0 auto;width:auto;padding:0 22px;text-align:center}
 </style></head><body>
 <h1>Our Night Sky <span>● LIVE</span></h1><p class="sub">Play along with the 24/7 live sky. What you tap shows up on the stream in seconds.</p>
 
-<div class="card"><h2>⭐ Your first name (optional)</h2><p>Shows on screen with your light, your sky reports and your trivia wins.</p><div class="nrow"><input id="nm" maxlength="16" placeholder="First name" autocomplete="given-name" enterkeyhint="done"><button id="nmBtn" type="button">Save</button></div><div class="ok" id="nmOk"></div></div>
+<div class="card"><h2>⭐ Your YouTube name (optional)</h2><p>Use the name you have on YouTube. It shows on screen with your light, your sky reports, your trivia wins and the Sam Spotter leaderboard.</p><div class="nrow"><input id="nm" maxlength="24" placeholder="Your YouTube name" autocomplete="nickname" enterkeyhint="done"><button id="nmBtn" type="button">Save</button></div><div class="ok" id="nmOk"></div></div>
 
 <div class="card" id="cMap"><h2>📍 Light up the map</h2><p>Add a glowing light where you're watching from.</p>
 <div class="where" id="where">Finding your city…</div>
@@ -205,6 +236,8 @@ input{font:16px system-ui;width:100%;padding:12px;border-radius:12px;border:1px 
 
 <div class="card" id="cSam"><div class="samrow"><div class="samimg">__SAM_MINI__</div><div><h2>🐾 Spot Sam!</h2><p>Sam, Greg's puppy, sneaks onto the stream at random. Tap the moment you see him for stars ⭐ (first spotter gets 5).</p></div></div>
 <button class="big" id="samBtn">🐶 I spotted Sam!</button><div class="ok" id="samOk"></div></div>
+
+<div class="card" id="cBoard"><h2>🏆 Top Sam Spotters this week</h2><p id="bdSub">Resets every Sunday. First to spot Sam gets 5 stars, everyone after gets 3.</p><ol class="bd" id="bd"><li>No spotters yet this week. Be the first!</li></ol></div>
 
 <div class="card"><h2>🔭 Your sky right now</h2><p>Tell everyone watching what you can see.</p>
 <div class="grid"><button data-k="clear">✨ Clear</button><button data-k="cloudy">☁️ Cloudy</button><button data-k="meteor">☄️ I saw a meteor!</button><button data-k="iss">🛰️ I saw the space station</button></div><div class="ok" id="repOk"></div></div>
@@ -219,9 +252,10 @@ const saveName=()=>{const n=$('nm').value.trim();ls.s('ons_name',n);$('nmBtn').t
 $('nmBtn').onclick=saveName;$('nm').onkeydown=e=>{if(e.key==='Enter')saveName()};$('nm').oninput=()=>{$('nmBtn').textContent='Save';$('nmOk').textContent=''};
 const post=(p,b)=>fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...b,name:$('nm').value.trim()})}).then(r=>r.json());
 let loc=null,skew=0,round=null,picked={};
+const loadBoard=()=>fetch('/api/samboard').then(r=>r.json()).then(d=>{if(!d.week||!d.week.length)return;const T=['🏆','🥈','🥉'];$('bd').innerHTML='';d.week.forEach((x,i)=>{const li=document.createElement('li');li.textContent=(T[i]||'')+' '+x.name+(x.firsts?' · '+x.firsts+' first':'');const b=document.createElement('b');b.textContent=x.pts+' ⭐';li.prepend(b);$('bd').appendChild(li)})}).catch(()=>{});loadBoard();setInterval(loadBoard,6e4);
 let samWait=0;$('samBtn').onclick=async()=>{if(Date.now()<samWait)return;const B=$('samBtn');B.disabled=true;$('samOk').textContent='';
   try{const r=await post('/api/sam',{voter});
-    if(r.hit){$('samOk').textContent=r.rank===1?'🎉 You got him FIRST! +5 stars. Watch for your name on the stream!':'🎉 You spotted Sam! You were #'+r.rank+'. +3 stars ⭐';samWait=Date.now()+30e3;B.textContent='🐾 Got him! Watch for the next one';setTimeout(()=>{B.textContent='🐶 I spotted Sam!';B.disabled=false},30e3);return}
+    if(r.hit){$('samOk').textContent=r.rank===1?'🎉 You got him FIRST! +5 stars. Watch for your name on the stream!':'🎉 You spotted Sam! You were #'+r.rank+'. +3 stars ⭐';setTimeout(loadBoard,1500);samWait=Date.now()+30e3;B.textContent='🐾 Got him! Watch for the next one';setTimeout(()=>{B.textContent='🐶 I spotted Sam!';B.disabled=false},30e3);return}
     $('samOk').textContent=r.wait?'Too many guesses! Take a breather and watch for him. 👀':'Not yet! Sam is hiding. Keep watching 👀';samWait=Date.now()+(r.wait?6e4:15e3)}
   catch(e){$('samOk').textContent='Could not reach the stream. Try again.';samWait=Date.now()+5e3}
   setTimeout(()=>{B.disabled=false},Math.max(0,samWait-Date.now()))};

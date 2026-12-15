@@ -7,7 +7,7 @@ const src=fs.readFileSync(path.join(__dirname,'worker.src.js'),'utf8');
 const i=src.indexOf('const PAGE = `'),j=src.indexOf('`;',i);
 let page=eval('`'+src.slice(i+'const PAGE = `'.length,j)+'`');
 const rep=(a,b)=>{if(!page.includes(a))throw new Error('missing: '+a);page=page.split(a).join(b)};
-rep("fetch(p,","fetch(API+p,");rep("fetch('/api/hello')","fetch(API+'/api/hello')");rep("fetch('/api/round')","fetch(API+'/api/round')");
+rep("fetch(p,","fetch(API+p,");rep("fetch('/api/hello')","fetch(API+'/api/hello')");rep("fetch('/api/round')","fetch(API+'/api/round')");rep("fetch('/api/samboard')","fetch(API+'/api/samboard')");
 {let sv=fs.readFileSync(path.join(__dirname,'..','chars','sam.svg'),'utf8').replace(/id="([^"]+)"/g,'id="m_$1"').replace(/url\(#([^)]+)\)/g,'url(#m_$1)').replace(/ width="\d+" height="\d+"/,'');rep('__SAM_MINI__',sv)}
 rep("<script>","<script>\nconst API='"+API+"';");
 fs.mkdirSync(path.dirname(process.argv[2]),{recursive:true});fs.writeFileSync(process.argv[2],page);console.log('ok',page.length);

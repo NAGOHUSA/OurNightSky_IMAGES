@@ -65,4 +65,5 @@
 <path d="M196 102 C178 92 150 104 136 140 C150 96 186 80 220 84 C256 86 288 98 300 128" fill="none" stroke="#6b4c3a" stroke-width="3" stroke-linecap="round"/>
 <path d="M176 72 C214 60 262 66 290 92" fill="none" stroke="#7a5845" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
 <path d="M150 124 C146 146 148 162 160 160" fill="#2a1c13"/>
+<g class="xhat" transform="translate(222 80) rotate(-5) scale(.86 .86)"><path d="M-92 4 C-78 -63 -23 -115 9 -117 C64 -121 115 -86 129 -34 C110 -52 87 -46 83 4 Z" fill="#d62839" stroke="#7a1020" stroke-width="3"/><path d="M-55 -58 C-28 -92 0 -104 28 -106" fill="none" stroke="#ff5a6a" stroke-width="5" stroke-linecap="round" opacity=".6"/><circle cx="131" cy="-32" r="22" fill="#fff" stroke="#d8dde6" stroke-width="2"/><rect x="-101" y="-15" width="202" height="40" rx="20" fill="#fff" stroke="#d8dde6" stroke-width="2"/></g>
 </svg>

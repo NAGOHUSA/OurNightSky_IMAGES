@@ -70,7 +70,15 @@ body.short #samA,body.short #gregA,body.short #samB,body.sleep #samA,body.sleep 
 #chat{left:258px!important;width:332px!important}
 .lthird{left:258px!important;max-width:332px!important}
 body.short #cam,body.sleep #cam{display:none!important}
+
+body:not(.xmas) .xhat{display:none}
+#camB{position:absolute;left:258px;bottom:96px;width:332px;z-index:5;background:#fff;color:#141a2b;border-radius:20px 20px 20px 6px;padding:14px 18px;font:600 19px/1.32 Outfit;box-shadow:0 8px 28px rgba(0,0,0,.5);opacity:0;transform:translateY(10px) scale(.96);transform-origin:0 100%;transition:opacity .45s,transform .45s;pointer-events:none}
+#camB.on{opacity:1;transform:none}#camB small{display:block;font:700 13px Outfit;letter-spacing:1.5px;color:#1f7a6c;margin-bottom:4px;text-transform:uppercase}
+body.camtalk .lthird{opacity:0!important}
+#cam .c-root.wiggle .c-sam{animation:camWig .22s ease-in-out 12 alternate}@keyframes camWig{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateY(-4px)}}
+body.short #camB,body.sleep #camB{display:none!important}
 </style>
+<script src="local.js"></script><!-- server-only settings (not in git): window.ONS_LOCAL={samkey:"…"} -->
 </head>
 <body>
 <div id="stage">
@@ -127,6 +135,7 @@ body.lcon #ribbon{display:none!important}
 body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc,body.short .goal{display:none!important}
 </style>
 <div id="cam">__CAM_SVG__<div id="camN"><i></i>Greg &amp; Sam</div></div>
+<div id="camB"><small id="camBk"></small><span id="camBt"></span></div>
 <div id="samA"><div class="rope"></div><div class="flame"></div>__SAM_SVG__<div class="helm"></div></div><div id="gregA">__GREG_SVG__</div><div id="samB"></div>
 <div id="ribbon"><b id="rbT"></b><span id="rbS"></span></div>
 <div id="lc"><b id="lcT"></b><span id="lcN"></span><small id="lcL"></small></div>
@@ -921,8 +930,9 @@ let board=store.get('ons_board');if(!board||board.week!==weekId())board={week:we
 function addPts(id,name,p){if(board.week!==weekId())board={week:weekId(),pts:{}};const b=board.pts[id]||(board.pts[id]={n:name,p:0});b.n=name;b.p+=p;store.set('ons_board',board)}
 const ranked=()=>Object.entries(board.pts).map(([id,v])=>({id,...v})).sort((a,b)=>b.p-a.p);
 const mmss=s=>`${Math.floor(s/60)}:${String(Math.max(0,Math.floor(s%60))).padStart(2,'0')}`;
-function gameStart(r){if(r.k==='board'&&ranked().length<2){game={k:'skip',n:r.n};return}
-  game={...r,votes:{},ans:{},result:r.k==='board'};if(r.k==='board')game.close=Math.min(r.end,r.t0+25e3);
+function gameStart(r){const samB=r.k==='board'&&Math.floor(r.n/3)%2===0&&samBoardData&&samBoardData.week&&samBoardData.week.length;
+  if(r.k==='board'&&!samB&&ranked().length<2){game={k:'skip',n:r.n};return}
+  game={...r,votes:{},ans:{},result:r.k==='board',sam:!!samB};if(r.k==='board')game.close=Math.min(r.end,r.t0+25e3);
   gameDraw();document.body.classList.add('game-on')}
 function gameEnd(){const g=game;
   if(g.k==='vote'){const t=[0,0,0];Object.values(g.votes).forEach(v=>t[v]++);const n=t[0]+t[1]+t[2];
@@ -949,6 +959,8 @@ function gameDraw(){const g=game,rows=$('gmR');rows.innerHTML='';const row=(a,b,
     g.opts.forEach((o,i)=>row(`${'ABC'[i]}  ${o}`,'',g.result&&i===g.a?100:0,g.result&&i===g.a));
     if(g.result){$('gmT').textContent=g.result.first?`First right: ${g.result.first} ⭐ · ${g.result.right} of ${g.result.n} got it`:g.result.right?`${g.result.right} of ${g.result.n} got it!`:g.result.n?`${g.result.n} answered · next one is yours!`:'Answer next time for stars ⭐';$('gmH').textContent=g.fact}
     else{$('gmT').textContent=`Closes in ${mmss((g.close-Date.now())/1000)}`;$('gmH').textContent='Type A, B or C in chat, or scan to answer'}}
+  else if(g.sam){$('gmK').textContent='🐾 Top Sam Spotters this week';$('gmQ').textContent='';const T=['🏆','🥈','🥉'];const L=samBoardData.week.slice(0,5),mx=L[0]?L[0].pts:1;
+    L.forEach((x,i)=>row(`${T[i]||(i+1)}  ${x.name}`,`${x.pts} ⭐`,x.pts/mx*100,i===0));$('gmT').textContent=L[0]?`Top Dog: ${L[0].name}`:'';$('gmH').textContent='Type SAM in chat when you see him, or scan to spot him from your phone'}
   else{$('gmK').textContent='⭐ Top stargazers this week';$('gmQ').textContent='';const L=ranked().slice(0,5),mx=L[0]?L[0].p:1;
     L.forEach((x,i)=>row(`${i+1}  ${x.n}`,`${x.p} ⭐`,x.p/mx*100,i===0));$('gmT').textContent='';$('gmH').textContent='Earn stars: trivia, votes, spotting Sam, !here, or scan to play'}}
 // a chat or phone move; returns true when it was one
@@ -973,7 +985,7 @@ async function playFeed(){if(!PLAY||MODE==='short')return;
       if(!playFirst&&e.k==='iss')playToast('iss',{k:'msg',kick:'🛰️ Space station sighting',title:`Seen ${place?'from '+place:'by a viewer'}!`,sub:'Wave! There are people up there right now.'});
       if(!playFirst&&e.k==='clear')playToast('clear',{k:'msg',kick:'✨ Clear skies report',title:`Clear tonight ${place?'in '+place:''}`,sub:'Is your sky clear? Scan the code and tell us.'})});
     playFirst=false;
-    (f.sam||[]).forEach(x=>{samSince=Math.max(samSince,x.t);samSpot('p:'+x.voter,x.name&&!isBad(x.name)?cleanName(x.name):'',new Date(x.t).toISOString())});
+    (f.sam||[]).forEach(x=>{samSince=Math.max(samSince,x.t);if(String(x.voter).startsWith('yt:'))return;samSpot('p:'+x.voter,x.name&&!isBad(x.name)?cleanName(x.name):'',new Date(x.t).toISOString())});
     if(game&&!game.result&&!game.done&&game.n===f.n)(f.ans||[]).forEach(a=>gameMove('p:'+a.voter,a.name&&!isBad(a.name)?cleanName(a.name):'',game.k==='vote'?String(a.choice+1):'abc'[a.choice],new Date(a.t).toISOString()));
     playStats()}catch(e){}}
 function playToast(k,m){if(Date.now()-(playToastAt[k]||0)<(k==='pin'?45e3:9e4)||chatQ.length>3)return;playToastAt[k]=Date.now();chatQ.push(m)}
@@ -1000,23 +1012,57 @@ function samTick(){if(MODE==='short'||MODE==='sleep'||document.body.classList.co
 function samShow(a){samCur=a;samSeen[a.n]=1;camRoot()&&camRoot().classList.add('samout');const el=$('samA'),g=$('gregA'),bb=$('samB'),d=a.end-a.start;el.className='';void el.offsetWidth;
   el.style.cssText='--d:'+d+'ms';el.classList.add('on',a.act);
   if(a.act==='duo'){g.style.cssText='--d:'+d+'ms';g.classList.remove('on');void g.offsetWidth;g.classList.add('on')}
-  const L=SAM_LINES[a.act],line=L[Math.floor(a.v*L.length)%L.length];
+  const L=camRoot()&&camRoot().classList.contains('sleep')?SAM_NIGHT:SAM_LINES[a.act],line=L[Math.floor(a.v*L.length)%L.length];
   const pos={peekL:'left:170px;top:470px',peekR:'right:170px;top:470px',trot:'left:50%;top:760px;transform:translateX(-50%)',rocket:'left:50%;top:230px;transform:translateX(-50%)',hang:'left:640px;top:150px',duo:'left:480px;bottom:300px'}[a.act];
   setTimeout(()=>{if(samCur!==a)return;bb.style.cssText=pos;bb.innerHTML='';bb.append(line);const sm=document.createElement('small');sm.textContent='🐾 Spotted Sam? Type SAM in chat or tap Spot Sam on your phone!';bb.appendChild(sm);bb.classList.remove('on');void bb.offsetWidth;bb.classList.add('on')},a.act==='trot'||a.act==='rocket'?1500:2200);
   setTimeout(()=>{bb.classList.remove('on')},d-2200);
   setTimeout(()=>{el.className='';g.classList.remove('on');if(samCur===a)samCur=null;const c=camRoot();if(c)c.classList.remove('samout')},d+300)}
 function samSpot(id,name,ts){const t=Date.parse(ts)||Date.now(),a=samNear(t,95e3);if(!a)return false;const S=samSpots[a.n]||(samSpots[a.n]={});
-  if(S[id])return true;S[id]={n:name,t};const first=Object.keys(S).length===1;if(name&&name!=='a friend'||String(id).startsWith('p:'))addPts(id,name||'a stargazer',first?5:3);return true}
+  if(S[id])return true;S[id]={n:name,t};if(!String(id).startsWith('p:'))samOut.push({n:a.n,t,id,name});const first=Object.keys(S).length===1;if(name&&name!=='a friend'||String(id).startsWith('p:'))addPts(id,name||'a stargazer',first?5:3);return true}
 function samResult(a){const S=Object.values(samSpots[a.n]||{}).sort((x,y)=>x.t-y.t);delete samSpots[a.n];
   if(chatQ.length>4)return;
   if(!S.length)chatQ.push({k:'msg',kick:'🐾 Sam snuck by!',title:'Nobody spotted Sam that time',sub:'He pops in at random. Type SAM in chat or tap Spot Sam on your phone when you see him.'});
-  else{const f=S.find(x=>x.n&&x.n!=='a friend');chatQ.push({k:'msg',kick:'🐾 Sam was spotted!',title:f?`First to spot him: ${f.n} ⭐`:`${S.length} stargazer${S.length>1?'s':''} spotted Sam!`,sub:`${S.length} spotter${S.length>1?'s':''} this time. First gets 5 stars, everyone else 3.`})}}
+  else{const f=S.find(x=>x.n&&x.n!=='a friend');chatQ.push({k:'msg',kick:'🐾 Sam was spotted!',title:f?`First to spot him: ${f.n} ⭐`:`${S.length} stargazer${S.length>1?'s':''} spotted Sam!`,sub:`${S.length} spotter${S.length>1?'s':''} this time. First gets 5 stars, everyone else 3. Leaderboard coming up!`})}}
 
-// cam bubble: Greg and Sam look around and blink on their own (CSS); every so often Greg waves or points up at what's on screen
-const camRoot=()=>document.querySelector('#cam svg');let camI=0;
-function camGesture(){const c=camRoot();if(!c||document.hidden)return;const g=['point','wave','point','look'][camI++%4];if(g==='look'||c.classList.contains('samout'))return;
-  c.classList.add(g);setTimeout(()=>c.classList.remove(g),g==='wave'?3600:4600)}
-setTimeout(()=>{camGesture();setInterval(camGesture,15000)},4000);
+// --- Greg & Sam cam: they blink and look around (CSS); every ~70 s one of them says a space fact, a joke or acts out a gag.
+// Santa hats Dec 1 to Jan 6; asleep with Zzz from 11:30 PM to 5 AM Eastern. Lines: chars/lines.js
+__CAM_LINES__
+const camRoot=()=>document.querySelector('#cam svg');
+const etNow=()=>{const d=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'}));return d};
+const isXmas=()=>{const d=etNow(),m=d.getMonth(),dd=d.getDate();return m===11||(m===0&&dd<=6)};
+const isNight=()=>{const d=etNow(),h=d.getHours()+d.getMinutes()/60;return h>=23.5||h<5};
+function camSeason(){const c=camRoot();document.body.classList.toggle('xmas',isXmas());if(!c)return;c.classList.toggle('xmas',isXmas());c.classList.toggle('sleep',isNight()&&!qs.get('awake')||!!qs.get('asleep'))}
+camSeason();setInterval(camSeason,60000);
+// shuffled decks that survive page reloads, so viewers rarely hear a repeat
+function deck(name,n){let d=store.get('ons_deck_'+name);if(!d||d.n!==n||d.i>=d.o.length){const o=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}d={n,o,i:0}}const v=d.o[d.i++];store.set('ons_deck_'+name,d);return v}
+let camBusy=false,camK=0;
+function camSay(who,text,ms){if(camBusy)return false;camBusy=true;$('camBk').textContent=who==='s'?'🐶 Sam':'🔭 Greg';$('camBt').textContent=text;$('camB').classList.add('on');document.body.classList.add('camtalk');
+  setTimeout(()=>{$('camB').classList.remove('on');document.body.classList.remove('camtalk');setTimeout(()=>camBusy=false,600)},ms||Math.max(7000,Math.min(14000,text.length*90)));return true}
+function camPose(cls,ms){const c=camRoot();if(!c)return;c.classList.add(cls);setTimeout(()=>c.classList.remove(cls),ms)}
+function camTalk(){const c=camRoot();if(!c||document.hidden||MODE==='short'||MODE==='sleep'||chatBusy||chatQ.length||samCur||document.body.classList.contains('prayer-on'))return;
+  if(c.classList.contains('sleep')){if(camK++%3===0){const [w,t]=CAM_SLEEP[deck('sleep',CAM_SLEEP.length)];camSay(w,t,8000)}return}
+  const k=camK++%7;
+  if(k===0||k===2||k===4){const f=CAM_FACTS[deck('facts',CAM_FACTS.length)];if(camSay('g',f))camPose(Math.random()<.5?'point':'look',4600)}
+  else if(k===1||k===5){const [w,t]=CAM_JOKES[deck('jokes',CAM_JOKES.length)];camSay(w,t)}
+  else if(k===3){camSay('s',SAM_ISMS[deck('samisms',SAM_ISMS.length)])}
+  else{const [g,w,t]=CAM_GAGS[deck('gags',CAM_GAGS.length)];if(camSay(w,t))camPose(g,g==='moon'||g==='sneeze'?2600:3600)}}
+setTimeout(()=>{camTalk();setInterval(camTalk,70000)},20000);
+// small gestures between lines
+let camI=0;setInterval(()=>{const c=camRoot();if(!c||camBusy||c.classList.contains('sleep')||c.classList.contains('samout'))return;const g=['wave','look','point','look','look'][camI++%5];if(g!=='look')camPose(g,g==='wave'?3600:4600)},23000);
+// Sam gets wiggly about a minute before he sneaks off, so viewers stick around to catch him
+let samTeased={};setInterval(()=>{if(MODE==='short'||MODE==='sleep')return;const now=Date.now(),n=Math.floor((now-GAME_EPOCH)/SAM_SLOT);
+  for(const k of[n,n+1]){const a=samAt(k);if(a&&!samTeased[k]&&a.start-now<65e3&&a.start-now>40e3){samTeased[k]=1;camPose('wiggle',3000);const c=camRoot();
+    setTimeout(()=>{camBusy=false;camSay('s',c&&c.classList.contains('sleep')?'Zzz… *twitch* …Sam is about to sleepwalk off. Watch for him! 👀':['I\'m getting wiggly… I might sneak off soon. Watch for me! 👀','Psst… I\'m about to go exploring. Type SAM when you spot me! 🐾','Greg isn\'t looking… time to sneak onto the stream! 😈🐾','Ready… set… don\'t blink! I\'m about to hide somewhere! 👀'][k%4],9000)},400)}}},5000);
+// name tag rotates: who we are, the game, this week's Top Dog
+let tagI=0;setInterval(()=>{const L=['<i></i>Greg &amp; Sam','🐾 Spot Sam = stars!'];const top=samBoardData&&samBoardData.week&&samBoardData.week[0];if(top)L.push('🏆 Top Dog: '+esc(top.name));$('camN').innerHTML=L[tagI++%L.length]},8000);
+// --- Sam Spotter leaderboard: kept by the play Worker (chat spotters by YouTube name, phone spotters by the name they type) ---
+let samBoardData=store.get('ons_samboard')||null,samTop=samBoardData&&samBoardData.week&&samBoardData.week[0]?samBoardData.week[0].name:'',samOut=[];
+async function samBoardFeed(){if(!PLAY)return;try{const d=await j(PLAY+'/api/samboard');samBoardData=d;store.set('ons_samboard',d);const t=d.week&&d.week[0];
+  if(t&&samTop&&t.name!==samTop&&chatQ.length<4)chatQ.push({k:'msg',kick:'👑 New Top Dog!',title:`${t.name} leads the Sam Spotters`,sub:`${t.pts} stars this week. Can anyone catch up? Type SAM when you see him!`});if(t)samTop=t.name}catch(e){}}
+setTimeout(samBoardFeed,3000);setInterval(samBoardFeed,60000);
+// chat spotters go to the Worker so the board lasts and phones can see it
+setInterval(async()=>{const key=window.ONS_LOCAL&&window.ONS_LOCAL.samkey;if(!key||!samOut.length||!PLAY)return;const spots=samOut.splice(0,60);
+  try{await fetch(PLAY+'/api/samchat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key,spots})});setTimeout(samBoardFeed,4000)}catch(e){samOut.unshift(...spots)}},20000);
 setInterval(samTick,500);
 
 // --- Buy Me a Coffee supporters (relay: supporters-worker/, OBS URL &sup=https://ons-supporters.<you>.workers.dev) ---
@@ -1024,7 +1070,7 @@ const SUP=(qs.get('sup')||'https://ons-supporters.round-surf-f7de.workers.dev').
 async function supFeed(){if(!SUP)return;try{const f=await j(SUP+'/feed');
   relaySponsors=(f.sponsors||[]).filter(t=>String(t.id)!=='1'&&t.name&&t.name!=='a friend').map(t=>({id:t.id,name:t.name,kind:t.kind||'coffee',level:t.level||''}));
   relayMembers=(f.thanks||[]).filter(t=>String(t.id)!=='1'&&t.kind==='member'&&t.name&&t.name!=='a friend').map(t=>({id:t.id,name:t.name,kind:'member',level:t.level||''}));
-  (f.thanks||[]).filter(t=>String(t.id)!=='1').slice().reverse().forEach(t=>{if(supSeen[t.id])return;supSeen[t.id]=t.ts;if(supPrimed&&Date.now()-t.ts<6*36e5&&chatQ.length<6)chatQ.push({k:'coffee',name:cleanName(t.name),kind:t.kind,count:t.count||1,level:t.level&&!isBad(t.level)?t.level:'',item:t.item&&!isBad(t.item)?t.item:''})});
+  (f.thanks||[]).filter(t=>String(t.id)!=='1').slice().reverse().forEach(t=>{if(supSeen[t.id])return;supSeen[t.id]=t.ts;if(supPrimed&&Date.now()-t.ts<6*36e5){camPose('spin',2200);setTimeout(()=>{camBusy=false;camSay('s',`A treat for me?! Thank you, ${cleanName(t.name)}! 🦴🐾`,9000)},11000)}if(supPrimed&&Date.now()-t.ts<6*36e5&&chatQ.length<6)chatQ.push({k:'coffee',name:cleanName(t.name),kind:t.kind,count:t.count||1,level:t.level&&!isBad(t.level)?t.level:'',item:t.item&&!isBad(t.item)?t.item:''})});
   for(const k in supSeen)if(Date.now()-supSeen[k]>15*864e5)delete supSeen[k];store.set('ons_sup_seen',supSeen);if(!supPrimed){supPrimed=true;store.set('ons_sup_primed',1)}
   dedL=(f.dedications||[]).filter(d=>Date.now()<d.until&&!isBad(d.text));document.body.classList.toggle('ded-on',dedL.length>0);dedShow()}catch(e){}}
 function dedShow(){if(!dedL.length)return;const d=dedL[dedI++%dedL.length];$('dedT').textContent=`${d.text}${d.from&&d.from!=='a friend'?' · from '+cleanName(d.from):''}`}

@@ -70,7 +70,15 @@ body.short #samA,body.short #gregA,body.short #samB,body.sleep #samA,body.sleep 
 #chat{left:258px!important;width:332px!important}
 .lthird{left:258px!important;max-width:332px!important}
 body.short #cam,body.sleep #cam{display:none!important}
+
+body:not(.xmas) .xhat{display:none}
+#camB{position:absolute;left:258px;bottom:96px;width:332px;z-index:5;background:#fff;color:#141a2b;border-radius:20px 20px 20px 6px;padding:14px 18px;font:600 19px/1.32 Outfit;box-shadow:0 8px 28px rgba(0,0,0,.5);opacity:0;transform:translateY(10px) scale(.96);transform-origin:0 100%;transition:opacity .45s,transform .45s;pointer-events:none}
+#camB.on{opacity:1;transform:none}#camB small{display:block;font:700 13px Outfit;letter-spacing:1.5px;color:#1f7a6c;margin-bottom:4px;text-transform:uppercase}
+body.camtalk .lthird{opacity:0!important}
+#cam .c-root.wiggle .c-sam{animation:camWig .22s ease-in-out 12 alternate}@keyframes camWig{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateY(-4px)}}
+body.short #camB,body.sleep #camB{display:none!important}
 </style>
+<script src="local.js"></script><!-- server-only settings (not in git): window.ONS_LOCAL={samkey:"…"} -->
 </head>
 <body>
 <div id="stage">
@@ -149,6 +157,29 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
 .c-sam{transition:transform .8s ease-in,opacity .8s}.c-root.samout .c-sam{transform:translate(160px,60px);opacity:0}
 .c-root.samout .c-gp{animation:cHunt 2.4s ease-in-out infinite}
 @keyframes cHunt{0%,100%{transform:translate(-6px,1px)}50%{transform:translate(6px,1px)}}
+.c-root:not(.xmas) .xhat{display:none}
+.c-zzz,.c-dim{display:none}.c-root.sleep .c-zzz,.c-root.sleep .c-dim{display:block}
+.c-zzz text{font:800 34px Outfit,Arial;fill:#cfe0ff;opacity:0;animation:cZ 3.6s ease-out infinite}
+.c-zzz text:nth-child(2){animation-delay:1.2s;font-size:26px}.c-zzz text:nth-child(3){animation-delay:2.4s;font-size:20px}
+@keyframes cZ{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}100%{opacity:0;transform:translate(26px,-70px)}}
+.c-root.sleep .c-glid ellipse,.c-root.sleep .c-slid ellipse{animation:none;transform:scaleY(1)}
+.c-root.sleep .c-gp,.c-root.sleep .c-sp{animation:none}
+.c-root.sleep .c-ghead{animation:cSnore 5s ease-in-out infinite}@keyframes cSnore{0%,100%{transform:rotate(6deg)}50%{transform:rotate(8deg) translateY(3px)}}
+.c-root.sleep .sam-head{animation:none;transform:rotate(-12deg)}
+.c-root.sleep .c-smile{transform:scale(.6,.4)}
+.c-root.sleep .sam-tongue{display:none}
+.c-root.boop .c-sam{transform:translate(-62px,-58px) rotate(-14deg);transition:transform .45s cubic-bezier(.3,1.5,.6,1)}
+.c-root.boop .c-glid ellipse{animation:none;transform:scaleY(.65)}
+.c-root.sneeze .sam-head{animation:cSneeze 1.1s ease-in-out 2}
+@keyframes cSneeze{0%,30%{transform:rotate(0)}45%{transform:rotate(-8deg) translateY(-10px)}55%{transform:rotate(12deg) translateY(12px)}70%,100%{transform:rotate(0)}}
+.c-root.sneeze .c-glid ellipse{animation:none;transform:scaleY(.5)}
+.c-root.moon .c-sp{animation:none;transform:translate(5px,-7px)}.c-root.moon .sam-head{animation:cBark .35s ease-in-out 6 alternate}
+@keyframes cBark{from{transform:rotate(-4deg)}to{transform:rotate(-12deg) translateY(-6px)}}
+.c-root.moon .c-gp{animation:none;transform:translate(4px,-4px)}
+.c-root.yawn .c-smile{transform:scale(1.1,3)}.c-root.yawn .c-glid ellipse{animation:none;transform:scaleY(.7)}
+.c-root.spin .c-sam{transform-origin:300px 300px;animation:cSpin .9s ease-in-out 2}
+@keyframes cSpin{0%{transform:rotate(0)}50%{transform:rotate(180deg) translateY(-14px)}100%{transform:rotate(360deg)}}
+.c-root.spin .c-smile{transform:scale(1.15,1.4)}
 </style>
 <defs>
  <linearGradient id="cam_sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d2b4"/><stop offset="1" stop-color="#eab995"/></linearGradient>
@@ -167,6 +198,7 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
  <rect width="400" height="400" fill="url(#cam_cbg)"/>
  <g fill="#fff"><circle cx="60" cy="70" r="2"/><circle cx="120" cy="40" r="1.4"/><circle cx="330" cy="60" r="2.2"/><circle cx="360" cy="140" r="1.3"/><circle cx="40" cy="160" r="1.5"/><circle cx="280" cy="30" r="1.2"/><circle cx="90" cy="120" r="1"/></g>
  <path d="M300 40 a28 28 0 1 0 22 46 a22 22 0 1 1 -22 -46z" fill="#ffe7a8" opacity=".9"/>
+ <rect class="c-dim" width="400" height="400" fill="#020410" opacity=".45"/>
  <g transform="translate(-46 22) scale(.86)">
   <g class="c-gbody"><!-- body / shirt -->
 <path d="M96 540 C100 420 140 360 220 352 C300 360 340 420 344 540 Z" fill="url(#cam_st)" stroke="#0e1118" stroke-width="3"/>
@@ -225,6 +257,7 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
 <path d="M196 102 C178 92 150 104 136 140 C150 96 186 80 220 84 C256 86 288 98 300 128" fill="none" stroke="#6b4c3a" stroke-width="3" stroke-linecap="round"/>
 <path d="M176 72 C214 60 262 66 290 92" fill="none" stroke="#7a5845" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
 <path d="M150 124 C146 146 148 162 160 160" fill="#2a1c13"/>
+<g class="xhat" transform="translate(222 80) rotate(-5) scale(.86 .86)"><path d="M-92 4 C-78 -63 -23 -115 9 -117 C64 -121 115 -86 129 -34 C110 -52 87 -46 83 4 Z" fill="#d62839" stroke="#7a1020" stroke-width="3"/><path d="M-55 -58 C-28 -92 0 -104 28 -106" fill="none" stroke="#ff5a6a" stroke-width="5" stroke-linecap="round" opacity=".6"/><circle cx="131" cy="-32" r="22" fill="#fff" stroke="#d8dde6" stroke-width="2"/><rect x="-101" y="-15" width="202" height="40" rx="20" fill="#fff" stroke="#d8dde6" stroke-width="2"/></g>
 </g>
  </g>
  <g class="c-sam"><g transform="translate(196 196) scale(.53)">
@@ -260,11 +293,14 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
  <path d="M200 230 v10 M200 240 q-12 12 -24 4 M200 240 q12 12 24 4" fill="none" stroke="#2a2d35" stroke-width="3" stroke-linecap="round"/>
  <path class="sam-tongue" d="M191 246 q9 26 18 0 Z" fill="#ff8fa3" stroke="#e06a83" stroke-width="2"/>
  <g stroke="#9aa3b4" stroke-width="1.6" stroke-linecap="round" opacity=".8"><path d="M156 222 l-30 -6M156 230 l-30 4M244 222 l30 -6M244 230 l30 4"/></g>
+ <g class="xhat" transform="translate(204 98) rotate(9) scale(1 1)"><path d="M-80 4 C-68 -55 -20 -100 8 -102 C56 -105 100 -75 112 -30 C96 -45 76 -40 72 4 Z" fill="#d62839" stroke="#7a1020" stroke-width="3"/><path d="M-48 -50 C-24 -80 0 -90 24 -92" fill="none" stroke="#ff5a6a" stroke-width="5" stroke-linecap="round" opacity=".6"/><circle cx="114" cy="-28" r="19" fill="#fff" stroke="#d8dde6" stroke-width="2"/><rect x="-88" y="-13" width="176" height="35" rx="18" fill="#fff" stroke="#d8dde6" stroke-width="2"/></g>
 </g>
 </g></g>
 </g>
+<g class="c-zzz"><text x="40" y="150">Z</text><text x="62" y="124">z</text><text x="80" y="104">z</text></g>
 <circle cx="200" cy="200" r="196" fill="none" stroke="#7fe3d0" stroke-width="7"/>
 </svg><div id="camN"><i></i>Greg &amp; Sam</div></div>
+<div id="camB"><small id="camBk"></small><span id="camBt"></span></div>
 <div id="samA"><div class="rope"></div><div class="flame"></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 470">
 <defs>
  <radialGradient id="sam_ir" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#9a6a3c"/><stop offset=".65" stop-color="#4f2d15"/><stop offset="1" stop-color="#1c0f06"/></radialGradient>
@@ -303,6 +339,7 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
  <path d="M200 230 v10 M200 240 q-12 12 -24 4 M200 240 q12 12 24 4" fill="none" stroke="#2a2d35" stroke-width="3" stroke-linecap="round"/>
  <path class="sam-tongue" d="M191 246 q9 26 18 0 Z" fill="#ff8fa3" stroke="#e06a83" stroke-width="2"/>
  <g stroke="#9aa3b4" stroke-width="1.6" stroke-linecap="round" opacity=".8"><path d="M156 222 l-30 -6M156 230 l-30 4M244 222 l30 -6M244 230 l30 4"/></g>
+ <g class="xhat" transform="translate(204 98) rotate(9) scale(1 1)"><path d="M-80 4 C-68 -55 -20 -100 8 -102 C56 -105 100 -75 112 -30 C96 -45 76 -40 72 4 Z" fill="#d62839" stroke="#7a1020" stroke-width="3"/><path d="M-48 -50 C-24 -80 0 -90 24 -92" fill="none" stroke="#ff5a6a" stroke-width="5" stroke-linecap="round" opacity=".6"/><circle cx="114" cy="-28" r="19" fill="#fff" stroke="#d8dde6" stroke-width="2"/><rect x="-88" y="-13" width="176" height="35" rx="18" fill="#fff" stroke="#d8dde6" stroke-width="2"/></g>
 </g>
 </svg><div class="helm"></div></div><div id="gregA"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 540">
 <defs>
@@ -371,6 +408,7 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
 <path d="M196 102 C178 92 150 104 136 140 C150 96 186 80 220 84 C256 86 288 98 300 128" fill="none" stroke="#6b4c3a" stroke-width="3" stroke-linecap="round"/>
 <path d="M176 72 C214 60 262 66 290 92" fill="none" stroke="#7a5845" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
 <path d="M150 124 C146 146 148 162 160 160" fill="#2a1c13"/>
+<g class="xhat" transform="translate(222 80) rotate(-5) scale(.86 .86)"><path d="M-92 4 C-78 -63 -23 -115 9 -117 C64 -121 115 -86 129 -34 C110 -52 87 -46 83 4 Z" fill="#d62839" stroke="#7a1020" stroke-width="3"/><path d="M-55 -58 C-28 -92 0 -104 28 -106" fill="none" stroke="#ff5a6a" stroke-width="5" stroke-linecap="round" opacity=".6"/><circle cx="131" cy="-32" r="22" fill="#fff" stroke="#d8dde6" stroke-width="2"/><rect x="-101" y="-15" width="202" height="40" rx="20" fill="#fff" stroke="#d8dde6" stroke-width="2"/></g>
 </svg>
 </div><div id="samB"></div>
 <div id="ribbon"><b id="rbT"></b><span id="rbS"></span></div>
@@ -1727,8 +1765,9 @@ let board=store.get('ons_board');if(!board||board.week!==weekId())board={week:we
 function addPts(id,name,p){if(board.week!==weekId())board={week:weekId(),pts:{}};const b=board.pts[id]||(board.pts[id]={n:name,p:0});b.n=name;b.p+=p;store.set('ons_board',board)}
 const ranked=()=>Object.entries(board.pts).map(([id,v])=>({id,...v})).sort((a,b)=>b.p-a.p);
 const mmss=s=>`${Math.floor(s/60)}:${String(Math.max(0,Math.floor(s%60))).padStart(2,'0')}`;
-function gameStart(r){if(r.k==='board'&&ranked().length<2){game={k:'skip',n:r.n};return}
-  game={...r,votes:{},ans:{},result:r.k==='board'};if(r.k==='board')game.close=Math.min(r.end,r.t0+25e3);
+function gameStart(r){const samB=r.k==='board'&&Math.floor(r.n/3)%2===0&&samBoardData&&samBoardData.week&&samBoardData.week.length;
+  if(r.k==='board'&&!samB&&ranked().length<2){game={k:'skip',n:r.n};return}
+  game={...r,votes:{},ans:{},result:r.k==='board',sam:!!samB};if(r.k==='board')game.close=Math.min(r.end,r.t0+25e3);
   gameDraw();document.body.classList.add('game-on')}
 function gameEnd(){const g=game;
   if(g.k==='vote'){const t=[0,0,0];Object.values(g.votes).forEach(v=>t[v]++);const n=t[0]+t[1]+t[2];
@@ -1755,6 +1794,8 @@ function gameDraw(){const g=game,rows=$('gmR');rows.innerHTML='';const row=(a,b,
     g.opts.forEach((o,i)=>row(`${'ABC'[i]}  ${o}`,'',g.result&&i===g.a?100:0,g.result&&i===g.a));
     if(g.result){$('gmT').textContent=g.result.first?`First right: ${g.result.first} ⭐ · ${g.result.right} of ${g.result.n} got it`:g.result.right?`${g.result.right} of ${g.result.n} got it!`:g.result.n?`${g.result.n} answered · next one is yours!`:'Answer next time for stars ⭐';$('gmH').textContent=g.fact}
     else{$('gmT').textContent=`Closes in ${mmss((g.close-Date.now())/1000)}`;$('gmH').textContent='Type A, B or C in chat, or scan to answer'}}
+  else if(g.sam){$('gmK').textContent='🐾 Top Sam Spotters this week';$('gmQ').textContent='';const T=['🏆','🥈','🥉'];const L=samBoardData.week.slice(0,5),mx=L[0]?L[0].pts:1;
+    L.forEach((x,i)=>row(`${T[i]||(i+1)}  ${x.name}`,`${x.pts} ⭐`,x.pts/mx*100,i===0));$('gmT').textContent=L[0]?`Top Dog: ${L[0].name}`:'';$('gmH').textContent='Type SAM in chat when you see him, or scan to spot him from your phone'}
   else{$('gmK').textContent='⭐ Top stargazers this week';$('gmQ').textContent='';const L=ranked().slice(0,5),mx=L[0]?L[0].p:1;
     L.forEach((x,i)=>row(`${i+1}  ${x.n}`,`${x.p} ⭐`,x.p/mx*100,i===0));$('gmT').textContent='';$('gmH').textContent='Earn stars: trivia, votes, spotting Sam, !here, or scan to play'}}
 // a chat or phone move; returns true when it was one
@@ -1779,7 +1820,7 @@ async function playFeed(){if(!PLAY||MODE==='short')return;
       if(!playFirst&&e.k==='iss')playToast('iss',{k:'msg',kick:'🛰️ Space station sighting',title:`Seen ${place?'from '+place:'by a viewer'}!`,sub:'Wave! There are people up there right now.'});
       if(!playFirst&&e.k==='clear')playToast('clear',{k:'msg',kick:'✨ Clear skies report',title:`Clear tonight ${place?'in '+place:''}`,sub:'Is your sky clear? Scan the code and tell us.'})});
     playFirst=false;
-    (f.sam||[]).forEach(x=>{samSince=Math.max(samSince,x.t);samSpot('p:'+x.voter,x.name&&!isBad(x.name)?cleanName(x.name):'',new Date(x.t).toISOString())});
+    (f.sam||[]).forEach(x=>{samSince=Math.max(samSince,x.t);if(String(x.voter).startsWith('yt:'))return;samSpot('p:'+x.voter,x.name&&!isBad(x.name)?cleanName(x.name):'',new Date(x.t).toISOString())});
     if(game&&!game.result&&!game.done&&game.n===f.n)(f.ans||[]).forEach(a=>gameMove('p:'+a.voter,a.name&&!isBad(a.name)?cleanName(a.name):'',game.k==='vote'?String(a.choice+1):'abc'[a.choice],new Date(a.t).toISOString()));
     playStats()}catch(e){}}
 function playToast(k,m){if(Date.now()-(playToastAt[k]||0)<(k==='pin'?45e3:9e4)||chatQ.length>3)return;playToastAt[k]=Date.now();chatQ.push(m)}
@@ -1806,23 +1847,275 @@ function samTick(){if(MODE==='short'||MODE==='sleep'||document.body.classList.co
 function samShow(a){samCur=a;samSeen[a.n]=1;camRoot()&&camRoot().classList.add('samout');const el=$('samA'),g=$('gregA'),bb=$('samB'),d=a.end-a.start;el.className='';void el.offsetWidth;
   el.style.cssText='--d:'+d+'ms';el.classList.add('on',a.act);
   if(a.act==='duo'){g.style.cssText='--d:'+d+'ms';g.classList.remove('on');void g.offsetWidth;g.classList.add('on')}
-  const L=SAM_LINES[a.act],line=L[Math.floor(a.v*L.length)%L.length];
+  const L=camRoot()&&camRoot().classList.contains('sleep')?SAM_NIGHT:SAM_LINES[a.act],line=L[Math.floor(a.v*L.length)%L.length];
   const pos={peekL:'left:170px;top:470px',peekR:'right:170px;top:470px',trot:'left:50%;top:760px;transform:translateX(-50%)',rocket:'left:50%;top:230px;transform:translateX(-50%)',hang:'left:640px;top:150px',duo:'left:480px;bottom:300px'}[a.act];
   setTimeout(()=>{if(samCur!==a)return;bb.style.cssText=pos;bb.innerHTML='';bb.append(line);const sm=document.createElement('small');sm.textContent='🐾 Spotted Sam? Type SAM in chat or tap Spot Sam on your phone!';bb.appendChild(sm);bb.classList.remove('on');void bb.offsetWidth;bb.classList.add('on')},a.act==='trot'||a.act==='rocket'?1500:2200);
   setTimeout(()=>{bb.classList.remove('on')},d-2200);
   setTimeout(()=>{el.className='';g.classList.remove('on');if(samCur===a)samCur=null;const c=camRoot();if(c)c.classList.remove('samout')},d+300)}
 function samSpot(id,name,ts){const t=Date.parse(ts)||Date.now(),a=samNear(t,95e3);if(!a)return false;const S=samSpots[a.n]||(samSpots[a.n]={});
-  if(S[id])return true;S[id]={n:name,t};const first=Object.keys(S).length===1;if(name&&name!=='a friend'||String(id).startsWith('p:'))addPts(id,name||'a stargazer',first?5:3);return true}
+  if(S[id])return true;S[id]={n:name,t};if(!String(id).startsWith('p:'))samOut.push({n:a.n,t,id,name});const first=Object.keys(S).length===1;if(name&&name!=='a friend'||String(id).startsWith('p:'))addPts(id,name||'a stargazer',first?5:3);return true}
 function samResult(a){const S=Object.values(samSpots[a.n]||{}).sort((x,y)=>x.t-y.t);delete samSpots[a.n];
   if(chatQ.length>4)return;
   if(!S.length)chatQ.push({k:'msg',kick:'🐾 Sam snuck by!',title:'Nobody spotted Sam that time',sub:'He pops in at random. Type SAM in chat or tap Spot Sam on your phone when you see him.'});
-  else{const f=S.find(x=>x.n&&x.n!=='a friend');chatQ.push({k:'msg',kick:'🐾 Sam was spotted!',title:f?`First to spot him: ${f.n} ⭐`:`${S.length} stargazer${S.length>1?'s':''} spotted Sam!`,sub:`${S.length} spotter${S.length>1?'s':''} this time. First gets 5 stars, everyone else 3.`})}}
+  else{const f=S.find(x=>x.n&&x.n!=='a friend');chatQ.push({k:'msg',kick:'🐾 Sam was spotted!',title:f?`First to spot him: ${f.n} ⭐`:`${S.length} stargazer${S.length>1?'s':''} spotted Sam!`,sub:`${S.length} spotter${S.length>1?'s':''} this time. First gets 5 stars, everyone else 3. Leaderboard coming up!`})}}
 
-// cam bubble: Greg and Sam look around and blink on their own (CSS); every so often Greg waves or points up at what's on screen
-const camRoot=()=>document.querySelector('#cam svg');let camI=0;
-function camGesture(){const c=camRoot();if(!c||document.hidden)return;const g=['point','wave','point','look'][camI++%4];if(g==='look'||c.classList.contains('samout'))return;
-  c.classList.add(g);setTimeout(()=>c.classList.remove(g),g==='wave'?3600:4600)}
-setTimeout(()=>{camGesture();setInterval(camGesture,15000)},4000);
+// --- Greg & Sam cam: they blink and look around (CSS); every ~70 s one of them says a space fact, a joke or acts out a gag.
+// Santa hats Dec 1 to Jan 6; asleep with Zzz from 11:30 PM to 5 AM Eastern. Lines: chars/lines.js
+// What Greg and Sam say from the cam bubble. Facts are Greg's; jokes and Sam-isms are shared. Add freely: the stream shuffles these.
+var CAM_FACTS=[
+'A day on Venus is longer than its year: it spins once every 243 Earth days but circles the Sun in 225.',
+'Jupiter is so big that all the other planets could fit inside it, with room to spare.',
+'Saturn is less dense than water. In a big enough bathtub, it would float.',
+'The footprints on the Moon could last millions of years. There is no wind or rain to wear them away.',
+'Neutron stars are so dense that a teaspoon of one would weigh about a billion tons on Earth.',
+'Light from the Sun takes about 8 minutes 20 seconds to reach us, so we always see the Sun as it was.',
+'There are more stars in the universe than grains of sand on all of Earth\'s beaches.',
+'The Milky Way and the Andromeda Galaxy are heading toward each other and will merge in about 4.5 billion years.',
+'Mars has the tallest volcano we know of: Olympus Mons, about two and a half times as tall as Mount Everest.',
+'A year on Mercury is just 88 Earth days.',
+'Uranus spins on its side, tipped over by about 98 degrees.',
+'Neptune has the fastest winds in the solar system, over 1,200 miles per hour.',
+'The Sun holds about 99.8% of all the mass in our solar system.',
+'Space is silent: there is no air to carry sound waves.',
+'The International Space Station circles Earth about 16 times a day, so its crew sees 16 sunrises.',
+'Astronauts can grow up to about 2 inches taller in space because their spines stretch out.',
+'Venus is the hottest planet, around 870 °F, even hotter than Mercury.',
+'Mercury has almost no air, so its days are scorching and its nights are freezing.',
+'One million Earths could fit inside the Sun.',
+'The Moon is slowly drifting away from Earth, about 1.5 inches every year.',
+'We always see the same side of the Moon because it spins once for every trip around Earth.',
+'Earth is the only planet not named after a god.',
+'The Great Red Spot on Jupiter is a storm wider than Earth that has lasted for centuries.',
+'Saturn\'s rings are mostly water ice, with pieces from dust-size to house-size.',
+'Some of Saturn\'s rings are only about 30 feet thick, even though they stretch hundreds of thousands of miles.',
+'Jupiter has the shortest day of any planet: under 10 hours.',
+'A comet\'s tail always points away from the Sun, pushed by sunlight and the solar wind.',
+'Halley\'s Comet comes back about every 76 years. Its next visit is in 2061.',
+'The Geminid meteors come from a rocky asteroid called 3200 Phaethon, not a comet.',
+'Most shooting stars are specks of dust smaller than a grain of sand.',
+'Meteors burn up about 50 to 75 miles above the ground.',
+'Polaris, the North Star, is not the brightest star. It is about the 48th brightest.',
+'Sirius, the brightest star in our night sky, is 8.6 light-years away.',
+'Betelgeuse in Orion is so big that if it replaced the Sun, it would swallow Mars\'s orbit.',
+'The Orion Nebula is a star nursery about 1,300 light-years away. You can see it with your eyes.',
+'The Andromeda Galaxy is the farthest thing most people can see without a telescope: 2.5 million light-years.',
+'When you look at Andromeda, you see light that left it 2.5 million years ago.',
+'The Pleiades, the Seven Sisters, are a family of young stars about 440 light-years away.',
+'The Big Dipper is not a constellation by itself. It is part of Ursa Major, the Great Bear.',
+'There are 88 official constellations.',
+'Voyager 1 is the farthest human-made object, more than 15 billion miles from Earth.',
+'Voyager 1 and 2 each carry a golden record with sounds and pictures of Earth.',
+'Pluto is smaller than our Moon.',
+'A day on Pluto lasts about 6.4 Earth days.',
+'Pluto has a giant heart-shaped plain of nitrogen ice called Tombaugh Regio.',
+'Mars looks red because of rusty iron in its dust.',
+'Mars has two small moons, Phobos and Deimos.',
+'Sunsets on Mars are blue.',
+'Olympus Mons on Mars is about as wide as the state of Arizona.',
+'Jupiter\'s moon Europa likely has a salty ocean under its icy crust.',
+'Saturn\'s moon Titan has lakes and rivers of liquid methane.',
+'Enceladus, a moon of Saturn, shoots geysers of water ice into space.',
+'Jupiter has nearly 100 known moons.',
+'Ganymede, a moon of Jupiter, is bigger than the planet Mercury.',
+'Io, a moon of Jupiter, is the most volcanic place in the solar system.',
+'The Sun is about 4.6 billion years old, about halfway through its life.',
+'The surface of the Sun is about 10,000 °F. Its core is about 27 million °F.',
+'Sunspots look dark only because they are cooler than the rest of the Sun.',
+'The northern lights happen when particles from the Sun hit gases in our air.',
+'Green auroras come from oxygen. Pinks and purples come from nitrogen.',
+'Auroras happen on other planets too, including Jupiter and Saturn.',
+'A light-year is about 5.9 trillion miles.',
+'The closest star after the Sun is Proxima Centauri, 4.2 light-years away.',
+'Driving to the Sun at 60 mph would take about 177 years.',
+'The Moon is about 239,000 miles away. Thirty Earths would fit in the gap.',
+'Twelve people have walked on the Moon, all between 1969 and 1972.',
+'Apollo astronauts left mirrors on the Moon. Scientists still bounce lasers off them.',
+'The Moon has moonquakes.',
+'A full moon is about 400,000 times dimmer than the Sun.',
+'A total solar eclipse works because the Sun is 400 times wider than the Moon and about 400 times farther away.',
+'There are two or more solar eclipses somewhere on Earth every year.',
+'The next total solar eclipse across the US is August 23, 2044.',
+'Earth spins at about 1,000 mph at the equator.',
+'Earth travels around the Sun at about 67,000 mph.',
+'Earth is closest to the Sun in early January, not summer.',
+'Seasons come from Earth\'s 23.5-degree tilt, not our distance from the Sun.',
+'The December solstice is the shortest day of the year in the north.',
+'The Milky Way is about 100,000 light-years across.',
+'Our solar system takes about 230 million years to circle the center of the Milky Way.',
+'There is a giant black hole at the center of the Milky Way called Sagittarius A*.',
+'The first picture of a black hole was released in 2019.',
+'Black holes don\'t suck things in like vacuums. You can orbit one safely from far enough away.',
+'The James Webb Space Telescope orbits a spot about a million miles from Earth.',
+'Hubble has been taking pictures of space since 1990.',
+'Some stars are so far away that they may have already burned out, but their light is still on its way.',
+'The universe is about 13.8 billion years old.',
+'Every atom of iron in your blood was made inside a star.',
+'You are made of star stuff: carbon, oxygen and nitrogen forged in old stars.',
+'Venus spins backward compared to most planets, so the Sun rises in the west there.',
+'Venus is the brightest planet in our sky. People often mistake it for a UFO.',
+'Jupiter has faint rings too.',
+'Neptune was found with math before anyone saw it in a telescope.',
+'Uranus was the first planet found with a telescope, in 1781.',
+'It rains diamonds deep inside Neptune and Uranus, scientists think.',
+'A day on Saturn is about 10.7 hours.',
+'Saturn has a six-sided storm at its north pole.',
+'The Kuiper Belt beyond Neptune holds countless icy worlds, including Pluto.',
+'The asteroid belt is so spread out that spacecraft fly through it without hitting anything.',
+'Ceres is the largest object in the asteroid belt and is called a dwarf planet.',
+'Smart telescopes like the Seestar S50 stack hundreds of short photos to bring out faint nebulas.',
+'Stacking photos cuts the noise, so faint details pop out.',
+'The Ring Nebula is what is left of a star like our Sun after it ran out of fuel.',
+'Stars twinkle because Earth\'s air bends their light. Planets usually shine steady.',
+'If a bright dot doesn\'t twinkle, it is probably a planet.',
+'You can see the space station with just your eyes. It looks like a fast, steady star.',
+'Starlink satellites can look like a train of lights right after they launch.',
+'There are thousands of active satellites circling Earth right now.',
+'The Summer Triangle is made of Vega, Deneb and Altair.',
+'Orion\'s Belt points down toward Sirius and up toward Aldebaran.',
+'The red giant Aldebaran is the eye of Taurus the Bull.',
+'Capella is a bright yellow star high in winter skies, actually four stars together.',
+'The Geminids can show over 100 meteors an hour under dark skies.',
+'The Perseids peak every August, with up to 100 meteors an hour.',
+'Meteor showers happen when Earth crosses a trail of dust left by a comet or asteroid.',
+'A fireball is a meteor brighter than Venus.',
+'Most meteorites that reach the ground come from the asteroid belt.',
+'Some meteorites found on Earth came from Mars.',
+'The word planet comes from the Greek for wanderer.',
+'Ancient sailors navigated by the stars, especially Polaris.',
+'From a truly dark place you can see about 2,500 stars with your eyes.',
+'Light pollution hides most stars from city skies.',
+'It takes your eyes about 20 to 30 minutes to fully adjust to the dark.',
+'Use a red light when stargazing. It doesn\'t ruin your night vision.',
+'Looking slightly to the side of a faint object helps you see it better. It is called averted vision.',
+'The Moon looks bigger near the horizon, but it is the same size. It is a trick of your brain.',
+'A blue moon is the second full moon in one calendar month.',
+'The full moon in December is often called the Cold Moon.',
+'A supermoon happens when a full moon is near its closest point to Earth.',
+'The Moon\'s dark patches are old lava plains called maria, Latin for seas.',
+'Earthshine is sunlight bouncing off Earth, lighting the dark part of a crescent moon.',
+'Comet 3I/ATLAS came from outside our solar system, only the third interstellar visitor ever seen.',
+'The first interstellar object spotted passing through our solar system was \'Oumuamua in 2017.',
+'The Sun will become a red giant in about 5 billion years.',
+'A teaspoon of the Sun\'s core would be about 150 times denser than water.',
+'The solar wind blows past Earth at about a million miles an hour.',
+'Earth\'s magnetic field shields us from most of the solar wind.',
+'Saturn\'s moon Mimas has a giant crater that makes it look like the Death Star.',
+'The Hubble Deep Field showed thousands of galaxies in a tiny patch of sky.',
+'There may be two trillion galaxies in the observable universe.',
+'Space is not completely empty. It has a few atoms in every cubic meter.',
+'Astronauts on the space station drink recycled water, including from their own sweat.',
+'Astronauts sleep in sleeping bags strapped to the wall.',
+'The first animal to orbit Earth was a dog named Laika, in 1957.',
+'Dogs Belka and Strelka orbited Earth in 1960 and came home safely.',
+'Sirius is called the Dog Star because it sits in Canis Major, the Big Dog. Sam approves.',
+'Canis Minor, the Little Dog, follows Orion across the winter sky.',
+'"The heavens declare the glory of God; the skies proclaim the work of his hands." Psalm 19:1',
+'"He determines the number of the stars and calls them each by name." Psalm 147:4',
+'"Can you bind the chains of the Pleiades or loose the cords of Orion?" Job 38:31',
+'The star of Bethlehem guided the wise men. Astronomers still wonder what it was.'];
+var CAM_JOKES=[
+['g','Why did the cow orbit Earth? To visit the Milky Way.'],
+['g','How do you throw a party in space? You planet.'],
+['s','What\'s an astronaut dog\'s favorite key? The space bar! 🐾'],
+['g','I tried to read a book on anti-gravity. I couldn\'t put it down.'],
+['s','Why don\'t aliens eat clowns? They taste funny. Woof!'],
+['g','What did Mars say to Saturn? Give me a ring sometime.'],
+['g','Why did the Sun go to school? To get brighter.'],
+['s','How do I organize a space party? I planet… with treats. 🦴'],
+['g','What kind of music do planets like? Neptunes.'],
+['g','The Moon was broke. It was down to its last quarter.'],
+['s','Where do dogs park in space? In the barking lot! 🚀'],
+['g','Why is the Moon so lonely at night? It\'s full of space.'],
+['g','How does the solar system hold up its pants? With an asteroid belt.'],
+['s','My favorite planet is Pluto. It\'s named after a dog, right? Right?'],
+['g','Why did the star get in trouble at school? It was too bright for the class.'],
+['g','What do you call a tick on the Moon? A luna-tick.'],
+['s','What\'s my favorite constellation? Canis Major. It\'s a GOOD BOY. ⭐'],
+['g','Why couldn\'t the astronaut book a room on the Moon? It was full.'],
+['g','What\'s a light-year? Same as a regular year, but with fewer calories.'],
+['s','I asked Greg if the Milky Way has cookies. He said no. I\'m still looking.'],
+['g','How do astronauts eat ice cream? In floats.'],
+['g','I wanted to be an astronaut, but my parents said the sky\'s the limit.'],
+['s','Is the Big Dipper for water or for treats? Asking for a friend. 🥣'],
+['g','What did the alien say to the garden? Take me to your weeder.'],
+['g','Why did Saturn break up with Jupiter? It needed space.'],
+['s','Greg says the Moon isn\'t a tennis ball. I say he hasn\'t tried fetching it.'],
+['g','What do planets read? Comet books.'],
+['g','Orion\'s Belt is a huge waist of space.'],
+['s','I barked at the Moon and it didn\'t move. I\'m calling that a win.'],
+['g','Why do stars never get lost? They always follow the Milky Way home.'],
+['g','What do you call a dog in a spacesuit? A pup-stronaut. Sam has applied.'],
+['s','Shooting stars are just the sky playing fetch. I want to play. 🎾'],
+['g','What\'s an astronaut\'s favorite meal? Launch.'],
+['g','Why did the comet break up with the asteroid? It said it needed more space… and a longer tail.'],
+['s','Greg calls it the Dog Star. I call it my star. ⭐🐶'],
+['g','What did one star say to the other? Glad to meet you, you look stellar.'],
+['g','How do you get a baby astronaut to sleep? You rocket.'],
+['s','If I sit really still, maybe a meteor will land in my bowl. 🥣'],
+['g','Mercury and Venus walked into a bar. Earth said: ugh, it\'s getting hot in here.'],
+['g','I\'m reading about the Big Bang. It\'s a real page-turner. Explosive ending.'],
+['s','Scientists say Sirius is 8.6 light-years away. That\'s a lot of walkies.'],
+['g','Why did the telescope go to therapy? Too many issues it couldn\'t focus on.'],
+['g','Our Seestar takes hundreds of photos of one nebula. Sam takes hundreds of naps. Same energy.'],
+['s','Greg stacks photos. I stack snacks. We are not the same. 🍪'],
+['g','Did you hear about the claustrophobic astronaut? He just needed a little space.'],
+['s','Every night I guard the stars. Zero stars stolen so far. You\'re welcome.'],
+['g','What does Santa use to look at stars? A tele-sleigh-scope. 🎄'],
+['s','Does Santa\'s sleigh have room for a co-pilot? I have experience. 🎅🐾'],
+['g','Rudolph\'s nose is red. Mars is red. Coincidence? Probably.'],
+['s','I\'m on the nice list. Mostly. The sock incident was an accident.']];
+var SAM_ISMS=['Psst! I sneak onto the stream when nobody\'s looking. Spot me for stars! 🐾',
+'Type SAM in chat the second you see me running around!','I\'m getting wiggly… I might sneak off soon. Keep watching! 👀',
+'The Top Dog on the leaderboard gets a shout-out every week! 🏆','Scan the code to spot me from your phone! 📱',
+'I hide in different places every time. Bet you can\'t find me!','First to spot me gets 5 stars! Everyone else gets 3. ⭐'];
+var CAM_SLEEP=[['s','Zzz… so many stars… one for each treat… 💤'],['s','Zzz… five more minutes, Greg…'],['g','Zzz… *snore* …is that a comet?…'],
+['s','Zzz… dreaming of tennis-ball moons…'],['g','Zzz… the night watch is resting. The sky keeps going. 🌙'],['g','Zzz… Sam still sneaks around while we sleep. Spot him! 🐾'],
+['g','Zzz… Seestar… stack… one more frame…'],['s','Zzz… *paws twitching* …chasing a comet…']];
+var SAM_NIGHT=['Zzz… sleepwalking… must… find… biscuit… 💤','Shh! Greg\'s asleep. Midnight snack run! 🍪','I\'m not tired. I\'m resting my eyes… while walking.','Night shift Sam, reporting for duty. Yawn. 🌙'];
+// silly bits the cam acts out: [gag class, who talks, line]
+var CAM_GAGS=[['boop','s','Boop! 👃 Your nose looked lonely, Greg.'],['boop','g','Sam! Personal space! …okay, one more boop.'],
+['sneeze','s','Ah… ah… ACHOO! 🤧 Stardust allergy.'],['sneeze','g','Bless you, Sam. That\'s the third comet you\'ve sneezed at.'],
+['moon','s','WOOF! WOOF! Throw it, Moon! 🌙🎾'],['moon','g','Sam, the Moon is 239,000 miles away. He doesn\'t believe me.'],
+['yawn','g','*yawn* Stargazing is hard work… for Sam.'],['yawn','s','Greg yawned. That means snack time, right?'],
+['spin','s','Happy spin! Somebody said the word "treat"! 🌀'],['wave','g','Hi friends! Say hi in chat and tell us where you\'re watching from! 👋'],
+['point','g','Look at that! Isn\'t God\'s creation amazing? ✨'],['point','s','Greg, I see it! …what are we looking at?']];
+
+const camRoot=()=>document.querySelector('#cam svg');
+const etNow=()=>{const d=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'}));return d};
+const isXmas=()=>{const d=etNow(),m=d.getMonth(),dd=d.getDate();return m===11||(m===0&&dd<=6)};
+const isNight=()=>{const d=etNow(),h=d.getHours()+d.getMinutes()/60;return h>=23.5||h<5};
+function camSeason(){const c=camRoot();document.body.classList.toggle('xmas',isXmas());if(!c)return;c.classList.toggle('xmas',isXmas());c.classList.toggle('sleep',isNight()&&!qs.get('awake')||!!qs.get('asleep'))}
+camSeason();setInterval(camSeason,60000);
+// shuffled decks that survive page reloads, so viewers rarely hear a repeat
+function deck(name,n){let d=store.get('ons_deck_'+name);if(!d||d.n!==n||d.i>=d.o.length){const o=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}d={n,o,i:0}}const v=d.o[d.i++];store.set('ons_deck_'+name,d);return v}
+let camBusy=false,camK=0;
+function camSay(who,text,ms){if(camBusy)return false;camBusy=true;$('camBk').textContent=who==='s'?'🐶 Sam':'🔭 Greg';$('camBt').textContent=text;$('camB').classList.add('on');document.body.classList.add('camtalk');
+  setTimeout(()=>{$('camB').classList.remove('on');document.body.classList.remove('camtalk');setTimeout(()=>camBusy=false,600)},ms||Math.max(7000,Math.min(14000,text.length*90)));return true}
+function camPose(cls,ms){const c=camRoot();if(!c)return;c.classList.add(cls);setTimeout(()=>c.classList.remove(cls),ms)}
+function camTalk(){const c=camRoot();if(!c||document.hidden||MODE==='short'||MODE==='sleep'||chatBusy||chatQ.length||samCur||document.body.classList.contains('prayer-on'))return;
+  if(c.classList.contains('sleep')){if(camK++%3===0){const [w,t]=CAM_SLEEP[deck('sleep',CAM_SLEEP.length)];camSay(w,t,8000)}return}
+  const k=camK++%7;
+  if(k===0||k===2||k===4){const f=CAM_FACTS[deck('facts',CAM_FACTS.length)];if(camSay('g',f))camPose(Math.random()<.5?'point':'look',4600)}
+  else if(k===1||k===5){const [w,t]=CAM_JOKES[deck('jokes',CAM_JOKES.length)];camSay(w,t)}
+  else if(k===3){camSay('s',SAM_ISMS[deck('samisms',SAM_ISMS.length)])}
+  else{const [g,w,t]=CAM_GAGS[deck('gags',CAM_GAGS.length)];if(camSay(w,t))camPose(g,g==='moon'||g==='sneeze'?2600:3600)}}
+setTimeout(()=>{camTalk();setInterval(camTalk,70000)},20000);
+// small gestures between lines
+let camI=0;setInterval(()=>{const c=camRoot();if(!c||camBusy||c.classList.contains('sleep')||c.classList.contains('samout'))return;const g=['wave','look','point','look','look'][camI++%5];if(g!=='look')camPose(g,g==='wave'?3600:4600)},23000);
+// Sam gets wiggly about a minute before he sneaks off, so viewers stick around to catch him
+let samTeased={};setInterval(()=>{if(MODE==='short'||MODE==='sleep')return;const now=Date.now(),n=Math.floor((now-GAME_EPOCH)/SAM_SLOT);
+  for(const k of[n,n+1]){const a=samAt(k);if(a&&!samTeased[k]&&a.start-now<65e3&&a.start-now>40e3){samTeased[k]=1;camPose('wiggle',3000);const c=camRoot();
+    setTimeout(()=>{camBusy=false;camSay('s',c&&c.classList.contains('sleep')?'Zzz… *twitch* …Sam is about to sleepwalk off. Watch for him! 👀':['I\'m getting wiggly… I might sneak off soon. Watch for me! 👀','Psst… I\'m about to go exploring. Type SAM when you spot me! 🐾','Greg isn\'t looking… time to sneak onto the stream! 😈🐾','Ready… set… don\'t blink! I\'m about to hide somewhere! 👀'][k%4],9000)},400)}}},5000);
+// name tag rotates: who we are, the game, this week's Top Dog
+let tagI=0;setInterval(()=>{const L=['<i></i>Greg &amp; Sam','🐾 Spot Sam = stars!'];const top=samBoardData&&samBoardData.week&&samBoardData.week[0];if(top)L.push('🏆 Top Dog: '+esc(top.name));$('camN').innerHTML=L[tagI++%L.length]},8000);
+// --- Sam Spotter leaderboard: kept by the play Worker (chat spotters by YouTube name, phone spotters by the name they type) ---
+let samBoardData=store.get('ons_samboard')||null,samTop=samBoardData&&samBoardData.week&&samBoardData.week[0]?samBoardData.week[0].name:'',samOut=[];
+async function samBoardFeed(){if(!PLAY)return;try{const d=await j(PLAY+'/api/samboard');samBoardData=d;store.set('ons_samboard',d);const t=d.week&&d.week[0];
+  if(t&&samTop&&t.name!==samTop&&chatQ.length<4)chatQ.push({k:'msg',kick:'👑 New Top Dog!',title:`${t.name} leads the Sam Spotters`,sub:`${t.pts} stars this week. Can anyone catch up? Type SAM when you see him!`});if(t)samTop=t.name}catch(e){}}
+setTimeout(samBoardFeed,3000);setInterval(samBoardFeed,60000);
+// chat spotters go to the Worker so the board lasts and phones can see it
+setInterval(async()=>{const key=window.ONS_LOCAL&&window.ONS_LOCAL.samkey;if(!key||!samOut.length||!PLAY)return;const spots=samOut.splice(0,60);
+  try{await fetch(PLAY+'/api/samchat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key,spots})});setTimeout(samBoardFeed,4000)}catch(e){samOut.unshift(...spots)}},20000);
 setInterval(samTick,500);
 
 // --- Buy Me a Coffee supporters (relay: supporters-worker/, OBS URL &sup=https://ons-supporters.<you>.workers.dev) ---
@@ -1830,7 +2123,7 @@ const SUP=(qs.get('sup')||'https://ons-supporters.round-surf-f7de.workers.dev').
 async function supFeed(){if(!SUP)return;try{const f=await j(SUP+'/feed');
   relaySponsors=(f.sponsors||[]).filter(t=>String(t.id)!=='1'&&t.name&&t.name!=='a friend').map(t=>({id:t.id,name:t.name,kind:t.kind||'coffee',level:t.level||''}));
   relayMembers=(f.thanks||[]).filter(t=>String(t.id)!=='1'&&t.kind==='member'&&t.name&&t.name!=='a friend').map(t=>({id:t.id,name:t.name,kind:'member',level:t.level||''}));
-  (f.thanks||[]).filter(t=>String(t.id)!=='1').slice().reverse().forEach(t=>{if(supSeen[t.id])return;supSeen[t.id]=t.ts;if(supPrimed&&Date.now()-t.ts<6*36e5&&chatQ.length<6)chatQ.push({k:'coffee',name:cleanName(t.name),kind:t.kind,count:t.count||1,level:t.level&&!isBad(t.level)?t.level:'',item:t.item&&!isBad(t.item)?t.item:''})});
+  (f.thanks||[]).filter(t=>String(t.id)!=='1').slice().reverse().forEach(t=>{if(supSeen[t.id])return;supSeen[t.id]=t.ts;if(supPrimed&&Date.now()-t.ts<6*36e5){camPose('spin',2200);setTimeout(()=>{camBusy=false;camSay('s',`A treat for me?! Thank you, ${cleanName(t.name)}! 🦴🐾`,9000)},11000)}if(supPrimed&&Date.now()-t.ts<6*36e5&&chatQ.length<6)chatQ.push({k:'coffee',name:cleanName(t.name),kind:t.kind,count:t.count||1,level:t.level&&!isBad(t.level)?t.level:'',item:t.item&&!isBad(t.item)?t.item:''})});
   for(const k in supSeen)if(Date.now()-supSeen[k]>15*864e5)delete supSeen[k];store.set('ons_sup_seen',supSeen);if(!supPrimed){supPrimed=true;store.set('ons_sup_primed',1)}
   dedL=(f.dedications||[]).filter(d=>Date.now()<d.until&&!isBad(d.text));document.body.classList.toggle('ded-on',dedL.length>0);dedShow()}catch(e){}}
 function dedShow(){if(!dedL.length)return;const d=dedL[dedI++%dedL.length];$('dedT').textContent=`${d.text}${d.from&&d.from!=='a friend'?' · from '+cleanName(d.from):''}`}
@@ -2050,7 +2343,7 @@ let snowT=null;function snow(on){const c=$('snow');clearInterval(snowT);if(!on){
   snowT=setInterval(()=>{x.clearRect(0,0,1920,1080);x.fillStyle='rgba(255,255,255,.85)';for(const f of F){f.y+=f.v;f.x+=Math.sin((f.y+f.s*40)/60)*.4;if(f.y>1085){f.y=-5;f.x=Math.random()*1920}x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}},40)}
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1797295768';
+const BUILD='1797297815';
 setInterval(()=>{if(MODE==='short')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
