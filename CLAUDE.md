@@ -110,3 +110,8 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Every joke used goes in `shorts/jokes.tsv`; never repeat one. Every fact is checked against NASA first.
 - A scheduled task makes two a day (12:30 PM and 7:30 PM ET). Upload settings: not made for kids, Related video = the current live broadcast (that is the link viewers can tap), live link in the description.
 - Greg's full body comes from `chars/field.svg`, so rerun `chars/gen_field.py` after changing greg.svg.
+
+## Music (2026-12-15)
+- On the server ffmpeg plays `ambient.mp3` itself, looped, straight from the file (`server/run-stream.sh`; loudness `MUSIC_VOL`, default 0.8). Do not move it back into the browser: with the CPU at about 95% the browser dropped bits of sound, about 8 clicks a minute on air. The page's own player (`?music=1`) is for other hosts only; run-stream.sh switches it off.
+- So any new sound made by the page will NOT be heard on the stream.
+- Greg (2026-12-15): keep the server inside Oracle's Always Free limits. Make the work lighter, never the server bigger.

@@ -10,14 +10,14 @@ PROFILE=/home/ubuntu/snap/chromium/common/ons-profile
 REC=/home/ubuntu/rec; mkdir -p "$REC"   # 1-minute recordings of the stream (UTC names), pruned by ons-keep
 mkdir -p "$PROFILE"
 
-cleanup(){ kill $(jobs -p) 2>/dev/null || true; pulseaudio --kill 2>/dev/null || true; }
+cleanup(){ kill $(jobs -p) 2>/dev/null || true; }
 trap cleanup EXIT
 
-# Virtual screen at the page's design size (1920x1080) and a virtual sound card.
+# Virtual screen at the page's design size (1920x1080).
+# ffmpeg plays ambient.mp3 itself, straight from the file. When the browser played it, the busy CPU dropped bits of sound:
+# about 8 clicks a minute on air (2026-12-15). The page must stay silent here, so music=1 is switched off.
+PAGE_QUERY=${PAGE_QUERY//music=1/music=0}
 Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp &
-pulseaudio --start --exit-idle-time=-1
-pactl load-module module-null-sink sink_name=ons sink_properties=device.description=ons >/dev/null
-pactl set-default-sink ons
 sleep 2
 
 chromium --kiosk --no-first-run --noerrdialogs --disable-infobars --disable-session-crashed-bubble \
@@ -28,8 +28,8 @@ sleep 20   # let the page load its data before going live
 
 exec ffmpeg -hide_banner -loglevel warning \
   -thread_queue_size 1024 -f x11grab -video_size 1920x1080 -framerate "${FPS:-30}" -draw_mouse 0 -i :99 \
-  -thread_queue_size 1024 -f pulse -i ons.monitor \
-  -vf "scale=${OUT_SIZE:-1280x720}:flags=bicubic,format=yuv420p" \
+  -thread_queue_size 1024 -stream_loop -1 -i "$ONS/ambient.mp3" \
+  -vf "scale=${OUT_SIZE:-1280x720}:flags=bicubic,format=yuv420p" -af "volume=${MUSIC_VOL:-0.8}" \
   -c:v libx264 -preset veryfast -tune zerolatency -b:v "${VIDEO_KBPS:-3000}k" -maxrate "${VIDEO_KBPS:-3000}k" \
   -bufsize "$(( ${VIDEO_KBPS:-3000} * 2 ))k" -force_key_frames "expr:gte(t,n_forced*2)" -r "${FPS:-30}" \
   -c:a aac -b:a 128k -ar 44100 \
