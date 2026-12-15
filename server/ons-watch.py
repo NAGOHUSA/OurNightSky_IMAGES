@@ -32,7 +32,7 @@ def check():
         print('check failed:', e)
         return 'unknown', None
     if '"isLive":true' in h:
-        m = re.search(r'"currentVideoEndpoint":.{0,600}?"videoId":"([\w-]{11})"', h, re.S) or re.search(r'"videoId":"([\w-]{11})"', h)
+        m = re.search(r'"currentVideoEndpoint":.{0,600}?"videoId":"([\w-]{11})"', h, re.S)
         return 'live', m and m.group(1)
     if 'rel="canonical" href="https://www.youtube.com/channel/UC' in h:
         return 'dark', None
