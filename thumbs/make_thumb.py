@@ -24,6 +24,7 @@ def sam_hat(d):
     # same calendar as the stream page (samHat in index.src.html)
     import datetime as D
     md = (d.month, d.day)
+    if md == (11, 15): return 'bday'  # Sam's birthday
     if md in ((12, 31), (1, 1)): return 'ny'
     if d.month == 2 and 10 <= d.day <= 14: return 'val'
     if d.month == 3 and 14 <= d.day <= 17: return 'pat'
