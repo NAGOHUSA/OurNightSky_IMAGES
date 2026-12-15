@@ -1,0 +1,8 @@
+[Unit]
+Description=Check that Our Night Sky is really live on YouTube
+After=network-online.target
+[Service]
+Type=oneshot
+User=ubuntu
+TimeoutStartSec=10min
+ExecStart=/usr/bin/python3 /home/ubuntu/ons-live/server/ons-watch.py

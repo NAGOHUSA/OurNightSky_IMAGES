@@ -1,0 +1,7 @@
+[Unit]
+Description=Check every 2 minutes that the stream is live on YouTube
+[Timer]
+OnBootSec=4min
+OnUnitInactiveSec=2min
+[Install]
+WantedBy=timers.target

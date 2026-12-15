@@ -19,6 +19,9 @@ A1, 2 OCPU/12 GB) pulls this branch into /home/ubuntu/ons-live every 2 minutes (
   restarts the stream (a short gap on YouTube), so change it only when needed.
 - Stream output: 1280x720, 24 fps, keyframe every 2 s, ~3 Mbps, about 80% CPU. Heavier animations can drop frames.
 - The server ends and restarts the broadcast every 11 hours so each replay is archived.
+- `server/ons-watch.py` (systemd timer, every 2 min) does that per YouTube broadcast, with a 3-minute gap, and reconnects if YouTube
+  shows nothing while the server is sending. Log: `journalctl -u ons-watch`. State: `~/.ons-watch.json`. A short gap (45 s) is not enough:
+  YouTube may still be closing the old broadcast, and then no new one starts.
 - The old `stream.sh`/`setup.sh`/`ons-stream.service` at the branch root are the earlier kit, not what runs now.
 
 ## Weekly highlights video (automatic)
