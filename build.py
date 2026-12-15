@@ -18,7 +18,9 @@ for a,b in EXTRA_L:
     if f"['{a}','{b}']" not in L: L=L[:-1]+f",['{a}','{b}']]"
 
 # QR codes (white background, dark modules) for the rotating support card
-URLS={'app':'https://apps.apple.com/us/app/our-night-sky-devotionals/id6751737620','play':'https://live.ournightsky.us/play/?s=qr'}
+URLS={'app':'https://apps.apple.com/us/app/our-night-sky-devotionals/id6751737620','play':'https://live.ournightsky.us/play/?s=qr',
+      # Driftwood, Greg's sailing game (scene `driftwood`): App Store, Google Play, website
+      'dwios':'https://apps.apple.com/us/app/driftwood-sailing-adventure/id6824701648','dwand':'https://play.google.com/store/apps/details?id=com.nagohcreative.driftwood','dwweb':'https://driftwood.nagohcreative.com'}
 def qr_svg(url):
     import segno
     q=segno.make(url,error='m',boost_error=False);m=q.matrix;n=len(m)+4

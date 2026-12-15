@@ -149,7 +149,10 @@ var CAM_FACTS=[
 '"The heavens declare the glory of God; the skies proclaim the work of his hands." Psalm 19:1',
 '"He determines the number of the stars and calls them each by name." Psalm 147:4',
 '"Can you bind the chains of the Pleiades or loose the cords of Orion?" Job 38:31',
-'The star of Bethlehem guided the wise men. Astronomers still wonder what it was.'];
+'The star of Bethlehem guided the wise men. Astronomers still wonder what it was.',
+ ['g','I made a sailing game called Driftwood. Its night sky is the real one for tonight\'s date! ⛵✨'],
+ ['s','In Greg\'s game Driftwood you steer by the stars. I would steer by the snacks. 🐾']
+];
 var CAM_JOKES=[
 ['g','Why did the cow orbit Earth? To visit the Milky Way.'],
 ['g','How do you throw a party in space? You planet.'],
