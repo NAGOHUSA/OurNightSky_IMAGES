@@ -431,6 +431,19 @@ body:not(.photo-on) .lthird{display:none}body.sleep .lthird,body.short .lthird{d
   <div><h2>Watching with us</h2><div class="mn" id="mapN"></div><div class="ml" id="mapL"></div><div class="mt" id="mapT"></div><div class="mq"><span id="mapQr"></span><div><b>Light up the map</b>Scan with your phone camera, or type “hi from” and your city in chat.</div></div></div></div></section>
 <section class="scene" id="meteor"><video id="mvid" muted playsinline preload="none"></video><div class="shade"></div><div class="mc"><b id="mcT">Caught on camera</b><span id="mcS"></span></div></section>
 <section class="scene" id="prayer"><div class="pw"><h2>Evening prayer</h2><div class="pv" id="prV"></div><div class="pl" id="prL"></div><div class="ph2">Type !pray and a short request, and we will pray with you.</div></div></section>
+<section class="scene" id="meet"><div class="mfF">__FIELD_SVG__</div><div class="mfB"><small>Meet your hosts</small><h2>Greg &amp; Sam</h2>
+  <div><b>🔭 Greg · Chief Stargazer</b><p>Backyard astrophotographer and the guy behind the Our Night Sky gallery. He photographs galaxies, nebulas, comets and the Moon with a Seestar S50 smart telescope and his cameras.</p></div>
+  <div><b>🐾 Sam · Chief Meteor Spotter</b><p>A one-year-old black-and-white spaniel with curly ears. Birthday: November 15. Hobbies: zoomies, photobombing the stream and guarding the telescope.</p></div>
+  <em>Spot Sam on screen and type SAM in chat to win stars. Keep looking up!</em></div></section>
+<style>
+/* Meet Greg & Sam: the field animation (chars/field.svg from gen_field.py) in a framed window, bio panel beside it */
+#meet .mfF{position:absolute;left:64px;top:188px;width:1100px;height:587px;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.55)}#meet .mfF svg{display:block;width:100%;height:100%}
+#meet .mfB{position:absolute;right:64px;top:188px;width:656px;height:587px;background:rgba(10,18,38,.86);border:1px solid rgba(255,210,127,.5);border-radius:26px;padding:22px 30px;overflow:hidden}
+#meet .mfB small{display:block;font:700 20px Outfit;letter-spacing:1.5px;text-transform:uppercase;color:var(--warm)}#meet .mfB h2{font:700 50px/1.1 Outfit;margin:4px 0 14px}
+#meet .mfB b{display:block;font:600 27px Outfit;color:var(--acc)}#meet .mfB p{font:400 22px/1.38 Outfit;margin:4px 0 16px}#meet .mfB em{display:block;font:500 22px/1.35 Outfit;font-style:normal;color:var(--warm);border-top:1px solid var(--line);padding-top:12px}
+body:not(.meet-on) #meet .mfF *{animation-play-state:paused!important}
+body.meet-on #game,body.meet-on #pp,body.meet-on .qr,body.meet-on .lthird{display:none!important}body.meet-on .verse{opacity:0}
+</style>
 <section class="scene" id="quiz"><div class="qz"><div class="qzL"><small id="qzK"></small><h2 id="qzQ"></h2><div id="qzC"></div><div id="qzO"></div><div id="qzF"></div></div><div class="qzR"><span id="qzQr"></span><b id="qzT"></b><em id="qzN"></em><i id="qzH"></i></div></div></section>
 <style>
 /* Cosmic Quiz Show (Saturday family trivia block): one framed question panel and a play-along panel; the bottom strip stays free for the cam and chat cards */
@@ -850,10 +863,11 @@ const GAL=__GALLERY__,GB='https://raw.githubusercontent.com/NAGOHUSA/OurNightSky
 const SEE=__SEESTAR__;
 // Sam's Telescope Pick: one Seestar photo per night (same for everyone), shown in the gallery at least every 40 minutes and announced from the cam
 let pickShown=0;function samPick(){const L=SEE.filter(x=>x.by==='seestar');if(!L.length)return null;const d=new Date(Date.now()-12*36e5-5*36e5),k=d.getUTCFullYear()*400+d.getUTCMonth()*32+d.getUTCDate();return L[(k*2654435761>>>0)%L.length]}
-let gi=Math.floor(Math.random()*GAL.length),si2=Math.floor(Math.random()*SEE.length),gflip=0,gturn=0;
+const gSaved=(()=>{try{return JSON.parse(localStorage.getItem('ons_gal'))||{}}catch(e){return {}}})();
+let gi=gSaved.gi>=0?gSaved.gi:Math.floor(Math.random()*GAL.length),si2=gSaved.si2>=0?gSaved.si2:Math.floor(Math.random()*SEE.length),gflip=0,gturn=gSaved.gt||0;
 function gallery(){const el=$(gflip?'g1':'g2'),old=$(gflip?'g2':'g1');gflip^=1;el.classList.remove('on');void el.offsetWidth;
   const pick=samPick(),usePick=pick&&Date.now()-pickShown>40*6e4;
-  const see=SEE.length&&(usePick||gturn++%3!==2),it=see?(usePick?pick:SEE[si2++%SEE.length]):null;if(usePick)pickShown=Date.now();const isPick=see&&it===pick;
+  const see=SEE.length&&(usePick||gturn++%3!==2),it=see?(usePick?pick:SEE[si2++%SEE.length]):null;if(usePick)pickShown=Date.now();const isPick=see&&it===pick;try{localStorage.setItem('ons_gal',JSON.stringify({gi:gi+(see?0:1),si2,gt:gturn}))}catch(e){}
   const u=see?it.file.split('/').map(encodeURIComponent).join('/'):GB+GAL[gi++%GAL.length].split('/').map(encodeURIComponent).join('/'),im=new Image();
   $('gcK').textContent=isPick?"🐶🔭 Sam's Telescope Pick tonight · Shot on a Seestar S50":see?(it.by==='seestar'?'🔭 Shot on a Seestar S50 by Our Night Sky':'📷 From the Our Night Sky camera'):'From the Our Night Sky gallery';
   $('gcT').textContent=see?it.title:"Captured under the same sky you're watching. More at ournightsky.us";
@@ -906,9 +920,9 @@ let lastF=0;function loop(t){if(t-lastF>=32){lastF=t;drawDome(t)}requestAnimatio
 
 // scenes
 const F=+(qs.get('fast')||1),dur=(k,v)=>+(qs.get(k)||v)/F;
-// ~22-minute cycle; screens change about once a minute, nothing stays up longer than 75 seconds. Each 'sky' visits the next US city, each 'south' the next southern-hemisphere city (dark ones first).
-const SCN=[['sky',75],['gallery',50],['santamap',45],['sun',60],['map',35],['sky',75],['cand',75],['meteor',45],['santa',35],['south',60],['roman',60],['sky',75],['gallery',50],['voyager',60],['events',60],['app',30],['map',35],['santa',35],['earth',45],['santamap',45],['sky',75],['meteor',45],['nasa',45],['comet',45],['south',60]].map(([k,v])=>[k,dur(k,v)]);
-const SUB={quiz:'Cosmic Quiz Show: family trivia night, live',santamap:"Greg & Sam's Sam-ta Tracker · our Santa Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',nasa:'A picture from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
+// ~26-minute cycle; screens change about once a minute, nothing stays up longer than 75 seconds. Four gallery visits of four photos each (the place for the last one is remembered across reloads), so all of Greg's photos come round in about an hour and a half. Each 'sky' visits the next US city, each 'south' the next southern-hemisphere city (dark ones first).
+const SCN=[['sky',75],['gallery',68],['santamap',45],['sun',60],['map',35],['sky',75],['cand',75],['meteor',45],['gallery',68],['santa',35],['south',60],['roman',60],['sky',75],['gallery',68],['voyager',60],['events',60],['app',30],['meet',50],['map',35],['santa',35],['earth',45],['gallery',68],['santamap',45],['sky',75],['meteor',45],['nasa',45],['comet',45],['south',60]].map(([k,v])=>[k,dur(k,v)]);
+const SUB={meet:'Meet your hosts: Greg and Sam',quiz:'Cosmic Quiz Show: family trivia night, live',santamap:"Greg & Sam's Sam-ta Tracker · our Santa Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',nasa:'A picture from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
 function setCity(k){if(k===CK&&obs)return;CK=k;[CNAME,CREG,LAT,LON,TZ,SOUTHERN]=CITIES[k];REQBY=CITIES[k][6]||'';obs=null;if(window.Astronomy){compute();tick()}feeds()}
 function nextCity(kind){if(hereQ.length)return hereQ.shift();const L2=kind==='south'?SOUTH:US,A=window.Astronomy;
   const dark=k=>{try{const c=CITIES[k],o=new A.Observer(c[2],c[3],0),e=A.Equator('Sun',NOW(),o,true,true);return A.Horizon(NOW(),o,e.ra,e.dec,'normal').altitude<-8}catch(e){return true}};
@@ -919,7 +933,7 @@ function show(n){try{camReact(n)}catch(e){}const isSky=n==='sky'||n==='south';do
   if(isSky)setCity(nextCity(n==='south'?'south':'us'));else if(SOUTHERN)setCity(US[Math.max(0,ptr.us)]);
   document.querySelectorAll('.scene').forEach(e=>e.style.opacity=e.id===n?1:0);document.querySelectorAll('.sky').forEach(e=>e.style.opacity=isSky?1:0);
   $('sub').textContent=(n==='south'?`Southern skies: right now over ${cityLabel()}`:n==='sky'?`The sky right now over ${cityLabel()}`:SUB[n])+(isSky&&REQBY?` · requested by ${REQBY}`:'');logScene(n);clearInterval(gT);clearInterval(cT);clearInterval(cAnim);clearInterval(rT);clearInterval(vT);clearInterval(vF);
-  document.body.classList.toggle('app-on',n==='app');document.body.classList.toggle('prayer-on',n==='prayer');document.body.classList.toggle('quiz-on',n==='quiz');document.body.classList.toggle('santa-on',n==='santa');snow(n==='santa'&&season()==='christmas');if(n==='santa')santaScene();if(n==='santamap')stStart();else stStop();
+  document.body.classList.toggle('app-on',n==='app');document.body.classList.toggle('prayer-on',n==='prayer');document.body.classList.toggle('quiz-on',n==='quiz');document.body.classList.toggle('meet-on',n==='meet');document.body.classList.toggle('santa-on',n==='santa');snow(n==='santa'&&season()==='christmas');if(n==='santa')santaScene();if(n==='santamap')stStart();else stStop();
   if(typeof sponNext==='function')sponNext(n);
   if(n!=='gallery')document.body.classList.remove('see-on');const photo=n==='gallery'||n==='meteor';document.body.classList.toggle('photo-on',photo);if(photo&&$('qr').dataset.k==='play')qcard();clearInterval(ltT);if(photo){ltTick();ltT=setInterval(ltTick,11000)}
   clearInterval(mT);if(n==='map'){mapScene();mT=setInterval(drawMap,120)}if(n==='meteor')meteorScene();if(n==='prayer')prayerScene();else{const v=$('mvid');if(n!=='meteor'&&v)v.pause()}

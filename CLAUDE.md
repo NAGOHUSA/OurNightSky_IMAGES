@@ -78,3 +78,7 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Scene `quiz` (index.src.html, "Cosmic Quiz Show"): full-screen question panel + QR/timer panel; hides the game card, QR card, verse and play-along panel while it is up. A "starting soon" chat card runs every 10 minutes for two hours before.
 - games-data.js changed, so the play Worker must be redeployed too (`python3 play-worker/build.py`, then `npx wrangler deploy` in play-worker/). Until then phones show the normal rounds during the show and only chat answers count.
 - Test: `index.html?showdemo=1&showslot=40&gamedemo=1&showseg=6` (showseg = slot to jump to; showday=YYYY-MM-DD picks a set).
+
+## Meet Greg & Sam and gallery time (2026-12-15)
+- Scene `meet` (50 s, once per cycle): the field animation `chars/field.svg` (made by `python3 chars/gen_field.py` from greg.svg and sam.svg; CSS transforms and opacity only, paused while the scene is off) in a framed window, with a short bio panel. live.ournightsky.us uses the same field.svg (its build syncs it). Test: `?scene=meet`.
+- Gallery: four visits per cycle, 68 s each (four photos at 17 s). The place in both photo lists is kept in localStorage (`ons_gal`), so a page reload carries on with the next photo. All 42 Seestar captures and 35 gallery photos come round in about 1.5 hours.
