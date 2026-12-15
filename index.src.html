@@ -444,7 +444,7 @@ body:not(.photo-on) .lthird{display:none}body.sleep .lthird,body.short .lthird{d
 body:not(.meet-on) #meet .mfF *{animation-play-state:paused!important}
 body.meet-on #game,body.meet-on #pp,body.meet-on .qr,body.meet-on .lthird{display:none!important}body.meet-on .verse{opacity:0}
 </style>
-<section class="scene" id="driftwood"><div class="dwF"><img src="driftwood/1.jpg" alt=""><img src="driftwood/2.jpg" alt=""><img src="driftwood/3.jpg" alt=""><span>Driftwood · gameplay</span></div>
+<section class="scene" id="driftwood"><div class="dwF"><img src="driftwood/1.jpg" alt=""><img src="driftwood/2.jpg" alt=""><img src="driftwood/3.jpg" alt=""><video id="dwV" muted playsinline preload="none" poster="driftwood/1.jpg"></video><span>Driftwood · gameplay trailer</span></div>
 <div class="dwB"><small>A game by Greg · for stargazers of all ages</small><h2>Driftwood</h2><p class="t">A gentle sailing adventure under the real night sky</p>
   <ul><li>The sky in the game matches tonight's: 94 named stars, with the planets where they really are</li><li>Raise a telescope and log 53 stars, planets, constellations and nebulae</li><li>No enemies and no timers. Sail, sketch wildlife, dive the reefs</li></ul>
   <div class="dwQ"><div><i id="dwQ1"></i><b>iPhone &amp; iPad</b><u>App Store</u></div><div><i id="dwQ2"></i><b>Android</b><u>Google Play</u></div><div><i id="dwQ3"></i><b>Website</b><u>driftwood.nagohcreative.com</u></div></div>
@@ -454,7 +454,8 @@ body.meet-on #game,body.meet-on #pp,body.meet-on .qr,body.meet-on .lthird{displa
 #driftwood .dwF{position:absolute;left:64px;top:188px;width:1056px;height:594px;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.55);background:#0b1326}
 #driftwood .dwF img{position:absolute;inset:0;width:1056px;height:594px;opacity:0;animation:dwFade 54s linear infinite}#driftwood .dwF img:nth-child(2){animation-delay:-36s}#driftwood .dwF img:nth-child(3){animation-delay:-18s}
 @keyframes dwFade{0%{opacity:0}3%{opacity:1}33%{opacity:1}37%{opacity:0}100%{opacity:0}}
-#driftwood .dwF span{position:absolute;left:18px;bottom:14px;font:600 17px Outfit;background:rgba(4,8,20,.7);padding:6px 12px;border-radius:999px;color:var(--dim)}
+#driftwood .dwF video{position:absolute;inset:0;width:1056px;height:594px;display:block;background:#0b1326;opacity:0;transition:opacity .6s}#driftwood .dwF video.on{opacity:1}
+#driftwood .dwF span{position:absolute;left:18px;top:14px;z-index:2;font:600 17px Outfit;background:rgba(4,8,20,.7);padding:6px 12px;border-radius:999px;color:var(--dim)}
 #driftwood .dwB{position:absolute;right:64px;top:188px;width:700px;height:594px;background:rgba(10,18,38,.86);border:1px solid rgba(255,210,127,.5);border-radius:26px;padding:20px 28px;overflow:hidden}
 #driftwood .dwB small{display:block;font:700 19px Outfit;letter-spacing:1.2px;text-transform:uppercase;color:var(--warm)}#driftwood .dwB h2{font:700 54px/1.05 Outfit;margin:4px 0 2px}#driftwood .dwB .t{font:500 24px/1.25 Outfit;color:var(--acc);margin:0 0 10px}
 #driftwood .dwB ul{margin:0 0 12px;padding-left:24px}#driftwood .dwB li{font:400 21px/1.32 Outfit;margin-bottom:6px}
@@ -941,7 +942,7 @@ let lastF=0;function loop(t){if(t-lastF>=32){lastF=t;drawDome(t)}requestAnimatio
 // scenes
 const F=+(qs.get('fast')||1),dur=(k,v)=>+(qs.get(k)||v)/F;
 // ~26-minute cycle; screens change about once a minute, nothing stays up longer than 75 seconds. Four gallery visits of four photos each (the place for the last one is remembered across reloads), so all of Greg's photos come round in about an hour and a half. Each 'sky' visits the next US city, each 'south' the next southern-hemisphere city (dark ones first).
-const SCN=[['sky',75],['gallery',68],['santamap',45],['sun',60],['map',35],['sky',75],['cand',75],['meteor',45],['gallery',68],['santa',35],['south',60],['roman',60],['driftwood',55],['sky',75],['gallery',68],['voyager',60],['events',60],['app',30],['meet',50],['map',35],['santa',35],['earth',45],['gallery',68],['santamap',45],['sky',75],['meteor',45],['nasa',45],['comet',45],['south',60]].map(([k,v])=>[k,dur(k,v)]);
+const SCN=[['sky',75],['gallery',68],['santamap',45],['sun',60],['map',35],['sky',75],['cand',75],['meteor',45],['gallery',68],['santa',35],['south',60],['roman',60],['driftwood',62],['sky',75],['gallery',68],['voyager',60],['events',60],['app',30],['meet',50],['map',35],['santa',35],['earth',45],['gallery',68],['santamap',45],['sky',75],['meteor',45],['nasa',45],['comet',45],['south',60]].map(([k,v])=>[k,dur(k,v)]);
 const SUB={driftwood:"Driftwood: Greg's sailing game under the real night sky",meet:'Meet your hosts: Greg and Sam',quiz:'Cosmic Quiz Show: family trivia night, live',santamap:"Greg & Sam's Sam-ta Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',nasa:'A picture from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
 function setCity(k){if(k===CK&&obs)return;CK=k;[CNAME,CREG,LAT,LON,TZ,SOUTHERN]=CITIES[k];REQBY=CITIES[k][6]||'';obs=null;if(window.Astronomy){compute();tick()}feeds()}
 function nextCity(kind){if(hereQ.length)return hereQ.shift();const L2=kind==='south'?SOUTH:US,A=window.Astronomy;
@@ -949,11 +950,13 @@ function nextCity(kind){if(hereQ.length)return hereQ.shift();const L2=kind==='so
   for(let i=1;i<=L2.length;i++){const k=L2[(ptr[kind]+i)%L2.length];if(dark(k)){ptr[kind]=(ptr[kind]+i)%L2.length;return k}}
   ptr[kind]=(ptr[kind]+1)%L2.length;return L2[ptr[kind]]}
 let si=0,gT=null,REQBY='';
+// Driftwood scene: the 60 s gameplay trailer plays from the start each time (muted); if it cannot play, the three still pictures keep cross-fading underneath
+function dwPlay(on){const v=document.getElementById('dwV');if(!v)return;if(on){if(!v.src)v.src='driftwood/trailer.mp4';try{v.currentTime=0}catch(e){}v.onplaying=()=>v.classList.add('on');v.onerror=()=>v.classList.remove('on');const p=v.play();if(p&&p.catch)p.catch(()=>v.classList.remove('on'))}else{v.pause();v.classList.remove('on')}}
 function show(n){try{camReact(n)}catch(e){}const isSky=n==='sky'||n==='south';document.body.classList.toggle('sky-on',isSky);
   if(isSky)setCity(nextCity(n==='south'?'south':'us'));else if(SOUTHERN)setCity(US[Math.max(0,ptr.us)]);
   document.querySelectorAll('.scene').forEach(e=>e.style.opacity=e.id===n?1:0);document.querySelectorAll('.sky').forEach(e=>e.style.opacity=isSky?1:0);
   $('sub').textContent=(n==='south'?`Southern skies: right now over ${cityLabel()}`:n==='sky'?`The sky right now over ${cityLabel()}`:SUB[n])+(isSky&&REQBY?` · requested by ${REQBY}`:'');logScene(n);clearInterval(gT);clearInterval(cT);clearInterval(cAnim);clearInterval(rT);clearInterval(vT);clearInterval(vF);
-  document.body.classList.toggle('app-on',n==='app');document.body.classList.toggle('prayer-on',n==='prayer');document.body.classList.toggle('quiz-on',n==='quiz');document.body.classList.toggle('meet-on',n==='meet');document.body.classList.toggle('dw-on',n==='driftwood');document.body.classList.toggle('santa-on',n==='santa');snow(n==='santa'&&season()==='christmas');if(n==='santa')santaScene();if(n==='santamap')stStart();else stStop();
+  document.body.classList.toggle('app-on',n==='app');document.body.classList.toggle('prayer-on',n==='prayer');document.body.classList.toggle('quiz-on',n==='quiz');document.body.classList.toggle('meet-on',n==='meet');document.body.classList.toggle('dw-on',n==='driftwood');dwPlay(n==='driftwood');document.body.classList.toggle('santa-on',n==='santa');snow(n==='santa'&&season()==='christmas');if(n==='santa')santaScene();if(n==='santamap')stStart();else stStop();
   if(typeof sponNext==='function')sponNext(n);
   if(n!=='gallery')document.body.classList.remove('see-on');const photo=n==='gallery'||n==='meteor';document.body.classList.toggle('photo-on',photo);if(photo&&$('qr').dataset.k==='play')qcard();clearInterval(ltT);if(photo){ltTick();ltT=setInterval(ltTick,11000)}
   clearInterval(mT);if(n==='map'){mapScene();mT=setInterval(drawMap,120)}if(n==='meteor')meteorScene();if(n==='prayer')prayerScene();else{const v=$('mvid');if(n!=='meteor'&&v)v.pause()}
