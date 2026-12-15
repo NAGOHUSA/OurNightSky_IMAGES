@@ -431,6 +431,25 @@ body:not(.photo-on) .lthird{display:none}body.sleep .lthird,body.short .lthird{d
   <div><h2>Watching with us</h2><div class="mn" id="mapN"></div><div class="ml" id="mapL"></div><div class="mt" id="mapT"></div><div class="mq"><span id="mapQr"></span><div><b>Light up the map</b>Scan with your phone camera, or type “hi from” and your city in chat.</div></div></div></div></section>
 <section class="scene" id="meteor"><video id="mvid" muted playsinline preload="none"></video><div class="shade"></div><div class="mc"><b id="mcT">Caught on camera</b><span id="mcS"></span></div></section>
 <section class="scene" id="prayer"><div class="pw"><h2>Evening prayer</h2><div class="pv" id="prV"></div><div class="pl" id="prL"></div><div class="ph2">Type !pray and a short request, and we will pray with you.</div></div></section>
+<section class="scene" id="quiz"><div class="qz"><div class="qzL"><small id="qzK"></small><h2 id="qzQ"></h2><div id="qzC"></div><div id="qzO"></div><div id="qzF"></div></div><div class="qzR"><span id="qzQr"></span><b id="qzT"></b><em id="qzN"></em><i id="qzH"></i></div></div></section>
+<style>
+/* Cosmic Quiz Show (Saturday family trivia block): one framed question panel and a play-along panel; the bottom strip stays free for the cam and chat cards */
+#quiz .qz{position:absolute;left:64px;right:64px;top:188px;height:600px;display:grid;grid-template-columns:1fr 360px;gap:40px}
+#quiz .qzL{min-width:0;background:rgba(10,18,38,.86);border:1px solid rgba(255,210,127,.5);border-radius:26px;padding:20px 36px;overflow:hidden}
+#qzK{display:block;font:700 21px Outfit;letter-spacing:1px;color:var(--warm);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#qzQ{font:700 44px/1.16 Outfit;margin:8px 0 14px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#qzC{font:500 28px/1.32 Outfit;color:var(--acc)}#qzC:empty{display:none}#qzC div{margin-bottom:8px}#quiz.lines #qzC{color:var(--ink);font-size:31px}#quiz.lines #qzC div{margin-bottom:16px}
+#qzO{display:grid;gap:10px;margin-top:6px}#qzO:empty{display:none}
+.qo{display:flex;align-items:center;gap:18px;padding:9px 16px;border-radius:16px;background:rgba(159,195,255,.09);border:2px solid transparent;font:600 30px Outfit;transition:background .5s,border-color .5s,opacity .5s}
+.qo u{flex:0 0 52px;height:52px;border-radius:50%;background:rgba(255,210,127,.18);color:var(--warm);text-decoration:none;display:grid;place-items:center;font:700 28px Outfit}
+.qo.ok{background:rgba(127,227,208,.28);border-color:var(--acc)}.qo.no{opacity:.4}
+#qzF{margin-top:14px;font:500 27px/1.35 Outfit;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#qzF b{color:var(--warm)}#qzF:empty{display:none}
+#quiz .qzR{background:rgba(10,18,38,.86);border:1px solid rgba(127,227,208,.45);border-radius:26px;padding:22px 20px;text-align:center}
+#qzQr svg{width:230px;height:230px;border-radius:12px;display:block;margin:0 auto}
+#qzT{display:block;font:700 62px/1.1 Outfit;color:var(--warm);margin-top:14px;font-variant-numeric:tabular-nums}
+#qzN{display:block;font:500 22px/1.3 Outfit;font-style:normal;color:var(--acc);margin-top:4px}#qzH{display:block;font:500 19px/1.35 Outfit;font-style:normal;color:var(--dim);margin-top:10px}
+body.quiz-on #game,body.quiz-on #pp,body.quiz-on .qr,body.quiz-on .lthird{display:none!important}body.quiz-on .verse{opacity:0}
+</style>
 <div class="lthird" id="lthird"><small>LIVE SKY</small><span id="lthirdT"></span></div>
 
 <!-- VERSE, SUPPORT, FOOTER -->
@@ -889,7 +908,7 @@ let lastF=0;function loop(t){if(t-lastF>=32){lastF=t;drawDome(t)}requestAnimatio
 const F=+(qs.get('fast')||1),dur=(k,v)=>+(qs.get(k)||v)/F;
 // ~22-minute cycle; screens change about once a minute, nothing stays up longer than 75 seconds. Each 'sky' visits the next US city, each 'south' the next southern-hemisphere city (dark ones first).
 const SCN=[['sky',75],['gallery',50],['santamap',45],['sun',60],['map',35],['sky',75],['cand',75],['meteor',45],['santa',35],['south',60],['roman',60],['sky',75],['gallery',50],['voyager',60],['events',60],['app',30],['map',35],['santa',35],['earth',45],['santamap',45],['sky',75],['meteor',45],['nasa',45],['comet',45],['south',60]].map(([k,v])=>[k,dur(k,v)]);
-const SUB={santamap:"Greg & Sam's Sam-ta Tracker · our Santa Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',nasa:'A picture from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
+const SUB={quiz:'Cosmic Quiz Show: family trivia night, live',santamap:"Greg & Sam's Sam-ta Tracker · our Santa Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',nasa:'A picture from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
 function setCity(k){if(k===CK&&obs)return;CK=k;[CNAME,CREG,LAT,LON,TZ,SOUTHERN]=CITIES[k];REQBY=CITIES[k][6]||'';obs=null;if(window.Astronomy){compute();tick()}feeds()}
 function nextCity(kind){if(hereQ.length)return hereQ.shift();const L2=kind==='south'?SOUTH:US,A=window.Astronomy;
   const dark=k=>{try{const c=CITIES[k],o=new A.Observer(c[2],c[3],0),e=A.Equator('Sun',NOW(),o,true,true);return A.Horizon(NOW(),o,e.ra,e.dec,'normal').altitude<-8}catch(e){return true}};
@@ -900,7 +919,7 @@ function show(n){try{camReact(n)}catch(e){}const isSky=n==='sky'||n==='south';do
   if(isSky)setCity(nextCity(n==='south'?'south':'us'));else if(SOUTHERN)setCity(US[Math.max(0,ptr.us)]);
   document.querySelectorAll('.scene').forEach(e=>e.style.opacity=e.id===n?1:0);document.querySelectorAll('.sky').forEach(e=>e.style.opacity=isSky?1:0);
   $('sub').textContent=(n==='south'?`Southern skies: right now over ${cityLabel()}`:n==='sky'?`The sky right now over ${cityLabel()}`:SUB[n])+(isSky&&REQBY?` · requested by ${REQBY}`:'');logScene(n);clearInterval(gT);clearInterval(cT);clearInterval(cAnim);clearInterval(rT);clearInterval(vT);clearInterval(vF);
-  document.body.classList.toggle('app-on',n==='app');document.body.classList.toggle('prayer-on',n==='prayer');document.body.classList.toggle('santa-on',n==='santa');snow(n==='santa'&&season()==='christmas');if(n==='santa')santaScene();if(n==='santamap')stStart();else stStop();
+  document.body.classList.toggle('app-on',n==='app');document.body.classList.toggle('prayer-on',n==='prayer');document.body.classList.toggle('quiz-on',n==='quiz');document.body.classList.toggle('santa-on',n==='santa');snow(n==='santa'&&season()==='christmas');if(n==='santa')santaScene();if(n==='santamap')stStart();else stStop();
   if(typeof sponNext==='function')sponNext(n);
   if(n!=='gallery')document.body.classList.remove('see-on');const photo=n==='gallery'||n==='meteor';document.body.classList.toggle('photo-on',photo);if(photo&&$('qr').dataset.k==='play')qcard();clearInterval(ltT);if(photo){ltTick();ltT=setInterval(ltTick,11000)}
   clearInterval(mT);if(n==='map'){mapScene();mT=setInterval(drawMap,120)}if(n==='meteor')meteorScene();if(n==='prayer')prayerScene();else{const v=$('mvid');if(n!=='meteor'&&v)v.pause()}
@@ -910,13 +929,14 @@ function show(n){try{camReact(n)}catch(e){}const isSky=n==='sky'||n==='south';do
   if(n==='cand'){ci=0;candFeed().then(()=>{candShow();if(CD.list.length>1)cT=setInterval(candShow,Math.max(20,SCN[si][1]/CD.list.length)*1000)})}}
 const SKIPT=new Set(['gallery','nasa','earth','comet','roman','map']);
 function takeover(){return shower&&shower.near&&sky.sunAlt<-12}
-let santaAt=0;
-function scene(){if(prayerDue()){show('prayer');setTimeout(scene,dur('prayer',180)*1000);return}
-  if(santaNow()&&Date.now()-santaAt>6*6e4){santaAt=Date.now();show('santamap');setTimeout(scene,90000);return}
-  if(voteNext){const k=voteNext,d=(SCN.find(x=>x[0]===k)||[k,60])[1];voteNext=null;show(k);$('sub').textContent+=' · picked by chat';setTimeout(scene,d*1000);return}
+let santaAt=0,sceneT=0;
+function scene(){if(prayerDue()){show('prayer');sceneT=setTimeout(scene,dur('prayer',180)*1000);return}
+  if(MODE==='stream'&&showAt(Date.now())){if(!document.body.classList.contains('quiz-on'))show('quiz');sceneT=setTimeout(scene,3000);return}
+  if(santaNow()&&Date.now()-santaAt>6*6e4){santaAt=Date.now();show('santamap');sceneT=setTimeout(scene,90000);return}
+  if(voteNext){const k=voteNext,d=(SCN.find(x=>x[0]===k)||[k,60])[1];voteNext=null;show(k);$('sub').textContent+=' · picked by chat';sceneT=setTimeout(scene,d*1000);return}
   for(let i=0;i<SCN.length;i++){si=(si+1)%SCN.length;const k=SCN[si][0];if(!(takeover()&&SKIPT.has(k))&&!(k==='meteor'&&!hasMeteors())&&!(k==='santa'&&!season())&&!(k==='santamap'&&season()!=='christmas'))break}
-  if(auroraForce&&SCN[si][0]!=='sun'&&Date.now()-auroraAt>36e5){auroraAt=Date.now();show('sun');setTimeout(scene,dur('sun',90)*1000);return}
-  show(SCN[si][0]);setTimeout(scene,SCN[si][1]*1000)}
+  if(auroraForce&&SCN[si][0]!=='sun'&&Date.now()-auroraAt>36e5){auroraAt=Date.now();show('sun');sceneT=setTimeout(scene,dur('sun',90)*1000);return}
+  show(SCN[si][0]);sceneT=setTimeout(scene,SCN[si][1]*1000)}
 let auroraForce=false,auroraAt=0;
 
 // music for OBS
@@ -1004,7 +1024,8 @@ let board=store.get('ons_board');if(!board||board.week!==weekId())board={week:we
 function addPts(id,name,p){if(board.week!==weekId())board={week:weekId(),pts:{}};const b=board.pts[id]||(board.pts[id]={n:name,p:0});b.n=name;b.p+=p;store.set('ons_board',board)}
 const ranked=()=>Object.entries(board.pts).map(([id,v])=>({id,...v})).sort((a,b)=>b.p-a.p);
 const mmss=s=>`${Math.floor(s/60)}:${String(Math.max(0,Math.floor(s%60))).padStart(2,'0')}`;
-function gameStart(r){const samB=r.k==='board'&&Math.floor(r.n/3)%2===0&&samBoardData&&samBoardData.week&&samBoardData.week.length;
+function gameStart(r){if(r.show&&r.k!=='trivia'){game={k:'skip',n:r.n};return}
+  const samB=r.k==='board'&&Math.floor(r.n/3)%2===0&&samBoardData&&samBoardData.week&&samBoardData.week.length;
   if(r.k==='board'&&!samB&&ranked().length<2){game={k:'skip',n:r.n};return}
   game={...r,votes:{},ans:{},result:r.k==='board',sam:!!samB};if(r.k==='board')game.close=Math.min(r.end,r.t0+25e3);
   gameDraw();document.body.classList.add('game-on');if(r.k==='trivia')camPose('map',5000)}
@@ -1040,6 +1061,7 @@ function gameDraw(){const g=game,rows=$('gmR');rows.innerHTML='';const row=(a,b,
 // a chat or phone move; returns true when it was one
 function gameMove(id,name,t,ts){if(!game||game.result||game.done)return false;
   if(game.k==='vote'&&/^[1-3]$/.test(t)){if(game.votes[id]==null&&name)addPts(id,name,1);game.votes[id]=+t-1;gameDraw();return true}
+  if(game.k==='trivia'&&game.show&&game.opts.length===2){if(/^(m|myth)$/.test(t))t='a';else if(/^(f|fact)$/.test(t))t='b'}
   if(game.k==='trivia'&&/^[abc]$/.test(t)){if(!game.ans[id])game.ans[id]={n:name,c:'abc'.indexOf(t),t:Date.parse(ts)||Date.now()};return true}
   return false}
 function gameMsg(text,name,id,ts){const t=text.trim().toLowerCase().replace(/[.!)]+$/,'');
@@ -1067,6 +1089,31 @@ function playToast(k,m){if(Date.now()-(playToastAt[k]||0)<(k==='pin'?45e3:9e4)||
 function playStats(){const t=playTot;if(!t)return;const p=[];if(t.pin)p.push(`📍 ${t.pin} light${t.pin>1?'s':''} from ${t.places} place${t.places>1?'s':''}`);if(t.clear)p.push(`✨ ${t.clear} clear`);if(t.cloudy)p.push(`☁️ ${t.cloudy} cloudy`);if(t.meteor)p.push(`☄️ ${t.meteor} meteor${t.meteor>1?'s':''} spotted`);if(t.iss)p.push(`🛰️ ${t.iss} saw the space station`);
   $('mapT').textContent=p.length?'Tonight from your phones: '+p.join(' · '):'';$('ppS').textContent=p.length?'Tonight: '+p.slice(0,3).join(' · '):''}
 setInterval(playFeed,5000);
+// --- Cosmic Quiz Show: the Saturday family trivia block (schedule and questions: SHOW_SETS in games-data.js) ---
+// Test: ?showdemo=1 starts a show now; &showslot=20 shortens each slot to 20 s; &showseg=6 jumps to slot 6; add &gamedemo=1 for fake players.
+if(qs.get('showdemo')){SHOW_SLOT=+(qs.get('showslot')||SHOW_SLOT);SHOW_OPEN=SHOW_SLOT*.7;SHOW_FORCE_DAY=qs.get('showday')||Object.keys(SHOW_SETS).sort().pop();SHOW_FORCE=Date.now()-(+(qs.get('showseg')||0))*SHOW_SLOT*1000}
+$('qzQr').innerHTML=QR.play;let quizKey='';
+function quizTick(){if(!document.body.classList.contains('quiz-on'))return;const now=Date.now(),r=roundAt(now),s=r.show;if(!s)return;
+  const g=game&&game.n===r.n&&game.k==='trivia'?game:null,open=s.seg==='q'&&now<=r.close,res=g&&g.result&&typeof g.result==='object'?g.result:null;
+  const nc=s.clues?(open?Math.min(s.clues.length,Math.floor((now-r.t0)/((r.close-r.t0)/(s.clues.length+1)))):0):0,key=[r.n,open,nc,res?1:0].join('|');
+  if(key!==quizKey){quizKey=key;const div=t=>`<div>${esc(t)}</div>`;$('quiz').classList.toggle('lines',s.seg!=='q');
+    if(s.seg==='q'){$('qzK').textContent=`Cosmic Quiz Show · ${s.round} · Question ${s.num} of ${s.total}`;$('qzQ').textContent=r.q;$('qzC').innerHTML=(s.clues||[]).slice(0,nc).map((c,i)=>div(`Clue ${i+2}: ${c}`)).join('');
+      $('qzO').innerHTML=r.opts.map((o,i)=>`<div class="qo${open?'':i===r.a?' ok':' no'}"><u>${'ABC'[i]}</u>${esc(o)}</div>`).join('');
+      $('qzF').innerHTML=open?'':`<b>${'ABC'[r.a]}: ${esc(r.opts[r.a])}.</b> ${esc(r.fact)}`;
+      $('qzH').textContent=open?(r.opts.length===2?'Type A or B (or MYTH or FACT) in chat, or scan to answer from your phone':'Type A, B or C in chat, or scan to answer from your phone'):'First right answer wins 5 stars, every right answer wins 3'}
+    else{$('qzO').innerHTML='';$('qzF').innerHTML='';$('qzK').textContent=`Cosmic Quiz Show · ${s.title}`;
+      if(s.seg==='intro'){$('qzQ').textContent='Family trivia night starts now!';$('qzC').innerHTML=['Kids, grown-ups and classrooms: everyone plays.','Type A, B or C in chat, or scan the code to answer from your phone.','The first right answer wins 5 stars. Every right answer wins 3.','Tell us where you are watching from: type hi from and your city.'].map(div).join('');$('qzH').textContent=`${s.total} questions · Kids Round, Myth vs. Fact, Family Bonus and Mystery Objects`}
+      else if(s.seg==='sky'){$('qzQ').textContent='Live Skywatch: everybody outside for two minutes!';$('qzC').innerHTML=s.lines.map(div).join('');$('qzH').textContent='Bundle up, look up, then come back for the winners'}
+      else{const L=ranked().slice(0,5);$('qzQ').textContent=L.length?"This week's top stargazers":'Thank you for playing, stargazers!';$('qzC').innerHTML=(L.length?[L.map((x,i)=>`${i+1}. ${x.n} ${x.p} ⭐`).join('   ·   ')]:[]).concat(s.lines).map(div).join('');$('qzH').textContent='Evening prayer is at 9 PM Eastern. Everyone is welcome to stay. Keep looking up!'}}}
+  if(s.seg==='q'){if(open){$('qzT').textContent=mmss((r.close-now)/1000);const n=g?Object.keys(g.ans).length:0;$('qzN').textContent=n?`${n} answer${n>1?'s':''} in`:'Answer now!'}
+    else{$('qzT').textContent='⭐';$('qzN').textContent=res?(res.first?`First right: ${res.first} · ${res.right} of ${res.n} got it`:res.right?`${res.right} of ${res.n} got it!`:res.n?`${res.n} answered. The next one is yours!`:'Answer the next one for stars'):'Counting answers…';if(s.num<s.total)$('qzH').textContent=`Next question in ${mmss((r.end-now)/1000)}`}}
+  else{$('qzT').textContent=mmss((r.end-now)/1000);$('qzN').textContent=s.seg==='intro'?'until the first question':s.seg==='sky'?'until the winners':'until the sky returns'}}
+setInterval(quizTick,500);
+// the show starts on the dot: do not wait for the current screen to finish
+setInterval(()=>{if(MODE==='stream'&&sceneT&&showAt(Date.now())&&!document.body.classList.contains('quiz-on')&&!document.body.classList.contains('prayer-on')){clearTimeout(sceneT);scene()}},1000);
+// "starting soon" card every 10 minutes in the two hours before a show
+let showPromoAt=0;setInterval(()=>{if(MODE!=='stream'||document.body.classList.contains('prayer-on'))return;const t=showSoon(Date.now());if(!t||Date.now()-showPromoAt<6e5||chatQ.length>3)return;showPromoAt=Date.now();const m=Math.round((t-Date.now())/6e4);
+  chatQ.push({k:'msg',kick:'✨ Cosmic Quiz Show tonight',title:m>1?`Family trivia starts in ${m} minutes`:'Family trivia starts in a minute!',sub:'8 PM Eastern, right here. Play in chat or scan the code. Bring the whole family!'})},30000);
 // demo: ?gamedemo=1 fakes chat players for testing
 if(qs.get('gamedemo')){const N=['Sarah','Mike','Grace','Eli','Ruth','Caleb'];setInterval(()=>{const n=N[Math.floor(Math.random()*N.length)];if(game&&!game.result&&!game.done)gameMsg(game.k==='vote'?String(1+Math.floor(Math.random()*3)):'abc'[Math.floor(Math.random()*3)],n,n,new Date().toISOString())},1500)}
 
@@ -1437,7 +1484,7 @@ function boot(){
   if(MODE==='short'){window.READY=true;return}
   seasonTick();compute();setInterval(compute,30000);feeds();setInterval(feeds,60000);launchFeed();setInterval(launchFeed,30*6e4);yt();setInterval(yt,60000);setTimeout(issPasses,4000);setInterval(()=>{if(launches.some(l=>{const t=new Date(l.net)-Date.now();return t>-3e5&&t<2*36e5}))launchFeed()},10*6e4);
   requestAnimationFrame(loop);
-  if(MODE!=='sleep'){const st=qs.get('scene');si=Math.max(0,SCN.findIndex(x=>x[0]===st));show(SCN[si][0]);setTimeout(scene,SCN[si][1]*1000)}
+  if(MODE!=='sleep'){const st=qs.get('scene');si=Math.max(0,SCN.findIndex(x=>x[0]===st));show(SCN[si][0]);sceneT=setTimeout(scene,SCN[si][1]*1000)}
   window.READY=true;
 }
 boot();

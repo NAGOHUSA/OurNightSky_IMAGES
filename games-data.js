@@ -45,7 +45,7 @@ var TRIVIA=[
 var ROUND_MS=300000,GAME_EPOCH=Date.UTC(2026,0,1);
 function gameRng(n){let a=(n*2654435761)>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 // round n: 'vote' (open 60% of the round), 'trivia' (open 50%), 'board' (leaderboard, nothing to answer)
-function roundAt(ms){const n=Math.floor((ms-GAME_EPOCH)/ROUND_MS),t0=GAME_EPOCH+n*ROUND_MS,k=['vote','trivia','board'][((n%3)+3)%3];
+function roundAt(ms){const sh=showAt(ms);if(sh)return sh;const n=Math.floor((ms-GAME_EPOCH)/ROUND_MS),t0=GAME_EPOCH+n*ROUND_MS,k=['vote','trivia','board'][((n%3)+3)%3];
   const r={n,k,t0,close:t0+(k==='vote'?.6:k==='trivia'?.5:0)*ROUND_MS,end:t0+ROUND_MS};
   if(k==='vote'){const p=VOTE_POOL.slice(),rnd=gameRng(n);for(let i=p.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[p[i],p[j]]=[p[j],p[i]]}r.opts=p.slice(0,3)}
   if(k==='trivia'){const T=TRIVIA[((n*7)%TRIVIA.length+TRIVIA.length)%TRIVIA.length];r.q=T[0];r.opts=T[1];r.a=T[2];r.fact=T[3]}
@@ -59,3 +59,41 @@ function samAt(n){if(!samRaw(n)&&samRaw(n-1))return null;const t0=GAME_EPOCH+n*S
   const start=t0+35000+Math.floor(r()*(SAM_SLOT-100000));return{n,start,end:start+SAM_SHOW,act:SAM_ACTS[Math.floor(r()*SAM_ACTS.length)],v:r()}}
 // the appearance a spot at time ms belongs to; grace covers stream delay and chat being read once a minute
 function samNear(ms,grace){const n=Math.floor((ms-GAME_EPOCH)/SAM_SLOT);for(const k of[n,n-1]){const a=samAt(k);if(a&&ms>=a.start-3000&&ms<=a.end+grace)return a}return null}
+// --- Cosmic Quiz Show: family trivia night inside the stream, Saturdays 8:00 to 8:50 PM Eastern ---
+// It only runs on a date that has a question set in SHOW_SETS (add a new set each week; an old set never repeats by itself).
+// Slots are 150 s: intro, one slot per question (open 105 s, then the answer), live skywatch, winners.
+// A question: [round name, question, options (2 or 3), index of the right one, fun fact, extra clues shown one at a time (optional)].
+var SHOW_START=72000,SHOW_SLOT=150,SHOW_OPEN=105,SHOW_FORCE=0,SHOW_FORCE_DAY='',SHOW_FMT=null;
+var SHOW_SETS={'2026-12-19':{title:'Christmas Sky Edition',
+ qs:[
+ ['Kids Round','Which planet is famous for its giant rings?',['Mars','Saturn','Venus'],1,'You can see Saturn tonight, shining in the south after sunset.'],
+ ['Kids Round','What is a "shooting star" really?',['A falling star','A bit of space dust burning up','A comet'],1,'Most are smaller than a pea. We call them meteors.'],
+ ['Kids Round','How many stars are in Orion\'s Belt?',['2','3','7'],1,'Three in a row. Look east tonight!'],
+ ['Kids Round','Which star is closest to Earth?',['The North Star','Sirius','The Sun'],2,'Its light takes about 8 minutes to reach us.'],
+ ['Kids Round','About how long does the Moon take to circle Earth?',['One day','About one month','One year'],1,'About 27 days. The word "month" comes from "Moon."'],
+ ['Myth vs. Fact','Myth or fact? Winter happens because Earth is farther from the Sun.',['Myth','Fact'],0,'Earth is closest to the Sun in early January. Seasons come from Earth\'s tilt.'],
+ ['Myth vs. Fact','Myth or fact? The Moon has a dark side that never sees sunlight.',['Myth','Fact'],0,'The far side gets just as much sunlight. We simply never see it from Earth.'],
+ ['Myth vs. Fact','Myth or fact? On Venus, a day is longer than a year.',['Myth','Fact'],1,'Venus spins once in about 243 Earth days and orbits the Sun in about 225.'],
+ ['Myth vs. Fact','Myth or fact? Astronauts on the Space Station see about 16 sunrises every day.',['Myth','Fact'],1,'They circle Earth roughly every 90 minutes.'],
+ ['Myth vs. Fact','Myth or fact? A supermoon looks twice as big as a normal full Moon.',['Myth','Fact'],0,'At most about 14% wider than the smallest full Moon. See for yourself on December 23.'],
+ ['Family Bonus','This week\'s Geminid meteors come from an object named 3200 Phaethon. What is it?',['A comet','An asteroid','A moon'],1,'Most meteor showers come from comets. The Geminids are the famous exception.'],
+ ['Family Bonus','About how many Earths could fit inside Jupiter?',['13','130','1,300'],2,'Jupiter rises in the east tonight after 10 PM, right next to Mars.'],
+ ['Family Bonus','Monday\'s winter solstice is caused by Earth\'s tilt. How tilted is Earth?',['About 5 degrees','About 23 degrees','About 45 degrees'],1,'23.4 degrees, enough to give us four seasons.'],
+ ['Family Bonus','The Pleiades star cluster is also called what?',['The Seven Sisters','The Three Kings','The Big Dipper'],0,'Job 9:9 speaks of the One "who made the Bear and Orion, the Pleiades and the chambers of the south."'],
+ ['Mystery Object','Mystery object: I am covered in bright streaks called rays. What am I?',['Mars','The Moon','Mercury'],1,'The rays spread from Tycho, a crater about 100 million years old.',['Something hit me about 100 million years ago.','You see me almost every night.']],
+ ['Mystery Object','Mystery object: I glow pink and I am full of gas. What am I?',['The Orion Nebula','The Milky Way','A comet'],0,'The Orion Nebula is a cloud where new stars are forming, about 1,300 light-years away.',['Baby stars are being born inside me.','Find me under three stars in a row.']],
+ ['Mystery Object','Mystery object: I am wrapped in blue haze. What am I?',['The Big Dipper','The North Star','The Pleiades'],2,'The Pleiades, the Seven Sisters, ride high in the east on December evenings.',['I am a family of hot young stars.','People call me the Seven Sisters.']]],
+ sky:['Find the Moon. It is a little more than half lit tonight.','The two stars beside it are Hamal and Sheratan, in Aries the Ram.','Turn south for Saturn, the steady light that does not twinkle.','Look east for Orion climbing over the rooftops.','Come back and type SAW IT to tell us what you found!'],
+ close:['Next Saturday: our Christmas special, three nights after the biggest full Moon of the year.','"The heavens declare the glory of God, and the sky above proclaims his handiwork." Psalm 19:1']}};
+function showEt(ms){try{SHOW_FMT=SHOW_FMT||new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+  const o={};SHOW_FMT.formatToParts(new Date(ms)).forEach(p=>o[p.type]=p.value);return{day:o.year+'-'+o.month+'-'+o.day,sec:(+o.hour%24)*3600+(+o.minute)*60+(+o.second)+(ms%1000)/1000}}catch(e){return null}}
+// the show round at time ms, or null. Question rounds look like trivia rounds, so chat and phones answer them the same way.
+function showAt(ms){if(typeof SHOW_SETS!=='object'||!SHOW_SETS)return null;let day,off;if(SHOW_FORCE){day=SHOW_FORCE_DAY;off=(ms-SHOW_FORCE)/1000}else{const e=showEt(ms);if(!e)return null;day=e.day;off=e.sec-SHOW_START}
+  const S=SHOW_SETS[day];if(!S||off<0)return null;const segs=S.qs.length+3,i=Math.floor(off/SHOW_SLOT);if(i>=segs)return null;
+  const t0=Math.round(ms-(off-i*SHOW_SLOT)*1000),r={n:9e8+Math.floor(t0/864e5)*32+i,k:'board',t0,close:t0,end:t0+SHOW_SLOT*1000,
+    show:{i,segs,title:S.title,total:S.qs.length,seg:i===0?'intro':i===segs-2?'sky':i===segs-1?'close':'q'}};
+  if(r.show.seg==='q'){const Q=S.qs[i-1];r.k='trivia';r.close=t0+SHOW_OPEN*1000;r.show.num=i;r.show.round=Q[0];r.q=Q[1];r.opts=Q[2];r.a=Q[3];r.fact=Q[4];r.show.clues=Q[5]||null}
+  else if(r.show.seg==='sky')r.show.lines=S.sky;else if(r.show.seg==='close')r.show.lines=S.close;
+  return r}
+// the next show start (ms) within the coming 2 hours, for the "starting soon" card; 0 if none
+function showSoon(ms){const e=showEt(ms);if(!e||!SHOW_SETS[e.day])return 0;const d=SHOW_START-e.sec;return d>0&&d<=7200?ms+d*1000:0}
