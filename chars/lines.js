@@ -197,11 +197,11 @@ var CAM_JOKES=[
 ['s','Greg stacks photos. I stack snacks. We are not the same. 🍪'],
 ['g','Did you hear about the claustrophobic astronaut? He just needed a little space.'],
 ['s','Every night I guard the stars. Zero stars stolen so far. You\'re welcome.'],
-['g','What does Santa use to look at stars? A tele-sleigh-scope. 🎄'],
-['s','Does Santa\'s sleigh have room for a co-pilot? I have experience. 🎅🐾'],
+['g','What does Sam-ta use to look at stars? A tele-sleigh-scope. 🎄'],
+['s','Does the sleigh have room for a co-pilot? I have experience. 🎅🐾'],
 ['g','Rudolph\'s nose is red. Mars is red. Coincidence? Probably.'],
 ['s','I\'m on the nice list. Mostly. The sock incident was an accident.']];
-var SAM_ISMS=['The Sam-ta Tracker launches Christmas Eve! It\'s the Santa Tracker, but with ME in the sleigh. 🛷🐾','Christmas Eve, 6 AM Eastern: Greg & Sam\'s Sam-ta Tracker! Don\'t miss it! 🎅','Santa asked me to ride shotgun. Sam-ta Tracker, Christmas Eve! 🦌🐾','I just turned 1 in November! First Christmas as a big dog. 🎂🐾','One year old and already an astronomer. Greg says I\'m a natural. 🔭🐶','Psst! I sneak onto the stream when nobody\'s looking. Spot me for stars! 🐾',
+var SAM_ISMS=['The Sam-ta Tracker launches Christmas Eve! It\'s a sleigh tracker with ME in the sleigh. 🛷🐾','Christmas Eve, 6 AM Eastern: Greg & Sam\'s Sam-ta Tracker! Don\'t miss it! 🎅','I get to ride in the sleigh! Sam-ta Tracker, Christmas Eve! 🦌🐾','I just turned 1 in November! First Christmas as a big dog. 🎂🐾','One year old and already an astronomer. Greg says I\'m a natural. 🔭🐶','Psst! I sneak onto the stream when nobody\'s looking. Spot me for stars! 🐾',
 'Type SAM in chat the second you see me running around!','I\'m getting wiggly… I might sneak off soon. Keep watching! 👀',
 'The Top Dog on the leaderboard gets a shout-out every week! 🏆','Scan the code to spot me from your phone! 📱',
 'I hide in different places every time. Bet you can\'t find me!','First to spot me gets 5 stars! Everyone else gets 3. ⭐'];

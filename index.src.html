@@ -922,7 +922,7 @@ let lastF=0;function loop(t){if(t-lastF>=32){lastF=t;drawDome(t)}requestAnimatio
 const F=+(qs.get('fast')||1),dur=(k,v)=>+(qs.get(k)||v)/F;
 // ~26-minute cycle; screens change about once a minute, nothing stays up longer than 75 seconds. Four gallery visits of four photos each (the place for the last one is remembered across reloads), so all of Greg's photos come round in about an hour and a half. Each 'sky' visits the next US city, each 'south' the next southern-hemisphere city (dark ones first).
 const SCN=[['sky',75],['gallery',68],['santamap',45],['sun',60],['map',35],['sky',75],['cand',75],['meteor',45],['gallery',68],['santa',35],['south',60],['roman',60],['sky',75],['gallery',68],['voyager',60],['events',60],['app',30],['meet',50],['map',35],['santa',35],['earth',45],['gallery',68],['santamap',45],['sky',75],['meteor',45],['nasa',45],['comet',45],['south',60]].map(([k,v])=>[k,dur(k,v)]);
-const SUB={meet:'Meet your hosts: Greg and Sam',quiz:'Cosmic Quiz Show: family trivia night, live',santamap:"Greg & Sam's Sam-ta Tracker · our Santa Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',nasa:'A picture from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
+const SUB={meet:'Meet your hosts: Greg and Sam',quiz:'Cosmic Quiz Show: family trivia night, live',santamap:"Greg & Sam's Sam-ta Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',nasa:'A picture from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
 function setCity(k){if(k===CK&&obs)return;CK=k;[CNAME,CREG,LAT,LON,TZ,SOUTHERN]=CITIES[k];REQBY=CITIES[k][6]||'';obs=null;if(window.Astronomy){compute();tick()}feeds()}
 function nextCity(kind){if(hereQ.length)return hereQ.shift();const L2=kind==='south'?SOUTH:US,A=window.Astronomy;
   const dark=k=>{try{const c=CITIES[k],o=new A.Observer(c[2],c[3],0),e=A.Equator('Sun',NOW(),o,true,true);return A.Horizon(NOW(),o,e.ra,e.dec,'normal').altitude<-8}catch(e){return true}};
@@ -1188,7 +1188,7 @@ function camTalk(){const c=camRoot();if(!c||document.hidden||MODE==='short'||MOD
   const k=camK++%7;
   if(k===0||k===2||k===4){const f=CAM_FACTS[deck('facts',CAM_FACTS.length)];if(camSay('g',f))camPose(Math.random()<.5?'point':'look',4600)}
   else if(k===1||k===5){const [w,t]=CAM_JOKES[deck('jokes',CAM_JOKES.length)];camSay(w,t)}
-  else if(k===3){if(samHat(etNow())==='bday'&&camK%2){camPose('confetti',4500);camSay('s',SAM_BDAY_LINES[deck('bday',SAM_BDAY_LINES.length)])}else if(camK%3===0&&samPick()){camPose('scope',5200);camSay('s',`My Telescope Pick tonight: ${samPick().title.split(' · ')[0]}! It's coming up in the gallery. 🔭🐾`)}else{let l=SAM_ISMS[deck('samisms',SAM_ISMS.length)];if(/Santa/.test(l)&&season()!=='christmas')l=SAM_ISMS[SAM_ISMS.length-1];camSay('s',l)}}
+  else if(k===3){if(samHat(etNow())==='bday'&&camK%2){camPose('confetti',4500);camSay('s',SAM_BDAY_LINES[deck('bday',SAM_BDAY_LINES.length)])}else if(camK%3===0&&samPick()){camPose('scope',5200);camSay('s',`My Telescope Pick tonight: ${samPick().title.split(' · ')[0]}! It's coming up in the gallery. 🔭🐾`)}else{let l=SAM_ISMS[deck('samisms',SAM_ISMS.length)];if(/Sam-ta|sleigh/.test(l)&&season()!=='christmas')l=SAM_ISMS[SAM_ISMS.length-1];camSay('s',l)}}
   else{let G=CAM_GAGS[deck('gags',CAM_GAGS.length)];if(G[0]==='snow'&&!isXmas())G=CAM_GAGS[0];const [g,w,t]=G;if(camSay(w,t))camPose(g,g==='moon'||g==='sneeze'?2600:g==='meteor'?2400:5200)}}
 // they react to what is on screen
 let camReactAt=0;function camReact(n){const c=camRoot();if(!c||c.classList.contains('sleep')||Date.now()-camReactAt<4*6e4)return;
@@ -1386,7 +1386,7 @@ function season(){const t=ETp(NOW()),q=qs.get('season');if(q)return q;
   if((t.m===11&&t.d>=28)||(t.m===12&&t.d<=25))return 'christmas';if(t.m===12&&t.d>=26)return 'newyear';if(t.m===1&&t.d===1)return 'newyear';return ''}
 const xmasAt=()=>{const t=ETp(NOW());return new Date(Date.UTC(t.m===12&&t.d>25?t.y+1:t.y,11,25,5,0))}; // Christmas morning, midnight ET
 const nyAt=()=>{const t=ETp(NOW());return new Date(Date.UTC(t.m===1?t.y:t.y+1,0,1,5,0))};
-const SANTA=['Santa is checking the list one more time.','The reindeer are on their practice flights over the Arctic.','Mrs. Claus is baking cookies for the elves tonight.','The elves are painting toy trains in the workshop.','Rudolph’s nose is shining bright for the big trip.','Santa is studying the weather maps for Christmas Eve.','The sleigh just got new runners and a fresh coat of red.','The elves are wrapping presents around the clock.','Santa says: be kind to someone today.','The North Pole post office is sorting letters from every country.','The reindeer had extra oats today. They’re ready!','Santa is planning the route: it starts over the Pacific, where Christmas comes first.','The workshop choir is practicing “Silent Night.”','The sleigh is loaded and the reindeer are hitched. Almost time!'];
+const SANTA=['Sam-ta is checking the list one more time.','The reindeer are on their practice flights over the Arctic.','Mrs. Claus is baking cookies for the elves tonight.','The elves are painting toy trains in the workshop.','Rudolph’s nose is shining bright for the big trip.','Sam-ta is studying the weather maps for Christmas Eve.','The sleigh just got new runners and a fresh coat of red.','The elves are wrapping presents around the clock.','Sam-ta says: be kind to someone today.','The North Pole post office is sorting letters from every country.','The reindeer had extra oats today. They’re ready!','Sam-ta is planning the route: it starts over the Pacific, where Christmas comes first.','The workshop choir is practicing “Silent Night.”','The sleigh is loaded and the reindeer are hitched. Almost time!'];
 function santaLine(days){if(days<=0)return 'Merry Christmas! For unto you is born this day a Savior, who is Christ the Lord.';return SANTA[(days-1)%SANTA.length]}
 let npWx=null,npAt=0;
 async function northPole(){if(Date.now()-npAt<30*6e4&&npWx)return;try{const r=await j('https://api.open-meteo.com/v1/forecast?latitude=90&longitude=0&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code&temperature_unit=fahrenheit&wind_speed_unit=mph');npWx=r.current;npAt=Date.now()}catch(e){}}
@@ -1420,8 +1420,8 @@ function santaFill(){const s=season(),now=NOW();
     $('snV').innerHTML='“Behold, I am making all things new.”<cite>Revelation 21:5 · ESV</cite>';$('snWx').style.display='none';return}
   const ms=xmasAt()-now,days=Math.max(0,Math.ceil(ms/864e5)),sn=santaNow();
   $('snK').textContent=sn?'Christmas Eve Sam-ta Tracker (just for fun)':'Countdown to Christmas';
-  $('snBig').textContent=sn?`Santa is near ${sn.place}`:days>1?`${days} days until Christmas`:days===1?'Christmas is tomorrow!':'Merry Christmas!';
-  $('snL').textContent=sn?'Following midnight around the world. For the official tracker, visit NORAD Tracks Santa at noradsanta.org':`From the North Pole: ${santaLine(days)}`;
+  $('snBig').textContent=sn?`Sam-ta is near ${sn.place}`:days>1?`${days} days until Christmas`:days===1?'Christmas is tomorrow!':'Merry Christmas!';
+  $('snL').textContent=sn?'Following midnight around the world. For the official NORAD tracker, visit noradsanta.org':`From the North Pole: ${santaLine(days)}`;
   $('snV').innerHTML=days<=1?'“For unto you is born this day in the city of David a Savior, who is Christ the Lord.”<cite>Luke 2:11 · ESV</cite>':'“For to us a child is born, to us a son is given… and his name shall be called Wonderful Counselor, Mighty God, Everlasting Father, Prince of Peace.”<cite>Isaiah 9:6 · ESV</cite>';
   const w=npWx;$('snWx').style.display='';$('snWxT').textContent=w?`${Math.round(w.temperature_2m)}°F`:'—';
   $('snWxS').textContent=w?`${WX[w.weather_code]||'Arctic sky'} · feels like ${Math.round(w.apparent_temperature)}°F · wind ${Math.round(w.wind_speed_10m)} mph`:'Checking the weather at the top of the world…'}
@@ -1472,14 +1472,14 @@ function stDraw(p){const cv=$('stCv'),c=cv.getContext('2d'),W=cv.width,H=cv.heig
   const h=pr([-83.7,32.6]);if(h){c.font='600 20px Outfit';c.fillStyle='#7fe3d0';c.fillText('🏠 Greg & Sam',h[0]+10,h[1]+24)}
   const xy=pr([p.lon,p.lat]);if(xy){const el=$('stSleigh'),sc=cv.clientWidth/W,nx=xy[0]*sc,ox=parseFloat(el.style.left);if(!isNaN(ox)&&Math.abs(nx-ox)>1&&Math.abs(nx-ox)<300)el.classList.toggle('east',nx>ox);el.style.left=nx+'px';el.style.top=(xy[1]*sc)+'px'}}
 function stTick(){const live=stLive(),now=NOW();let p;
-  if(live){p=live;$('stPrev').style.display='none';$('stH').textContent='Santa & Sam are on their way!';$('stB').textContent=`Near ${p.prev[2]}`;
+  if(live){p=live;$('stPrev').style.display='none';$('stH').textContent='Sam-ta is on the way!';$('stB').textContent=`Near ${p.prev[2]}`;
     const minsNext=Math.max(1,Math.round((p.lon-p.next[0])/15*60));$('stL').textContent=`Next stop: ${p.next[2]} in about ${minsNext} min. Following midnight around the world. Just for fun; for the official tracker, visit noradsanta.org`;
     $('stS1').textContent=Math.round(p.f*2.4e9).toLocaleString();$('stS1k').textContent='presents delivered (our fun estimate)';$('stS2').textContent=Math.round(p.f*3.1e8).toLocaleString();$('stS2k').textContent='cookies eaten 🍪';
-    $('stN').textContent='Santa visits every town in between, too. Say hi in chat and tell us when he reaches yours! 🐾';
-    if(p.prev[2]!==stLastStop){stLastStop=p.prev[2];if(!camBusy){camPose('point',5000);camSay(p.prev[2].includes('Greg')?'s':'g',p.prev[2].includes('Greg')?"SANTA'S AT OUR HOUSE!! Greg, did we leave the cookies out?! 🍪🐾":`Santa just reached ${p.prev[2]}! 🎅✨`,9000)}}}
+    $('stN').textContent='Sam-ta visits every town in between, too. Say hi in chat and tell us when he reaches yours! 🐾';
+    if(p.prev[2]!==stLastStop){stLastStop=p.prev[2];if(!camBusy){camPose('point',5000);camSay(p.prev[2].includes('Greg')?'s':'g',p.prev[2].includes('Greg')?"WE'RE AT OUR HOUSE!! Greg, did you leave the cookies out?! 🍪🐾":`Sam-ta just reached ${p.prev[2]}! 🎅✨`,9000)}}}
   else{const f=((Date.now()/1000)%160)/160;p=stPos(f);$('stPrev').style.display='';const ms=stLaunch()-now;
-    $('stH').textContent=ms>0?'Coming Christmas Eve!':'Merry Christmas!';$('stB').textContent=ms>0?`Takes off in ${cdFmt(ms)}`:'Thanks for tracking Santa with us!';
-    $('stL').textContent="It's the Santa Tracker, Sam-style! Ride along with Greg and Sam as Santa's sleigh follows midnight around the world, live right here from 6 AM Eastern on Christmas Eve. This is a preview flight!";
+    $('stH').textContent=ms>0?'Coming Christmas Eve!':'Merry Christmas!';$('stB').textContent=ms>0?`Takes off in ${cdFmt(ms)}`:'Thanks for tracking Sam-ta with us!';
+    $('stL').textContent="It's the Sam-ta Tracker! Ride along with Greg and Sam as the sleigh follows midnight around the world, live right here from 6 AM Eastern on Christmas Eve. This is a preview flight!";
     $('stS1').textContent='Dec 24';$('stS1k').textContent='6:00 AM Eastern, live on this stream';$('stS2').textContent=ST_ROUTE.length+' stops';$('stS2k').textContent="including Greg & Sam's house 🏠";
     $('stN').textContent='🔔 Subscribe and tap the bell so you don\'t miss takeoff. Just for fun; NORAD runs the official tracker at noradsanta.org'}
   stDraw(p)}
@@ -1488,7 +1488,7 @@ function stStop(){clearInterval(stT);stT=null}
 // promos: corner pill alternates with the Santa Tracker countdown, and a card every 40 minutes
 setInterval(()=>{if(season()!=='christmas'||santaNow())return;const ms=stLaunch()-NOW();if(ms<=0)return;if(Math.floor(Date.now()/8000)%3===2)$('snPill').textContent=`🛷 Sam-ta Tracker takes off in ${cdFmt(ms)}`},1000);
 setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)return;const ms=stLaunch()-NOW();
-  if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Our Santa Tracker, Sam-style! Live right here from 6 AM Eastern on Dec 24. Sam rides in the sleigh! Preview on the stream now.`})},40*6e4);
+  if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
 const BUILD='__BUILD__';
