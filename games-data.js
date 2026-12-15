@@ -50,3 +50,10 @@ function roundAt(ms){const n=Math.floor((ms-GAME_EPOCH)/ROUND_MS),t0=GAME_EPOCH+
   if(k==='vote'){const p=VOTE_POOL.slice(),rnd=gameRng(n);for(let i=p.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[p[i],p[j]]=[p[j],p[i]]}r.opts=p.slice(0,3)}
   if(k==='trivia'){const T=TRIVIA[((n*7)%TRIVIA.length+TRIVIA.length)%TRIVIA.length];r.q=T[0];r.opts=T[1];r.a=T[2];r.fact=T[3]}
   return r}
+// Spot Sam: Greg's pup Sam sneaks onto the stream at random times. Like the game rounds, his schedule follows the clock,
+// so the stream, the chat reader and the phone Worker all agree on when he was on screen.
+var SAM_SLOT=600000,SAM_SHOW=26000,SAM_ACTS=['peekL','peekR','trot','rocket','hang','duo','peekL','trot'];
+function samAt(n){const t0=GAME_EPOCH+n*SAM_SLOT,r=gameRng(n*97+13);if(r()>0.72)return null;
+  const start=t0+40000+Math.floor(r()*(SAM_SLOT-120000));return{n,start,end:start+SAM_SHOW,act:SAM_ACTS[Math.floor(r()*SAM_ACTS.length)],v:r()}}
+// the appearance a spot at time ms belongs to; grace covers stream delay and chat being read once a minute
+function samNear(ms,grace){const n=Math.floor((ms-GAME_EPOCH)/SAM_SLOT);for(const k of[n,n-1]){const a=samAt(k);if(a&&ms>=a.start-3000&&ms<=a.end+grace)return a}return null}

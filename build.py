@@ -32,6 +32,11 @@ CHAT=open('chatfilter.json').read()
 import time as _t
 BUILD=str(int(_t.time()))
 open('version.js','w').write("window.ONS_BUILD='"+BUILD+"';\n")
+import re as _re
+def _svg(f,pre):
+    t=open(f).read();t=_re.sub(r'id="([^"]+)"',lambda m:f'id="{pre}{m.group(1)}"',t);t=_re.sub(r'url\(#([^)]+)\)',lambda m:f'url(#{pre}{m.group(1)})',t)
+    return _re.sub(r' width="\d+" height="\d+"','',t,count=1)
+src=src.replace('__SAM_SVG__',_svg('chars/sam.svg','sam_')).replace('__GREG_SVG__',_svg('chars/greg.svg','greg_'))
 src=src.replace('__SEESTAR__',open('gallery/seestar.json').read()).replace('__GAMES__',open('games-data.js').read()).replace('__BUILD__',BUILD).replace('__CHATFILTER__',CHAT).replace('__STARS__',S).replace('__LINES__',L).replace('__QRS__',json.dumps(QR)).replace('__GALLERY__',GAL)
 open('index.new.html','w').write(src)
 print('ok',len(src),'-> index.new.html (check it, then rename to index.html)')

@@ -53,6 +53,13 @@ function roundAt(ms){const n=Math.floor((ms-GAME_EPOCH)/ROUND_MS),t0=GAME_EPOCH+
   if(k==='vote'){const p=VOTE_POOL.slice(),rnd=gameRng(n);for(let i=p.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[p[i],p[j]]=[p[j],p[i]]}r.opts=p.slice(0,3)}
   if(k==='trivia'){const T=TRIVIA[((n*7)%TRIVIA.length+TRIVIA.length)%TRIVIA.length];r.q=T[0];r.opts=T[1];r.a=T[2];r.fact=T[3]}
   return r}
+// Spot Sam: Greg's pup Sam sneaks onto the stream at random times. Like the game rounds, his schedule follows the clock,
+// so the stream, the chat reader and the phone Worker all agree on when he was on screen.
+var SAM_SLOT=600000,SAM_SHOW=26000,SAM_ACTS=['peekL','peekR','trot','rocket','hang','duo','peekL','trot'];
+function samAt(n){const t0=GAME_EPOCH+n*SAM_SLOT,r=gameRng(n*97+13);if(r()>0.72)return null;
+  const start=t0+40000+Math.floor(r()*(SAM_SLOT-120000));return{n,start,end:start+SAM_SHOW,act:SAM_ACTS[Math.floor(r()*SAM_ACTS.length)],v:r()}}
+// the appearance a spot at time ms belongs to; grace covers stream delay and chat being read once a minute
+function samNear(ms,grace){const n=Math.floor((ms-GAME_EPOCH)/SAM_SLOT);for(const k of[n,n-1]){const a=samAt(k);if(a&&ms>=a.start-3000&&ms<=a.end+grace)return a}return null}
 
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'content-type' };
@@ -69,6 +76,8 @@ async function init(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS ev(id INTEGER PRIMARY KEY AUTOINCREMENT,t INTEGER,k TEXT,city TEXT,region TEXT,cc TEXT,lat REAL,lon REAL,name TEXT,h TEXT)'),
     db.prepare('CREATE INDEX IF NOT EXISTS ev_t ON ev(t)'),
     db.prepare('CREATE INDEX IF NOT EXISTS ev_h ON ev(h,k,t)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS sam(n INTEGER,voter TEXT,name TEXT,t INTEGER,PRIMARY KEY(n,voter))'),
+    db.prepare('CREATE TABLE IF NOT EXISTS samx(voter TEXT,t INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS ans(n INTEGER,voter TEXT,choice INTEGER,name TEXT,t INTEGER,PRIMARY KEY(n,voter))'),
   ]);
 }
@@ -103,13 +112,16 @@ export default {
       const since = Math.max(+url.searchParams.get('since') || 0, now - 36e5 * 24), n = +url.searchParams.get('n');
       const ev = (await db.prepare('SELECT id,t,k,city,region,cc,lat,lon,name FROM ev WHERE t>? ORDER BY t LIMIT 60').bind(since).all()).results;
       const ans = Number.isFinite(n) ? (await db.prepare('SELECT voter,choice,name,t FROM ans WHERE n=? LIMIT 500').bind(n).all()).results : [];
-      const o = { now, n, ev, ans };
+      const ss = Math.max(+url.searchParams.get('ss') || 0, now - 36e5);
+      const sam = (await db.prepare('SELECT n,voter,name,t FROM sam WHERE t>? ORDER BY t LIMIT 100').bind(ss).all()).results;
+      const o = { now, n, ev, ans, sam };
       if (url.searchParams.get('tot')) {
         const rows = (await db.prepare('SELECT k,COUNT(*) c,COUNT(DISTINCT region) r FROM ev WHERE t>? GROUP BY k').bind(now - 12 * 36e5).all()).results;
         const tot = { pin: 0, places: 0, clear: 0, cloudy: 0, meteor: 0, iss: 0 };
         rows.forEach(x => { tot[x.k] = x.c; if (x.k === 'pin') tot.places = x.r; });
+        tot.sam = ((await db.prepare('SELECT COUNT(*) c FROM sam WHERE t>?').bind(now - 12 * 36e5).first()) || {}).c || 0;
         o.tot = tot;
-        if (Math.random() < 0.05) await db.batch([db.prepare('DELETE FROM ev WHERE t<?').bind(now - 15 * 864e5), db.prepare('DELETE FROM ans WHERE t<?').bind(now - 2 * 864e5)]);
+        if (Math.random() < 0.05) await db.batch([db.prepare('DELETE FROM ev WHERE t<?').bind(now - 15 * 864e5), db.prepare('DELETE FROM ans WHERE t<?').bind(now - 2 * 864e5), db.prepare('DELETE FROM sam WHERE t<?').bind(now - 15 * 864e5), db.prepare('DELETE FROM samx WHERE t<?').bind(now - 864e5)]);
       }
       return json(o);
     }
@@ -131,6 +143,19 @@ export default {
       if (BAD.test(loc.city + ' ' + loc.region)) return json({ error: 'bad place' }, 400);
       await db.prepare('INSERT INTO ev(t,k,city,region,cc,lat,lon,name,h) VALUES(?,?,?,?,?,?,?,?,?)').bind(now, k, loc.city, loc.region, loc.cc, loc.lat, loc.lon, cleanName(b.name), h).run();
       return json({ ok: true, city: loc.city, region: loc.region });
+    }
+
+    if (p === '/api/sam') {
+      // a tap counts if Sam was on screen within the last ~90 s (the stream runs a little behind real time)
+      const voter = clip(b.voter, 24).replace(/\s/g, '');
+      if (voter.length < 8) return json({ error: 'bad voter' }, 400);
+      const miss = await db.prepare('SELECT COUNT(*) c FROM samx WHERE voter=? AND t>?').bind(voter, now - 6e5).first();
+      if (miss && miss.c >= 4) return json({ ok: true, hit: false, wait: true });
+      const a = samNear(now, 9e4);
+      if (!a) { await db.prepare('INSERT INTO samx(voter,t) VALUES(?,?)').bind(voter, now).run(); return json({ ok: true, hit: false }); }
+      await db.prepare('INSERT OR IGNORE INTO sam(n,voter,name,t) VALUES(?,?,?,?)').bind(a.n, voter, cleanName(b.name), now).run();
+      const r = await db.prepare('SELECT COUNT(*) c FROM sam WHERE n=? AND t<=(SELECT t FROM sam WHERE n=? AND voter=?)').bind(a.n, a.n, voter).first();
+      return json({ ok: true, hit: true, rank: r ? r.c : 1 });
     }
 
     if (p === '/api/answer') {
@@ -164,6 +189,7 @@ input{font:16px system-ui;width:100%;padding:12px;border-radius:12px;border:1px 
 .ok{color:var(--acc);font-weight:600;margin-top:10px;min-height:1.2em}.tim{color:var(--warm);font-size:14px;margin-bottom:8px}
 .q{font-size:18px;font-weight:600;margin-bottom:10px}.foot{color:var(--dim);font-size:12px;text-align:center;margin-top:18px}
 .hl{border-color:var(--acc)!important;background:#173a35!important}
+.samrow{display:flex;gap:12px;align-items:center;margin-bottom:10px}.samimg{flex:0 0 74px;height:88px}.samimg svg{width:100%;height:100%}.samrow p{margin:0}
 .nrow{display:flex;gap:10px}.nrow input{flex:1;min-width:0;margin:0}.nrow button{flex:0 0 auto;width:auto;padding:0 22px;text-align:center}
 </style></head><body>
 <h1>Our Night Sky <span>● LIVE</span></h1><p class="sub">Play along with the 24/7 live sky. What you tap shows up on the stream in seconds.</p>
@@ -176,6 +202,9 @@ input{font:16px system-ui;width:100%;padding:12px;border-radius:12px;border:1px 
 <button class="big" id="pinBtn" disabled>✨ Light my spot</button><button class="link" id="chgBtn">Not right? Change city</button><div class="ok" id="pinOk"></div></div>
 
 <div class="card" id="cGame"><h2 id="gT">🎮 Live game</h2><div class="tim" id="gTim"></div><div class="q" id="gQ"></div><div class="opts" id="gOpts"></div><div class="ok" id="gOk"></div></div>
+
+<div class="card" id="cSam"><div class="samrow"><div class="samimg">__SAM_MINI__</div><div><h2>🐾 Spot Sam!</h2><p>Sam, Greg's puppy, sneaks onto the stream at random. Tap the moment you see him for stars ⭐ (first spotter gets 5).</p></div></div>
+<button class="big" id="samBtn">🐶 I spotted Sam!</button><div class="ok" id="samOk"></div></div>
 
 <div class="card"><h2>🔭 Your sky right now</h2><p>Tell everyone watching what you can see.</p>
 <div class="grid"><button data-k="clear">✨ Clear</button><button data-k="cloudy">☁️ Cloudy</button><button data-k="meteor">☄️ I saw a meteor!</button><button data-k="iss">🛰️ I saw the space station</button></div><div class="ok" id="repOk"></div></div>
@@ -190,6 +219,12 @@ const saveName=()=>{const n=$('nm').value.trim();ls.s('ons_name',n);$('nmBtn').t
 $('nmBtn').onclick=saveName;$('nm').onkeydown=e=>{if(e.key==='Enter')saveName()};$('nm').oninput=()=>{$('nmBtn').textContent='Save';$('nmOk').textContent=''};
 const post=(p,b)=>fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...b,name:$('nm').value.trim()})}).then(r=>r.json());
 let loc=null,skew=0,round=null,picked={};
+let samWait=0;$('samBtn').onclick=async()=>{if(Date.now()<samWait)return;const B=$('samBtn');B.disabled=true;$('samOk').textContent='';
+  try{const r=await post('/api/sam',{voter});
+    if(r.hit){$('samOk').textContent=r.rank===1?'🎉 You got him FIRST! +5 stars. Watch for your name on the stream!':'🎉 You spotted Sam! You were #'+r.rank+'. +3 stars ⭐';samWait=Date.now()+30e3;B.textContent='🐾 Got him! Watch for the next one';setTimeout(()=>{B.textContent='🐶 I spotted Sam!';B.disabled=false},30e3);return}
+    $('samOk').textContent=r.wait?'Too many guesses! Take a breather and watch for him. 👀':'Not yet! Sam is hiding. Keep watching 👀';samWait=Date.now()+(r.wait?6e4:15e3)}
+  catch(e){$('samOk').textContent='Could not reach the stream. Try again.';samWait=Date.now()+5e3}
+  setTimeout(()=>{B.disabled=false},Math.max(0,samWait-Date.now()))};
 const label=l=>l.city+(l.region?', '+l.region:'');
 fetch('/api/hello').then(r=>r.json()).then(h=>{skew=h.round.now-Date.now();if(h.city){loc=h;$('where').innerHTML='Watching from <b></b>?';$('where').querySelector('b').textContent=label(h);$('pinBtn').disabled=false}else{$('where').textContent='Type your city below.';$('chg').hidden=false}showRound(h.round)});
 $('chgBtn').onclick=()=>{$('chg').hidden=false;$('cityIn').focus()};

@@ -21,6 +21,45 @@ h1,h2{font-family:Outfit,sans-serif;font-weight:500;margin:0}
 .hl{color:var(--acc)}
 .scene{position:absolute;inset:0;opacity:0;transition:opacity 2.5s;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* --- Sam, Greg's pup and the stream's mascot, plus Stargazer Greg --- */
+#samA{position:absolute;width:210px;height:247px;z-index:60;pointer-events:none;display:none}
+#samA.on{display:block}#samA svg,#gregA svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 18px rgba(0,0,0,.55))}
+#gregA{position:absolute;width:300px;height:368px;z-index:59;pointer-events:none;display:none;left:-10px;bottom:-30px}
+#samB{position:absolute;z-index:61;display:none;max-width:400px;background:#fff;color:#141a2b;border-radius:22px;padding:14px 20px 12px;font:600 23px/1.25 Outfit;box-shadow:0 8px 30px rgba(0,0,0,.45);pointer-events:none}
+#samB.on{display:block;animation:samPop .35s ease-out}#samB small{display:block;margin-top:6px;font:600 16px Outfit;color:#1f7a6c}
+@keyframes samPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.sam-tail{transform-origin:280px 392px;animation:samWag .35s ease-in-out infinite alternate}
+@keyframes samWag{from{transform:rotate(-10deg)}to{transform:rotate(14deg)}}
+.sam-head{transform-origin:200px 250px;animation:samTilt 3.2s ease-in-out infinite}
+@keyframes samTilt{0%,40%{transform:rotate(0)}50%,75%{transform:rotate(-9deg)}85%,100%{transform:rotate(0)}}
+.sam-tongue{animation:samPant .5s ease-in-out infinite alternate;transform-origin:200px 246px}
+@keyframes samPant{from{transform:scaleY(.8)}to{transform:scaleY(1.15)}}
+#samA .helm{display:none;position:absolute;left:28px;top:4px;width:156px;height:156px;border-radius:50%;border:5px solid rgba(220,235,255,.85);background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.45),rgba(160,200,255,.12) 45%,rgba(160,200,255,.05))}
+#samA .flame{display:none;position:absolute;left:-90px;top:150px;width:110px;height:40px;border-radius:50%;background:radial-gradient(ellipse at 100% 50%,#fff 0,#ffd27f 25%,#ff7a3d 55%,transparent 72%);animation:samFlame .12s infinite alternate}
+@keyframes samFlame{from{transform:scaleX(.8)}to{transform:scaleX(1.15)}}
+#samA.rocket .helm,#samA.rocket .flame{display:block}
+#samA .rope{display:none;position:absolute;left:103px;top:-700px;width:4px;height:720px;background:repeating-linear-gradient(#e8d9b0 0 10px,#b89b5e 10px 14px)}
+#samA.hang .rope{display:block}
+/* entrances */
+#samA.peekL{left:0;top:560px;animation:samInL var(--d) ease-in-out forwards}
+@keyframes samInL{0%{transform:translateX(-120%) rotate(25deg)}7%,93%{transform:translateX(-22%) rotate(18deg)}100%{transform:translateX(-120%) rotate(25deg)}}
+#samA.peekR{right:0;top:560px;animation:samInR var(--d) ease-in-out forwards}
+@keyframes samInR{0%{transform:translateX(120%) rotate(-25deg)}7%,93%{transform:translateX(22%) rotate(-18deg)}100%{transform:translateX(120%) rotate(-25deg)}}
+#samA.trot{left:0;top:870px;animation:samTrot var(--d) linear forwards}
+#samA.trot svg{animation:samHop .32s ease-in-out infinite alternate}
+@keyframes samTrot{from{transform:translateX(-260px)}to{transform:translateX(1960px)}}
+@keyframes samHop{from{transform:translateY(0)}to{transform:translateY(-16px)}}
+#samA.rocket{left:0;top:200px;animation:samFly var(--d) ease-in-out forwards}
+#samA.rocket svg{animation:samBob 1.4s ease-in-out infinite alternate}
+@keyframes samFly{0%{transform:translate(-300px,120px) rotate(-8deg)}50%{transform:translate(860px,-40px) rotate(4deg)}100%{transform:translate(2000px,60px) rotate(-6deg)}}
+@keyframes samBob{from{transform:translateY(-10px)}to{transform:translateY(10px)}}
+#samA.hang{left:400px;top:0;transform-origin:105px -700px;animation:samDrop var(--d) ease-in-out forwards}
+@keyframes samDrop{0%{transform:translateY(-300px)}8%{transform:translateY(40px) rotate(6deg)}20%{transform:translateY(20px) rotate(-6deg)}35%{transform:translateY(30px) rotate(5deg)}50%{transform:translateY(24px) rotate(-4deg)}65%{transform:translateY(28px) rotate(3deg)}88%{transform:translateY(26px) rotate(-2deg)}100%{transform:translateY(-320px)}}
+#samA.duo{left:250px;bottom:-24px;animation:samUp var(--d) ease-out forwards}
+#gregA.on{display:block;animation:samUp var(--d) ease-out forwards}
+@keyframes samUp{0%{transform:translateY(110%)}8%,92%{transform:translateY(0)}100%{transform:translateY(110%)}}
+body.short #samA,body.short #gregA,body.short #samB,body.sleep #samA,body.sleep #gregA,body.sleep #samB{display:none!important}
 </style>
 </head>
 <body>
@@ -77,6 +116,7 @@ body.lcon #ribbon{display:none!important}
 #ribbon.alert{background:linear-gradient(90deg,rgba(80,220,140,.3),rgba(160,90,255,.3));border-color:rgba(120,255,170,.7)}#ribbon.alert b{color:#9dffc4}
 body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc,body.short .goal{display:none!important}
 </style>
+<div id="samA"><div class="rope"></div><div class="flame"></div>__SAM_SVG__<div class="helm"></div></div><div id="gregA">__GREG_SVG__</div><div id="samB"></div>
 <div id="ribbon"><b id="rbT"></b><span id="rbS"></span></div>
 <div id="lc"><b id="lcT"></b><span id="lcN"></span><small id="lcL"></small></div>
 <aside id="chat"><small id="chK"></small><b id="chT"></b><span id="chS"></span></aside>
@@ -899,21 +939,22 @@ function gameDraw(){const g=game,rows=$('gmR');rows.innerHTML='';const row=(a,b,
     if(g.result){$('gmT').textContent=g.result.first?`First right: ${g.result.first} ⭐ · ${g.result.right} of ${g.result.n} got it`:g.result.right?`${g.result.right} of ${g.result.n} got it!`:g.result.n?`${g.result.n} answered · next one is yours!`:'Answer next time for stars ⭐';$('gmH').textContent=g.fact}
     else{$('gmT').textContent=`Closes in ${mmss((g.close-Date.now())/1000)}`;$('gmH').textContent='Type A, B or C in chat, or scan to answer'}}
   else{$('gmK').textContent='⭐ Top stargazers this week';$('gmQ').textContent='';const L=ranked().slice(0,5),mx=L[0]?L[0].p:1;
-    L.forEach((x,i)=>row(`${i+1}  ${x.n}`,`${x.p} ⭐`,x.p/mx*100,i===0));$('gmT').textContent='';$('gmH').textContent='Earn stars: trivia, votes, !here, or scan to play'}}
+    L.forEach((x,i)=>row(`${i+1}  ${x.n}`,`${x.p} ⭐`,x.p/mx*100,i===0));$('gmT').textContent='';$('gmH').textContent='Earn stars: trivia, votes, spotting Sam, !here, or scan to play'}}
 // a chat or phone move; returns true when it was one
 function gameMove(id,name,t,ts){if(!game||game.result||game.done)return false;
   if(game.k==='vote'&&/^[1-3]$/.test(t)){if(game.votes[id]==null&&name)addPts(id,name,1);game.votes[id]=+t-1;gameDraw();return true}
   if(game.k==='trivia'&&/^[abc]$/.test(t)){if(!game.ans[id])game.ans[id]={n:name,c:'abc'.indexOf(t),t:Date.parse(ts)||Date.now()};return true}
   return false}
 function gameMsg(text,name,id,ts){const t=text.trim().toLowerCase().replace(/[.!)]+$/,'');
+  if(/^(!?sam|i see sam|i spot(ted)? sam|spotted sam|sam!+|found sam|there'?s sam)\b/.test(t)&&samSpot(id,name,ts))return true;
   if(gameMove(id,name,t,ts))return true;
   if(t==='!stars'){const L=ranked(),i=L.findIndex(x=>x.id===id),p=i<0?0:L[i].p;if(chatQ.length<6)chatQ.push({k:'msg',kick:'⭐ Stargazer stars',title:`${name}: ${p} star${p===1?'':'s'} this week`,sub:i<0?'Vote, answer trivia or type !here to earn stars.':`You're #${i+1} of ${L.length} this week. Keep looking up!`});return true}
   return false}
 
 // --- Play along on your phone (QR → play-worker): lights on the map, sky reports, phone votes and trivia ---
-let playSince=Date.now()-6*36e5,playTot=null,playN=0,playFirst=true;const playToastAt={};
+let samSince=Date.now()-3e5,playSince=Date.now()-6*36e5,playTot=null,playN=0,playFirst=true;const playToastAt={};
 async function playFeed(){if(!PLAY||MODE==='short')return;
-  try{const r=roundAt(Date.now()),f=await j(`${PLAY}/api/feed?since=${playSince}&n=${r.n}${playN++%12===0?'&tot=1':''}`);
+  try{const r=roundAt(Date.now()),f=await j(`${PLAY}/api/feed?since=${playSince}&ss=${samSince}&n=${r.n}${playN++%12===0?'&tot=1':''}`);
     if(f.tot)playTot=f.tot;
     (f.ev||[]).forEach(e=>{playSince=Math.max(playSince,e.t);const nm=e.name&&!isBad(e.name)?cleanName(e.name):'';const place=e.city&&!isBad(e.city)?e.city:'';const rg=e.region&&!isBad(e.region)?e.region:'';
       if(e.k==='pin'&&place){addPin(place,rg,+e.lat,+e.lon,nm||'a friend');if(document.body.classList.contains('map-pins')||$('map').style.opacity==='1')mapScene();if(!playFirst)playToast('pin',{k:'msg',kick:'📍 New light on the map',title:nm?`${nm} in ${place}${rg?', '+rg:''}`:`Someone in ${place}${rg?', '+rg:''}`,sub:'Scan the code to add your light!'})}
@@ -921,6 +962,7 @@ async function playFeed(){if(!PLAY||MODE==='short')return;
       if(!playFirst&&e.k==='iss')playToast('iss',{k:'msg',kick:'🛰️ Space station sighting',title:`Seen ${place?'from '+place:'by a viewer'}!`,sub:'Wave! There are people up there right now.'});
       if(!playFirst&&e.k==='clear')playToast('clear',{k:'msg',kick:'✨ Clear skies report',title:`Clear tonight ${place?'in '+place:''}`,sub:'Is your sky clear? Scan the code and tell us.'})});
     playFirst=false;
+    (f.sam||[]).forEach(x=>{samSince=Math.max(samSince,x.t);samSpot('p:'+x.voter,x.name&&!isBad(x.name)?cleanName(x.name):'',new Date(x.t).toISOString())});
     if(game&&!game.result&&!game.done&&game.n===f.n)(f.ans||[]).forEach(a=>gameMove('p:'+a.voter,a.name&&!isBad(a.name)?cleanName(a.name):'',game.k==='vote'?String(a.choice+1):'abc'[a.choice],new Date(a.t).toISOString()));
     playStats()}catch(e){}}
 function playToast(k,m){if(Date.now()-(playToastAt[k]||0)<(k==='pin'?45e3:9e4)||chatQ.length>3)return;playToastAt[k]=Date.now();chatQ.push(m)}
@@ -929,6 +971,36 @@ function playStats(){const t=playTot;if(!t)return;const p=[];if(t.pin)p.push(`�
 setInterval(playFeed,5000);
 // demo: ?gamedemo=1 fakes chat players for testing
 if(qs.get('gamedemo')){const N=['Sarah','Mike','Grace','Eli','Ruth','Caleb'];setInterval(()=>{const n=N[Math.floor(Math.random()*N.length)];if(game&&!game.result&&!game.done)gameMsg(game.k==='vote'?String(1+Math.floor(Math.random()*3)):'abc'[Math.floor(Math.random()*3)],n,n,new Date().toISOString())},1500)}
+
+
+// --- Spot Sam: Greg's pup pops in at random (schedule in games-data.js). Viewers type SAM in chat or tap Spot Sam on their phone. ---
+const SAM_LINES={peekL:['Psst… is that the Moon or a giant tennis ball? 🎾','Did somebody say treats? 🦴','Hi! I\'m Sam, Greg\'s co-pilot. 🐾','Shh… I\'m hunting comets.','I counted the stars. All of them. Twice.'],
+ peekR:['Is it bedtime? The sky says no. 🌙','I smell… stardust. 👃✨','Woof! That one blinked at me! ⭐','Sam reporting for night watch duty! 🫡'],
+ trot:['Late for my shift on the night watch! 🐾','Zoomies… in SPACE! 💨','Following the Big Dipper… it\'s shaped like a food bowl!','Gotta catch that shooting star! ☄️'],
+ rocket:['Sam to Mission Control: liftoff! 🚀','One small step for dog… 🐾','First pup on the Moon! Save me a biscuit. 🌕','Next stop: the Dog Star, Sirius! ⭐'],
+ hang:['Just checking the Christmas lights! 🎄','Best view in the whole house!','Hanging out with the stars. 😎','Is this how astronauts float? 🧑‍🚀'],
+ duo:['Hi from Greg and Sam in Middle Georgia! 👋','Greg points the telescope. I supervise. 🔭','We\'re looking up with you tonight!','Clear skies, friends! Woof! 🐾']};
+let samCur=null,samSpots={},samDone={};
+if(qs.get('sam')){const T0=Date.now()+(+qs.get('sam'))*1000,real=samAt;samAt=n=>{const a=real(n)||real(n+1)||{n,v:.5,act:qs.get('samact')||'trot'};const t=T0;return n===Math.floor((t-GAME_EPOCH)/SAM_SLOT)?{...a,n,start:t,end:t+SAM_SHOW,act:qs.get('samact')||a.act}:null}}
+function samTick(){if(MODE==='short'||MODE==='sleep'||document.body.classList.contains('prayer-on'))return;const now=Date.now(),n=Math.floor((now-GAME_EPOCH)/SAM_SLOT),a=samAt(n);
+  if(a&&now>=a.start&&now<a.end&&(!samCur||samCur.n!==a.n))samShow(a);
+  // results card once chat (read once a minute) and phones have had time to report
+  for(const k of[n,n-1]){const b=samAt(k);if(b&&!samDone[k]&&now>b.end+95e3){samDone[k]=1;samResult(b)}}}
+function samShow(a){samCur=a;const el=$('samA'),g=$('gregA'),bb=$('samB'),d=a.end-a.start;el.className='';void el.offsetWidth;
+  el.style.cssText='--d:'+d+'ms';el.classList.add('on',a.act);
+  if(a.act==='duo'){g.style.cssText='--d:'+d+'ms';g.classList.remove('on');void g.offsetWidth;g.classList.add('on')}
+  const L=SAM_LINES[a.act],line=L[Math.floor(a.v*L.length)%L.length];
+  const pos={peekL:'left:170px;top:470px',peekR:'right:170px;top:470px',trot:'left:50%;top:760px;transform:translateX(-50%)',rocket:'left:50%;top:230px;transform:translateX(-50%)',hang:'left:640px;top:150px',duo:'left:480px;bottom:300px'}[a.act];
+  setTimeout(()=>{if(samCur!==a)return;bb.style.cssText=pos;bb.innerHTML='';bb.append(line);const sm=document.createElement('small');sm.textContent='🐾 Spotted Sam? Type SAM in chat or tap Spot Sam on your phone!';bb.appendChild(sm);bb.classList.remove('on');void bb.offsetWidth;bb.classList.add('on')},a.act==='trot'||a.act==='rocket'?1500:2200);
+  setTimeout(()=>{bb.classList.remove('on')},d-2200);
+  setTimeout(()=>{el.className='';g.classList.remove('on');if(samCur===a)samCur=null},d+300)}
+function samSpot(id,name,ts){const t=Date.parse(ts)||Date.now(),a=samNear(t,95e3);if(!a)return false;const S=samSpots[a.n]||(samSpots[a.n]={});
+  if(S[id])return true;S[id]={n:name,t};const first=Object.keys(S).length===1;if(name&&name!=='a friend'||String(id).startsWith('p:'))addPts(id,name||'a stargazer',first?5:3);return true}
+function samResult(a){const S=Object.values(samSpots[a.n]||{}).sort((x,y)=>x.t-y.t);delete samSpots[a.n];
+  if(chatQ.length>4)return;
+  if(!S.length)chatQ.push({k:'msg',kick:'🐾 Sam snuck by!',title:'Nobody spotted Sam that time',sub:'He pops in at random. Type SAM in chat or tap Spot Sam on your phone when you see him.'});
+  else{const f=S.find(x=>x.n&&x.n!=='a friend');chatQ.push({k:'msg',kick:'🐾 Sam was spotted!',title:f?`First to spot him: ${f.n} ⭐`:`${S.length} stargazer${S.length>1?'s':''} spotted Sam!`,sub:`${S.length} spotter${S.length>1?'s':''} this time. First gets 5 stars, everyone else 3.`})}}
+setInterval(samTick,500);
 
 // --- Buy Me a Coffee supporters (relay: supporters-worker/, OBS URL &sup=https://ons-supporters.<you>.workers.dev) ---
 const SUP=(qs.get('sup')||'https://ons-supporters.round-surf-f7de.workers.dev').replace(/\/$/,'');let relayMembers=[],relaySponsors=[];let supSeen=store.get('ons_sup_seen')||{},supPrimed=!!store.get('ons_sup_primed'),dedL=[],dedI=0;
