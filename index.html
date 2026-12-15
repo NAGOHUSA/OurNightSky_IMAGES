@@ -1842,7 +1842,7 @@ window.renderAt=(ms,ft)=>{TSIM=ms;const d=new Date(ms);computeSky(d);$('shClock'
 // Shorts as reaction videos: the Greg & Sam cam reacts to the time-lapse (poses and lines follow the video's clock, so every frame is exact)
 let shortScript=null;
 function shortCam(t){const c=camRoot();if(!c)return;if(!shortScript){const seed=Math.floor((TSIM||Date.now())/864e5),pick=(L,k)=>L[(seed*7+k*13)%L.length];
-    const F=CAM_FACTS.filter(x=>x.length<120&&!x.startsWith('"'));
+    const F=CAM_FACTS.filter(x=>typeof x==='string'&&x.length<120&&!x.startsWith('"'));
     shortScript=[[0,'wave','g',pick(['Hey stargazers! Here\'s your sky tonight. 👇','Grab a cocoa, here\'s tonight\'s sky! ☕✨','Sam and I checked the sky for you tonight! 🔭'],1)],
       [5200,'point','s',pick(['Wait… is that a giant tennis ball up there? 🎾','Greg, I can see my house from here! 🐾','Ooh, which one is the Dog Star? ⭐'],2)],
       [11000,'bino','s',pick(['Scanning for meteors… keep watching! 👀','Binoculars ready. Nothing gets past me! 🔭','I\'m on comet patrol tonight. 🐾'],3)],
