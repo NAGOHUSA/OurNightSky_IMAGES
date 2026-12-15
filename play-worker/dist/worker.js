@@ -70,7 +70,7 @@ const BAD = /(fuck|shit|bitch|cunt|dick|cock|pussy|nigg|fag|slut|whore|porn|sex|
 const cleanName = s => { const n = clip(s, 16).split(' ')[0]; return n.length > 1 && !BAD.test(n) ? n : ''; };
 
 // The stream page posts chat spotters with a key that only the stream server has (local.js, not in git); only its hash lives here.
-const SAMKEY_HASH = 'c9206a5513b4a17dd61e2e9e3e8b50d9693839f7bc02a535fc802bd4257b2dcc';
+const SAMKEY_HASH = '8387ca9dc41060e689570c7769c1a6fc843c8aab3f6ea4b62feebb47d2b8744d';
 const ytName = s => { const n = String(s || '').replace(/[^\p{L}\p{N} ._'@-]/gu, '').trim().slice(0, 24); return n.length > 1 && !BAD.test(n) ? n : ''; };
 async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 // Sunday 00:00 Eastern (UTC-5), the same week the stream page uses
