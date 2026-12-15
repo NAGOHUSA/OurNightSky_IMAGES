@@ -215,4 +215,14 @@ var CAM_GAGS=[['boop','s','Boop! 👃 Your nose looked lonely, Greg.'],['boop','
 ['moon','s','WOOF! WOOF! Throw it, Moon! 🌙🎾'],['moon','g','Sam, the Moon is 239,000 miles away. He doesn\'t believe me.'],
 ['yawn','g','*yawn* Stargazing is hard work… for Sam.'],['yawn','s','Greg yawned. That means snack time, right?'],
 ['spin','s','Happy spin! Somebody said the word "treat"! 🌀'],['wave','g','Hi friends! Say hi in chat and tell us where you\'re watching from! 👋'],
-['point','g','Look at that! Isn\'t God\'s creation amazing? ✨'],['point','s','Greg, I see it! …what are we looking at?']];
+['point','g','Look at that! Isn\'t God\'s creation amazing? ✨'],['point','s','Greg, I see it! …what are we looking at?'],
+['coffee','g','*sip* Fuel for the night watch. ☕'],['coffee','g','Cocoa break! Marshmallows are basically tiny moons. 🌕'],['coffee','s','Greg, is that a treat? Can I have some? No? Okay. 🥺'],
+['map','g','Let\'s see… Orion is… here. Sam, you\'re holding the map upside down again.'],['map','g','Checking the star map. Tonight\'s best view: look east after dark! 🗺️'],
+['bino','s','Scanning for comets… still scanning… is that a squirrel? 🔭'],['bino','s','I can see SO far. I can see… Greg\'s snack drawer. 👀'],
+['scope','s','Pup-stronomer on duty. That star is definitely a tennis ball. 🔭🎾'],['scope','g','Sam has his own telescope now. He mostly points it at the fridge.'],
+['shades','s','Sun\'s out, shades on. 😎 Never look at the Sun without real solar filters!'],
+['bone','s','Snack break! 🦴 Crunchy, like a meteorite.'],['bone','g','Sam found the biscuit stash again.'],
+['huh','s','Wait… the Moon doesn\'t make its own light? 🤯'],['huh','s','A light-year measures distance, not time? My head hurts. 🐾'],
+['meteor','g','WHOA, did you see that?! Make a wish! ☄️'],['meteor','s','A shooting star! I wished for more biscuits. 🌠'],
+['love','s','I love you all. Even the cat people. 💕'],
+['snow','s','Catching snowflakes! Each one is a tiny star. ❄️👅']];

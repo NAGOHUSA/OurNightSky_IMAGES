@@ -47,7 +47,7 @@ css='''<style>
 .c-sam{transition:transform .8s ease-in,opacity .8s}.c-root.samout .c-sam{transform:translate(160px,60px);opacity:0}
 .c-root.samout .c-gp{animation:cHunt 2.4s ease-in-out infinite}
 @keyframes cHunt{0%,100%{transform:translate(-6px,1px)}50%{transform:translate(6px,1px)}}
-.c-root:not(.xmas) .xhat{display:none}
+
 .c-zzz,.c-dim{display:none}.c-root.sleep .c-zzz,.c-root.sleep .c-dim{display:block}
 .c-zzz text{font:800 34px Outfit,Arial;fill:#cfe0ff;opacity:0;animation:cZ 3.6s ease-out infinite}
 .c-zzz text:nth-child(2){animation-delay:1.2s;font-size:26px}.c-zzz text:nth-child(3){animation-delay:2.4s;font-size:20px}
@@ -70,11 +70,32 @@ css='''<style>
 .c-root.spin .c-sam{transform-origin:300px 300px;animation:cSpin .9s ease-in-out 2}
 @keyframes cSpin{0%{transform:rotate(0)}50%{transform:rotate(180deg) translateY(-14px)}100%{transform:rotate(360deg)}}
 .c-root.spin .c-smile{transform:scale(1.15,1.4)}
+.c-root:not(.xmas) .xhat{display:none}
+.c-props>g{opacity:0;transition:opacity .35s,transform .5s cubic-bezier(.3,1.4,.5,1)}
+.c-root.coffee .p-mug,.c-root.map .p-map,.c-root.bino .p-bino,.c-root.scope .p-scope,.c-root.shades .p-shades,.c-root.bone .p-bone,.c-root.huh .p-huh,.c-root.love .p-love,.c-root.meteor .p-meteor,.c-root.confetti .p-confetti,.c-root.snow .p-snow{opacity:1}
+.p-mug{transform:translateY(120px)}.c-root.coffee .p-mug{transform:none}
+.p-mug .mallow{display:none}.c-root.xmas .p-mug .mallow{display:block}.c-root.xmas .p-mug .band{fill:#2e8b57}
+.p-mug .steam{animation:pSteam 1.6s ease-in-out infinite}.p-mug .s2{animation-delay:.8s}@keyframes pSteam{0%{opacity:0;transform:translateY(8px)}50%{opacity:.9}100%{opacity:0;transform:translateY(-10px)}}
+.c-root.coffee .c-smile{transform:scale(.6,.5)}.c-root.coffee .c-gp{animation:none;transform:translate(-2px,2px)}
+.p-map{transform:translateY(120px)}.c-root.map .p-map{transform:none}.c-root.map .c-gp{animation:none;transform:translate(-3px,4px)}
+.p-bino,.p-scope,.p-shades{transform:translateY(60px)}.c-root.bino .p-bino,.c-root.scope .p-scope,.c-root.shades .p-shades{transform:none}
+.c-root.bino .sam-head,.c-root.scope .sam-head{animation:none;transform:rotate(-6deg)}
+.c-root.bino .p-bino{animation:pScan 2.4s ease-in-out infinite}@keyframes pScan{0%,100%{transform:translateX(-4px)}50%{transform:translateX(5px) translateY(-3px)}}
+.c-root.shades .sam-head{animation:cBark .5s ease-in-out 4 alternate}
+.p-bone{transform:scale(.3);transform-origin:302px 330px}.c-root.bone .p-bone{transform:none}.c-root.bone .sam-tongue{display:none}
+.c-root.huh .sam-head{animation:none;transform:rotate(14deg)}.p-huh text{animation:pPop .8s ease-in-out infinite alternate}@keyframes pPop{to{transform:translateY(-6px)}}
+.p-love path{animation:pLove 1.8s ease-out infinite}.p-love path:nth-child(2){animation-delay:.6s}@keyframes pLove{0%{transform:translateY(20px);opacity:0}30%{opacity:1}100%{transform:translateY(-50px);opacity:0}}
+.c-root.meteor .p-meteor{animation:pMet 1.1s ease-in 2}@keyframes pMet{0%{transform:translate(-200px,-90px);opacity:0}20%{opacity:1}100%{transform:translate(60px,26px);opacity:0}}
+.c-root.meteor .c-gp,.c-root.meteor .c-sp{animation:none;transform:translate(-5px,-6px)}.c-root.meteor .c-smile{transform:scale(1.1,2.2)}
+.p-confetti rect{animation:pConf 2.2s linear infinite}@keyframes pConf{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(440px) rotate(540deg)}}
+.p-snow circle{animation:pSnow 2.6s linear infinite}.p-snow circle:nth-child(2){animation-delay:.7s}.p-snow circle:nth-child(3){animation-delay:1.3s}.p-snow circle:nth-child(4){animation-delay:1.9s}
+@keyframes pSnow{0%{transform:translateY(0)}100%{transform:translateY(360px)}}
+.c-root.snow .sam-tongue{transform:scaleY(1.6)!important;animation:none}.c-root.snow .c-sp{animation:none;transform:translate(0,-7px)}
 </style>'''
 svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" class="c-root">
 {css}
 {gdefs.replace('</defs>','')}{sdefs.replace('<defs>','')}
-<defs><clipPath id="cc"><circle cx="200" cy="200" r="196"/></clipPath>
+<defs><linearGradient id="pmet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient><clipPath id="cc"><circle cx="200" cy="200" r="196"/></clipPath>
 <radialGradient id="cbg" cx="50%" cy="20%" r="85%"><stop offset="0" stop-color="#22336a"/><stop offset=".6" stop-color="#0d1838"/><stop offset="1" stop-color="#060a18"/></radialGradient></defs>
 <g clip-path="url(#cc)">
  <rect width="400" height="400" fill="url(#cbg)"/>
@@ -87,6 +108,53 @@ svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" class="c-r
   <g class="c-ghead">{head}</g>
  </g>
  <g class="c-sam"><g transform="translate(196 196) scale(.53)">{sbody}</g></g>
+<g class="c-props">
+ <!-- shooting star across the cam sky -->
+ <g class="p-meteor"><path d="M30 40 L210 118" stroke="url(#pmet)" stroke-width="5" stroke-linecap="round"/><circle cx="210" cy="118" r="5" fill="#fff"/></g>
+ <!-- confetti -->
+ <g class="p-confetti"><rect x="40" y="-20" width="9" height="14" rx="2" fill="#ff5a6a" style="animation-delay:0s"/><rect x="90" y="-20" width="9" height="14" rx="2" fill="#ffd27f" style="animation-delay:0.3s"/><rect x="140" y="-20" width="9" height="14" rx="2" fill="#7fe3d0" style="animation-delay:0.1s"/><rect x="190" y="-20" width="9" height="14" rx="2" fill="#9fc3ff" style="animation-delay:0.5s"/><rect x="240" y="-20" width="9" height="14" rx="2" fill="#ff9ad5" style="animation-delay:0.2s"/><rect x="290" y="-20" width="9" height="14" rx="2" fill="#ffd27f" style="animation-delay:0.6s"/><rect x="340" y="-20" width="9" height="14" rx="2" fill="#7fe3d0" style="animation-delay:0.35s"/><rect x="70" y="-20" width="9" height="14" rx="2" fill="#9fc3ff" style="animation-delay:0.8s"/><rect x="220" y="-20" width="9" height="14" rx="2" fill="#ff5a6a" style="animation-delay:0.9s"/><rect x="320" y="-20" width="9" height="14" rx="2" fill="#ff9ad5" style="animation-delay:1s"/></g>
+ <!-- snowflakes for Sam to catch -->
+ <g class="p-snow" fill="#fff"><circle cx="300" cy="-10" r="5"/><circle cx="250" cy="-40" r="3.5"/><circle cx="350" cy="-70" r="3"/><circle cx="200" cy="-30" r="3"/></g>
+ <!-- Greg's mug: coffee, or cocoa with marshmallows at Christmas -->
+ <g class="p-mug"><g transform="translate(128 262)">
+  <path d="M-6 -46 q-8 -10 0 -20 q8 -10 0 -20" class="steam" fill="none" stroke="#dfe7f3" stroke-width="3" stroke-linecap="round"/>
+  <path d="M10 -46 q-8 -10 0 -20 q8 -10 0 -20" class="steam s2" fill="none" stroke="#dfe7f3" stroke-width="3" stroke-linecap="round"/>
+  <rect x="-22" y="-40" width="44" height="50" rx="7" fill="#f4f6fa" stroke="#9aa6b8" stroke-width="3"/>
+  <path d="M22 -30 c18 0 18 26 0 26" fill="none" stroke="#9aa6b8" stroke-width="6"/>
+  <rect x="-22" y="-26" width="44" height="12" fill="#d62839" class="band"/>
+  <g class="mallow"><rect x="-16" y="-48" width="12" height="10" rx="3" fill="#fff"/><rect x="2" y="-50" width="12" height="10" rx="3" fill="#fff" stroke="#e8e8e8"/></g>
+  <ellipse cx="-30" cy="-12" rx="16" ry="12" fill="#f3cdae" stroke="#c58f6b" stroke-width="2.5"/></g></g>
+ <!-- Greg's star map -->
+ <g class="p-map"><g transform="translate(150 318) rotate(-6) scale(.8)">
+  <rect x="-70" y="-46" width="140" height="92" rx="6" fill="#f3ead2" stroke="#b9a77e" stroke-width="3"/>
+  <path d="M-48 -20 L-20 -6 L8 -26 L34 -10 M-30 20 L-4 8 L24 24" stroke="#4a5a8a" stroke-width="2" fill="none"/>
+  <g fill="#2b3a6a"><circle cx="-48" cy="-20" r="3.5"/><circle cx="-20" cy="-6" r="3.5"/><circle cx="8" cy="-26" r="3.5"/><circle cx="34" cy="-10" r="3.5"/><circle cx="-30" cy="20" r="3"/><circle cx="-4" cy="8" r="3"/><circle cx="24" cy="24" r="3"/></g>
+  <ellipse cx="-72" cy="10" rx="14" ry="11" fill="#f3cdae" stroke="#c58f6b" stroke-width="2.5"/><ellipse cx="72" cy="10" rx="14" ry="11" fill="#f3cdae" stroke="#c58f6b" stroke-width="2.5"/></g></g>
+ <!-- Sam's binoculars -->
+ <g class="p-bino"><g transform="translate(302 284)">
+  <rect x="-6" y="-6" width="12" height="12" fill="#1c2030"/>
+  <circle cx="-22" cy="0" r="16" fill="#23283a" stroke="#0d0f16" stroke-width="3"/><circle cx="22" cy="0" r="16" fill="#23283a" stroke="#0d0f16" stroke-width="3"/>
+  <circle cx="-22" cy="0" r="9" fill="#3d6fb8"/><circle cx="22" cy="0" r="9" fill="#3d6fb8"/><circle cx="-25" cy="-4" r="3" fill="#cfe2ff"/><circle cx="19" cy="-4" r="3" fill="#cfe2ff"/>
+  <ellipse cx="-34" cy="18" rx="11" ry="8" fill="#fff" stroke="#c9d1dd" stroke-width="2"/><ellipse cx="34" cy="18" rx="11" ry="8" fill="#fff" stroke="#c9d1dd" stroke-width="2"/></g></g>
+ <!-- Sam's little telescope -->
+ <g class="p-scope"><g transform="translate(322 282) rotate(-38)">
+  <rect x="0" y="-9" width="70" height="18" rx="4" fill="#c9a14a" stroke="#7a5a1c" stroke-width="2.5"/>
+  <rect x="62" y="-12" width="16" height="24" rx="3" fill="#a9822f" stroke="#7a5a1c" stroke-width="2.5"/>
+  <rect x="-10" y="-6" width="12" height="12" rx="2" fill="#555c6e"/></g>
+  <ellipse cx="340" cy="306" rx="10" ry="8" fill="#fff" stroke="#c9d1dd" stroke-width="2"/></g>
+ <!-- Sam's sunglasses -->
+ <g class="p-shades"><g transform="translate(302 286)">
+  <rect x="-40" y="-14" width="32" height="24" rx="8" fill="#0b0c10"/><rect x="8" y="-14" width="32" height="24" rx="8" fill="#0b0c10"/>
+  <path d="M-8 -6 h16" stroke="#0b0c10" stroke-width="5"/><path d="M-34 -8 l10 0" stroke="#5a6480" stroke-width="3" stroke-linecap="round"/><path d="M14 -8 l10 0" stroke="#5a6480" stroke-width="3" stroke-linecap="round"/></g></g>
+ <!-- Sam's biscuit -->
+ <g class="p-bone"><g transform="translate(302 330) rotate(-6)">
+  <rect x="-22" y="-6" width="44" height="12" rx="6" fill="#e7c48a" stroke="#a8803f" stroke-width="2.5"/>
+  <circle cx="-24" cy="-6" r="7" fill="#e7c48a" stroke="#a8803f" stroke-width="2.5"/><circle cx="-24" cy="6" r="7" fill="#e7c48a" stroke="#a8803f" stroke-width="2.5"/>
+  <circle cx="24" cy="-6" r="7" fill="#e7c48a" stroke="#a8803f" stroke-width="2.5"/><circle cx="24" cy="6" r="7" fill="#e7c48a" stroke="#a8803f" stroke-width="2.5"/></g></g>
+ <!-- question marks and hearts over Sam -->
+ <g class="p-huh" font-family="Outfit,Arial" font-weight="800" fill="#ffd27f"><text x="330" y="220" font-size="40">?</text><text x="352" y="196" font-size="28">?</text></g>
+ <g class="p-love" fill="#ff5a7a"><path d="M300 230 c-8 -10 -22 -2 -14 10 l14 12 l14 -12 c8 -12 -6 -20 -14 -10z"/><path d="M336 214 c-6 -8 -16 -2 -10 7 l10 9 l10 -9 c6 -9 -4 -15 -10 -7z"/></g>
+</g>
 </g>
 <g class="c-zzz"><text x="40" y="150">Z</text><text x="62" y="124">z</text><text x="80" y="104">z</text></g>
 <circle cx="200" cy="200" r="196" fill="none" stroke="#7fe3d0" stroke-width="7"/>

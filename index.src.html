@@ -850,7 +850,7 @@ function nextCity(kind){if(hereQ.length)return hereQ.shift();const L2=kind==='so
   for(let i=1;i<=L2.length;i++){const k=L2[(ptr[kind]+i)%L2.length];if(dark(k)){ptr[kind]=(ptr[kind]+i)%L2.length;return k}}
   ptr[kind]=(ptr[kind]+1)%L2.length;return L2[ptr[kind]]}
 let si=0,gT=null,REQBY='';
-function show(n){const isSky=n==='sky'||n==='south';document.body.classList.toggle('sky-on',isSky);
+function show(n){try{camReact(n)}catch(e){}const isSky=n==='sky'||n==='south';document.body.classList.toggle('sky-on',isSky);
   if(isSky)setCity(nextCity(n==='south'?'south':'us'));else if(SOUTHERN)setCity(US[Math.max(0,ptr.us)]);
   document.querySelectorAll('.scene').forEach(e=>e.style.opacity=e.id===n?1:0);document.querySelectorAll('.sky').forEach(e=>e.style.opacity=isSky?1:0);
   $('sub').textContent=(n==='south'?`Southern skies: right now over ${cityLabel()}`:n==='sky'?`The sky right now over ${cityLabel()}`:SUB[n])+(isSky&&REQBY?` · requested by ${REQBY}`:'');logScene(n);clearInterval(gT);clearInterval(cT);clearInterval(cAnim);clearInterval(rT);clearInterval(vT);clearInterval(vF);
@@ -943,7 +943,7 @@ const mmss=s=>`${Math.floor(s/60)}:${String(Math.max(0,Math.floor(s%60))).padSta
 function gameStart(r){const samB=r.k==='board'&&Math.floor(r.n/3)%2===0&&samBoardData&&samBoardData.week&&samBoardData.week.length;
   if(r.k==='board'&&!samB&&ranked().length<2){game={k:'skip',n:r.n};return}
   game={...r,votes:{},ans:{},result:r.k==='board',sam:!!samB};if(r.k==='board')game.close=Math.min(r.end,r.t0+25e3);
-  gameDraw();document.body.classList.add('game-on')}
+  gameDraw();document.body.classList.add('game-on');if(r.k==='trivia')camPose('map',5000)}
 function gameEnd(){const g=game;
   if(g.k==='vote'){const t=[0,0,0];Object.values(g.votes).forEach(v=>t[v]++);const n=t[0]+t[1]+t[2];
     if(!n){gameHide();return}const top=Math.max(...t),win=[0,1,2].filter(i=>t[i]===top),w=win[Math.floor(Math.random()*win.length)];
@@ -1032,7 +1032,7 @@ function samSpot(id,name,ts){const t=Date.parse(ts)||Date.now(),a=samNear(t,95e3
 function samResult(a){const S=Object.values(samSpots[a.n]||{}).sort((x,y)=>x.t-y.t);delete samSpots[a.n];
   if(chatQ.length>4)return;
   if(!S.length)chatQ.push({k:'msg',kick:'🐾 Sam snuck by!',title:'Nobody spotted Sam that time',sub:'He pops in at random. Type SAM in chat or tap Spot Sam on your phone when you see him.'});
-  else{const f=S.find(x=>x.n&&x.n!=='a friend');chatQ.push({k:'msg',kick:'🐾 Sam was spotted!',title:f?`First to spot him: ${f.n} ⭐`:`${S.length} stargazer${S.length>1?'s':''} spotted Sam!`,sub:`${S.length} spotter${S.length>1?'s':''} this time. First gets 5 stars, everyone else 3. Leaderboard coming up!`})}}
+  else{camPose('confetti',4000);const f=S.find(x=>x.n&&x.n!=='a friend');chatQ.push({k:'msg',kick:'🐾 Sam was spotted!',title:f?`First to spot him: ${f.n} ⭐`:`${S.length} stargazer${S.length>1?'s':''} spotted Sam!`,sub:`${S.length} spotter${S.length>1?'s':''} this time. First gets 5 stars, everyone else 3. Leaderboard coming up!`})}}
 
 // --- Greg & Sam cam: they blink and look around (CSS); every ~70 s one of them says a space fact, a joke or acts out a gag.
 // Santa hats Dec 1 to Jan 6; asleep with Zzz from 11:30 PM to 5 AM Eastern. Lines: chars/lines.js
@@ -1055,7 +1055,13 @@ function camTalk(){const c=camRoot();if(!c||document.hidden||MODE==='short'||MOD
   if(k===0||k===2||k===4){const f=CAM_FACTS[deck('facts',CAM_FACTS.length)];if(camSay('g',f))camPose(Math.random()<.5?'point':'look',4600)}
   else if(k===1||k===5){const [w,t]=CAM_JOKES[deck('jokes',CAM_JOKES.length)];camSay(w,t)}
   else if(k===3){camSay('s',SAM_ISMS[deck('samisms',SAM_ISMS.length)])}
-  else{const [g,w,t]=CAM_GAGS[deck('gags',CAM_GAGS.length)];if(camSay(w,t))camPose(g,g==='moon'||g==='sneeze'?2600:3600)}}
+  else{let G=CAM_GAGS[deck('gags',CAM_GAGS.length)];if(G[0]==='snow'&&!isXmas())G=CAM_GAGS[0];const [g,w,t]=G;if(camSay(w,t))camPose(g,g==='moon'||g==='sneeze'?2600:g==='meteor'?2400:5200)}}
+// they react to what is on screen
+let camReactAt=0;function camReact(n){const c=camRoot();if(!c||c.classList.contains('sleep')||Date.now()-camReactAt<4*6e4)return;
+  const R={sun:['shades','s','Sun time! Shades on. 😎 Never look at the Sun without real solar filters!'],meteor:['meteor','g','Meteor time! Keep your eyes on the sky! ☄️'],
+    gallery:['scope','s','Greg took this one with his Seestar. I helped. Mostly by napping. 🔭'],events:['map','g','Here\'s what\'s coming up in the sky. Mark your calendars! 🗺️'],
+    map:['bino','s','Look at all those lights! Hi, friends! 👋🐾'],comet:['bino','s','Comet hunting! Help us look! ☄️']};
+  const r=R[n];if(!r||camBusy||chatBusy)return;camReactAt=Date.now();setTimeout(()=>{if(camSay(r[1],r[2]))camPose(r[0],5200)},2500)}
 setTimeout(()=>{camTalk();setInterval(camTalk,70000)},20000);
 // small gestures between lines
 let camI=0;setInterval(()=>{const c=camRoot();if(!c||camBusy||c.classList.contains('sleep')||c.classList.contains('samout'))return;const g=['wave','look','point','look','look'][camI++%5];if(g!=='look')camPose(g,g==='wave'?3600:4600)},23000);
@@ -1068,7 +1074,7 @@ let tagI=0;setInterval(()=>{const L=['<i></i>Greg &amp; Sam','🐾 Spot Sam = st
 // --- Sam Spotter leaderboard: kept by the play Worker (chat spotters by YouTube name, phone spotters by the name they type) ---
 let samBoardData=store.get('ons_samboard')||null,samTop=samBoardData&&samBoardData.week&&samBoardData.week[0]?samBoardData.week[0].name:'',samOut=[];
 async function samBoardFeed(){if(!PLAY)return;try{const d=await j(PLAY+'/api/samboard');samBoardData=d;store.set('ons_samboard',d);const t=d.week&&d.week[0];
-  if(t&&samTop&&t.name!==samTop&&chatQ.length<4)chatQ.push({k:'msg',kick:'👑 New Top Dog!',title:`${t.name} leads the Sam Spotters`,sub:`${t.pts} stars this week. Can anyone catch up? Type SAM when you see him!`});if(t)samTop=t.name}catch(e){}}
+  if(t&&samTop&&t.name!==samTop&&chatQ.length<4)camPose('confetti',4500);chatQ.push({k:'msg',kick:'👑 New Top Dog!',title:`${t.name} leads the Sam Spotters`,sub:`${t.pts} stars this week. Can anyone catch up? Type SAM when you see him!`});if(t)samTop=t.name}catch(e){}}
 setTimeout(samBoardFeed,3000);setInterval(samBoardFeed,60000);
 // chat spotters go to the Worker so the board lasts and phones can see it
 setInterval(async()=>{const key=window.ONS_LOCAL&&window.ONS_LOCAL.samkey;if(!key||!samOut.length||!PLAY)return;const spots=samOut.splice(0,60);
@@ -1080,7 +1086,7 @@ const SUP=(qs.get('sup')||'https://ons-supporters.round-surf-f7de.workers.dev').
 async function supFeed(){if(!SUP)return;try{const f=await j(SUP+'/feed');
   relaySponsors=(f.sponsors||[]).filter(t=>String(t.id)!=='1'&&t.name&&t.name!=='a friend').map(t=>({id:t.id,name:t.name,kind:t.kind||'coffee',level:t.level||''}));
   relayMembers=(f.thanks||[]).filter(t=>String(t.id)!=='1'&&t.kind==='member'&&t.name&&t.name!=='a friend').map(t=>({id:t.id,name:t.name,kind:'member',level:t.level||''}));
-  (f.thanks||[]).filter(t=>String(t.id)!=='1').slice().reverse().forEach(t=>{if(supSeen[t.id])return;supSeen[t.id]=t.ts;if(supPrimed&&Date.now()-t.ts<6*36e5){camPose('spin',2200);setTimeout(()=>{camBusy=false;camSay('s',`A treat for me?! Thank you, ${cleanName(t.name)}! 🦴🐾`,9000)},11000)}if(supPrimed&&Date.now()-t.ts<6*36e5&&chatQ.length<6)chatQ.push({k:'coffee',name:cleanName(t.name),kind:t.kind,count:t.count||1,level:t.level&&!isBad(t.level)?t.level:'',item:t.item&&!isBad(t.item)?t.item:''})});
+  (f.thanks||[]).filter(t=>String(t.id)!=='1').slice().reverse().forEach(t=>{if(supSeen[t.id])return;supSeen[t.id]=t.ts;if(supPrimed&&Date.now()-t.ts<6*36e5){camPose('spin',2200);setTimeout(()=>camPose('love',4000),2300);setTimeout(()=>{camBusy=false;camSay('s',`A treat for me?! Thank you, ${cleanName(t.name)}! 🦴🐾`,9000)},11000)}if(supPrimed&&Date.now()-t.ts<6*36e5&&chatQ.length<6)chatQ.push({k:'coffee',name:cleanName(t.name),kind:t.kind,count:t.count||1,level:t.level&&!isBad(t.level)?t.level:'',item:t.item&&!isBad(t.item)?t.item:''})});
   for(const k in supSeen)if(Date.now()-supSeen[k]>15*864e5)delete supSeen[k];store.set('ons_sup_seen',supSeen);if(!supPrimed){supPrimed=true;store.set('ons_sup_primed',1)}
   dedL=(f.dedications||[]).filter(d=>Date.now()<d.until&&!isBad(d.text));document.body.classList.toggle('ded-on',dedL.length>0);dedShow()}catch(e){}}
 function dedShow(){if(!dedL.length)return;const d=dedL[dedI++%dedL.length];$('dedT').textContent=`${d.text}${d.from&&d.from!=='a friend'?' · from '+cleanName(d.from):''}`}
