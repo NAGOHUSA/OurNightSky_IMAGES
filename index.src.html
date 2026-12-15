@@ -444,6 +444,30 @@ body:not(.photo-on) .lthird{display:none}body.sleep .lthird,body.short .lthird{d
 body:not(.meet-on) #meet .mfF *{animation-play-state:paused!important}
 body.meet-on #game,body.meet-on #pp,body.meet-on .qr,body.meet-on .lthird{display:none!important}body.meet-on .verse{opacity:0}
 </style>
+<section class="scene" id="news"><div class="nwF"><img id="nwI" alt=""><span class="nwBug"><i></i>Space News</span><span class="nwC" id="nwC"></span>
+ <div class="nwG">__GREG_SVG2__</div><div class="nwS">__SAM_SVG3__</div><div class="nwD"><b>SPACE NEWS</b><span>with Greg &amp; Sam</span></div></div>
+<div class="nwB"><small id="nwK"></small><div id="nwT"><h2 id="nwH"></h2><p id="nwP"></p><u id="nwO"></u></div><div class="nwQ" id="nwQ"><b>🐾 Sam's take</b><span id="nwQt"></span></div><div class="nwN" id="nwN"></div></div></section>
+<style>
+/* Space News with Greg & Sam: three stories from news/news.js (made by news/make_news.py), 21 s each. Hidden when the file is over 48 h old. */
+#news .nwF{position:absolute;left:64px;top:188px;width:1056px;height:594px;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.55);background:#0b1326}
+#news .nwF>img{position:absolute;inset:0;width:1056px;height:594px;object-fit:cover;transition:opacity .6s}
+#news .nwBug{position:absolute;left:18px;top:14px;font:700 19px Outfit;letter-spacing:.6px;background:rgba(4,8,20,.78);padding:7px 14px;border-radius:999px}#news .nwBug i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--acc);margin-right:9px}
+#news .nwC{position:absolute;right:18px;top:14px;font:500 15px Outfit;background:rgba(4,8,20,.78);color:#c9d3e6;padding:7px 13px;border-radius:999px}
+#news .nwG,#news .nwS{position:absolute;filter:drop-shadow(0 6px 16px rgba(0,0,0,.6))}#news .nwG svg,#news .nwS svg{display:block;width:100%;height:100%}
+#news .nwG{left:26px;bottom:34px;width:196px;height:241px}#news .nwS{right:34px;bottom:30px;width:176px;height:207px}
+#news .nwG{transform-origin:50% 100%;animation:nwNod 2.6s ease-in-out infinite}@keyframes nwNod{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.4deg) translateY(-3px)}}
+#news.sam .nwS{animation:nwHop .42s ease-out 4}@keyframes nwHop{50%{transform:translateY(-20px)}}
+body:has(#samA.on) #news .nwS{opacity:0}
+#news .nwD{position:absolute;left:0;right:0;bottom:0;height:84px;background:linear-gradient(#1b3a6b,#0c1c3a);border-top:5px solid var(--warm);display:flex;align-items:center;justify-content:center;gap:16px;font:500 26px Outfit;color:#c9d3e6}#news .nwD b{font:700 36px Outfit;letter-spacing:4px;color:#fff}
+#news .nwB{position:absolute;right:64px;top:188px;width:700px;height:594px;background:rgba(10,18,38,.86);border:1px solid rgba(127,227,208,.5);border-radius:26px;padding:26px 32px;overflow:hidden}
+#news .nwB small{display:block;font:700 20px Outfit;letter-spacing:1.2px;text-transform:uppercase;color:var(--warm)}#news #nwT{transition:opacity .5s}#news h2{font:700 41px/1.12 Outfit;margin:10px 0 12px}
+#news p{font:400 27px/1.34 Outfit;margin:0 0 10px}#news u{display:block;text-decoration:none;font:500 19px Outfit;color:var(--dim)}
+#news .nwQ{position:absolute;left:32px;right:32px;bottom:58px;background:rgba(255,210,127,.13);border:1px solid rgba(255,210,127,.5);border-radius:18px;padding:13px 20px;opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}#news.sam .nwQ{opacity:1;transform:none}
+#news .nwQ b{display:block;font:700 19px Outfit;color:var(--warm)}#news .nwQ span{font:500 25px/1.28 Outfit}
+#news .nwN{position:absolute;left:32px;bottom:26px;display:flex;gap:10px}#news .nwN i{width:54px;height:7px;border-radius:4px;background:rgba(159,195,255,.22)}#news .nwN i.on{background:var(--acc)}
+body:not(.news-on) #news *{animation-play-state:paused!important}
+body.news-on #game,body.news-on #pp,body.news-on .qr,body.news-on .lthird,body.news-on #cam,body.news-on #camB{display:none!important}body.news-on .verse{opacity:0}
+</style>
 <section class="scene" id="driftwood"><div class="dwF"><img src="driftwood/1.jpg" alt=""><img src="driftwood/2.jpg" alt=""><img src="driftwood/3.jpg" alt=""><video id="dwV" muted playsinline preload="none" poster="driftwood/1.jpg"></video><span>Driftwood · gameplay trailer</span></div>
 <div class="dwB"><small>A game by Greg · for stargazers of all ages</small><h2>Driftwood</h2><p class="t">A gentle sailing adventure under the real night sky</p>
   <ul><li>The sky in the game matches tonight's: 94 named stars, with the planets where they really are</li><li>Raise a telescope and log 53 stars, planets, constellations and nebulae</li><li>No enemies and no timers. Sail, sketch wildlife, dive the reefs</li></ul>
@@ -556,6 +580,7 @@ body.short #dome{top:330px;left:40px;margin:0;width:1000px;height:1000px}
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
 <script src="meteors/meteors.js"></script>
 <script src="supporters.js"></script>
+<script src="news/news.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -942,8 +967,8 @@ let lastF=0;function loop(t){if(t-lastF>=32){lastF=t;drawDome(t)}requestAnimatio
 // scenes
 const F=+(qs.get('fast')||1),dur=(k,v)=>+(qs.get(k)||v)/F;
 // ~26-minute cycle; screens change about once a minute, nothing stays up longer than 75 seconds. Four gallery visits of four photos each (the place for the last one is remembered across reloads), so all of Greg's photos come round in about an hour and a half. Each 'sky' visits the next US city, each 'south' the next southern-hemisphere city (dark ones first).
-const SCN=[['sky',75],['gallery',68],['santamap',45],['sun',60],['map',35],['sky',75],['cand',75],['meteor',45],['gallery',68],['santa',35],['south',60],['roman',60],['driftwood',62],['sky',75],['gallery',68],['voyager',60],['events',60],['app',30],['meet',50],['map',35],['santa',35],['earth',45],['gallery',68],['santamap',45],['sky',75],['meteor',45],['nasa',45],['comet',45],['south',60]].map(([k,v])=>[k,dur(k,v)]);
-const SUB={driftwood:"Driftwood: Greg's sailing game under the real night sky",meet:'Meet your hosts: Greg and Sam',quiz:'Cosmic Quiz Show: family trivia night, live',santamap:"Greg & Sam's Sam-ta Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',nasa:'A picture from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
+const SCN=[['sky',75],['gallery',68],['santamap',45],['sun',60],['map',35],['sky',75],['cand',75],['meteor',45],['gallery',68],['santa',35],['south',60],['roman',60],['news',64],['driftwood',62],['sky',75],['gallery',68],['voyager',60],['events',60],['app',30],['meet',50],['map',35],['santa',35],['earth',45],['gallery',68],['santamap',45],['sky',75],['meteor',45],['nasa',45],['comet',45],['south',60]].map(([k,v])=>[k,dur(k,v)]);
+const SUB={news:"Space News with Greg & Sam: today's headlines",driftwood:"Driftwood: Greg's sailing game under the real night sky",meet:'Meet your hosts: Greg and Sam',quiz:'Cosmic Quiz Show: family trivia night, live',santamap:"Greg & Sam's Sam-ta Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',nasa:'A picture from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
 function setCity(k){if(k===CK&&obs)return;CK=k;[CNAME,CREG,LAT,LON,TZ,SOUTHERN]=CITIES[k];REQBY=CITIES[k][6]||'';obs=null;if(window.Astronomy){compute();tick()}feeds()}
 function nextCity(kind){if(hereQ.length)return hereQ.shift();const L2=kind==='south'?SOUTH:US,A=window.Astronomy;
   const dark=k=>{try{const c=CITIES[k],o=new A.Observer(c[2],c[3],0),e=A.Equator('Sun',NOW(),o,true,true);return A.Horizon(NOW(),o,e.ra,e.dec,'normal').altitude<-8}catch(e){return true}};
@@ -952,7 +977,17 @@ function nextCity(kind){if(hereQ.length)return hereQ.shift();const L2=kind==='so
 let si=0,gT=null,REQBY='';
 // Driftwood scene: the 60 s gameplay trailer plays from the start each time (muted); if it cannot play, the three still pictures keep cross-fading underneath
 function dwPlay(on){const v=document.getElementById('dwV');if(!v)return;if(on){if(!v.src)v.src='driftwood/trailer.mp4';try{v.currentTime=0}catch(e){}v.onplaying=()=>v.classList.add('on');v.onerror=()=>v.classList.remove('on');const p=v.play();if(p&&p.catch)p.catch(()=>v.classList.remove('on'))}else{v.pause();v.classList.remove('on')}}
-function show(n){try{camReact(n)}catch(e){}const isSky=n==='sky'||n==='south';document.body.classList.toggle('sky-on',isSky);
+// Space News: news/news.js is reloaded every 5 minutes; nothing shows if it is missing or over 48 hours old
+let nwT=[];const newsOK=()=>{const n=window.ONS_NEWS;return !!(n&&n.stories&&n.stories.length&&Date.now()-n.updated<48*36e5)};
+function newsStop(){nwT.forEach(clearTimeout);nwT=[];document.body.classList.remove('news-on')}
+function newsStart(){newsStop();if(!newsOK())return;document.body.classList.add('news-on');const N=window.ONS_NEWS,L=N.stories,each=21000/F,sec=$('news');
+  L.forEach(x=>{(new Image).src=x.img});$('nwK').textContent=N.day;
+  const go=i=>{const x=L[i];sec.classList.remove('sam');$('nwT').style.opacity=$('nwI').style.opacity=0;
+    nwT.push(setTimeout(()=>{$('nwI').src=x.img;$('nwC').textContent=x.credit;$('nwH').textContent=x.headline;$('nwP').textContent=x.text;$('nwO').textContent=`Source: ${x.src} · ${x.released}`;$('nwQt').textContent=x.sam;
+      $('nwN').innerHTML=L.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('');$('nwT').style.opacity=$('nwI').style.opacity=1},i?600:0),setTimeout(()=>sec.classList.add('sam'),each*.42));
+    if(i+1<L.length)nwT.push(setTimeout(()=>go(i+1),each))};go(0)}
+if(MODE!=='short')setInterval(()=>{const sc=document.createElement('script');sc.src='news/news.js?t='+Date.now();sc.onload=sc.onerror=()=>sc.remove();document.head.appendChild(sc)},5*6e4);
+function show(n){if(n==='news'&&newsOK())newsStart();else newsStop();try{camReact(n)}catch(e){}const isSky=n==='sky'||n==='south';document.body.classList.toggle('sky-on',isSky);
   if(isSky)setCity(nextCity(n==='south'?'south':'us'));else if(SOUTHERN)setCity(US[Math.max(0,ptr.us)]);
   document.querySelectorAll('.scene').forEach(e=>e.style.opacity=e.id===n?1:0);document.querySelectorAll('.sky').forEach(e=>e.style.opacity=isSky?1:0);
   $('sub').textContent=(n==='south'?`Southern skies: right now over ${cityLabel()}`:n==='sky'?`The sky right now over ${cityLabel()}`:SUB[n])+(isSky&&REQBY?` · requested by ${REQBY}`:'');logScene(n);clearInterval(gT);clearInterval(cT);clearInterval(cAnim);clearInterval(rT);clearInterval(vT);clearInterval(vF);
@@ -971,7 +1006,7 @@ function scene(){if(prayerDue()){show('prayer');sceneT=setTimeout(scene,dur('pra
   if(MODE==='stream'&&showAt(Date.now())){if(!document.body.classList.contains('quiz-on'))show('quiz');sceneT=setTimeout(scene,3000);return}
   if(santaNow()&&Date.now()-santaAt>6*6e4){santaAt=Date.now();show('santamap');sceneT=setTimeout(scene,90000);return}
   if(voteNext){const k=voteNext,d=(SCN.find(x=>x[0]===k)||[k,60])[1];voteNext=null;show(k);$('sub').textContent+=' · picked by chat';sceneT=setTimeout(scene,d*1000);return}
-  for(let i=0;i<SCN.length;i++){si=(si+1)%SCN.length;const k=SCN[si][0];if(!(takeover()&&SKIPT.has(k))&&!(k==='meteor'&&!hasMeteors())&&!(k==='santa'&&!season())&&!(k==='santamap'&&season()!=='christmas'))break}
+  for(let i=0;i<SCN.length;i++){si=(si+1)%SCN.length;const k=SCN[si][0];if(!(takeover()&&SKIPT.has(k))&&!(k==='meteor'&&!hasMeteors())&&!(k==='santa'&&!season())&&!(k==='santamap'&&season()!=='christmas')&&!(k==='news'&&!newsOK()))break}
   if(auroraForce&&SCN[si][0]!=='sun'&&Date.now()-auroraAt>36e5){auroraAt=Date.now();show('sun');sceneT=setTimeout(scene,dur('sun',90)*1000);return}
   show(SCN[si][0]);sceneT=setTimeout(scene,SCN[si][1]*1000)}
 let auroraForce=false,auroraAt=0;
@@ -1206,7 +1241,7 @@ let camBusy=false,camK=0;
 function camSay(who,text,ms){if(camBusy)return false;camBusy=true;$('camBk').textContent=who==='s'?'🐶 Sam':'🔭 Greg';$('camBt').textContent=text;$('camB').classList.add('on');document.body.classList.add('camtalk');
   setTimeout(()=>{$('camB').classList.remove('on');document.body.classList.remove('camtalk');setTimeout(()=>camBusy=false,600)},ms||Math.max(7000,Math.min(14000,text.length*90)));return true}
 function camPose(cls,ms){const c=camRoot();if(!c)return;c.classList.add(cls);setTimeout(()=>c.classList.remove(cls),ms)}
-function camTalk(){const c=camRoot();if(!c||document.hidden||MODE==='short'||MODE==='sleep'||chatBusy||chatQ.length||samCur||document.body.classList.contains('prayer-on'))return;
+function camTalk(){const c=camRoot();if(!c||document.body.classList.contains('news-on')||document.hidden||MODE==='short'||MODE==='sleep'||chatBusy||chatQ.length||samCur||document.body.classList.contains('prayer-on'))return;
   if(c.classList.contains('sleep')){if(camK++%3===0){const [w,t]=CAM_SLEEP[deck('sleep',CAM_SLEEP.length)];camSay(w,t,8000)}return}
   const k=camK++%7;
   if(k===0||k===2||k===4){const f=CAM_FACTS[deck('facts',CAM_FACTS.length)];if(camSay('g',f))camPose(Math.random()<.5?'point':'look',4600)}
@@ -1370,6 +1405,7 @@ function ltFacts(){const f=[],d=NOW();try{computeSky(d)}catch(e){return f}
   if(issPass&&passFor===CK)f.push(`Next space station pass over ${CNAME}: ${passText()}`);
   if(sw&&sw.kp!=null)f.push(sw.kp>=5?`Geomagnetic storm: Kp ${sw.kp.toFixed(1)}. Watch for aurora`:`Space weather is calm: Kp ${sw.kp.toFixed(1)}`);
   {const L=(typeof supList==='function'?supList():[]).map(x=>cleanName(x.name));if(L.length)f.push(`Thank you to our supporters: ${L.slice(0,4).join(', ')}${L.length>4?' and more':''}`)}
+  if(newsOK()){const L=window.ONS_NEWS.stories,x=L[Math.floor(Date.now()/6e4)%L.length];f.push(`Space news: ${x.headline} (${x.src})`)}
   f.push('Say hi in the chat and tell us where you are watching from');
   return f}
 function ltTick(){const f=ltFacts();if(!f.length)return;const el=$('lthird');el.classList.remove('on');setTimeout(()=>{$('lthirdT').textContent=f[ltI++%f.length];el.classList.add('on')},700)}

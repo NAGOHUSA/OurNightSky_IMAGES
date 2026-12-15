@@ -1,0 +1,31 @@
+{
+ "stories": [
+  {
+   "headline": "Hubble spots baby stars hiding inside “frEGGs”",
+   "text": "Two dark clumps in the constellation Cygnus are called Free-floating Evaporating Gaseous Globules, or frEGGs. New stars are forming inside.",
+   "sam": "Space eggs?! Nobody told me it was breakfast time.",
+   "url": "https://science.nasa.gov/missions/hubble/hubble-reveals-the-darker-side-of-star-formation/",
+   "released": "2026-12-15",
+   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/nebulae/absorption/Hubble_NorthernCoalsack_potm2612a.jpg?w=1600&fit=clip",
+   "credit": "NASA, ESA/Hubble, and R. Sahai"
+  },
+  {
+   "headline": "Voyager 1 is talking to Earth again",
+   "text": "It stopped sending data on Nov. 14. Health reports began again on Dec. 8 after a computer reset. It is so far away, a radio message takes a full day to get there.",
+   "sam": "A whole day to hear “good boy”? I could never wait that long!",
+   "url": "https://science.nasa.gov/blogs/voyager/2026/12/10/nasas-voyager-1-sending-data-to-earth-again/",
+   "released": "2026-12-10",
+   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/voyager/one-light-day/1LD-Voyager-One-Light-Day-Social-Graphics_Shine-Bright--Web-Hero-copy%202-thumbnail.jpg?w=1024&h=576&fit=clip",
+   "credit": "Artist's concept: NASA/JPL-Caltech"
+  },
+  {
+   "headline": "NASA's new Roman telescope maps the Orion Nebula",
+   "text": "Roman pieced together this giant star nursery in just 11 hours. You can find it yourself tonight: look for the fuzzy spot just below Orion's Belt.",
+   "sam": "Did you find Orion tonight? Tell us in the chat!",
+   "url": "https://science.nasa.gov/asset/roman/orion-nebula/",
+   "released": "2026-12-07",
+   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/rst/releases/2026/12/STScI-01M912197P56F57W76FA1F75HH.jpg?w=1400&fit=clip",
+   "credit": "NASA, STScI, Caltech/IPAC"
+  }
+ ]
+}
