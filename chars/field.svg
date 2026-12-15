@@ -39,16 +39,7 @@
  <path d="M0 540 C260 480 520 530 760 505 S1080 500 1200 530 L1200 640 L0 640z" fill="#1b4a3a"/>
  <path d="M60 590 l-5 -13 M60 590 l1 -16 M60 590 l7 -12" stroke="#2f6a4a" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M240 612 l-5 -13 M240 612 l1 -16 M240 612 l7 -12" stroke="#2f6a4a" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M420 575 l-5 -13 M420 575 l1 -16 M420 575 l7 -12" stroke="#2f6a4a" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M560 618 l-5 -13 M560 618 l1 -16 M560 618 l7 -12" stroke="#2f6a4a" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M700 588 l-5 -13 M700 588 l1 -16 M700 588 l7 -12" stroke="#2f6a4a" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M850 610 l-5 -13 M850 610 l1 -16 M850 610 l7 -12" stroke="#2f6a4a" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M980 580 l-5 -13 M980 580 l1 -16 M980 580 l7 -12" stroke="#2f6a4a" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M1120 604 l-5 -13 M1120 604 l1 -16 M1120 604 l7 -12" stroke="#2f6a4a" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M330 628 l-5 -13 M330 628 l1 -16 M330 628 l7 -12" stroke="#2f6a4a" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M1040 628 l-5 -13 M1040 628 l1 -16 M1040 628 l7 -12" stroke="#2f6a4a" stroke-width="2.2" stroke-linecap="round" fill="none"/>
  <g transform="translate(372 560)"><path d="M0 -92 L-34 0 M0 -92 L34 0 M0 -92 L4 0" stroke="#aeb9cf" stroke-width="6" stroke-linecap="round"/><g transform="translate(0 -96) rotate(-38)"><rect x="-22" y="-17" width="150" height="34" rx="12" fill="#e8eef8"/><rect x="118" y="-21" width="26" height="42" rx="8" fill="#c9d3e6"/><rect x="-40" y="-8" width="22" height="16" rx="4" fill="#8d9ab5"/><circle class="fld-glow" cx="146" cy="0" r="7" fill="#9fc3ff"/></g><circle cy="-94" r="9" fill="#6f7d99"/></g>
- <svg viewBox="0 0 440 540" x="96" y="286" width="236" height="290">
-<defs>
- <linearGradient id="fgsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d2b4"/><stop offset="1" stop-color="#eab995"/></linearGradient>
- <linearGradient id="fghr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a3326"/><stop offset="1" stop-color="#22160f"/></linearGradient>
- <linearGradient id="fgbd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2a20"/><stop offset=".75" stop-color="#2a1d15"/><stop offset="1" stop-color="#6d625b"/></linearGradient>
- <pattern id="fgst" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#1b1f2a"/><rect x="3" width="2" height="18" fill="#c9ced8"/><rect x="7" width="1.4" height="18" fill="#8d94a3"/></pattern>
- <linearGradient id="fgss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c7cfdb"/></linearGradient>
-</defs>
-<!-- Seestar on tripod -->
-<g class="g-scope">
+ <ellipse cx="237" cy="597" rx="66" ry="9" fill="#000" opacity=".28"/><svg viewBox="30 320 140 220" x="34" y="452" width="92" height="145"><g class="g-scope">
  <g stroke="#2b2f3a" stroke-width="9" stroke-linecap="round"><path d="M92 420 L50 532"/><path d="M92 420 L136 532"/><path d="M92 420 L94 534"/></g>
  <rect x="80" y="398" width="24" height="30" rx="5" fill="#3a3f4c"/>
  <g transform="rotate(-38 92 380)">
@@ -57,8 +48,23 @@
   <text x="70" y="388" font-family="Outfit,Arial" font-weight="700" font-size="15" fill="#5b6475">S50</text>
  </g>
 </g>
+</svg><svg viewBox="0 -40 440 860" x="136" y="206" width="202" height="395">
+<defs>
+ <linearGradient id="fgsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d2b4"/><stop offset="1" stop-color="#eab995"/></linearGradient>
+ <linearGradient id="fghr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a3326"/><stop offset="1" stop-color="#22160f"/></linearGradient>
+ <linearGradient id="fgbd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2a20"/><stop offset=".75" stop-color="#2a1d15"/><stop offset="1" stop-color="#6d625b"/></linearGradient>
+ <pattern id="fgst" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#1b1f2a"/><rect x="3" width="2" height="18" fill="#c9ced8"/><rect x="7" width="1.4" height="18" fill="#8d94a3"/></pattern>
+ <linearGradient id="fgss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c7cfdb"/></linearGradient>
+</defs>
+<!-- Seestar on tripod -->
 <!-- body / shirt -->
-<path d="M96 540 C100 420 140 360 220 352 C300 360 340 420 344 540 Z" fill="url(#fgst)" stroke="#0e1118" stroke-width="3"/>
+<g stroke="#15233d" stroke-width="3" stroke-linejoin="round">
+ <path d="M132 540 C128 620 130 700 132 776 L206 776 C208 720 212 670 220 626 C228 670 232 720 234 776 L308 776 C310 700 312 620 308 540 Z" fill="#34548a"/></g>
+<g fill="none" stroke="#27406b" stroke-width="3" stroke-linecap="round"><path d="M220 566 V626"/><path d="M150 586 q18 12 34 -4M290 586 q-18 12 -34 -4"/><path d="M134 758 H206M234 758 H307"/></g>
+<g stroke="#2a180d" stroke-width="3" stroke-linejoin="round"><path d="M134 768 H206 V806 H98 C96 786 114 780 134 776 Z" fill="#7a4a2a"/><path d="M306 768 H234 V806 H342 C344 786 326 780 306 776 Z" fill="#7a4a2a"/><path d="M96 804 H208 V814 H96 ZM232 804 H344 V814 H232 Z" fill="#3a2416"/></g>
+<path d="M124 470 C122 410 150 358 220 352 C290 358 318 410 316 470 L318 574 Q220 588 122 574 Z" fill="url(#fgst)" stroke="#0e1118" stroke-width="3"/>
+<path d="M98 548 C92 566 92 586 104 594 C116 600 130 592 130 574 L130 548 Z" fill="url(#fgsk)" stroke="#c58f6b" stroke-width="2.5"/>
+<path d="M156 372 C112 396 96 470 92 552 L134 556 C136 500 146 456 164 428 Z" fill="url(#fgst)" stroke="#0e1118" stroke-width="3"/>
 <!-- raised arm pointing up -->
 <path d="M300 372 C330 330 346 270 352 208 L384 212 C384 290 360 360 330 404 Z" fill="url(#fgst)" stroke="#0e1118" stroke-width="3"/>
 <g class="g-hand"><g fill="url(#fgsk)" stroke="#c58f6b" stroke-width="2.5" stroke-linejoin="round">

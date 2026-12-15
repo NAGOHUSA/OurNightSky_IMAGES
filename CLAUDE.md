@@ -90,6 +90,7 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Test: `index.html?showdemo=1&showslot=40&gamedemo=1&showseg=6` (showseg = slot to jump to; showday=YYYY-MM-DD picks a set).
 
 ## Meet Greg & Sam and gallery time (2026-12-15)
+- In `chars/gen_field.py` Greg gets a full body (legs, boots, second arm) added to the waist-up greg.svg; everywhere else he stays waist-up behind an edge or desk.
 - Scene `meet` (50 s, once per cycle): the field animation `chars/field.svg` (made by `python3 chars/gen_field.py` from greg.svg and sam.svg; CSS transforms and opacity only, paused while the scene is off) in a framed window, with a short bio panel. live.ournightsky.us uses the same field.svg (its build syncs it). Test: `?scene=meet`.
 - Gallery: four visits per cycle, 68 s each (four photos at 17 s). The place in both photo lists is kept in localStorage (`ons_gal`), so a page reload carries on with the next photo. All 42 Seestar captures and 35 gallery photos come round in about 1.5 hours.
 

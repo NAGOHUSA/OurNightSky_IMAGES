@@ -24,7 +24,7 @@ h1,h2{font-family:Outfit,sans-serif;font-weight:500;margin:0}
 
 /* --- Sam, Greg's pup and the stream's mascot, plus Stargazer Greg --- */
 #samA{position:absolute;width:210px;height:247px;z-index:60;pointer-events:none;display:none}
-#samA.on{display:block}#samA svg,#gregA svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 18px rgba(0,0,0,.55))}
+#samA.on{display:block}#samA svg,#gregA svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 6px 18px rgba(0,0,0,.55))}
 #gregA{position:absolute;width:300px;height:368px;z-index:59;pointer-events:none;display:none;left:-10px;bottom:-30px}
 #samB{position:absolute;z-index:61;display:none;max-width:400px;background:#fff;color:#141a2b;border-radius:22px;padding:14px 20px 12px;font:600 23px/1.25 Outfit;box-shadow:0 8px 30px rgba(0,0,0,.45);pointer-events:none}
 #samB.on{display:block;animation:samPop .35s ease-out}#samB small{display:block;margin-top:6px;font:600 16px Outfit;color:#1f7a6c}
@@ -453,7 +453,7 @@ body.meet-on #game,body.meet-on #pp,body.meet-on .qr,body.meet-on .lthird{displa
 #news .nwF>img{position:absolute;inset:0;width:1056px;height:594px;object-fit:cover;transition:opacity .6s}
 #news .nwBug{position:absolute;left:18px;top:14px;font:700 19px Outfit;letter-spacing:.6px;background:rgba(4,8,20,.78);padding:7px 14px;border-radius:999px}#news .nwBug i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--acc);margin-right:9px}
 #news .nwC{position:absolute;right:18px;top:14px;font:500 15px Outfit;background:rgba(4,8,20,.78);color:#c9d3e6;padding:7px 13px;border-radius:999px}
-#news .nwG,#news .nwS{position:absolute;filter:drop-shadow(0 6px 16px rgba(0,0,0,.6))}#news .nwG svg,#news .nwS svg{display:block;width:100%;height:100%}
+#news .nwG,#news .nwS{position:absolute;filter:drop-shadow(0 6px 16px rgba(0,0,0,.6))}#news .nwG svg,#news .nwS svg{display:block;width:100%;height:100%;overflow:visible}
 #news .nwG{left:26px;bottom:34px;width:196px;height:241px}#news .nwS{right:34px;bottom:30px;width:176px;height:207px}
 #news .nwG{transform-origin:50% 100%;animation:nwNod 2.6s ease-in-out infinite}@keyframes nwNod{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.4deg) translateY(-3px)}}
 #news.sam .nwS{animation:nwHop .42s ease-out 4}@keyframes nwHop{50%{transform:translateY(-20px)}}

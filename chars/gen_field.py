@@ -10,7 +10,23 @@ def inner(name, pre):
     t = re.sub(r'url\(#([^)]+)\)', lambda m: f'url(#{pre}{m.group(1)})', t)
     t = re.sub(r'href="#([^"]+)"', lambda m: f'href="#{pre}{m.group(1)}"', t)
     return re.sub(r'<svg [^>]*viewBox="([^"]+)"[^>]*>', lambda m: f'<svg viewBox="{m.group(1)}" __POS__>', t, count=1)
-greg = inner('greg.svg', 'fg').replace('__POS__', 'x="96" y="286" width="236" height="290"')
+def swap(t, old, new):
+    assert t.count(old) == 1, 'greg.svg changed: ' + old[:50]
+    return t.replace(old, new)
+# greg.svg is waist-up. Out in the field he needs a whole body: the same head, waving arm and shirt, plus legs, boots and the other arm.
+g = inner('greg.svg', 'fg')
+i = g.index('<g class="g-scope">'); j = g.index('<!-- body / shirt -->')
+scope, g = g[i:j], g[:i] + g[j:]
+g = swap(g, 'viewBox="0 0 440 540" __POS__', 'viewBox="0 -40 440 860" x="136" y="206" width="202" height="395"')
+body = '<path d="M96 540 C100 420 140 360 220 352 C300 360 340 420 344 540 Z" fill="url(#fgst)" stroke="#0e1118" stroke-width="3"/>'
+g = swap(g, body, '''<g stroke="#15233d" stroke-width="3" stroke-linejoin="round">
+ <path d="M132 540 C128 620 130 700 132 776 L206 776 C208 720 212 670 220 626 C228 670 232 720 234 776 L308 776 C310 700 312 620 308 540 Z" fill="#34548a"/></g>
+<g fill="none" stroke="#27406b" stroke-width="3" stroke-linecap="round"><path d="M220 566 V626"/><path d="M150 586 q18 12 34 -4M290 586 q-18 12 -34 -4"/><path d="M134 758 H206M234 758 H307"/></g>
+<g stroke="#2a180d" stroke-width="3" stroke-linejoin="round"><path d="M134 768 H206 V806 H98 C96 786 114 780 134 776 Z" fill="#7a4a2a"/><path d="M306 768 H234 V806 H342 C344 786 326 780 306 776 Z" fill="#7a4a2a"/><path d="M96 804 H208 V814 H96 ZM232 804 H344 V814 H232 Z" fill="#3a2416"/></g>
+<path d="M124 470 C122 410 150 358 220 352 C290 358 318 410 316 470 L318 574 Q220 588 122 574 Z" fill="url(#fgst)" stroke="#0e1118" stroke-width="3"/>
+<path d="M98 548 C92 566 92 586 104 594 C116 600 130 592 130 574 L130 548 Z" fill="url(#fgsk)" stroke="#c58f6b" stroke-width="2.5"/>
+<path d="M156 372 C112 396 96 470 92 552 L134 556 C136 500 146 456 164 428 Z" fill="url(#fgst)" stroke="#0e1118" stroke-width="3"/>''')
+greg = ('<ellipse cx="237" cy="597" rx="66" ry="9" fill="#000" opacity=".28"/><svg viewBox="30 320 140 220" x="34" y="452" width="92" height="145">' + scope + '</svg>' + g)
 sam = inner('sam.svg', 'fs').replace('__POS__', 'x="-58" y="-136" width="116" height="136"')
 R = random.Random(7)
 stars = ''
