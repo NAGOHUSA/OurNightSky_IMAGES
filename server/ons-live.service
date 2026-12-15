@@ -1,0 +1,10 @@
+[Unit]
+Description=Our Night Sky: keep a YouTube broadcast running
+After=network-online.target ons-stream.service
+ConditionPathExists=/etc/ons/yt-live-oauth.json
+
+[Service]
+Type=oneshot
+User=ubuntu
+ExecStart=/usr/bin/python3 /home/ubuntu/ons-live/server/ons-live.py
+TimeoutStartSec=300

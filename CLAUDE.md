@@ -24,8 +24,11 @@ A1, 2 OCPU/12 GB) pulls this branch into /home/ubuntu/ons-live every 2 minutes (
   (60 s and 15 s gaps both worked). Why YouTube needs the Control Room is not confirmed.
 - So the service has no time limit (Greg, 2026-12-15), and a crash restarts in 2 s so YouTube continues the same broadcast. Replays longer than 12 h keep only the first 12 h.
   Avoid leaving the stream off for more than a few seconds: a 45 s gap ended the broadcast.
-- `server/ons-watch.py` (reconnects when YouTube looks dark) is **disabled on the server; do not enable it**. Its 3-minute gap ends the broadcast and nothing replaces it.
-  A real fix probably needs YouTube API sign-in (OAuth) so the server can create each broadcast itself.
+- `server/ons-live.py` (`ons-live.timer`, every minute) runs the broadcasts through the YouTube API: goes live again if YouTube is dark while
+  the server is sending, and at 11 h starts the next broadcast without touching the video feed. It does nothing until Greg signs in once with
+  `server/ons-signin.py client.json`, which writes `/etc/ons/yt-live-oauth.json`. Log: `journalctl -u ons-live`. State: `~/.ons-live.json`.
+  Not yet run against the real YouTube API (tested against a fake one, 2026-12-15).
+- `server/ons-watch.py` is the first attempt, **disabled on the server; do not enable it**: its 3-minute gap ends the broadcast and nothing replaces it.
 - The old `stream.sh`/`setup.sh`/`ons-stream.service` at the branch root are the earlier kit, not what runs now.
 
 ## Weekly highlights video (automatic)

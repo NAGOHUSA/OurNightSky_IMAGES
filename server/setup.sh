@@ -2,7 +2,7 @@
 # Our Night Sky 24/7 stream server — one-time setup for an Oracle Cloud Ubuntu 24.04 (Arm) VM.
 # Does what OBS + the keeper do on the Mac mini: opens the stream page in a hidden Chromium,
 # captures picture + sound with ffmpeg, sends it to YouTube, and restarts after a crash
-# so each YouTube replay stays under 12 hours.
+# (ons-live.py handles the YouTube broadcasts).
 # Run as the default "ubuntu" user:  bash setup.sh
 set -euo pipefail
 ONS=/home/ubuntu/ons            # stream page folder (copy of ~/Movies/OurNightSkyStream)
@@ -34,10 +34,9 @@ fi
 sudo install -m 755 run-stream.sh /usr/local/bin/ons-run-stream
 sudo install -m 644 ons-stream.service /etc/systemd/system/ons-stream.service
 sudo loginctl enable-linger ubuntu   # keeps /run/user/<uid> for the sound server
-sudo install -m 644 ons-watch.service ons-watch.timer /etc/systemd/system/
+sudo install -m 644 ons-live.service ons-live.timer /etc/systemd/system/
 sudo systemctl daemon-reload
-# ons-watch.timer stays off: its restarts can take the channel dark (see CLAUDE.md)
-sudo systemctl enable ons-stream
+sudo systemctl enable ons-stream ons-live.timer
 echo
 echo "Done. Next:"
 echo " 1. Copy the stream page into $ONS (index.html, supporters.js, version.js, ambient.mp3, meteors/, videos)."
