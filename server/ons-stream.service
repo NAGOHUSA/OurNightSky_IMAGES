@@ -2,15 +2,16 @@
 Description=Our Night Sky 24/7 YouTube stream
 After=network-online.target
 Wants=network-online.target
+StartLimitIntervalSec=0
 
 [Service]
 User=ubuntu
 ExecStart=/usr/local/bin/ons-run-stream
-# Ends each broadcast before YouTube's 12 h archive limit. WARNING: YouTube may not go live again by itself (see CLAUDE.md).
-# Restart covers crashes and reboots.
-RuntimeMaxSec=11h 30min
+# No time limit (Greg, 2026-12-15): when a broadcast ends, YouTube may not start the next one by itself (see CLAUDE.md).
+# A crash restarts within seconds, so YouTube continues the same broadcast instead of ending it.
+RuntimeMaxSec=infinity
 Restart=always
-RestartSec=45
+RestartSec=2
 
 [Install]
 WantedBy=multi-user.target

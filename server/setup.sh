@@ -1,7 +1,7 @@
 #!/bin/bash
 # Our Night Sky 24/7 stream server — one-time setup for an Oracle Cloud Ubuntu 24.04 (Arm) VM.
 # Does what OBS + the keeper do on the Mac mini: opens the stream page in a hidden Chromium,
-# captures picture + sound with ffmpeg, sends it to YouTube, and restarts every 11 hours
+# captures picture + sound with ffmpeg, sends it to YouTube, and restarts after a crash
 # so each YouTube replay stays under 12 hours.
 # Run as the default "ubuntu" user:  bash setup.sh
 set -euo pipefail
