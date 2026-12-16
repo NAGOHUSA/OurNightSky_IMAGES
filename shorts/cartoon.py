@@ -6,7 +6,7 @@ joke.json: {"pill": "SPACE JOKE TIME 🚀", "scene": "moon" | "haircut" | "party
  - the first line fills the first frame, which is also the Short's cover: make it the hook.
  - optional "endTitle" and "endText" (use \n for a line break) replace the words on the closing card, for an announcement Short.
  - optional "date": "YYYY-MM-DD" = the day the Short goes public (default today). It picks Greg's outfit and the holiday hats.
- - optional "outfit": classic, flannel, space, hoodie, cowboy, scientist, hawaiian, baseball, winter, sweater, elf, sleigh, pjs, tux.
+ - optional "outfit": planets, merch, flannel, space, hoodie, cowboy, scientist, hawaiian, baseball, winter, sweater, elf, sleigh, pjs, tux.
    Leave it out and Greg wears a different one each day (outfit_for below; drawn in cartoon.html, OUT).
  - scenes: "haircut" eclipses the Moon at the punchline and "party" brings party planets; use "moon" for every other joke.
 Voices, music and sound effects are made here from scratch, so there is nothing to license. Log each joke in shorts/jokes.tsv."""
@@ -26,7 +26,7 @@ D = pathlib.Path(__file__).resolve().parent
 SR, FPS = 44100, 30
 
 
-ROT = ['flannel', 'space', 'hoodie', 'cowboy', 'scientist', 'hawaiian', 'baseball', 'winter', 'classic']
+ROT = ['merch', 'space', 'planets', 'hoodie', 'cowboy', 'merch', 'scientist', 'hawaiian', 'planets', 'baseball', 'flannel', 'winter']   # no striped shirt (Greg, 2026-12-16)
 SPECIAL = {(12, 19): 'sweater', (12, 20): 'elf', (12, 21): 'winter', (12, 22): 'sweater', (12, 23): 'elf', (12, 24): 'sleigh', (12, 25): 'pjs', (12, 31): 'tux', (1, 1): 'tux'}
 
 
@@ -49,7 +49,8 @@ def plan(j):
     d = datetime.date.fromisoformat(j['date']) if j.get('date') else datetime.date.today()
     md = (d.month, d.day)
     fit = j.get('outfit') or outfit_for(d)
-    assert fit in ROT + list(SPECIAL.values()) + ['classic'], f'unknown outfit: {fit}'
+    fit = 'planets' if fit == 'classic' else fit      # the old striped shirt is retired
+    assert fit in ROT + list(SPECIAL.values()), f'unknown outfit: {fit}'
     return {'pill': j.get('pill', 'SPACE JOKE TIME 🚀'), 'scene': j.get('scene', 'moon'), 'lines': L, 'fact': j['fact'], 'punch': punch, 'tf': tf, 'te': te,
             'end': te + 3.6, 'endTitle': j.get('endTitle', ''), 'endText': j.get('endText', ''), 'hats': (11, 28) <= md <= (12, 25), 'ny': md in ((12, 31), (1, 1)), 'outfit': fit}
 

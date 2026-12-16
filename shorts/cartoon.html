@@ -47,6 +47,7 @@ const smm=document.createElementNS(ns,'ellipse');smm.setAttribute('cx',200);smm.
 const sk='stroke="#0e1118" stroke-width="3" stroke-linejoin="round"',belt=c=>`<path d="M122 532 Q220 546 318 532 L318 566 Q220 580 122 566Z" fill="#15171f" ${sk}/><rect x="196" y="532" width="48" height="42" rx="8" fill="${c}" ${sk}/><rect x="208" y="543" width="24" height="20" rx="4" fill="#15171f"/>`;
 const star=(x,y,r,c)=>`<path transform="translate(${x} ${y}) scale(${r/10})" d="M0 -10 L2.9 -3.1 L9.5 -3.1 L4.2 1.6 L5.9 8.1 L0 4.4 L-5.9 8.1 L-4.2 1.6 L-9.5 -3.1 L-2.9 -3.1Z" fill="${c}" stroke="#0e1118" stroke-width="1"/>`;
 const OUT={
+ planets:{tee:1},merch:{tee:1,m:1,pat:[40,40,'<rect width="40" height="40" fill="#17191f"/>'],crew:'#2b2f3a'},
  flannel:{pat:[36,36,'<rect width="36" height="36" fill="#b3262e"/><rect width="36" height="12" fill="#5e0f16" opacity=".75"/><rect width="12" height="36" fill="#5e0f16" opacity=".75"/><path d="M0 24h36M24 0v36" stroke="#f3c98b" stroke-width="2"/>'],col:'#5e0f16',
   hat:`<path d="M130 124 C122 22 318 22 312 124Z" fill="#2f7d5b" ${sk}/><path d="M170 60 q8 30 2 60M222 46 v70M272 60 q-8 30 -2 60" stroke="#1f5a40" stroke-width="5" fill="none"/><rect x="122" y="102" width="198" height="38" rx="18" fill="#49b184" ${sk}/><circle cx="221" cy="34" r="22" fill="#fff" ${sk}/>`},
  space:{pat:[40,40,'<rect width="40" height="40" fill="#f08a24"/><path d="M0 39h40" stroke="#c96a12" stroke-width="2"/>'],col:'#e9edf3',pants:'#f08a24',boots:'#dfe5ee',
@@ -81,7 +82,10 @@ const OUT={
   body:`<path d="M186 350 L220 500 L254 350Z" fill="#fff" ${sk}/><circle cx="220" cy="420" r="5" fill="#1b1e29"/><circle cx="220" cy="450" r="5" fill="#1b1e29"/><path d="M186 350 L160 384 L210 500 L220 500Z M254 350 L280 384 L230 500 L220 500Z" fill="#2a2e3d" ${sk}/><path d="M220 366 L190 348 L190 386Z M220 366 L250 348 L250 386Z" fill="#e5263b" ${sk}/><circle cx="220" cy="366" r="8" fill="#e5263b" ${sk}/>`,
   hat:`<path d="M168 100 L232 -50 L276 96Z" fill="#6a3fc4" ${sk}/><path d="M186 58 L262 50 M200 22 L252 14 M214 -12 L244 -18" stroke="#ffd27f" stroke-width="8"/><circle cx="232" cy="-54" r="16" fill="#ffd27f" ${sk}/>`}};
 const fit=OUT[SP.outfit],gq=s=>document.querySelector('#greg '+s);
-if(fit){const p=gq('pattern');p.setAttribute('width',fit.pat[0]);p.setAttribute('height',fit.pat[1]);p.innerHTML=fit.pat[2];gq('path[fill="#1b1f2a"]').setAttribute('fill',fit.col);
+const ga=s=>document.querySelectorAll('#greg '+s);
+if(fit&&!fit.tee){ga('.g-arm').forEach(e=>{e.setAttribute('fill','url(#fgst)');e.setAttribute('stroke','#0e1118')});ga('.g-slv,.g-crew,.g-tee-p,.g-tee-m').forEach(e=>e.remove());gq('.g-shirtcol').removeAttribute('display')}
+if(fit&&fit.m){gq('.g-tee-p').remove();gq('.g-tee-m').removeAttribute('display');ga('.g-crew')[1].setAttribute('fill',fit.crew)}
+if(fit&&fit.pat){const p=gq('pattern');p.setAttribute('width',fit.pat[0]);p.setAttribute('height',fit.pat[1]);p.innerHTML=fit.pat[2];if(fit.col)gq('path[fill="#1b1f2a"]').setAttribute('fill',fit.col);
  if(fit.pants)gq('path[fill="#34548a"]').setAttribute('fill',fit.pants);if(fit.boots)document.querySelectorAll('#greg path[fill="#7a4a2a"]').forEach(e=>e.setAttribute('fill',fit.boots));
  if(fit.body)gq('path[fill="#e2ad8a"]').insertAdjacentHTML('beforebegin','<g>'+fit.body+'</g>');if(fit.back)gq('path[fill="#e2ad8a"]').insertAdjacentHTML('beforebegin','<g>'+fit.back+'</g>');
  if(fit.hat)gq('.xhat').insertAdjacentHTML('beforebegin','<g>'+fit.hat+'</g>');}

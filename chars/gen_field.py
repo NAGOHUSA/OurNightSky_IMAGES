@@ -25,7 +25,8 @@ g = swap(g, body, '''<g stroke="#15233d" stroke-width="3" stroke-linejoin="round
 <g stroke="#2a180d" stroke-width="3" stroke-linejoin="round"><path d="M134 768 H206 V806 H98 C96 786 114 780 134 776 Z" fill="#7a4a2a"/><path d="M306 768 H234 V806 H342 C344 786 326 780 306 776 Z" fill="#7a4a2a"/><path d="M96 804 H208 V814 H96 ZM232 804 H344 V814 H232 Z" fill="#3a2416"/></g>
 <path d="M124 470 C122 410 150 358 220 352 C284 354 326 368 331 402 C326 430 318 450 317 480 L318 574 Q220 588 122 574 Z" fill="url(#fgst)" stroke="#0e1118" stroke-width="3"/>
 <path d="M98 548 C92 566 92 586 104 594 C116 600 130 592 130 574 L130 548 Z" fill="url(#fgsk)" stroke="#c58f6b" stroke-width="2.5"/>
-<path d="M156 372 C112 396 96 470 92 552 L134 556 C136 500 146 456 164 428 Z" fill="url(#fgst)" stroke="#0e1118" stroke-width="3"/>''')
+<path class="g-arm" d="M156 372 C112 396 96 470 92 552 L134 556 C136 500 146 456 164 428 Z" fill="url(#fgsk)" stroke="#c58f6b" stroke-width="3"/>
+<path class="g-slv" d="M160 368 C120 388 102 428 94 466 L146 480 C150 458 156 444 168 428 Z" fill="url(#fgst)" stroke="#0e1118" stroke-width="3" stroke-linejoin="round"/>''')
 greg = ('<ellipse cx="237" cy="597" rx="66" ry="9" fill="#000" opacity=".28"/><svg viewBox="30 320 140 220" x="34" y="452" width="92" height="145">' + scope + '</svg>' + g)
 sam = inner('sam.svg', 'fs').replace('__POS__', 'x="-58" y="-136" width="116" height="136"')
 R = random.Random(7)
