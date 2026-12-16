@@ -174,4 +174,4 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 ## Greg's T-shirts (Greg, 2026-12-16: no more striped shirt)
 - `chars/greg.svg` now wears a blue planets tee with short sleeves (`g-tee-p`), so the cam, the field scene, thumbnails and new Shorts get it. `g-tee-m` is the black Our Night Sky merch tee ("Collage Edition" from ournightsky.printify.me): Greg wears it at the Space News desk (CSS on `#news .nwG`) and on some joke days. Keep the desk low enough that OURNIGHTSKY.US can be read.
 - After changing greg.svg run `python3 gen_field.py` and `python3 gen_cam.py` in chars/, then build. In shorts/cartoon.html outfits with `tee:1` have bare arms; all others get long sleeves and a collar back.
-- Videos that are already made or scheduled keep the old shirt. live.ournightsky.us keeps its own copies until `src/build.py --sync` is run there.
+- Videos that are already made or scheduled keep the old shirt. live.ournightsky.us has its own copies (synced 2026-12-16); after another change run `src/build.py --sync` there.
