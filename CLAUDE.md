@@ -130,3 +130,11 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Printables: `python3 missions/build_classroom.py` (playwright + Chrome) makes the quick-start guide and the certificate from their `.src.html` files; copy the PDFs to ONSLIVE `missions/`.
 - Classroom materials are science only. The teacher page says plainly that the stream itself carries a verse, prayer requests and the 9 PM ET prayer.
 - Test: `?scene=class&class=20`.
+
+## Live space station and satellite tracker (2026-12-16)
+- Scene `iss` (64 s, once per cycle, after `driftwood`): 32 s of a globe seen from above the space station (trail, next half hour, height, speed, sunlight or shadow, what is below, next bright pass for the city on screen), then a world map with eight satellites (`SATS` in index.src.html). The numbers are calculated live on the page.
+- Orbit data refreshes twice a day, 15 s between satellites: CelesTrak first, then wheretheiss.at (ISS) or tle.ivanstanojevic.me, then the starting set in `sats/tles.js`. CelesTrak blocks heavy users, so never ask more often. One failure there and the rest of that round uses the backups. Newest sets are kept in localStorage `ons_sats`.
+- Orbit data over 14 days old, or a forecast for more than a day ahead, is refused: that satellite drops off, and without the space station the whole scene is skipped.
+- `sats/places.js` (made by `python3 sats/make_places.py`, Natural Earth, public domain) names the country or sea below.
+- Not included: Terra (NASA stopped new observations on Dec 1, 2026).
+- Cost: 7 to 26 ms per globe frame in testing, 1 to 3 ms for the map, each once a second (keep it at that: the server CPU is nearly full). Test: `?scene=iss`.
