@@ -128,6 +128,10 @@ const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, header
 const KINDS = ['pin', 'clear', 'cloudy', 'meteor', 'iss'];
 const clip = (s, n) => String(s || '').replace(/[^\p{L}\p{N} .,'-]/gu, '').trim().slice(0, n);
 const BAD = /(fuck|shit|bitch|cunt|dick|cock|pussy|nigg|fag|slut|whore|porn|sex|rape|nazi|hitler|kill|http|www|\.com)/i;
+// Classroom Sky Crew: a teacher adds the class to the map from live.ournightsky.us/classroom. Grade comes from a fixed list and the
+// nickname is short and filtered, so no free text reaches the stream. No student names, city-level place only.
+const GRADES = ['Pre-K', 'Kindergarten', '1st grade', '2nd grade', '3rd grade', '4th grade', '5th grade', '6th grade', '7th grade', '8th grade', '9th grade', '10th grade', '11th grade', '12th grade', 'Mixed grades', 'Homeschool', 'Club or group'];
+const clsLabel = s => { const n = String(s || '').replace(/[^\p{L}\p{N} .'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 22); return n.length > 1 && !BAD.test(n) ? n : ''; };
 const cleanName = s => { const n = clip(s, 16).split(' ')[0]; return n.length > 1 && !BAD.test(n) ? n : ''; };
 
 // The stream page posts chat spotters with a key that only the stream server has (local.js, not in git); only its hash lives here.
@@ -150,6 +154,7 @@ async function init(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS ev_h ON ev(h,k,t)'),
     db.prepare('CREATE TABLE IF NOT EXISTS sam(n INTEGER,voter TEXT,name TEXT,t INTEGER,PRIMARY KEY(n,voter))'),
     db.prepare('CREATE TABLE IF NOT EXISTS samx(voter TEXT,t INTEGER)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS cls(id INTEGER PRIMARY KEY AUTOINCREMENT,t INTEGER,grade TEXT,label TEXT,city TEXT,region TEXT,cc TEXT,lat REAL,lon REAL,h TEXT)'),
     db.prepare('CREATE TABLE IF NOT EXISTS ans(n INTEGER,voter TEXT,choice INTEGER,name TEXT,t INTEGER,PRIMARY KEY(n,voter))'),
   ]);
 }
@@ -193,9 +198,17 @@ export default {
         rows.forEach(x => { tot[x.k] = x.c; if (x.k === 'pin') tot.places = x.r; });
         tot.sam = ((await db.prepare('SELECT COUNT(*) c FROM sam WHERE t>?').bind(now - 12 * 36e5).first()) || {}).c || 0;
         o.tot = tot;
-        if (Math.random() < 0.05) await db.batch([db.prepare('DELETE FROM ev WHERE t<?').bind(now - 15 * 864e5), db.prepare('DELETE FROM ans WHERE t<?').bind(now - 2 * 864e5), db.prepare('DELETE FROM sam WHERE t<?').bind(now - 400 * 864e5), db.prepare('DELETE FROM samx WHERE t<?').bind(now - 864e5)]);
+        if (Math.random() < 0.05) await db.batch([db.prepare('DELETE FROM ev WHERE t<?').bind(now - 15 * 864e5), db.prepare('DELETE FROM ans WHERE t<?').bind(now - 2 * 864e5), db.prepare('DELETE FROM sam WHERE t<?').bind(now - 400 * 864e5), db.prepare('DELETE FROM samx WHERE t<?').bind(now - 864e5), db.prepare('DELETE FROM cls WHERE t<?').bind(now - 400 * 864e5)]);
       }
       return json(o);
+    }
+
+    if (p === '/api/classes') {
+      // roll call for the stream's classroom scene and the teacher page: newest first, plus totals for the last 400 days
+      const since = now - 400 * 864e5;
+      const list = (await db.prepare('SELECT t,grade,label,city,region,cc,lat,lon FROM cls WHERE t>? ORDER BY t DESC LIMIT 60').bind(since).all()).results;
+      const tot = await db.prepare("SELECT COUNT(*) c, COUNT(DISTINCT cc) n, COUNT(DISTINCT city||'|'||region) p FROM cls WHERE t>?").bind(since).first();
+      return json({ now, list, tot: { classes: tot ? tot.c : 0, countries: tot ? tot.n : 0, places: tot ? tot.p : 0 } });
     }
 
     if (p === '/api/samboard') {
@@ -221,6 +234,24 @@ export default {
       if (BAD.test(loc.city + ' ' + loc.region)) return json({ error: 'bad place' }, 400);
       await db.prepare('INSERT INTO ev(t,k,city,region,cc,lat,lon,name,h) VALUES(?,?,?,?,?,?,?,?,?)').bind(now, k, loc.city, loc.region, loc.cc, loc.lat, loc.lon, cleanName(b.name), h).run();
       return json({ ok: true, city: loc.city, region: loc.region });
+    }
+
+    if (p === '/api/class') {
+      const g = GRADES[+b.grade], lab = clsLabel(b.label);
+      if (!g) return json({ error: 'bad grade' }, 400);
+      if (String(b.label || '').trim() && !lab) return json({ error: 'bad label' }, 400);
+      if (!b.city || !Number.isFinite(+b.lat) || !Number.isFinite(+b.lon) || Math.abs(+b.lat) > 90 || Math.abs(+b.lon) > 180) return json({ error: 'no place' }, 400);
+      const loc = { city: clip(b.city, 40), region: clip(b.region, 40), cc: clip(b.cc, 2).toUpperCase(), lat: Math.round(+b.lat * 10) / 10, lon: Math.round(+b.lon * 10) / 10 };
+      if (!loc.city || BAD.test(loc.city + ' ' + loc.region)) return json({ error: 'bad place' }, 400);
+      // one check-in per network every 6 hours, and the same class in the same place is counted once a day
+      const dup = await db.prepare('SELECT t FROM cls WHERE (h=? AND t>?) OR (grade=? AND label=? AND city=? AND region=? AND t>?) LIMIT 1').bind(h, now - 6 * 36e5, g, lab, loc.city, loc.region, now - 864e5).first();
+      if (dup) return json({ ok: true, dup: true, city: loc.city, region: loc.region });
+      const name = lab ? g + ' · ' + lab : g;
+      await db.batch([
+        db.prepare('INSERT INTO cls(t,grade,label,city,region,cc,lat,lon,h) VALUES(?,?,?,?,?,?,?,?,?)').bind(now, g, lab, loc.city, loc.region, loc.cc, loc.lat, loc.lon, h),
+        db.prepare('INSERT INTO ev(t,k,city,region,cc,lat,lon,name,h) VALUES(?,?,?,?,?,?,?,?,?)').bind(now, 'class', loc.city, loc.region, loc.cc, loc.lat, loc.lon, name, h),
+      ]);
+      return json({ ok: true, city: loc.city, region: loc.region, name });
     }
 
     if (p === '/api/samchat') {
