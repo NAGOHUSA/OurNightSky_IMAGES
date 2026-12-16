@@ -18,7 +18,7 @@ for a,b in EXTRA_L:
     if f"['{a}','{b}']" not in L: L=L[:-1]+f",['{a}','{b}']]"
 
 # QR codes (white background, dark modules) for the rotating support card
-URLS={'app':'https://apps.apple.com/us/app/our-night-sky-devotionals/id6751737620','play':'https://live.ournightsky.us/play/?s=qr',
+URLS={'app':'https://apps.apple.com/us/app/our-night-sky-devotionals/id6751737620','play':'https://live.ournightsky.us/play/?s=qr','cls':'https://live.ournightsky.us/classroom/?s=qr',
       # Driftwood, Greg's sailing game (scene `driftwood`): App Store, Google Play, website
       'dwios':'https://apps.apple.com/us/app/driftwood-sailing-adventure/id6824701648','dwand':'https://play.google.com/store/apps/details?id=com.nagohcreative.driftwood','dwweb':'https://driftwood.nagohcreative.com'}
 def qr_svg(url):
@@ -39,6 +39,6 @@ def _svg(f,pre):
     t=open(f).read();t=_re.sub(r'id="([^"]+)"',lambda m:f'id="{pre}{m.group(1)}"',t);t=_re.sub(r'url\(#([^)]+)\)',lambda m:f'url(#{pre}{m.group(1)})',t)
     return _re.sub(r' width="\d+" height="\d+"','',t,count=1)
 src=src.replace('__SAM_SVG__',_svg('chars/sam.svg','sam_')).replace('__GREG_SVG__',_svg('chars/greg.svg','greg_')).replace('__CAM_SVG__',_svg('chars/cam.svg','cam_')).replace('__SAM_SVG2__',_svg('chars/sam.svg','st_')).replace('__SAM_SVG3__',_svg('chars/sam.svg','nws_')).replace('__GREG_SVG2__',_svg('chars/greg.svg','nwg_')).replace('__CAM_LINES__',open('chars/lines.js').read()).replace('__FIELD_SVG__',open('chars/field.svg').read())
-src=src.replace('__SEESTAR__',open('gallery/seestar.json').read()).replace('__GAMES__',open('games-data.js').read()).replace('__BUILD__',BUILD).replace('__CHATFILTER__',CHAT).replace('__STARS__',S).replace('__LINES__',L).replace('__QRS__',json.dumps(QR)).replace('__GALLERY__',GAL)
+src=src.replace('__SEESTAR__',open('gallery/seestar.json').read()).replace('__GAMES__',open('games-data.js').read()).replace('__CLASSROOM__',open('classroom-data.js').read()).replace('__BUILD__',BUILD).replace('__CHATFILTER__',CHAT).replace('__STARS__',S).replace('__LINES__',L).replace('__QRS__',json.dumps(QR)).replace('__GALLERY__',GAL)
 open('index.new.html','w').write(src)
 print('ok',len(src),'-> index.new.html (check it, then rename to index.html)')

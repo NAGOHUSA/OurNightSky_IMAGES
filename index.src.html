@@ -431,6 +431,23 @@ body:not(.photo-on) .lthird{display:none}body.sleep .lthird,body.short .lthird{d
   <div><h2>Watching with us</h2><div class="mn" id="mapN"></div><div class="ml" id="mapL"></div><div class="mt" id="mapT"></div><div class="mq"><span id="mapQr"></span><div><b>Light up the map</b>Scan with your phone camera, or type “hi from” and your city in chat.</div></div></div></div></section>
 <section class="scene" id="meteor"><video id="mvid" muted playsinline preload="none"></video><div class="shade"></div><div class="mc"><b id="mcT">Caught on camera</b><span id="mcS"></span></div></section>
 <section class="scene" id="prayer"><div class="pw"><h2>Evening prayer</h2><div class="pv" id="prV"></div><div class="pl" id="prL"></div><div class="ph2">Type !pray and a short request, and we will pray with you.</div></div></section>
+<section class="scene" id="class"><div class="ckL"><small>Classroom Sky Crew · Today's sky question</small><h2 id="ckQ"></h2><div class="ckA" id="ckA"><b>The answer</b><span id="ckAt"></span></div><em id="ckT"></em></div>
+<div class="ckR"><small>Roll call</small><b id="ckN"></b><ul id="ckLs"></ul><div class="ckF"><div class="ckq" id="ckQr"></div><p><b>Teachers and homeschool families</b>Put your class on our map. It is free.<u>live.ournightsky.us/classroom</u></p></div></div></section>
+<style>
+#class .ckL{position:absolute;left:64px;top:188px;width:1100px;height:587px;background:rgba(10,18,38,.86);border:1px solid rgba(127,227,208,.5);border-radius:26px;padding:26px 36px;overflow:hidden}
+#class small{display:block;font:700 20px Outfit;letter-spacing:1.5px;text-transform:uppercase;color:var(--warm)}
+#class .ckL h2{font:700 50px/1.14 Outfit;margin:14px 0 20px}
+#class .ckA{opacity:0;transform:translateY(14px);transition:opacity 1.2s,transform 1.2s;border-left:5px solid var(--acc);padding:4px 0 4px 22px}#class .ckA.on{opacity:1;transform:none}
+#class .ckA b{display:block;font:700 20px Outfit;letter-spacing:1.5px;text-transform:uppercase;color:var(--acc)}#class .ckA span{display:block;font:500 30px/1.32 Outfit;margin-top:4px}
+#class .ckL em{position:absolute;left:36px;right:36px;bottom:22px;font:500 24px/1.3 Outfit;font-style:normal;color:var(--warm);border-top:1px solid var(--line);padding-top:12px}
+#class .ckR{position:absolute;right:64px;top:188px;width:656px;height:587px;background:rgba(10,18,38,.86);border:1px solid rgba(255,210,127,.5);border-radius:26px;padding:22px 30px;overflow:hidden}
+#class .ckR>b{display:block;font:700 30px/1.15 Outfit;margin:4px 0 8px}
+#class ul{list-style:none;margin:0;padding:0}#class li{font:500 22px/1.25 Outfit;padding:7px 0;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#class li i{font-style:normal;color:var(--dim,#8a97ad)}
+#class .ckF{position:absolute;left:30px;right:30px;bottom:22px;display:flex;gap:20px;align-items:center}
+#class .ckq{flex:0 0 150px;height:150px;background:#fff;border-radius:16px;padding:9px}#class .ckq svg{display:block;width:100%;height:100%}
+#class .ckF p{margin:0;font:400 21px/1.3 Outfit}#class .ckF p b{display:block;font:700 23px Outfit;color:var(--acc)}#class .ckF u{display:block;text-decoration:none;font:700 23px Outfit;color:var(--warm);margin-top:4px}
+body.class-on #game,body.class-on #pp,body.class-on .qr,body.class-on .lthird{display:none!important}body.class-on .verse{opacity:0}
+</style>
 <section class="scene" id="meet"><div class="mfF">__FIELD_SVG__</div><div class="mfB"><small>Meet your hosts</small><h2>Greg &amp; Sam</h2>
   <div><b>🔭 Greg · Chief Stargazer</b><p>Backyard astrophotographer and the guy behind the Our Night Sky gallery. He photographs galaxies, nebulas, comets and the Moon with a Seestar S50 smart telescope and his cameras.</p></div>
   <div><b>🐾 Sam · Chief Meteor Spotter</b><p>A one-year-old black-and-white spaniel with curly ears. Birthday: November 15. Hobbies: zoomies, photobombing the stream and guarding the telescope.</p></div>
@@ -642,7 +659,7 @@ const QR=__QRS__;
 const QC=[['play','Play along on your phone','Light up the map · vote · trivia','Scan with your camera'],['app','Get the devotional app','Our Night Sky: Devotionals','On the App Store for iPhone'],['coffee','Support Our Night Sky','Scan to buy us a coffee','buymeacoffee.com/ournightsky'],['sub','Devotionals and photos','Free weekly letter','ournightsky.us/subscribe'],['app','Get the devotional app','Our Night Sky: Devotionals','On the App Store for iPhone'],['merch','Wear the night sky','Shirts, mugs and prints','ournightsky.printify.me'],['play','Play along on your phone','Light up the map · vote · trivia','Scan with your camera']];
 let qi=0;function qcard(){let [k,t,s,u]=QC[qi++%QC.length];if(k==='play'&&document.body.classList.contains('photo-on'))[k,t,s,u]=QC[qi++%QC.length];  // the big play-along panel is already up on photo scenes
   $('qr').dataset.k=k;$('qr').style.opacity=0;setTimeout(()=>{$('qrSvg').innerHTML=QR[k];$('qrT').textContent=t;$('qrS').textContent=s;$('qrU').textContent=u;$('qr').style.opacity=''},800)}
-qcard();setInterval(qcard,30000);$('appQr').innerHTML=QR.app;$('gmQr').innerHTML=QR.play;$('ppQr').innerHTML=QR.play;$('mapQr').innerHTML=QR.play;
+qcard();setInterval(qcard,30000);$('appQr').innerHTML=QR.app;if(QR.cls)$('ckQr').innerHTML=QR.cls;$('gmQr').innerHTML=QR.play;$('ppQr').innerHTML=QR.play;$('mapQr').innerHTML=QR.play;
 
 // stars (J2000 RA h, Dec °, mag)
 const S=__STARS__;
@@ -967,8 +984,8 @@ let lastF=0;function loop(t){if(t-lastF>=32){lastF=t;drawDome(t)}requestAnimatio
 // scenes
 const F=+(qs.get('fast')||1),dur=(k,v)=>+(qs.get(k)||v)/F;
 // ~26-minute cycle; screens change about once a minute, nothing stays up longer than 75 seconds. Four gallery visits of four photos each (the place for the last one is remembered across reloads), so all of Greg's photos come round in about an hour and a half. Each 'sky' visits the next US city, each 'south' the next southern-hemisphere city (dark ones first).
-const SCN=[['sky',75],['gallery',68],['santamap',45],['sun',60],['map',35],['sky',75],['cand',75],['meteor',45],['gallery',68],['santa',35],['south',60],['roman',60],['driftwood',62],['sky',75],['gallery',68],['voyager',60],['events',60],['app',30],['meet',50],['map',35],['santa',35],['earth',45],['news',64],['gallery',68],['santamap',45],['sky',75],['meteor',45],['nasa',45],['comet',45],['south',60]].map(([k,v])=>[k,dur(k,v)]);
-const SUB={news:"Space News with Greg & Sam: today's headlines",driftwood:"Driftwood: Greg's sailing game under the real night sky",meet:'Meet your hosts: Greg and Sam',quiz:'Cosmic Quiz Show: family trivia night, live',santamap:"Greg & Sam's Sam-ta Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',nasa:'A picture from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
+const SCN=[['sky',75],['gallery',68],['santamap',45],['sun',60],['map',35],['sky',75],['cand',75],['meteor',45],['gallery',68],['santa',35],['south',60],['roman',60],['driftwood',62],['sky',75],['gallery',68],['voyager',60],['events',60],['app',30],['meet',50],['class',52],['map',35],['santa',35],['earth',45],['news',64],['gallery',68],['santamap',45],['sky',75],['meteor',45],['nasa',45],['comet',45],['south',60]].map(([k,v])=>[k,dur(k,v)]);
+const SUB={class:"Classroom Sky Crew: today's sky question",news:"Space News with Greg & Sam: today's headlines",driftwood:"Driftwood: Greg's sailing game under the real night sky",meet:'Meet your hosts: Greg and Sam',quiz:'Cosmic Quiz Show: family trivia night, live',santamap:"Greg & Sam's Sam-ta Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',nasa:'A picture from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
 function setCity(k){if(k===CK&&obs)return;CK=k;[CNAME,CREG,LAT,LON,TZ,SOUTHERN]=CITIES[k];REQBY=CITIES[k][6]||'';obs=null;if(window.Astronomy){compute();tick()}feeds()}
 function nextCity(kind){if(hereQ.length)return hereQ.shift();const L2=kind==='south'?SOUTH:US,A=window.Astronomy;
   const dark=k=>{try{const c=CITIES[k],o=new A.Observer(c[2],c[3],0),e=A.Equator('Sun',NOW(),o,true,true);return A.Horizon(NOW(),o,e.ra,e.dec,'normal').altitude<-8}catch(e){return true}};
@@ -991,7 +1008,7 @@ function show(n){if(n==='news'&&newsOK())newsStart();else newsStop();try{camReac
   if(isSky)setCity(nextCity(n==='south'?'south':'us'));else if(SOUTHERN)setCity(US[Math.max(0,ptr.us)]);
   document.querySelectorAll('.scene').forEach(e=>e.style.opacity=e.id===n?1:0);document.querySelectorAll('.sky').forEach(e=>e.style.opacity=isSky?1:0);
   $('sub').textContent=(n==='south'?`Southern skies: right now over ${cityLabel()}`:n==='sky'?`The sky right now over ${cityLabel()}`:SUB[n])+(isSky&&REQBY?` · requested by ${REQBY}`:'');logScene(n);clearInterval(gT);clearInterval(cT);clearInterval(cAnim);clearInterval(rT);clearInterval(vT);clearInterval(vF);
-  document.body.classList.toggle('app-on',n==='app');document.body.classList.toggle('prayer-on',n==='prayer');document.body.classList.toggle('quiz-on',n==='quiz');document.body.classList.toggle('meet-on',n==='meet');document.body.classList.toggle('dw-on',n==='driftwood');dwPlay(n==='driftwood');document.body.classList.toggle('santa-on',n==='santa');snow(n==='santa'&&season()==='christmas');if(n==='santa')santaScene();if(n==='santamap')stStart();else stStop();
+  document.body.classList.toggle('app-on',n==='app');document.body.classList.toggle('prayer-on',n==='prayer');document.body.classList.toggle('quiz-on',n==='quiz');document.body.classList.toggle('meet-on',n==='meet');document.body.classList.toggle('class-on',n==='class');if(n==='class')classScene();document.body.classList.toggle('dw-on',n==='driftwood');dwPlay(n==='driftwood');document.body.classList.toggle('santa-on',n==='santa');snow(n==='santa'&&season()==='christmas');if(n==='santa')santaScene();if(n==='santamap')stStart();else stStop();
   if(typeof sponNext==='function')sponNext(n);
   if(n!=='gallery')document.body.classList.remove('see-on');const photo=n==='gallery'||n==='meteor';document.body.classList.toggle('photo-on',photo);if(photo&&$('qr').dataset.k==='play')qcard();clearInterval(ltT);if(photo){ltTick();ltT=setInterval(ltTick,11000)}
   clearInterval(mT);if(n==='map'){mapScene();mT=setInterval(drawMap,120)}if(n==='meteor')meteorScene();if(n==='prayer')prayerScene();else{const v=$('mvid');if(n!=='meteor'&&v)v.pause()}
@@ -1145,12 +1162,31 @@ function gameMsg(text,name,id,ts){const t=text.trim().toLowerCase().replace(/[.!
   return false}
 
 // --- Play along on your phone (QR → play-worker): lights on the map, sky reports, phone votes and trivia ---
+// ===== Classroom Sky Crew: today's sky question + roll call of classes that checked in at live.ournightsky.us/classroom =====
+__CLASSROOM__
+let clsList=(store.get('ons_cls')||[]).filter(c=>c&&Date.now()-c.t<400*864e5),clsTot=null,clsTm=[];
+function clsAdd(c){const k=(c.l+'|'+c.c+'|'+c.r).toLowerCase();clsList=clsList.filter(x=>(x.l+'|'+x.c+'|'+x.r).toLowerCase()!==k);clsList.push(c);clsList=clsList.sort((a,b)=>b.t-a.t).slice(0,60);store.set('ons_cls',clsList);if(document.body.classList.contains('class-on'))classRoll()}
+async function clsLoad(){if(!PLAY||MODE==='short')return;try{const f=await j(`${PLAY}/api/classes`);if(!f||!Array.isArray(f.list))return;clsTot=f.tot||null;
+  f.list.slice().reverse().forEach(x=>{const lab=x.label?x.grade+' · '+x.label:x.grade;if(!x.city||isBad(lab)||isBad(x.city)||isBad(x.region||''))return;clsAdd({t:x.t,l:String(lab).slice(0,44),c:x.city,r:x.region||''});if(Date.now()-x.t<14*864e5)addPin(x.city,x.region||'',+x.lat,+x.lon,lab)})}catch(e){}}
+function classScene(){const q=classQ(Date.now()),len=(SCN.find(x=>x[0]==='class')||[0,52])[1]*1000;clsTm.forEach(clearTimeout);
+  $('ckQ').textContent=q.q;$('ckAt').textContent=q.a;$('ckA').classList.remove('on');$('ckT').textContent='Think about it. Tell a neighbor your best guess. The answer is coming...';
+  clsTm=[setTimeout(()=>{$('ckA').classList.add('on');$('ckT').textContent='Talk about it: '+q.talk},len*.42)];
+  classRoll()}
+function classRoll(){
+  const n=clsTot&&clsTot.classes>clsList.length?clsTot.classes:clsList.length,pl=Math.max(clsTot&&clsTot.places||0,new Set(clsList.map(x=>x.c+'|'+x.r)).size);
+  $('ckN').textContent=n?`${n} class${n===1?'':'es'} from ${pl} place${pl===1?'':'s'} so far`:'Be the very first class on the map!';
+  const ul=$('ckLs');ul.textContent='';(n?clsList.slice(0,5):[]).forEach(x=>{const li=document.createElement('li');li.textContent='🏫 '+x.l+' ';const i=document.createElement('i');i.textContent='· '+x.c+(x.r?', '+x.r:'');li.appendChild(i);ul.appendChild(li)});
+  if(!n){['Open this stream on your classroom screen','Add your class at live.ournightsky.us/classroom','Watch your light appear on the viewer map'].forEach((t,k)=>{const li=document.createElement('li');li.textContent=(k+1)+'. '+t;ul.appendChild(li)})}}
+if(MODE!=='short'){clsLoad();setInterval(clsLoad,20*6e4)}
+
 let samSince=Date.now()-3e5,playSince=Date.now()-6*36e5,playTot=null,playN=0,playFirst=true;const playToastAt={};
 async function playFeed(){if(!PLAY||MODE==='short')return;
   try{const r=roundAt(Date.now()),f=await j(`${PLAY}/api/feed?since=${playSince}&ss=${samSince}&n=${r.n}${playN++%12===0?'&tot=1':''}`);
     if(f.tot)playTot=f.tot;
     (f.ev||[]).forEach(e=>{playSince=Math.max(playSince,e.t);const nm=e.name&&!isBad(e.name)?cleanName(e.name):'';const place=e.city&&!isBad(e.city)?e.city:'';const rg=e.region&&!isBad(e.region)?e.region:'';
       if(e.k==='pin'&&place){addPin(place,rg,+e.lat,+e.lon,nm||'a friend');if(!playFirst&&!camBusy&&!(camRoot()&&camRoot().classList.contains('sleep'))){camPose('phone',5200);camSay('g',`Ooh, my phone! ${nm||'Someone'} just lit up the map from ${place}! 📱✨`,8000)}if(document.body.classList.contains('map-pins')||$('map').style.opacity==='1')mapScene();if(!playFirst)playToast('pin',{k:'msg',kick:'📍 New light on the map',title:nm?`${nm} in ${place}${rg?', '+rg:''}`:`Someone in ${place}${rg?', '+rg:''}`,sub:'Scan the code to add your light!'})}
+      if(e.k==='class'&&place){const lab=e.name&&!isBad(e.name)?String(e.name).slice(0,44):'A classroom';addPin(place,rg,+e.lat,+e.lon,lab);clsAdd({t:e.t,l:lab,c:place,r:rg});
+        if(!playFirst){playToast('class',{k:'msg',kick:'🏫 New classroom on the Sky Crew!',title:lab,sub:`Welcome from ${place}${rg?', '+rg:''}! Teachers: live.ournightsky.us/classroom`});if(!camBusy&&!(camRoot()&&camRoot().classList.contains('sleep'))){camPose('wave',5200);camSay('g',`Welcome, class! A whole classroom just joined us from ${place}! 🏫✨`,8000)}}}
       if(!playFirst&&e.k==='meteor')playToast('meteor',{k:'msg',kick:'☄️ Meteor spotted!',title:`A viewer ${place?'in '+place+' ':''}just saw one`,sub:`${playTot?playTot.meteor+1:'Another'} spotted by viewers tonight. Look up!`});
       if(!playFirst&&e.k==='iss')playToast('iss',{k:'msg',kick:'🛰️ Space station sighting',title:`Seen ${place?'from '+place:'by a viewer'}!`,sub:'Wave! There are people up there right now.'});
       if(!playFirst&&e.k==='clear')playToast('clear',{k:'msg',kick:'✨ Clear skies report',title:`Clear tonight ${place?'in '+place:''}`,sub:'Is your sky clear? Scan the code and tell us.'})});
@@ -1302,6 +1338,14 @@ async function hereCity(q,name){
     const key='v_'+g.id;CITIES[key]=[nm,rg,g.latitude,g.longitude,g.timezone,g.latitude<0?1:0,name];addPin(nm,rg,g.latitude,g.longitude,name);
     if(!hereQ.includes(key))hereQ.push(key);chatQ.push({k:'here',name,city:`${nm}, ${rg}`})}catch(e){}}
 
+// --- !class <class name>, <city>: a teacher adds the class to the roll call and the map from chat ---
+async function classChat(raw,name){const i=raw.indexOf(','),lab0=(i>0?raw.slice(0,i):'').trim().slice(0,22),city=(i>0?raw.slice(i+1):raw).split(',')[0].trim();if(city.length<2)return;
+  try{const r=await j(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`),g=r.results&&r.results[0];
+    if(!g){if(chatQ.length<6)chatQ.push({k:'msg',kick:'🏫 Classroom Sky Crew',title:`Sorry, ${name}`,sub:`We couldn't find "${city}". Try: !class Room 12, Denver`});return}
+    const rg=g.country_code==='US'?(g.admin1||'USA'):(g.country||g.admin1||''),lab=lab0&&!isBad(lab0)?lab0:(name==='a friend'?'A classroom':name+"'s class");if(isBad(g.name)||isBad(rg))return;
+    addPin(g.name,rg,g.latitude,g.longitude,lab);clsAdd({t:Date.now(),l:lab,c:g.name,r:rg});
+    if(chatQ.length<6)chatQ.push({k:'msg',kick:'🏫 New classroom on the Sky Crew!',title:lab,sub:`Welcome from ${g.name}${rg?', '+rg:''}! You are on the map.`})}catch(e){}}
+
 // --- chat messages ---
 let seen=store.get('ons_seen')||{};
 function handleMsg(m){const sn=m.snippet,ad=m.authorDetails||{};if(!sn||sn.type!=='textMessageEvent')return;
@@ -1309,6 +1353,7 @@ function handleMsg(m){const sn=m.snippet,ad=m.authorDetails||{};if(!sn||sn.type!
   const name=cleanName(ad.displayName),lc=text.toLowerCase(),id=ad.channelId||name;
   if(gameMsg(text,name,id,sn.publishedAt))return;
   if(lc.startsWith('!here')){const q=text.slice(5).replace(/[^\p{L} .,'-]/gu,'').trim().slice(0,40);if(q.length>1){hereCity(q,name);addPts(id,name,2)}return}
+  if(lc.startsWith('!class')){const raw=text.slice(6).replace(/[^\p{L}\p{N} .,'-]/gu,'').trim().slice(0,60);if(raw.length>1){classChat(raw,name);addPts(id,name,2)}return}
   if(lc.startsWith('!pray')){const q=text.slice(5).trim();if(q.length>=3&&q.length<=140&&!/\d{4,}/.test(q)){chatQ.push({k:'pray',name,text:q});addPrayer(name,q)}return}
   if(lc.startsWith('!verse')){verse();return}
   const greet=/^(hi|hello|hey|howdy|hiya|greetings|hola|bonjour|good (morning|afternoon|evening|night))\b/i.test(text);

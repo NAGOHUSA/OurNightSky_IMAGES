@@ -121,3 +121,12 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - The Data API key has 10,000 free units a day, reset at midnight Pacific (3 AM ET). The page uses about 4,000 to 4,500 on a normal day and at most about 7,600: chat costs 5 units a look (every minute while people chat, around the 9 PM prayer and during the quiz show; every 2 minutes when quiet; every 5 when ahead of budget), likes 1 unit every 5 minutes.
 - Meter: localStorage `ons_q` = {d: Pacific date, u: units the page used today, over: when YouTube first refused}. Read it on the server with `python3 ~/ons-live/server/ons-quota.py`.
 - On Dec 15 the quota ran out at about 5:30 PM ET when the page alone should have used about 5,300. Only one copy runs on the server and OBS on the Mac mini was closed, so either something else uses the same key or chat costs more than documented. Not confirmed; Google Cloud's usage page for the API would show it (needs Greg's sign-in).
+
+## Classroom Sky Crew (2026-12-15)
+- For teachers and homeschool families. Teacher page: https://live.ournightsky.us/classroom/ (repo ONSLIVE, `classroom/index.html`, hand-written). A teacher picks a grade from a fixed list, an optional class nickname (22 characters, filtered) and a town. No student names, no free text on screen.
+- Worker: POST `/api/class` saves to D1 table `cls` (kept 400 days) and adds a `class` event to the feed; GET `/api/classes` = newest 60 plus totals. One check-in per network every 6 hours.
+- Stream: scene `class` (52 s, once per cycle, after `meet`): today's sky question on the left (answer appears at 42% of the scene), roll call and a QR code to the teacher page on the right. A new class gets a welcome card, a cam line and a pin on the viewer map. Chat: `!class <class name>, <city>` does the same from chat (this stream only, not saved in the Worker).
+- `classroom-data.js`: `CLASS_Q` (one science-only question a day by Eastern date, `classQ()`) and `CLASS_GRADES`. build.py injects it. After changing it, copy it to ONSLIVE `classroom/classroom-data.js` too. The grade list is repeated in `play-worker/worker.src.js` (`GRADES`).
+- Printables: `python3 missions/build_classroom.py` (playwright + Chrome) makes the quick-start guide and the certificate from their `.src.html` files; copy the PDFs to ONSLIVE `missions/`.
+- Classroom materials are science only. The teacher page says plainly that the stream itself carries a verse, prayer requests and the 9 PM ET prayer.
+- Test: `?scene=class&class=20`.
