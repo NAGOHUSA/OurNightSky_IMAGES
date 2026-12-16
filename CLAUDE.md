@@ -108,7 +108,7 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 ## Greg & Sam cartoon Shorts (2026-12-15)
 - `python3 shorts/cartoon.py joke.json out.mp4` draws a 17-21 s vertical cartoon: joke, confetti, TRUE SPACE FACT, then a plug for the live stream. Voices, music and effects are generated, nothing to license. Takes about 1-2 minutes. Examples in `shorts/examples/`; `--still 0,6,12 x.jpg` saves test frames.
 - Every joke used goes in `shorts/jokes.tsv`; never repeat one. Every fact is checked against NASA first.
-- A scheduled task makes two a day (12:30 PM and 7:30 PM ET). Three a day is planned (see "Shorts plan") once Greg approves the new task instructions. Upload settings: not made for kids, Related video = the current live broadcast (that is the link viewers can tap), live link in the description.
+- A scheduled task makes three a day (Greg approved 2026-12-16): the strongest about 15 minutes after upload, then 12:30 PM and 7:00 PM ET. It uses `shorts/queue/` first and keeps three in it. Upload settings: not made for kids, Related video = the current live broadcast (that is the link viewers can tap), live link in the description.
 - Greg's full body comes from `chars/field.svg`, so rerun `chars/gen_field.py` after changing greg.svg.
 - Outfits (Greg, 2026-12-16: a different outfit each day): cartoon.py picks Greg's outfit from the publish date (`outfit_for`: everyday outfits in turn, the merch and planets tees twice as often, plus Christmas sweater, elf, red sleigh suit on Dec 24, pajamas on Dec 25, tuxedo and party hat for New Year). Put `"date": "YYYY-MM-DD"` in the joke file when the Short goes public on another day than it is rendered, so the outfit and the holiday hats match that day. `"outfit": "name"` overrides. The drawings are in `OUT` in cartoon.html; add new ones there and to `ROT` or `SPECIAL` in cartoon.py.
 - `shorts/scheduled/` holds jokes that are already uploaded and scheduled (one a day at 3:00 PM ET through 2026-12-31, Dec 24 at 11 AM, Dec 25 at 9 AM). They are logged in jokes.tsv already, so the daily task must not reuse or re-upload them. They are not the queue.
@@ -144,7 +144,7 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 
 ## Shorts plan (Greg, 2026-12-16: push the likely winners out sooner, build on the Greg & Sam jokes)
 - What the numbers said on Dec 16: the first three Greg & Sam jokes got 1,086, 835 and 806 views in 11 to 14 hours. The 18 other Shorts published since Nov 30 have a median of about 255. Best of those: sky cam cat (1.2K), "Why does the Moon seem to turn overnight?" (800). Weakest: "look here tonight" guides (47 to 234).
-- Status: a plan, not running yet. The scheduled tasks keep their current instructions until Greg approves the change on his Mac (GMacMini).
+- Status: running. Greg approved it on 2026-12-16 and the four scheduled tasks (jokes x3, one sky Short, weekly video with A/B thumbnails, Monday report) have the new instructions; first runs Dec 17.
 - Mix: three Greg & Sam jokes a day plus one sky Short built on a "why" or "how" question. Sam-in-character lines lead (the best joke was one).
 - Strongest first: the best new Short goes out right away, the rest the same day, at least 60 minutes apart, 9 AM to 9 PM ET, at most 5 a day. Only a Short tied to a date waits for its date. Nothing evergreen sits in the schedule.
 - `shorts/queue/` holds checked, unused jokes, numbered best first. Use these before writing new ones; delete the file once uploaded and log it in jokes.tsv. Keep 3 or more in the queue.
@@ -152,7 +152,7 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 
 ## A/B tests (Greg, 2026-12-16: use YouTube's A/B testing from now on)
 - Only long videos: YouTube does not allow it for Shorts, scheduled lives, private or made-for-kids videos (live replays are allowed). Computer only: video details > "A/B Testing" in the Title box or under Thumbnail, up to 3 versions, winner = most watch time, up to 2 weeks.
-- Status: no test has been started yet; the first four image sets are ready in `thumbs/ab/`.
+- Status: the first four thumbnail tests started 2026-12-16 (Star of Bethlehem, Moon halo, Orion, longest night). Do not change those videos' titles or thumbnails until each has a result in tests.tsv.
 - Every new long video gets one, thumbnail only at first (change one thing at a time). Version A = the current thumbnail, B and C in `thumbs/ab/<video id>-b.jpg` and `-c.jpg`. Versions must differ in idea, not just color.
 - Changing the title or thumbnail during a test stops it: check `thumbs/ab/tests.tsv` first. Log start, result and the lesson there.
 - Shorts: compare by kind in results.tsv instead.
