@@ -108,7 +108,7 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 ## Greg & Sam cartoon Shorts (2026-12-15)
 - `python3 shorts/cartoon.py joke.json out.mp4` draws a 17-21 s vertical cartoon: joke, confetti, TRUE SPACE FACT, then a plug for the live stream. Voices, music and effects are generated, nothing to license. Takes about 1-2 minutes. Examples in `shorts/examples/`; `--still 0,6,12 x.jpg` saves test frames.
 - Every joke used goes in `shorts/jokes.tsv`; never repeat one. Every fact is checked against NASA first.
-- A scheduled task makes two a day (12:30 PM and 7:30 PM ET). Upload settings: not made for kids, Related video = the current live broadcast (that is the link viewers can tap), live link in the description.
+- A scheduled task makes three a day (see "Shorts plan"). Upload settings: not made for kids, Related video = the current live broadcast (that is the link viewers can tap), live link in the description.
 - Greg's full body comes from `chars/field.svg`, so rerun `chars/gen_field.py` after changing greg.svg.
 
 ## Music (2026-12-15)
@@ -138,3 +138,16 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - `sats/places.js` (made by `python3 sats/make_places.py`, Natural Earth, public domain) names the country or sea below.
 - Not included: Terra (NASA stopped new observations on Dec 1, 2026).
 - Cost: 7 to 26 ms per globe frame in testing, 1 to 3 ms for the map, each once a second (keep it at that: the server CPU is nearly full). Test: `?scene=iss`.
+
+## Shorts plan (Greg, 2026-12-16: push the likely winners out sooner, build on the Greg & Sam jokes)
+- What the numbers said on Dec 16: the first three Greg & Sam jokes got 1,086, 835 and 806 views in 11 to 14 hours. The 18 other Shorts published since Nov 30 have a median of about 255. Best of those: sky cam cat (1.2K), "Why does the Moon seem to turn overnight?" (800). Weakest: "look here tonight" guides (47 to 234).
+- Mix: three Greg & Sam jokes a day plus one sky Short built on a "why" or "how" question. Sam-in-character lines lead (the best joke was one).
+- Strongest first: the best new Short goes out right away, the rest the same day, at least 60 minutes apart, 9 AM to 9 PM ET, at most 5 a day. Only a Short tied to a date waits for its date. Nothing evergreen sits in the schedule.
+- `shorts/queue/` holds checked, unused jokes, numbered best first. Use these before writing new ones; delete the file once uploaded and log it in jokes.tsv. Keep 3 or more in the queue.
+- `python3 shorts/results.py` logs views once a day; `--report` compares Shorts at about 24 hours. Decide on at least 10 Shorts of a kind, not one hit.
+
+## A/B tests (Greg, 2026-12-16: use YouTube's A/B testing from now on)
+- Only long videos: YouTube does not allow it for Shorts, scheduled lives, private or made-for-kids videos (live replays are allowed). Computer only: video details > "A/B Testing" in the Title box or under Thumbnail, up to 3 versions, winner = most watch time, up to 2 weeks.
+- Every new long video gets one, thumbnail only at first (change one thing at a time). Version A = the current thumbnail, B and C in `thumbs/ab/<video id>-b.jpg` and `-c.jpg`. Versions must differ in idea, not just color.
+- Changing the title or thumbnail during a test stops it: check `thumbs/ab/tests.tsv` first. Log start, result and the lesson there.
+- Shorts: compare by kind in results.tsv instead.
