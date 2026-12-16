@@ -115,3 +115,8 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - On the server ffmpeg plays `ambient.mp3` itself, looped, straight from the file (`server/run-stream.sh`; loudness `MUSIC_VOL`, default 0.8). Do not move it back into the browser: with the CPU at about 95% the browser dropped bits of sound, about 8 clicks a minute on air. The page's own player (`?music=1`) is for other hosts only; run-stream.sh switches it off.
 - So any new sound made by the page will NOT be heard on the stream.
 - Greg (2026-12-15): keep the server inside Oracle's Always Free limits. Make the work lighter, never the server bigger.
+
+## Viewer count and YouTube quota (2026-12-15)
+- "N watching now" comes from the supporters relay (`/live`, reads YouTube's own page, no quota). The last count stays up for 10 minutes if the relay hiccups. The Data API is only the backup.
+- The Data API key has 10,000 free units a day, reset at midnight Pacific (3 AM ET). The page uses about 7,700: chat 5 units a minute, likes 1 unit every 5 minutes. On Dec 15 the quota ran out before 8 PM ET, which hid the count and stopped on-screen chat. After a quota error the page waits 15 minutes before asking again.
+- A second copy of the page open anywhere with the same key (for example the old OBS browser source on the Mac mini) doubles the use and runs the quota out.

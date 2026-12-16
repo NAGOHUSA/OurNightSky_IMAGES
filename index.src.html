@@ -1315,7 +1315,12 @@ function handleMsg(m){const sn=m.snippet,ad=m.authorDetails||{};if(!sn||sn.type!
   let from=(text.match(/\bfrom\s+([\p{L}][\p{L} .,'-]{1,30})/iu)||[])[1];from=from&&!isBad(from)?from.trim().replace(/[.,!]+$/,''):'';
   if((greet||from)&&(!seen[id]||Date.now()-seen[id]>3*36e5)){seen[id]=Date.now();addPts(id,name,1);store.set('ons_seen',seen);const g=chatQ.find(x=>x.k==='hi');if(g){(g.more||(g.more=[])).push(name)}else if(chatQ.length<6)chatQ.push({k:'hi',name,from});if(from)geoPin(from,name)}}
 
-// --- YouTube: viewers, likes and subscribers goals, chat (about 8,800 of the free 10,000 daily quota units) ---
+// --- YouTube: viewers, likes and subscribers goals, chat ---
+// Free quota: 10,000 units a day, reset at midnight Pacific. Here: chat 5 units a minute, likes 1 unit every 5 minutes, about 7,700 a day.
+// The viewer count comes from our relay (YouTube's own /live page, no quota), so it stays up even when the quota is used up.
+let ytOff=0,vdAt=0,vwAt=0,vdId=null;
+async function ytj(u){if(Date.now()<ytOff)throw 0;const r=await fetch(u,{cache:'no-store'});if(r.ok)return r.json();if(r.status===403||r.status===429){const t=await r.text();if(/quota|rateLimit/i.test(t))ytOff=Date.now()+15*6e4}throw 0}
+const vwShow=n=>{const el=$('vw');if(n!=null){vwAt=Date.now();el.textContent=`${(+n).toLocaleString()} watching now`;el.classList.add('on')}else if(Date.now()-vwAt>10*6e4)el.classList.remove('on')};
 let liveChat=null,chatTok=null,chatPrimed=false,goal={likes:null,subs:null},gi2=0;
 const nextGoal=n=>{const L3=[10,25,50,100,150,200,250,300,400,500,750,1000,1500,2000,2500,3000,4000,5000,7500,10000,15000,20000,25000,50000,100000];return L3.find(x=>x>n)||Math.ceil((n+1)/50000)*50000};
 function goalShow(){const g=$('goal'),opts=[];if(goal.likes!=null)opts.push(['likes','❤','likes on this stream',goal.likes]);if(goal.subs!=null)opts.push(['subs','★','subscribers',goal.subs]);
@@ -1323,21 +1328,20 @@ function goalShow(){const g=$('goal'),opts=[];if(goal.likes!=null)opts.push(['li
   $('gT').textContent=`${ic} ${n.toLocaleString()} of ${t.toLocaleString()} ${k==='likes'?'likes':'subscribers'}`;$('gB').style.width=Math.max(3,Math.min(100,(n-from)/(t-from)*100))+'%';g.classList.add('on')}
 setInterval(goalShow,30000);
 let subsAt=0;
-async function yt(){if(!YTK)return;const el=$('vw');
+async function yt(){if(!YTK)return;
+  if(YTC&&!qs.get('vid')){const id=await relayLive();if(id&&id!==YTV){YTV=id;store.set('ons_vid',id);liveChat=null}vwShow(id?relayWatch:null)}
   try{if(!YTV&&YTC)await findLive();
     if(!YTV)throw 0;
-    const v=await j(`https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails,statistics&id=${encodeURIComponent(YTV)}&key=${encodeURIComponent(YTK)}`),it=v.items&&v.items[0],ld=it&&it.liveStreamingDetails;
-    if(!ld||ld.actualEndTime){if(!qs.get('vid')){YTV=null;store.set('ons_vid',null)}liveChat=null;throw 0}
-    // count: the Data API's concurrentViewers, or the relay's reading of YouTube's own "watching now" when the API leaves it out
-    if(ld.concurrentViewers==null&&Date.now()-relayAt>2*6e4)await relayLive();
-    const nv=ld.concurrentViewers!=null?+ld.concurrentViewers:relayWatch;
-    if(nv!=null){el.textContent=`${nv.toLocaleString()} watching now`;el.classList.add('on')}else el.classList.remove('on');
-    if(it.statistics&&it.statistics.likeCount!=null)goal.likes=+it.statistics.likeCount;
-    if(ld.activeLiveChatId&&ld.activeLiveChatId!==liveChat){liveChat=ld.activeLiveChatId;chatTok=null;chatPrimed=false}
-  }catch(e){el.classList.remove('on')}
-  if(YTC&&Date.now()-subsAt>10*6e4){subsAt=Date.now();try{const c=await j(`https://www.googleapis.com/youtube/v3/channels?part=statistics&id=${encodeURIComponent(YTC)}&key=${encodeURIComponent(YTK)}`),st=c.items&&c.items[0]&&c.items[0].statistics;if(st&&!st.hiddenSubscriberCount)goal.subs=+st.subscriberCount}catch(e){}}
-  if(liveChat){try{const c=await j(`https://www.googleapis.com/youtube/v3/liveChat/messages?liveChatId=${encodeURIComponent(liveChat)}&part=snippet,authorDetails&maxResults=200${chatTok?'&pageToken='+encodeURIComponent(chatTok):''}&key=${encodeURIComponent(YTK)}`);
-    chatTok=c.nextPageToken;if(chatPrimed)(c.items||[]).forEach(handleMsg);chatPrimed=true}catch(e){liveChat=null}}
+    if(YTV!==vdId||!liveChat||Date.now()-vdAt>5*6e4){
+      const v=await ytj(`https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails,statistics&id=${encodeURIComponent(YTV)}&key=${encodeURIComponent(YTK)}`),it=v.items&&v.items[0],ld=it&&it.liveStreamingDetails;vdAt=Date.now();vdId=YTV;
+      if(!ld||ld.actualEndTime){if(!qs.get('vid')){YTV=null;store.set('ons_vid',null)}liveChat=null;throw 0}
+      if(Date.now()-vwAt>9e4)vwShow(ld.concurrentViewers);
+      if(it.statistics&&it.statistics.likeCount!=null)goal.likes=+it.statistics.likeCount;
+      if(ld.activeLiveChatId&&ld.activeLiveChatId!==liveChat){liveChat=ld.activeLiveChatId;chatTok=null;chatPrimed=false}}
+  }catch(e){vwShow(null)}
+  if(YTC&&Date.now()-subsAt>10*6e4){subsAt=Date.now();try{const c=await ytj(`https://www.googleapis.com/youtube/v3/channels?part=statistics&id=${encodeURIComponent(YTC)}&key=${encodeURIComponent(YTK)}`),st=c.items&&c.items[0]&&c.items[0].statistics;if(st&&!st.hiddenSubscriberCount)goal.subs=+st.subscriberCount}catch(e){}}
+  if(liveChat&&Date.now()>=ytOff){try{const c=await ytj(`https://www.googleapis.com/youtube/v3/liveChat/messages?liveChatId=${encodeURIComponent(liveChat)}&part=snippet,authorDetails&maxResults=200${chatTok?'&pageToken='+encodeURIComponent(chatTok):''}&key=${encodeURIComponent(YTK)}`);
+    chatTok=c.nextPageToken;if(chatPrimed)(c.items||[]).forEach(handleMsg);chatPrimed=true}catch(e){if(Date.now()>=ytOff)liveChat=null}}
   if(goal.likes!=null||goal.subs!=null){if(!$('goal').classList.contains('on'))goalShow()}}
 
 // --- ISS visible passes for the city on screen (TLE from wheretheiss.at, math by satellite.js) ---
