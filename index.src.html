@@ -1316,10 +1316,17 @@ function handleMsg(m){const sn=m.snippet,ad=m.authorDetails||{};if(!sn||sn.type!
   if((greet||from)&&(!seen[id]||Date.now()-seen[id]>3*36e5)){seen[id]=Date.now();addPts(id,name,1);store.set('ons_seen',seen);const g=chatQ.find(x=>x.k==='hi');if(g){(g.more||(g.more=[])).push(name)}else if(chatQ.length<6)chatQ.push({k:'hi',name,from});if(from)geoPin(from,name)}}
 
 // --- YouTube: viewers, likes and subscribers goals, chat ---
-// Free quota: 10,000 units a day, reset at midnight Pacific. Here: chat 5 units a minute, likes 1 unit every 5 minutes, about 7,700 a day.
+// Free quota: 10,000 units a day, reset at midnight Pacific. Chat costs 5 units a look: every minute while people chat
+// (and around the evening prayer and the quiz show), every 2 minutes when it is quiet, every 5 if today's use runs ahead of QCAP. About 4,000 a day.
+// ons_q in localStorage = today's own use {d: Pacific date, u: units, over: when YouTube first refused}.
 // The viewer count comes from our relay (YouTube's own /live page, no quota), so it stays up even when the quota is used up.
-let ytOff=0,vdAt=0,vwAt=0,vdId=null;
-async function ytj(u){if(Date.now()<ytOff)throw 0;const r=await fetch(u,{cache:'no-store'});if(r.ok)return r.json();if(r.status===403||r.status===429){const t=await r.text();if(/quota|rateLimit/i.test(t))ytOff=Date.now()+15*6e4}throw 0}
+let ytOff=0,vdAt=0,vwAt=0,vdId=null,chatAt=0,msgAt=0;const QCAP=5500;
+const ptNow=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return {d:`${p.year}-${p.month}-${p.day}`,f:(+p.hour*60+ +p.minute)/1440}};
+const quota=()=>{const t=ptNow();let q=store.get('ons_q');if(!q||q.d!==t.d)q={d:t.d,u:0,over:null};q.f=t.f;return q};
+const quotaAdd=n=>{const q=quota();q.u+=n;store.set('ons_q',q)};
+function chatGap(){const q=quota(),n=etNow(),m=n.getHours()*60+n.getMinutes(),busy=Date.now()-msgAt<10*6e4||(m>=1245&&m<1270)||(n.getDay()===6&&m>=1195&&m<1252);
+  return q.u>QCAP*q.f+400&&!busy?5*6e4:busy&&q.u<9000?6e4:2*6e4}
+async function ytj(u){if(Date.now()<ytOff)throw 0;quotaAdd(u.includes('liveChat/messages')?5:1);const r=await fetch(u,{cache:'no-store'});if(r.ok)return r.json();if(r.status===403||r.status===429){const t=await r.text();if(/quota|rateLimit/i.test(t)){ytOff=Date.now()+15*6e4;const q=quota();if(!q.over){q.over=new Date().toISOString()+' at '+q.u;store.set('ons_q',q)}}}throw 0}
 const vwShow=n=>{const el=$('vw');if(n!=null){vwAt=Date.now();el.textContent=`${(+n).toLocaleString()} watching now`;el.classList.add('on')}else if(Date.now()-vwAt>10*6e4)el.classList.remove('on')};
 let liveChat=null,chatTok=null,chatPrimed=false,goal={likes:null,subs:null},gi2=0;
 const nextGoal=n=>{const L3=[10,25,50,100,150,200,250,300,400,500,750,1000,1500,2000,2500,3000,4000,5000,7500,10000,15000,20000,25000,50000,100000];return L3.find(x=>x>n)||Math.ceil((n+1)/50000)*50000};
@@ -1340,8 +1347,8 @@ async function yt(){if(!YTK)return;
       if(ld.activeLiveChatId&&ld.activeLiveChatId!==liveChat){liveChat=ld.activeLiveChatId;chatTok=null;chatPrimed=false}}
   }catch(e){vwShow(null)}
   if(YTC&&Date.now()-subsAt>10*6e4){subsAt=Date.now();try{const c=await ytj(`https://www.googleapis.com/youtube/v3/channels?part=statistics&id=${encodeURIComponent(YTC)}&key=${encodeURIComponent(YTK)}`),st=c.items&&c.items[0]&&c.items[0].statistics;if(st&&!st.hiddenSubscriberCount)goal.subs=+st.subscriberCount}catch(e){}}
-  if(liveChat&&Date.now()>=ytOff){try{const c=await ytj(`https://www.googleapis.com/youtube/v3/liveChat/messages?liveChatId=${encodeURIComponent(liveChat)}&part=snippet,authorDetails&maxResults=200${chatTok?'&pageToken='+encodeURIComponent(chatTok):''}&key=${encodeURIComponent(YTK)}`);
-    chatTok=c.nextPageToken;if(chatPrimed)(c.items||[]).forEach(handleMsg);chatPrimed=true}catch(e){if(Date.now()>=ytOff)liveChat=null}}
+  if(liveChat&&Date.now()>=ytOff&&Date.now()-chatAt>=chatGap()-5e3){chatAt=Date.now();try{const c=await ytj(`https://www.googleapis.com/youtube/v3/liveChat/messages?liveChatId=${encodeURIComponent(liveChat)}&part=snippet,authorDetails&maxResults=200${chatTok?'&pageToken='+encodeURIComponent(chatTok):''}&key=${encodeURIComponent(YTK)}`);
+    chatTok=c.nextPageToken;if(chatPrimed&&(c.items||[]).length)msgAt=Date.now();if(chatPrimed)(c.items||[]).forEach(handleMsg);chatPrimed=true}catch(e){if(Date.now()>=ytOff)liveChat=null}}
   if(goal.likes!=null||goal.subs!=null){if(!$('goal').classList.contains('on'))goalShow()}}
 
 // --- ISS visible passes for the city on screen (TLE from wheretheiss.at, math by satellite.js) ---
