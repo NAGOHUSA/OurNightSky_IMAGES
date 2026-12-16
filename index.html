@@ -158,6 +158,14 @@ body.sky-on.ded-on #ded{display:block}body.sky-on.ded-on .panel.l{transform:tran
 #lc.on{display:block}#lc b{display:block;font:600 40px/1.1 Outfit;color:#ffb38a}#lc span{display:block;font:500 20px Outfit}#lc small{color:var(--dim);font-size:15px}
 body.lcon #ribbon{display:none!important}
 #upN{position:absolute;left:50%;top:112px;transform:translateX(-50%);z-index:4;max-width:640px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(10,18,38,.9);border:1px solid rgba(127,227,208,.5);border-radius:99px;padding:6px 20px;font:500 20px/1.3 Outfit;color:#e8eef8;opacity:0;transition:opacity .6s}
+/* corner window: Greg's Seestar, shown on every screen while it is sending (never stretched) */
+#scPip{position:absolute;left:1050px;top:36px;width:270px;height:146px;z-index:4;border-radius:16px;overflow:hidden;background:#02040a;border:2px solid rgba(255,77,77,.75);box-shadow:0 10px 30px rgba(0,0,0,.5);display:none;align-items:center;justify-content:center}
+body.scope-live #scPip{display:flex}body.scope-live.scope-on #scPip,body.sleep #scPip,body.short #scPip,body.quiz-on #scPip{display:none}
+#scPip img{max-width:270px;max-height:146px}
+#scPip .pb{position:absolute;left:8px;top:7px;font:700 14px Outfit;letter-spacing:.8px;background:rgba(4,8,20,.8);padding:3px 9px;border-radius:99px}#scPip .pb i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4d4d;margin-right:6px;animation:scBl 2s infinite}
+@keyframes scBl{50%{opacity:.25}}
+#scPip .pc{position:absolute;left:0;right:0;bottom:0;padding:16px 9px 5px;font:600 13px/1.2 Outfit;text-align:center;background:linear-gradient(transparent,rgba(2,4,10,.92))}
+body.scope-live:not(.scope-on) #upN{left:840px;max-width:380px}
 #upN.on{opacity:1}#upN b{font-weight:700;color:var(--acc);margin-right:10px}#upN i{font-style:normal;color:var(--warm)}body.lcon #upN,body.sleep #upN,body.short #upN{display:none}
 #ribbon.alert{background:linear-gradient(90deg,rgba(80,220,140,.3),rgba(160,90,255,.3));border-color:rgba(120,255,170,.7)}#ribbon.alert b{color:#9dffc4}
 body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc,body.short .goal{display:none!important}
@@ -559,6 +567,7 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
 </div><div id="samB"></div>
 <div id="ribbon"><b id="rbT"></b><span id="rbS"></span></div>
 <div id="upN" aria-hidden="true"></div>
+<div id="scPip" aria-hidden="true"><img id="scPi" alt=""><span class="pb"><i></i>LIVE · REAL TIME</span><span class="pc">Greg&#39;s Seestar is looking right now</span></div>
 <div id="lc"><b id="lcT"></b><span id="lcN"></span><small id="lcL"></small></div>
 <aside id="chat"><small id="chK"></small><b id="chT"></b><span id="chS"></span></aside>
 
@@ -1303,7 +1312,7 @@ body.news-on #game,body.news-on #pp,body.news-on .qr,body.news-on .lthird,body.n
 body:not(.dw-on) #driftwood .dwF img{animation-play-state:paused}
 body.dw-on #game,body.dw-on #pp,body.dw-on .qr,body.dw-on .lthird{display:none!important}body.dw-on .verse{opacity:0}
 </style>
-<section class="scene" id="scope"><div class="scF"><img id="scI" alt=""><span class="scBug"><i></i>Live telescope</span><span class="scC" id="scS"></span></div>
+<section class="scene" id="scope"><div class="scF"><img id="scI" alt=""><span class="scBug"><i></i>Real-time view · Greg's Seestar is online</span><span class="scC" id="scS"></span></div>
   <div class="scB"><small>Live through Greg's telescope</small><h2 id="scTg">Tonight's target, live</h2>
     <p>This is Greg's own <b>Seestar S50</b> smart telescope, outside right now and sending its view straight to you.</p>
     <div class="scT"><div><b>50 mm</b><span>lens: about the width of a cookie</span></div><div><b>By itself</b><span>it finds its target and follows it as Earth turns</span></div></div>
@@ -2188,7 +2197,7 @@ function show(n){$('upN').classList.remove('on');curScene=n;if(n==='news'&&newsO
   if(isSky)setCity(nextCity(n==='south'?'south':'us'));else if(SOUTHERN)setCity(US[Math.max(0,ptr.us)]);
   document.querySelectorAll('.scene').forEach(e=>e.style.opacity=e.id===n?1:0);document.querySelectorAll('.sky').forEach(e=>e.style.opacity=isSky?1:0);
   $('sub').textContent=(n==='south'?`Southern skies: right now over ${cityLabel()}`:n==='sky'?`The sky right now over ${cityLabel()}`:SUB[n])+(isSky&&REQBY?` · requested by ${REQBY}`:'');logScene(n);clearInterval(gT);clearInterval(cT);clearInterval(cAnim);clearInterval(rT);clearInterval(vT);clearInterval(vF);
-  document.body.classList.toggle('app-on',n==='app');document.body.classList.toggle('prayer-on',n==='prayer');document.body.classList.toggle('quiz-on',n==='quiz');document.body.classList.toggle('meet-on',n==='meet');document.body.classList.toggle('class-on',n==='class');if(n==='class')classScene();document.body.classList.toggle('dw-on',n==='driftwood');dwPlay(n==='driftwood');document.body.classList.toggle('santa-on',n==='santa');snow(n==='santa'&&season()==='christmas');if(n==='santa')santaScene();if(n==='santamap')stStart();else stStop();if(n==='iss')isStart();else isStop();if(n==='deep')deepStart();else deepStop();if(n==='scope')scopeStart();else scopeStop();
+  document.body.classList.toggle('app-on',n==='app');document.body.classList.toggle('prayer-on',n==='prayer');document.body.classList.toggle('quiz-on',n==='quiz');document.body.classList.toggle('meet-on',n==='meet');document.body.classList.toggle('class-on',n==='class');if(n==='class')classScene();document.body.classList.toggle('dw-on',n==='driftwood');dwPlay(n==='driftwood');document.body.classList.toggle('santa-on',n==='santa');snow(n==='santa'&&season()==='christmas');if(n==='santa')santaScene();if(n==='santamap')stStart();else stStop();if(n==='iss')isStart();else isStop();if(n==='deep')deepStart();else deepStop();document.body.classList.toggle('scope-on',n==='scope');if(n==='scope')scopeStart();else scopeStop();
   if(typeof sponNext==='function')sponNext(n);
   if(n!=='gallery')document.body.classList.remove('see-on');const photo=n==='gallery'||n==='meteor';document.body.classList.toggle('photo-on',photo);if(photo&&$('qr').dataset.k==='play')qcard();clearInterval(ltT);if(photo){ltTick();ltT=setInterval(ltTick,11000)}
   clearInterval(mT);if(n==='map'){mapScene();mT=setInterval(drawMap,120)}if(n==='meteor')meteorScene();if(n==='prayer')prayerScene();else{const v=$('mvid');if(n!=='meteor'&&v)v.pause()}
@@ -3249,8 +3258,9 @@ const SCOPE=qs.get('scopedir')||'../seestar/';let scopeSt=null,scopeWas=false,sc
 function scopeLive(){return !!scopeSt&&Math.abs(Date.now()-scopeSt.t*1000)<45000}
 function scopeRead(){return new Promise(r=>{try{const x=new XMLHttpRequest();x.open('GET',SCOPE+'live.json?'+Date.now());x.timeout=5000;
   x.onload=()=>{try{r(JSON.parse(x.responseText))}catch(e){r(null)}};x.onerror=x.ontimeout=()=>r(null);x.send()}catch(e){r(null)}})}
-async function scopePoll(){const v=await scopeRead();scopeSt=v&&v.t?v:null;const l=scopeLive();if(l&&!scopeWas)scopeNew=true;if(!l)scopeNew=false;scopeWas=l}
-if(MODE==='stream'){scopePoll();setInterval(scopePoll,15000)}
+async function scopePoll(){const v=await scopeRead();scopeSt=v&&v.t?v:null;const l=scopeLive();if(l&&!scopeWas)scopeNew=true;if(!l)scopeNew=false;scopeWas=l;document.body.classList.toggle('scope-live',l)}
+function scopePip(){if(!document.body.classList.contains('scope-live')||curScene==='scope')return;const n=new Image();n.onload=()=>{$('scPi').src=n.src};n.src=SCOPE+'live.jpg?'+Date.now()}
+if(MODE==='stream'){scopePoll();setInterval(scopePoll,15000);setInterval(scopePip,3000)}
 function scopeStart(){scopeStop();const im=$('scI');im.classList.remove('on');
   const tick=()=>{const n=new Image();n.onload=()=>{im.src=n.src;im.classList.add('on')};n.src=SCOPE+'live.jpg?'+Date.now();
     const l=scopeLive();$('scope').classList.toggle('lost',!l);$('scS').textContent=l?'Real time · updates every few seconds':'Telescope signal lost · back soon';
@@ -3519,7 +3529,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1797464656';
+const BUILD='1797465406';
 setInterval(()=>{if(MODE==='short')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
