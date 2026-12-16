@@ -164,3 +164,9 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Left out: artifact suspects, anything reviewed as an artifact, and leads whose dot falls outside its own cut-out (the strip of a fast mover can miss it).
 - Wording rules: an uncataloged lead is an "unconfirmed lead", never a discovery; the Minor Planet Center confirms new objects. Two sightings are called two sightings (a line through two points proves nothing). Fast movers are "more likely a small asteroid"; a far-off planet would show in the scanner's slow lane, which is empty so far.
 - One line also joins the LIVE SKY strip. Cost: one small picture drawn every 1.1 s. Test: `?scene=deep` (`&deep=40` changes the length).
+
+## "Up next" line (Greg, 2026-12-16)
+- A small pill at the top center (`#upN`) says what comes next for the last 10 seconds of each screen. No ticking countdown: Greg agreed it would pull eyes off the sky. Halfway through a screen it can also tease Space News, the space station or the meteor clips when they are about 4 to 6 minutes away (each at most once in 15 minutes).
+- `nextUp()` makes the same choice as `scene()` for the moment the screen ends, without side effects (chat vote, prayer, quiz show, Sam-ta, aurora, skipped screens). Change one, change the other. Screens are timed only through `hold()`. Both share `canShow()`.
+- A new scene needs a line in `NX`. Not shown during the prayer, the quiz show or a launch countdown.
+- Experiment: compare average watch time on the stream for the weeks before and after Dec 16.
