@@ -5,9 +5,13 @@ joke.json: {"pill": "SPACE JOKE TIME 🚀", "scene": "moon" | "haircut" | "party
  - lines: "g" = Greg, "s" = Sam, 2 to 4 lines, at most 75 characters each. The LAST line is the punchline. fact: at most 120 characters.
  - the first line fills the first frame, which is also the Short's cover: make it the hook.
  - optional "endTitle" and "endText" (use \n for a line break) replace the words on the closing card, for an announcement Short.
+ - optional "date": "YYYY-MM-DD" = the day the Short goes public (default today). It picks Greg's outfit and the holiday hats.
+ - optional "outfit": classic, flannel, space, hoodie, cowboy, scientist, hawaiian, baseball, winter, sweater, elf, sleigh, pjs, tux.
+   Leave it out and Greg wears a different one each day (outfit_for below; drawn in cartoon.html, OUT).
  - scenes: "haircut" eclipses the Moon at the punchline and "party" brings party planets; use "moon" for every other joke.
 Voices, music and sound effects are made here from scratch, so there is nothing to license. Log each joke in shorts/jokes.tsv."""
 import asyncio
+import datetime
 import json
 import pathlib
 import re
@@ -22,6 +26,14 @@ D = pathlib.Path(__file__).resolve().parent
 SR, FPS = 44100, 30
 
 
+ROT = ['flannel', 'space', 'hoodie', 'cowboy', 'scientist', 'hawaiian', 'baseball', 'winter', 'classic']
+SPECIAL = {(12, 19): 'sweater', (12, 20): 'elf', (12, 21): 'winter', (12, 22): 'sweater', (12, 23): 'elf', (12, 24): 'sleigh', (12, 25): 'pjs', (12, 31): 'tux', (1, 1): 'tux'}
+
+
+def outfit_for(d):               # Greg wears something different every day (Greg, 2026-12-16)
+    return SPECIAL.get((d.month, d.day)) or ROT[d.toordinal() % len(ROT)]
+
+
 def plan(j):
     assert 2 <= len(j['lines']) <= 4 and len(j['fact']) <= 120, 'need 2-4 lines and a fact of at most 120 characters'
     t, L = 0.0, []
@@ -34,10 +46,12 @@ def plan(j):
     punch = L[-1]['talk']
     tf = t
     te = tf + 2.2 + len(j['fact']) * .05
-    import datetime
-    d = datetime.date.today()
+    d = datetime.date.fromisoformat(j['date']) if j.get('date') else datetime.date.today()
+    md = (d.month, d.day)
+    fit = j.get('outfit') or outfit_for(d)
+    assert fit in ROT + list(SPECIAL.values()) + ['classic'], f'unknown outfit: {fit}'
     return {'pill': j.get('pill', 'SPACE JOKE TIME 🚀'), 'scene': j.get('scene', 'moon'), 'lines': L, 'fact': j['fact'], 'punch': punch, 'tf': tf, 'te': te,
-            'end': te + 3.6, 'endTitle': j.get('endTitle', ''), 'endText': j.get('endText', ''), 'hats': (d.month, d.day) >= (11, 28) and (d.month, d.day) <= (12, 25) if d.month > 10 else False}
+            'end': te + 3.6, 'endTitle': j.get('endTitle', ''), 'endText': j.get('endText', ''), 'hats': (11, 28) <= md <= (12, 25), 'ny': md in ((12, 31), (1, 1)), 'outfit': fit}
 
 
 def sound(sp, out):
