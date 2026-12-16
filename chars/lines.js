@@ -204,7 +204,7 @@ var CAM_JOKES=[
 ['s','Does the sleigh have room for a co-pilot? I have experience. 🎅🐾'],
 ['g','Rudolph\'s nose is red. Mars is red. Coincidence? Probably.'],
 ['s','I\'m on the nice list. Mostly. The sock incident was an accident.']];
-var SAM_ISMS=['The Sam-ta Tracker launches Christmas Eve! It\'s a sleigh tracker with ME in the sleigh. 🛷🐾','Christmas Eve, 6 AM Eastern: Greg & Sam\'s Sam-ta Tracker! Don\'t miss it! 🎅','I get to ride in the sleigh! Sam-ta Tracker, Christmas Eve! 🦌🐾','I just turned 1 in November! First Christmas as a big dog. 🎂🐾','One year old and already an astronomer. Greg says I\'m a natural. 🔭🐶','Psst! I sneak onto the stream when nobody\'s looking. Spot me for stars! 🐾',
+var SAM_ISMS=['Teachers! Put your class on our map: live.ournightsky.us/classroom 🏫🐾','Watching from a classroom? Hi, class! I\'m Sam. I\'m the one with the ears. 🐶','A new sky question every day for classrooms. I always guess "treats". 🏫','The Sam-ta Tracker launches Christmas Eve! It\'s a sleigh tracker with ME in the sleigh. 🛷🐾','Christmas Eve, 6 AM Eastern: Greg & Sam\'s Sam-ta Tracker! Don\'t miss it! 🎅','I get to ride in the sleigh! Sam-ta Tracker, Christmas Eve! 🦌🐾','I just turned 1 in November! First Christmas as a big dog. 🎂🐾','One year old and already an astronomer. Greg says I\'m a natural. 🔭🐶','Psst! I sneak onto the stream when nobody\'s looking. Spot me for stars! 🐾',
 'Type SAM in chat the second you see me running around!','I\'m getting wiggly… I might sneak off soon. Keep watching! 👀',
 'The Top Dog on the leaderboard gets a shout-out every week! 🏆','Scan the code to spot me from your phone! 📱',
 'I hide in different places every time. Bet you can\'t find me!','First to spot me gets 5 stars! Everyone else gets 3. ⭐'];

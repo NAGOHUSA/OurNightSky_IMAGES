@@ -1554,6 +1554,7 @@ function ltFacts(){const f=[],d=NOW();try{computeSky(d)}catch(e){return f}
   {const L=(typeof supList==='function'?supList():[]).map(x=>cleanName(x.name));if(L.length)f.push(`Thank you to our supporters: ${L.slice(0,4).join(', ')}${L.length>4?' and more':''}`)}
   if(newsOK()){const L=window.ONS_NEWS.stories,x=L[Math.floor(Date.now()/6e4)%L.length];f.push(`Space news: ${x.headline} (${x.src})`)}
   f.push('Say hi in the chat and tell us where you are watching from');
+  f.push(typeof clsList!=='undefined'&&clsList.length>1?`${clsList.length} classrooms are on our Sky Crew map. Teachers, add yours: live.ournightsky.us/classroom`:'Teachers and homeschool families: put your class on our map at live.ournightsky.us/classroom');
   return f}
 function ltTick(){const f=ltFacts();if(!f.length)return;const el=$('lthird');el.classList.remove('on');setTimeout(()=>{$('lthirdT').textContent=f[ltI++%f.length];el.classList.add('on')},700)}
 let ltT=null;

@@ -4,6 +4,7 @@ usage: python3 shorts/cartoon.py joke.json out.mp4 [--still 3.0 still.jpg]      
 joke.json: {"pill": "SPACE JOKE TIME 🚀", "scene": "moon" | "haircut" | "party", "lines": [["g","..."],["s","..."]], "fact": "..."}
  - lines: "g" = Greg, "s" = Sam, 2 to 4 lines, at most 75 characters each. The LAST line is the punchline. fact: at most 120 characters.
  - the first line fills the first frame, which is also the Short's cover: make it the hook.
+ - optional "endTitle" and "endText" (use \n for a line break) replace the words on the closing card, for an announcement Short.
  - scenes: "haircut" eclipses the Moon at the punchline and "party" brings party planets; use "moon" for every other joke.
 Voices, music and sound effects are made here from scratch, so there is nothing to license. Log each joke in shorts/jokes.tsv."""
 import asyncio
@@ -36,7 +37,7 @@ def plan(j):
     import datetime
     d = datetime.date.today()
     return {'pill': j.get('pill', 'SPACE JOKE TIME 🚀'), 'scene': j.get('scene', 'moon'), 'lines': L, 'fact': j['fact'], 'punch': punch, 'tf': tf, 'te': te,
-            'end': te + 3.6, 'hats': (d.month, d.day) >= (11, 28) and (d.month, d.day) <= (12, 25) if d.month > 10 else False}
+            'end': te + 3.6, 'endTitle': j.get('endTitle', ''), 'endText': j.get('endText', ''), 'hats': (d.month, d.day) >= (11, 28) and (d.month, d.day) <= (12, 25) if d.month > 10 else False}
 
 
 def sound(sp, out):

@@ -2853,7 +2853,7 @@ var CAM_JOKES=[
 ['s','Does the sleigh have room for a co-pilot? I have experience. 🎅🐾'],
 ['g','Rudolph\'s nose is red. Mars is red. Coincidence? Probably.'],
 ['s','I\'m on the nice list. Mostly. The sock incident was an accident.']];
-var SAM_ISMS=['The Sam-ta Tracker launches Christmas Eve! It\'s a sleigh tracker with ME in the sleigh. 🛷🐾','Christmas Eve, 6 AM Eastern: Greg & Sam\'s Sam-ta Tracker! Don\'t miss it! 🎅','I get to ride in the sleigh! Sam-ta Tracker, Christmas Eve! 🦌🐾','I just turned 1 in November! First Christmas as a big dog. 🎂🐾','One year old and already an astronomer. Greg says I\'m a natural. 🔭🐶','Psst! I sneak onto the stream when nobody\'s looking. Spot me for stars! 🐾',
+var SAM_ISMS=['Teachers! Put your class on our map: live.ournightsky.us/classroom 🏫🐾','Watching from a classroom? Hi, class! I\'m Sam. I\'m the one with the ears. 🐶','A new sky question every day for classrooms. I always guess "treats". 🏫','The Sam-ta Tracker launches Christmas Eve! It\'s a sleigh tracker with ME in the sleigh. 🛷🐾','Christmas Eve, 6 AM Eastern: Greg & Sam\'s Sam-ta Tracker! Don\'t miss it! 🎅','I get to ride in the sleigh! Sam-ta Tracker, Christmas Eve! 🦌🐾','I just turned 1 in November! First Christmas as a big dog. 🎂🐾','One year old and already an astronomer. Greg says I\'m a natural. 🔭🐶','Psst! I sneak onto the stream when nobody\'s looking. Spot me for stars! 🐾',
 'Type SAM in chat the second you see me running around!','I\'m getting wiggly… I might sneak off soon. Keep watching! 👀',
 'The Top Dog on the leaderboard gets a shout-out every week! 🏆','Scan the code to spot me from your phone! 📱',
 'I hide in different places every time. Bet you can\'t find me!','First to spot me gets 5 stars! Everyone else gets 3. ⭐'];
@@ -3153,6 +3153,7 @@ function ltFacts(){const f=[],d=NOW();try{computeSky(d)}catch(e){return f}
   {const L=(typeof supList==='function'?supList():[]).map(x=>cleanName(x.name));if(L.length)f.push(`Thank you to our supporters: ${L.slice(0,4).join(', ')}${L.length>4?' and more':''}`)}
   if(newsOK()){const L=window.ONS_NEWS.stories,x=L[Math.floor(Date.now()/6e4)%L.length];f.push(`Space news: ${x.headline} (${x.src})`)}
   f.push('Say hi in the chat and tell us where you are watching from');
+  f.push(typeof clsList!=='undefined'&&clsList.length>1?`${clsList.length} classrooms are on our Sky Crew map. Teachers, add yours: live.ournightsky.us/classroom`:'Teachers and homeschool families: put your class on our map at live.ournightsky.us/classroom');
   return f}
 function ltTick(){const f=ltFacts();if(!f.length)return;const el=$('lthird');el.classList.remove('on');setTimeout(()=>{$('lthirdT').textContent=f[ltI++%f.length];el.classList.add('on')},700)}
 let ltT=null;
@@ -3296,7 +3297,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1797427082';
+const BUILD='1797431110';
 setInterval(()=>{if(MODE==='short')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
