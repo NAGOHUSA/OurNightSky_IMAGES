@@ -156,3 +156,11 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Every new long video gets one, thumbnail only at first (change one thing at a time). Version A = the current thumbnail, B and C in `thumbs/ab/<video id>-b.jpg` and `-c.jpg`. Versions must differ in idea, not just color.
 - Changing the title or thumbnail during a test stops it: check `thumbs/ab/tests.tsv` first. Log start, result and the lesson there.
 - Shorts: compare by kind in results.tsv instead.
+
+## Deep Sky Hunter (2026-12-16)
+- Scene `deep` (75 s, once per cycle, after `voyager`): results from Greg's Deep-Sky Blink scanner (comets.ournightsky.us/deepsky.html, repo ONS_SOHOHUNTER `pipeline/deep_sky`), which searches old ZTF, Pan-STARRS1 and NEOWISE archive pictures for objects that moved or appeared.
+- First 22 s: how Greg & Sam search (four steps, the "could it be a planet?" box). Then up to three leads share the rest: the two best uncataloged leads scoring 60 or more, plus one known object the software re-found by itself ("Test passed"). The left window flips through the real archive pictures with the dot circled; the small tile is the same picture with the stars subtracted.
+- Data: `data/deepsky/status.json` and `registry.json` (CORS-open, read at most every 15 minutes) and one `strips/<id>.webp` per lead. The scanner runs every 3 hours, so new results reach the stream by themselves. Never rebuild the page for new results.
+- Left out: artifact suspects, anything reviewed as an artifact, and leads whose dot falls outside its own cut-out (the strip of a fast mover can miss it).
+- Wording rules: an uncataloged lead is an "unconfirmed lead", never a discovery; the Minor Planet Center confirms new objects. Two sightings are called two sightings (a line through two points proves nothing). Fast movers are "more likely a small asteroid"; a far-off planet would show in the scanner's slow lane, which is empty so far.
+- One line also joins the LIVE SKY strip. Cost: one small picture drawn every 1.1 s. Test: `?scene=deep` (`&deep=40` changes the length).
