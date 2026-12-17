@@ -1,31 +1,31 @@
 {
  "stories": [
   {
-   "headline": "Satellites spot a bright red lake in Kenya",
-   "text": "Tiny salt-loving microbes can color Lake Magadi red. This photo is from Nov. 19. By Dec. 13 the lake looked drier, with more of its bright salt crust showing.",
-   "sam": "A red lake? I promise I did not spill the fruit punch!",
-   "url": "https://science.nasa.gov/earth/earth-observatory/many-shades-of-lake-magadi/",
-   "released": "2026-12-15",
-   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2026/many-shades-of-lake-magadi/lakemagadi_oli_20261119.jpg?w=1600&fit=clip",
-   "credit": "NASA Earth Observatory / Lauren Dauphin"
+   "headline": "Space station's star telescope finishes its job",
+   "text": "NASA's NICER studied X-rays from neutron stars. A robotic arm stowed it on Tuesday. Later it will leave with a cargo ship and burn up harmlessly in our atmosphere.",
+   "sam": "Good telescope! What job would you want on the space station?",
+   "url": "https://www.nasa.gov/blogs/spacestation/2026/12/16/x-ray-telescope-ends-operations-crew-works-science-and-spacesuits/",
+   "released": "2026-12-16",
+   "image": "https://images-assets.nasa.gov/image/iss072e487911/iss072e487911~large.jpg",
+   "credit": "NICER reflected in a spacewalker's visor, 2025: NASA/Nick Hague"
   },
   {
-   "headline": "Space station cameras go hunting for lightning",
-   "text": "Astronaut Anil Menon aimed two high-speed cameras out a space station window. The goal is to photograph lightning and learn more about thunderstorms.",
-   "sam": "Thunder makes me hide under the bed. Does your pet do that too?",
-   "url": "https://www.nasa.gov/blogs/spacestation/2026/12/15/cosmic-particle-detector-spacesuits-keep-station-crew-focused/",
-   "released": "2026-12-15",
-   "image": "https://www.nasa.gov/wp-content/uploads/2026/01/iss073e0532039orig.jpg?w=2048",
-   "credit": "Lightning over Italy, 2025: NASA/Nichole Ayers"
+   "headline": "Two spacecraft are now circling Mercury together",
+   "text": "BepiColombo, from Europe and Japan, split into two orbiters on Dec. 9 after an eight-year trip. It is the first mission with two spacecraft at Mercury at once.",
+   "sam": "Eight years in the car? Are we there yet? Are we there yet?",
+   "url": "https://www.esa.int/articles/about-us/directorates/science/bepicolombo/arrival-bepicolombo-becomes-first-two-spacecraft-mission-at-mercury",
+   "released": "2026-12-10",
+   "image": "https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia16/pia16853/PIA16853.jpg",
+   "credit": "False color: NASA/Johns Hopkins APL/Carnegie Institution of Washington"
   },
   {
-   "headline": "Hera watches an asteroid moon cast its shadow",
-   "text": "Europe's Hera probe saw little Dimorphos shade its bigger partner, Didymos. In 2022, NASA's DART spacecraft hit Dimorphos on purpose and shifted its orbit.",
-   "sam": "Shadow puppets in space! Can you make a puppy shadow with your hands?",
-   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/dimorphos-asteroid-casts-shade-on-its-didymos-parent",
-   "released": "2026-12-14",
-   "image": "https://www.nasa.gov/wp-content/uploads/2022/09/both_dart_0401929889_03770_01_iof_imagedisplay-final.png",
-   "credit": "Both asteroids, seen by DART in 2022: NASA/Johns Hopkins APL"
+   "headline": "NASA finds a wispy surprise at the solar system's edge",
+   "text": "The Sun makes a giant bubble around our planets. NASA's IMAP spotted a wispy shape that suggests its edge is scalloped, like a pie crust, and changes.",
+   "sam": "A bubble bigger than all the planets? Please, nobody pop it!",
+   "url": "https://science.nasa.gov/science-research/heliophysics/nasas-imap-reveals-new-structures-at-solar-systems-edge/",
+   "released": "2026-12-08",
+   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/imap/IMAP_Ribbon_Still.jpg?w=1600&fit=clip",
+   "credit": "Artist's concept: NASA/Conceptual Image Laboratory"
   }
  ]
 }
