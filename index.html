@@ -161,7 +161,7 @@ body.lcon #ribbon{display:none!important}
 /* corner window: Greg's Seestar, shown on every screen while it is sending (never stretched) */
 #scPip{position:absolute;left:1050px;top:36px;width:270px;height:146px;z-index:4;border-radius:16px;overflow:hidden;background:#02040a;border:2px solid rgba(255,77,77,.75);box-shadow:0 10px 30px rgba(0,0,0,.5);display:none;align-items:center;justify-content:center}
 body.scope-live #scPip{display:flex}body.scope-live.scope-on #scPip,body.sleep #scPip,body.short #scPip,body.quiz-on #scPip{display:none}
-#scPip img{max-width:270px;max-height:146px}
+#scPip img{max-width:270px;max-height:146px}#scPc{position:absolute;inset:0;display:none}#scPip.crop #scPc{display:block}#scPip.crop img{visibility:hidden}
 #scPip .pb{position:absolute;left:8px;top:7px;font:700 14px Outfit;letter-spacing:.8px;background:rgba(4,8,20,.8);padding:3px 9px;border-radius:99px}#scPip .pb i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4d4d;margin-right:6px;animation:scBl 2s infinite}
 @keyframes scBl{50%{opacity:.25}}
 #scPip .pc{position:absolute;left:0;right:0;bottom:0;padding:16px 9px 5px;font:600 13px/1.2 Outfit;text-align:center;background:linear-gradient(transparent,rgba(2,4,10,.92))}
@@ -567,7 +567,7 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
 </div><div id="samB"></div>
 <div id="ribbon"><b id="rbT"></b><span id="rbS"></span></div>
 <div id="upN" aria-hidden="true"></div>
-<div id="scPip" aria-hidden="true"><img id="scPi" alt=""><span class="pb"><i></i>LIVE · REAL TIME</span><span class="pc">Greg&#39;s Seestar is looking right now</span></div>
+<div id="scPip" aria-hidden="true"><img id="scPi" alt=""><canvas id="scPc" width="270" height="146"></canvas><span class="pb"><i></i>LIVE · REAL TIME</span><span class="pc">Greg&#39;s Seestar is looking right now</span></div>
 <div id="lc"><b id="lcT"></b><span id="lcN"></span><small id="lcL"></small></div>
 <aside id="chat"><small id="chK"></small><b id="chT"></b><span id="chS"></span></aside>
 
@@ -1312,15 +1312,15 @@ body.news-on #game,body.news-on #pp,body.news-on .qr,body.news-on .lthird,body.n
 body:not(.dw-on) #driftwood .dwF img{animation-play-state:paused}
 body.dw-on #game,body.dw-on #pp,body.dw-on .qr,body.dw-on .lthird{display:none!important}body.dw-on .verse{opacity:0}
 </style>
-<section class="scene" id="scope"><div class="scF"><img id="scI" alt=""><span class="scBug"><i></i>Real-time view · Greg's Seestar is online</span><span class="scC" id="scS"></span></div>
+<section class="scene" id="scope"><div class="scF"><img id="scI" alt=""><canvas id="scCv" width="1056" height="594"></canvas><span class="scBug"><i></i>Real-time view · Greg's Seestar is online</span><span class="scC" id="scS"></span></div>
   <div class="scB"><small>Live through Greg's telescope</small><h2 id="scTg">Tonight's target, live</h2>
     <p>This is Greg's own <b>Seestar S50</b> smart telescope, outside right now and sending its view straight to you.</p>
     <div class="scT"><div><b>50 mm</b><span>lens: about the width of a cookie</span></div><div><b>By itself</b><span>it finds its target and follows it as Earth turns</span></div></div>
-    <div class="scP"><b>Why only the Moon, planets and Sun?</b><span>Faint galaxies and nebulas take hours of stacked photos. Those finished pictures show up in our gallery!</span></div></div></section>
+    <div class="scP" id="scTip"><b>Why only the Moon, planets and Sun?</b><span>Faint galaxies and nebulas take hours of stacked photos. Those finished pictures show up in our gallery!</span></div></div></section>
 <style>
 /* Live through Greg's telescope (scene `scope`): frames from the Seestar, never stretched or blown up */
 #scope .scF{position:absolute;left:64px;top:188px;width:1056px;height:594px;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.55);background:#02040a;display:flex;align-items:center;justify-content:center}
-#scope .scF img{max-width:1056px;max-height:594px;opacity:0;transition:opacity .8s}#scope .scF img.on{opacity:1}#scope.lost .scF img{opacity:.35}
+#scope .scF img{max-width:1056px;max-height:594px;opacity:0;transition:opacity .8s}#scope .scF img.on{opacity:1}#scCv{position:absolute;inset:0;display:none}#scope.crop #scCv{display:block}#scope.crop .scF img{visibility:hidden}#scope.lost #scCv{opacity:.35}#scope.lost .scF img{opacity:.35}
 #scope .scBug{position:absolute;left:18px;top:14px;font:700 19px Outfit;letter-spacing:.6px;background:rgba(4,8,20,.78);padding:7px 14px;border-radius:999px}#scope .scBug i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff4d4d;margin-right:9px}
 #scope .scC{position:absolute;right:18px;top:14px;font:500 16px Outfit;background:rgba(4,8,20,.78);color:#c9d3e6;padding:7px 13px;border-radius:999px}
 #scope .scB{position:absolute;right:64px;top:188px;width:700px;height:594px;background:rgba(10,18,38,.86);border:1px solid rgba(127,227,208,.5);border-radius:26px;padding:24px 30px;box-sizing:border-box}
@@ -2212,6 +2212,8 @@ let santaAt=0,sceneT=0,sceneEnd=0,sceneLen=0;
 const hold=ms=>{sceneEnd=Date.now()+ms;sceneLen=ms;sceneT=setTimeout(scene,ms)};   // every screen is timed here, so "Up next" knows when it ends
 function scene(){if(prayerDue()){show('prayer');hold(dur('prayer',180)*1000);return}
   if(MODE==='stream'&&showAt(Date.now())){if(!document.body.classList.contains('quiz-on'))show('quiz');hold(3000);return}
+  // Greg's Seestar is sending: it is the main screen and the rotation waits (only the 9 PM prayer and the Saturday show come first)
+  if(MODE==='stream'&&scopeLive()){if(curScene!=='scope')show('scope');hold(15000);return}
   if(santaNow()&&Date.now()-santaAt>6*6e4){santaAt=Date.now();show('santamap');hold(90000);return}
   if(scopeNew&&canShow('scope')){scopeNew=false;show('scope');hold(SCN.find(x=>x[0]==='scope')[1]*1000);return}
   if(voteNext){const k=voteNext,d=(SCN.find(x=>x[0]===k)||[k,60])[1];voteNext=null;show(k);$('sub').textContent+=' · picked by chat';hold(d*1000);return}
@@ -2229,7 +2231,7 @@ const prayerAt=ms=>{const e=new Date(new Date(ms).toLocaleString('en-US',{timeZo
 function nextUp(){const T=sceneEnd;if(prayerAt(T))return 'prayer';if(MODE==='stream'&&showAt(T))return 'quiz';if(santaNow(new Date(T))&&T-santaAt>6*6e4)return 'santamap';if(scopeNew&&scopeLive())return 'scope';if(voteNext)return voteNext;
   let n=si;for(let i=0;i<SCN.length;i++){n=(n+1)%SCN.length;if(canShow(SCN[n][0]))break}
   return auroraForce&&SCN[n][0]!=='sun'&&T-auroraAt>36e5?'sun':SCN[n][0]}
-function upText(){const left=sceneEnd-Date.now();if(MODE!=='stream'||document.hidden||curScene==='prayer'||curScene==='quiz'||left<0)return '';
+function upText(){const left=sceneEnd-Date.now();if(curScene==='scope'&&scopeLive())return '';if(MODE!=='stream'||document.hidden||curScene==='prayer'||curScene==='quiz'||left<0)return '';
   if(left<=10500/F){const k=nextUp(),q=(k==='sky'||k==='south')&&hereQ.length&&CITIES[hereQ[0]];return NX[k]?`<b>Up next</b>${esc(q?`the live sky over ${q[0]} ✨`:NX[k])}${voteNext===k?' <i>picked by chat</i>':''}`:''}
   // halfway through: a screen worth waiting for, 3.5 to 6.5 minutes away
   const mid=left-sceneLen/2;if(mid>0||mid<-8500/F)return '';let ms=left,n=si;
@@ -3258,15 +3260,38 @@ const SCOPE=qs.get('scopedir')||'../seestar/';let scopeSt=null,scopeWas=false,sc
 function scopeLive(){return !!scopeSt&&Math.abs(Date.now()-scopeSt.t*1000)<45000}
 function scopeRead(){return new Promise(r=>{try{const x=new XMLHttpRequest();x.open('GET',SCOPE+'live.json?'+Date.now());x.timeout=5000;
   x.onload=()=>{try{r(JSON.parse(x.responseText))}catch(e){r(null)}};x.onerror=x.ontimeout=()=>r(null);x.send()}catch(e){r(null)}})}
-async function scopePoll(){const v=await scopeRead();scopeSt=v&&v.t?v:null;const l=scopeLive();if(l&&!scopeWas)scopeNew=true;if(!l)scopeNew=false;scopeWas=l;document.body.classList.toggle('scope-live',l)}
-function scopePip(){if(!document.body.classList.contains('scope-live')||curScene==='scope')return;const n=new Image();n.onload=()=>{$('scPi').src=n.src};n.src=SCOPE+'live.jpg?'+Date.now()}
+async function scopePoll(){const v=await scopeRead();scopeSt=v&&v.t?v:null;const l=scopeLive();if(l&&!scopeWas)scopeNew=true;if(!l)scopeNew=false;
+  if(l&&MODE==='stream'&&sceneT&&curScene!=='scope'&&curScene!=='prayer'&&curScene!=='quiz'){clearTimeout(sceneT);scene()}
+  scopeWas=l;document.body.classList.toggle('scope-live',l)}
+// corner window: crop to the bright part (the Moon or a planet) so it fills the box; never enlarged past the frame's own pixels
+const scSm=document.createElement('canvas');
+function scopeCrop(im,BW=270,BH=146){const W=im.naturalWidth,H=im.naturalHeight,k=Math.min(1,80/Math.max(W,H)),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));
+  scSm.width=w;scSm.height=h;const g=scSm.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,w,h);const d=g.getImageData(0,0,w,h).data;
+  let x0=w,y0=h,x1=-1,y1=-1,mx=0;for(let i=0;i<d.length;i+=4){const v=d[i]+d[i+1]+d[i+2];if(v>mx)mx=v}
+  const th=Math.max(60,mx*.25);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i]+d[i+1]+d[i+2]>=th){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+  if(x1<0||mx<90)return null;const bw=(x1-x0+1)/k*1.15,bh=(y1-y0+1)/k*1.15,cx=(x0+x1+1)/2/k,cy=(y0+y1+1)/2/k;
+  const sc=Math.min(1,BW/bw,BH/bh),sw=Math.min(W,BW/sc),sh=Math.min(H,BH/sc);
+  return [Math.max(0,Math.min(W-sw,cx-sw/2)),Math.max(0,Math.min(H-sh,cy-sh/2)),sw,sh]}
+function scopePip(){if(!document.body.classList.contains('scope-live')||curScene==='scope')return;const n=new Image();
+  n.onload=()=>{$('scPi').src=n.src;let ok=false;try{const r=scopeCrop(n);if(r){const c=$('scPc'),g=c.getContext('2d');g.fillStyle='#02040a';g.fillRect(0,0,270,146);
+      const s=Math.min(270/r[2],146/r[3]),dw=r[2]*s,dh=r[3]*s;g.drawImage(n,r[0],r[1],r[2],r[3],(270-dw)/2,(146-dh)/2,dw,dh);ok=true}}catch(e){}
+    $('scPip').classList.toggle('crop',ok)};n.src=SCOPE+'live.jpg?'+Date.now()}
 if(MODE==='stream'){scopePoll();setInterval(scopePoll,15000);setInterval(scopePip,3000)}
 function scopeStart(){scopeStop();const im=$('scI');im.classList.remove('on');
-  const tick=()=>{const n=new Image();n.onload=()=>{im.src=n.src;im.classList.add('on')};n.src=SCOPE+'live.jpg?'+Date.now();
+  const tick=()=>{const n=new Image();n.onload=()=>{im.src=n.src;im.classList.add('on');let ok=false;try{const r=scopeCrop(n,1056,594);if(r){const c=$('scCv'),g=c.getContext('2d');g.fillStyle='#02040a';g.fillRect(0,0,1056,594);
+      const s=Math.min(1056/r[2],594/r[3]),dw=r[2]*s,dh=r[3]*s;g.drawImage(n,r[0],r[1],r[2],r[3],(1056-dw)/2,(594-dh)/2,dw,dh);ok=true}}catch(e){}$('scope').classList.toggle('crop',ok)};n.src=SCOPE+'live.jpg?'+Date.now();
     const l=scopeLive();$('scope').classList.toggle('lost',!l);$('scS').textContent=l?'Real time · updates every few seconds':'Telescope signal lost · back soon';
     const tg=scopeSt&&typeof scopeSt.target==='string'&&scopeSt.target.trim().slice(0,40);$('scTg').textContent=tg?`Now: ${tg}`:"Tonight's target, live"};
-  tick();scopeT=setInterval(tick,2500)}
-function scopeStop(){clearInterval(scopeT);scopeT=0}
+  tick();scopeT=setInterval(tick,2500);let tp=0;
+  const tip=()=>{const tg=((scopeSt&&scopeSt.target)||'').toLowerCase(),moon=!tg||tg.includes('moon'),L=SC_TIPS.filter(t=>moon||!t[2]),t=L[tp++%L.length];$('scTip').innerHTML=`<b>${esc(t[0])}</b><span>${esc(t[1])}</span>`};
+  tip();scopeTipT=setInterval(tip,20000)}
+let scopeTipT=0;const SC_TIPS=[['Why only the Moon, planets and Sun?','Faint galaxies and nebulas take hours of stacked photos. Those finished pictures show up in our gallery!'],
+  ['Watch the shadow line','Where light meets dark on the Moon, crater walls cast long shadows. That is where the craters pop out best.',1],
+  ['How far away is it?','The Moon is about 239,000 miles away. Its light takes just over one second to reach us.',1],
+  ['Why does the view drift?','Earth is turning, so the sky slowly moves. Greg\'s Seestar turns too, to keep tonight\'s target in the middle.'],
+  ['Same face, every night','The Moon spins once for every trip around Earth, so we always see nearly the same side.',1],
+  ['Got a telescope or binoculars?','Step outside and look for the same view. Tell us in chat what you can see from your sky!']];
+function scopeStop(){clearInterval(scopeT);clearInterval(scopeTipT);scopeT=0;scopeTipT=0}
 // ===== Live space station and satellite tracker (scene `iss`) =====
 // Orbit data ("TLE" sets) come from public, keyless APIs and the positions are worked out here (satellite.js), so the dots move in real time with almost no network use.
 // Sources in order: CelesTrak (asked one satellite at a time, twice a day at most: it blocks heavy users), then wheretheiss.at (ISS) or tle.ivanstanojevic.me, then sats/tles.js.
@@ -3529,7 +3554,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1797465406';
+const BUILD='1797468594';
 setInterval(()=>{if(MODE==='short')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
