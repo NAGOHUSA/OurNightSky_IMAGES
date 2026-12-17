@@ -5,7 +5,7 @@
 //  GET  /feed           public JSON for the stream: recent thank-yous, approved dedications, all-time sponsors (no emails, no amounts)
 //  GET  /admin?key=…    Greg's approval page for dedications (ADMIN_KEY)
 //  POST /admin          approve / reject (form post from that page)
-//  GET  /live?ch=UC…     id of the channel's current live video (for the stream's viewer count and chat)
+//  GET  /live?ch=UC…[&v=…] id and viewer count of the channel's current live video (for the stream's viewer count and chat)
 //
 // Secrets (wrangler secret put …): BMC_SECRET, ADMIN_KEY.  KV binding: SUP.
 // Vars (wrangler.toml): DEDICATE_WORD (word in the Extra's title that marks a dedication), DEDICATE_HOURS.
@@ -86,23 +86,32 @@ async function feed(env) {
   return J({ thanks, dedications: ded, sponsors, at: now }, 200, { 'cache-control': 'public, max-age=20' });
 }
 
-// GET /live?ch=CHANNEL_ID -> {id} of the channel's current live video (YouTube's /live page; the Data API search lags for hours)
-async function liveId(url) {
-  const ch = url.searchParams.get('ch') || '';
-  if (!/^UC[\w-]{22}$/.test(ch)) return J({ ok: false }, 400);
-  const cache = caches.default, key = new Request('https://cache.local/live/' + ch);
-  const hit = await cache.match(key); if (hit) return hit;
+// GET /live?ch=CHANNEL_ID[&v=VIDEO_ID] -> {id, watching} of the channel's current live video
+// Reads YouTube's own pages (no Data API quota). The channel's /live page is flaky from Cloudflare, so when it
+// gives nothing and the stream page already knows the video (v=), the video's own watch page is tried as well.
+const YT_H = { 'accept-language': 'en-US,en', 'cookie': 'CONSENT=YES+cb; SOCS=CAI', 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36' };
+function readLive(h, want) {
+  const m = h.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/);
   let id = null, watching = null;
-  try {
-    const h = await (await fetch(`https://www.youtube.com/channel/${ch}/live`, { headers: { 'accept-language': 'en-US,en', 'cookie': 'CONSENT=YES+cb; SOCS=CAI', 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36' } })).text();
-    const m = h.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/);
-    if (m && /"isLiveNow":true|"isLive":true/.test(h)) id = m[1];
-    const w = h.match(/"text":"([\d,]+)"\},\{"text":" watching now"/) || h.match(/"originalViewCount":"(\d+)"/);
-    if (id && w) watching = +String(w[1]).replace(/,/g, '');
-  } catch (e) {}
-  const r = J({ id, watching, at: Date.now() }, 200, { 'cache-control': 'public, max-age=' + (id ? 120 : 20) });
-  await cache.put(key, r.clone());
-  return r;
+  if (m && (!want || m[1] === want) && /"isLiveNow":true|"isLive":true/.test(h)) id = m[1];
+  const w = h.match(/"text":"([\d,]+)"\},\{"text":" watching now"/) || h.match(/"originalViewCount":"(\d+)"/);
+  if (id && w) watching = +String(w[1]).replace(/,/g, '');
+  return { id, watching };
+}
+async function liveId(url) {
+  const ch = url.searchParams.get('ch') || '', v = url.searchParams.get('v') || '';
+  if (!/^UC[\w-]{22}$/.test(ch) || (v && !/^[\w-]{11}$/.test(v))) return J({ ok: false }, 400);
+  const cache = caches.default, key = new Request('https://cache.local/live/' + ch + '/' + v);
+  const hit = await cache.match(key); if (hit) return hit;
+  let r = { id: null, watching: null }, via = null;
+  try { r = readLive(await (await fetch(`https://www.youtube.com/channel/${ch}/live`, { headers: YT_H })).text()); if (r.id) via = 'live'; } catch (e) {}
+  if (v && (!r.id || r.watching == null)) {
+    try { const w = readLive(await (await fetch(`https://www.youtube.com/watch?v=${v}`, { headers: YT_H })).text(), v); if (w.id && w.watching != null) { r = w; via = 'watch'; } } catch (e) {}
+  }
+  // 60 s while live: the stream page asks once a minute, so the count on air is at most about 2 minutes old
+  const res = J({ id: r.id, watching: r.watching, via, at: Date.now() }, 200, { 'cache-control': 'public, max-age=' + (r.id ? 60 : 20) });
+  await cache.put(key, res.clone());
+  return res;
 }
 
 async function admin(req, env, url) {

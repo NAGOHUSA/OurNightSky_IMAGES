@@ -1834,7 +1834,7 @@ const YTK=qs.get('ytkey'),YTC=qs.get('ytchan');let YTV=qs.get('vid')||store.get(
 // find the channel's live video: (1) our relay reads YouTube's /live page (no quota), (2) the channel's uploads playlist + video details (2 quota units),
 // (3) the Data API search as a last resort (100 units, can lag for hours)
 let liveAt=0,relayWatch=null,relayAt=0;
-async function relayLive(){try{const r=await j(SUP+'/live?ch='+encodeURIComponent(YTC));relayAt=Date.now();if(r){relayWatch=r.watching;return r.id||null}}catch(e){}return null}
+async function relayLive(){try{const r=await j(SUP+'/live?ch='+encodeURIComponent(YTC)+(YTV?'&v='+encodeURIComponent(YTV):''));relayAt=Date.now();if(r){relayWatch=r.watching;return r.id||null}}catch(e){}return null}
 async function findLive(){if(Date.now()-liveAt<5*6e4)return;liveAt=Date.now();
   let id=await relayLive();
   if(!id){try{const pl=await j(`https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&maxResults=10&playlistId=UU${encodeURIComponent(YTC.slice(2))}&key=${encodeURIComponent(YTK)}`),ids=(pl.items||[]).map(x=>x.contentDetails.videoId).join(',');
@@ -3226,7 +3226,7 @@ async function yt(){if(!YTK)return;
   if(YTC&&!qs.get('vid')){const id=await relayLive();if(id&&id!==YTV){YTV=id;store.set('ons_vid',id);liveChat=null}vwShow(id?relayWatch:null)}
   try{if(!YTV&&YTC)await findLive();
     if(!YTV)throw 0;
-    if(YTV!==vdId||!liveChat||Date.now()-vdAt>5*6e4){
+    if(YTV!==vdId||!liveChat||Date.now()-vdAt>(relayWatch==null?2:5)*6e4){
       const v=await ytj(`https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails,statistics&id=${encodeURIComponent(YTV)}&key=${encodeURIComponent(YTK)}`),it=v.items&&v.items[0],ld=it&&it.liveStreamingDetails;vdAt=Date.now();vdId=YTV;
       if(!ld||ld.actualEndTime){if(!qs.get('vid')){YTV=null;store.set('ons_vid',null)}liveChat=null;throw 0}
       if(Date.now()-vwAt>9e4)vwShow(ld.concurrentViewers);
@@ -3554,7 +3554,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1797468594';
+const BUILD='1797469849';
 setInterval(()=>{if(MODE==='short')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 

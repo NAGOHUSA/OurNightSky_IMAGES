@@ -1076,7 +1076,7 @@ const YTK=qs.get('ytkey'),YTC=qs.get('ytchan');let YTV=qs.get('vid')||store.get(
 // find the channel's live video: (1) our relay reads YouTube's /live page (no quota), (2) the channel's uploads playlist + video details (2 quota units),
 // (3) the Data API search as a last resort (100 units, can lag for hours)
 let liveAt=0,relayWatch=null,relayAt=0;
-async function relayLive(){try{const r=await j(SUP+'/live?ch='+encodeURIComponent(YTC));relayAt=Date.now();if(r){relayWatch=r.watching;return r.id||null}}catch(e){}return null}
+async function relayLive(){try{const r=await j(SUP+'/live?ch='+encodeURIComponent(YTC)+(YTV?'&v='+encodeURIComponent(YTV):''));relayAt=Date.now();if(r){relayWatch=r.watching;return r.id||null}}catch(e){}return null}
 async function findLive(){if(Date.now()-liveAt<5*6e4)return;liveAt=Date.now();
   let id=await relayLive();
   if(!id){try{const pl=await j(`https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&maxResults=10&playlistId=UU${encodeURIComponent(YTC.slice(2))}&key=${encodeURIComponent(YTK)}`),ids=(pl.items||[]).map(x=>x.contentDetails.videoId).join(',');
@@ -1574,7 +1574,7 @@ async function yt(){if(!YTK)return;
   if(YTC&&!qs.get('vid')){const id=await relayLive();if(id&&id!==YTV){YTV=id;store.set('ons_vid',id);liveChat=null}vwShow(id?relayWatch:null)}
   try{if(!YTV&&YTC)await findLive();
     if(!YTV)throw 0;
-    if(YTV!==vdId||!liveChat||Date.now()-vdAt>5*6e4){
+    if(YTV!==vdId||!liveChat||Date.now()-vdAt>(relayWatch==null?2:5)*6e4){
       const v=await ytj(`https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails,statistics&id=${encodeURIComponent(YTV)}&key=${encodeURIComponent(YTK)}`),it=v.items&&v.items[0],ld=it&&it.liveStreamingDetails;vdAt=Date.now();vdId=YTV;
       if(!ld||ld.actualEndTime){if(!qs.get('vid')){YTV=null;store.set('ons_vid',null)}liveChat=null;throw 0}
       if(Date.now()-vwAt>9e4)vwShow(ld.concurrentViewers);
