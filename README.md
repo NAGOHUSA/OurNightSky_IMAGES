@@ -30,7 +30,7 @@ Sky over a US city (2.5) → Gallery (1.25) → Space weather (1.5) → Sky, nex
 - **Supporters.** `&sup=https://ons-supporters.<you>.workers.dev` turns on Buy Me a Coffee thank-you cards and approved "Dedicate tonight's sky" banners. Setup is in `supporters-worker/README.md`.
 - **Viewer count.** With `?ytkey=YOUTUBE_DATA_API_KEY&ytchan=CHANNEL_ID` (or `&vid=VIDEO_ID`) a "N watching now" pill appears next to LIVE, refreshed every minute. It stays hidden without a key. Keep the key in the OBS URL only; never commit it.
 - Meteor showers draw their radiant and live streaks; a banner appears near peaks and full moons. The support card rotates every 30 s: App Store (twice per round), Buy Me a Coffee, Substack, merch.
-- `?fast=30` speeds the rotation for testing; `?nasakey=KEY` uses your own api.nasa.gov key instead of DEMO_KEY.
+- `?fast=30` speeds the rotation for testing.
 - Edit `index.src.html`, then run `python3 build.py index.html` (needs `pip install segno` for new QR codes) and rename `index.new.html` to `index.html`.
 
 ## Daily Shorts

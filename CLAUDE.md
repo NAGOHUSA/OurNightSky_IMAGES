@@ -97,6 +97,11 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 ## Driftwood promo (2026-12-15)
 - Scene `driftwood` (62 s, once per cycle): Greg's own sailing game, whose night sky is the real one. The 60 s gameplay trailer (driftwood/trailer.mp4, 1056x594, muted, made from website/video/trailer.mp4 in the game repo) plays from the start each time, over three still pictures (driftwood/1-3.jpg) that cross-fade if the video cannot play, beside a facts panel with three QR codes: App Store, Google Play, website (URLs in build.py `URLS`: dwios, dwand, dwweb). Facts on screen come from driftwood.nagohcreative.com. Two cam lines in chars/lines.js mention it. Test: `?scene=driftwood`.
 
+## Astronomy Picture of the Day (2026-12-17)
+- Scene `nasa` (45 s, once per cycle, and a chat vote option): one APOD picture per visit, newest first, then whichever was shown least recently. Source: `https://science.nasa.gov/wp-json/wp/v2/apod-basic?page=N` (25 a page, no key). The old `api.nasa.gov/planetary/apod` is gone (503).
+- Most APODs belong to private photographers and must not go on the stream. The feed's `copyright` field is filled in on EVERY entry, NASA's own too, so `apodFree()` lets a picture through only when the whole credit line is NASA and partner institutions (`APOD_ORG`). 19 of 200 days passed on 2026-12-17. When in doubt it skips; add an institution to the list, never a person.
+- If the feed cannot be reached it uses its saved list, then the NASA image library as before. Test: `?scene=nasa`.
+
 ## Space News with Greg & Sam (2026-12-15)
 - Scene `news` (64 s, once per cycle, after `earth`): Greg and Sam at a news desk, three stories at 21 s each (picture, headline, 1-2 plain sentences, source and release date, "Sam's take"). One headline also joins the LIVE SKY strip. Do not call it "Sky News": that is a TV network's name.
 - Stories: `news/today.json` -> `python3 news/make_news.py news/today.json` (needs pillow) -> `news/news.js` and three 1056x594 pictures. Commit and push `news/`. The page reloads news.js every 5 minutes, so never rebuild index.html or bump version.js for a news update.

@@ -1639,18 +1639,35 @@ let LF=[],LT=null;
 async function lasco(){try{const l=await j('https://services.swpc.noaa.gov/products/animations/lasco-c3.json'),u=l.slice(-48).map(x=>'https://services.swpc.noaa.gov'+x.url);
   const imgs=await Promise.all(u.map(loadImg));LF=imgs.map((im,i)=>im&&{im,t:u[i].match(/(\d{8})_(\d{4})/)}).filter(Boolean);
   if(!LT&&LF.length){let k=0;const c=$('lasco').getContext('2d');LT=setInterval(()=>{const f=LF[k++%LF.length];c.drawImage(f.im,0,0,512,512);if(f.t)$('lt').textContent='SOHO LASCO C3 · '+f.t[1].slice(4,6)+'/'+f.t[1].slice(6)+' '+f.t[2].slice(0,2)+':'+f.t[2].slice(2)+' UTC'},140)}}catch(e){}}
-const NKEY=qs.get('nasakey')||'DEMO_KEY',NQ=['Roman Space Telescope','Voyager spacecraft','James Webb galaxy','Hubble nebula','Hubble galaxy','Webb nebula','Orion Nebula','Andromeda galaxy','star cluster Hubble'];
+const NQ=['Roman Space Telescope','Voyager spacecraft','James Webb galaxy','Hubble nebula','Hubble galaxy','Webb nebula','Orion Nebula','Andromeda galaxy','star cluster Hubble'];
+// Astronomy Picture of the Day. NASA moved it to science.nasa.gov (no key; api.nasa.gov/planetary/apod is gone). The `copyright` field is now filled in on every
+// entry, so it no longer tells free from private: apodFree() lets a picture through only if the whole credit line is NASA and partner institutions.
+const APOD='https://science.nasa.gov/wp-json/wp/v2/apod-basic?page=',plain=h=>{const d=new DOMParser().parseFromString(String(h||''),'text/html');return d.body.textContent.replace(/\s+/g,' ').trim()};
+const APOD_ORG='NASA|ESA|CSA|STScI|AURA|JPL|JPL-Caltech|Caltech|IPAC|Caltech/IPAC|GSFC|NASA-GSFC|NASA GSFC|JHUAPL|JHU APL|APL|JHU Applied Physics Lab|Johns Hopkins Univ.|Johns Hopkins APL|CIW|Carnegie Inst. Washington|SSI|Space Science Institute|Cassini Imaging Team|MSSS|SwRI|Southwest Research Inst.|Southwest Research Institute|LPL (U. Arizona)|Arizona State Univ.|ASU|USGS|MRO|HiRISE|HST|JWST|Webb|Hubble|Juno|Cassini|Swift|SDO|AIA|CXC|SAO|WISE|UCLA|Mars Pathfinder|Lunar Reconnaissance Orbiter|U.S. Naval Observatory|NASA GSFC\'s SVS|SVS|Hubble Heritage|the Hubble Heritage'.toLowerCase().split('|');
+function apodFree(c){c=c.split(/\btext\s*:/i)[0];if(/copyright|©|licen[cs]e|\bCC\b|music/i.test(c)||!/\bNASA\b/.test(c))return false;
+  c=c.replace(/\b(image|image credit|image processing|processing|credit)\s*:/gi,';').replace(/[^,;:()]+\((STScI|NASA-GSFC|NASA GSFC|Caltech\/IPAC|NASA)\)/g,';');
+  return c.split(/\s*(?:[,;\/&]|\band\b)\s*/).map(x=>x.trim().toLowerCase()).filter(Boolean).every(x=>APOD_ORG.includes(x))}
+async function apod(){const c=store.get('ons_apod');if(c&&c.list.length&&Date.now()-c.at<3*36e5)return c.list;
+  try{const list=[];for(let n=1;n<=8;n++){const l=await j(APOD+n);for(const a of l){const cr=plain(a.copyright||a.credit);
+      if(a.media_type!=='image'||!/^https:\/\/assets\.science\.nasa\.gov\/.+\.(jpe?g|png)$/i.test(a.hdurl||'')||!apodFree(cr))continue;
+      const cred=cr.split(/\btext\s*:/i)[0].replace(/^\s*image( credit)?\s*:\s*/i,'').trim(),alt=plain(a.alt);
+      list.push({d:a.date,title:plain(a.title),img:a.hdurl.replace('/content/dam/','/dynamicimage/assets/')+'?w=1600&fit=clip',big:a.hdurl,desc:alt.length>300?alt.slice(0,alt.lastIndexOf(' ',290))+'…':alt,cred})}}
+    if(list.length){store.set('ons_apod',{at:Date.now(),list});return list}}catch(e){}
+  return c?c.list:[]}
 async function nasa(){
+  // a new free-to-use picture goes first; otherwise the next one from the last ~200 days that has been on screen least recently
+  const seen=store.get('ons_apodseen')||{},L=await apod();
+  if(L.length){const x=L.reduce((m,y)=>(seen[y.d]||0)<(seen[m.d]||0)?y:m),n={};L.forEach(y=>{if(seen[y.d])n[y.d]=seen[y.d]});n[x.d]=Date.now();store.set('ons_apodseen',n);
+    const when=new Date(x.d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'long',day:'numeric',year:'numeric'});
+    return showNasa({kick:'Astronomy Picture of the Day · '+when,title:x.title,img:x.img,big:x.big,desc:x.desc,cred:'Credit: '+x.cred+' · science.nasa.gov/apod'})}
   let p=store.get('ons_nasa');if(p&&Date.now()-p.at<6*36e5)return showNasa(p);
-  try{const a=await j(`https://api.nasa.gov/planetary/apod?api_key=${NKEY}`);
-    if(a.media_type==='image'&&!a.copyright){p={at:Date.now(),kick:'Astronomy Picture of the Day',title:a.title,img:a.hdurl||a.url,desc:'',cred:'NASA · '+a.date};return showNasa(store.set('ons_nasa',p)||p)}}catch(e){}
   try{const q=NQ[Math.floor(Math.random()*NQ.length)],r=await j(`https://images-api.nasa.gov/search?q=${encodeURIComponent(q)}&media_type=image&page_size=40`),items=r.collection.items.filter(i=>i.links&&i.data&&i.data[0]);
     const it=items[Math.floor(Math.random()*items.length)],dd=it.data[0],img=it.links[0].href;
     let desc=(dd.description||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();if(desc.length>420)desc=desc.slice(0,desc.lastIndexOf(' ',410))+'…';
     p={at:Date.now(),kick:'From the NASA image library',title:dd.title,img:img.replace(/^http:/,'https:'),desc,cred:'NASA'+(dd.center?' · '+dd.center:'')+(dd.date_created?' · '+dd.date_created.slice(0,4):'')};store.set('ons_nasa',p);showNasa(p)}catch(e){}
 }
 function showNasa(p){if(!p)return;$('nKick').textContent=p.kick;$('nTitle').textContent=p.title;$('nDesc').textContent=p.desc;$('nCred').textContent=p.cred;
-  const im=$('nImg'),c=[p.img.replace('~thumb','~large'),p.img.replace('~thumb','~medium'),p.img];let k=0;im.onerror=()=>{if(++k<c.length)im.src=c[k]};im.src=c[0]}
+  const im=$('nImg'),c=[p.img.replace('~thumb','~large'),p.img.replace('~thumb','~medium'),p.img,p.big].filter(Boolean);let k=0;im.onerror=()=>{if(++k<c.length)im.src=c[k]};im.src=c[0]}
 let EP=[],ET=null;
 async function epic(){try{const l=await j('https://epic.gsfc.nasa.gov/api/natural');EP=l.map(x=>{const d=x.date.slice(0,10).replace(/-/g,'/');return {src:`https://epic.gsfc.nasa.gov/archive/natural/${d}/jpg/${x.image}.jpg`,date:x.date}});
   let k=0;clearInterval(ET);const show=()=>{const e=EP[k++%EP.length];$('eImg').src=e.src;$('eWhen').textContent='Photographed '+new Date(e.date.replace(' ','T')+'Z').toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' Eastern'};show();ET=setInterval(show,6000)}catch(e){}}
@@ -2176,7 +2193,7 @@ let lastF=0;function loop(t){if(t-lastF>=32){lastF=t;drawDome(t)}requestAnimatio
 const F=+(qs.get('fast')||1),dur=(k,v)=>+(qs.get(k)||v)/F;
 // ~26-minute cycle; screens change about once a minute, nothing stays up longer than 75 seconds. Four gallery visits of four photos each (the place for the last one is remembered across reloads), so all of Greg's photos come round in about an hour and a half. Each 'sky' visits the next US city, each 'south' the next southern-hemisphere city (dark ones first).
 const SCN=[['sky',75],['gallery',68],['santamap',45],['sun',60],['map',35],['sky',75],['cand',75],['scope',75],['meteor',45],['gallery',68],['santa',35],['south',60],['roman',60],['driftwood',62],['iss',64],['sky',75],['gallery',68],['voyager',60],['deep',75],['events',60],['app',30],['meet',50],['class',52],['map',35],['santa',35],['earth',45],['news',64],['scope',75],['gallery',68],['santamap',45],['sky',75],['meteor',45],['nasa',45],['comet',45],['south',60]].map(([k,v])=>[k,dur(k,v)]);
-const SUB={scope:"Live through Greg's telescope, right now",iss:'Live: the space station and other satellites, right now',class:"Classroom Sky Crew: today's sky question",news:"Space News with Greg & Sam: today's headlines",driftwood:"Driftwood: Greg's sailing game under the real night sky",meet:'Meet your hosts: Greg and Sam',quiz:'Cosmic Quiz Show: family trivia night, live',santamap:"Greg & Sam's Sam-ta Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',deep:'Deep Sky Hunter: searching old sky photos for new worlds',nasa:'A picture from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
+const SUB={scope:"Live through Greg's telescope, right now",iss:'Live: the space station and other satellites, right now',class:"Classroom Sky Crew: today's sky question",news:"Space News with Greg & Sam: today's headlines",driftwood:"Driftwood: Greg's sailing game under the real night sky",meet:'Meet your hosts: Greg and Sam',quiz:'Cosmic Quiz Show: family trivia night, live',santamap:"Greg & Sam's Sam-ta Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',deep:'Deep Sky Hunter: searching old sky photos for new worlds',nasa:'Astronomy Picture of the Day, from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
 function setCity(k){if(k===CK&&obs)return;CK=k;[CNAME,CREG,LAT,LON,TZ,SOUTHERN]=CITIES[k];REQBY=CITIES[k][6]||'';obs=null;if(window.Astronomy){compute();tick()}feeds()}
 function nextCity(kind){if(hereQ.length)return hereQ.shift();const L2=kind==='south'?SOUTH:US,A=window.Astronomy;
   const dark=k=>{try{const c=CITIES[k],o=new A.Observer(c[2],c[3],0),e=A.Equator('Sun',NOW(),o,true,true);return A.Horizon(NOW(),o,e.ra,e.dec,'normal').altitude<-8}catch(e){return true}};
@@ -3556,7 +3573,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1797474573';
+const BUILD='1797516320';
 setInterval(()=>{if(MODE==='short')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
