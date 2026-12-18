@@ -197,3 +197,6 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - **Refresh `data/comets-notes.json` in ONSLIVE at least once a month** (brightness dates run out 21 days after the last one, then the comet drops off). JPL's own brightness predictions were 2 to 4 magnitudes off for faint comets, and the COBS observers' database is non-commercial only, so neither is used.
 - `comets/skychart.js`, `comets/stars.js` and `comets/img/` are copies from ONSLIVE `comets/`: change them there, then copy here. Pictures are NASA public-domain only, with the credit on screen and "from an earlier visit".
 - One "Comet watch" line joins the LIVE SKY strip. Cost: one chart drawn every 20 s, nothing animated. Test: `?scene=comets` (`&comets=30` changes the length).
+
+## Subscriber count on the stream (2026-12-18)
+- YouTube's Data API rounds subscriberCount down to three significant figures, so the stream shows it as "1,920+ of 2,000 subscribers" (the + appears from 1,000 up). The exact count is only in YouTube Studio. A number that seems stuck is normally this rounding, not a fault.
