@@ -1,31 +1,31 @@
 {
  "stories": [
   {
-   "headline": "Space station's star telescope finishes its job",
-   "text": "NASA's NICER studied X-rays from neutron stars. A robotic arm stowed it on Tuesday. Later it will leave with a cargo ship and burn up harmlessly in our atmosphere.",
-   "sam": "Good telescope! What job would you want on the space station?",
-   "url": "https://www.nasa.gov/blogs/spacestation/2026/12/16/x-ray-telescope-ends-operations-crew-works-science-and-spacesuits/",
+   "headline": "Hubble catches an exploding star",
+   "text": "See the small blue dot below the galaxy's bright center? That's a supernova. These blasts help astronomers measure distances and how fast the universe is expanding.",
+   "sam": "One tiny dot, one giant KABOOM! Can you spot it in the picture?",
+   "url": "https://science.nasa.gov/missions/hubble/nasas-hubble-catches-an-exploding-star/",
    "released": "2026-12-16",
-   "image": "https://images-assets.nasa.gov/image/iss072e487911/iss072e487911~large.jpg",
-   "credit": "NICER reflected in a spacewalker's visor, 2025: NASA/Nick Hague"
+   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/stars/supernovae/Hubble_SN2023ONO_v2_final.jpg?w=1600&fit=clip",
+   "credit": "NASA, ESA, STScI, R. Foley (UCSC); Image Processing: A. Pagan (STScI)"
   },
   {
-   "headline": "Two spacecraft are now circling Mercury together",
-   "text": "BepiColombo, from Europe and Japan, split into two orbiters on Dec. 9 after an eight-year trip. It is the first mission with two spacecraft at Mercury at once.",
-   "sam": "Eight years in the car? Are we there yet? Are we there yet?",
-   "url": "https://www.esa.int/articles/about-us/directorates/science/bepicolombo/arrival-bepicolombo-becomes-first-two-spacecraft-mission-at-mercury",
-   "released": "2026-12-10",
-   "image": "https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia16/pia16853/PIA16853.jpg",
-   "credit": "False color: NASA/Johns Hopkins APL/Carnegie Institution of Washington"
+   "headline": "NASA spacecraft spots Earth's oceans shining",
+   "text": "From as far as 10 million miles away, OSIRIS-APEX picked up sunlight glinting off our seas. The same kind of sparkle may help us find oceans on faraway planets.",
+   "sam": "Can you find Earth and the Moon? The big bright bits are the spacecraft!",
+   "url": "https://science.nasa.gov/missions/osiris-apex/distant-view-of-earths-shining-oceans-aids-nasa-habitable-world-hunt/",
+   "released": "2026-12-16",
+   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/planetary-science-division/2025/StowCam_EarthMoon_DoubleExposure_2.png?w=2048&h=1944&fit=clip",
+   "credit": "Moon and Earth: NASA/Goddard/University of Arizona/Lockheed Martin"
   },
   {
-   "headline": "NASA finds a wispy surprise at the solar system's edge",
-   "text": "The Sun makes a giant bubble around our planets. NASA's IMAP spotted a wispy shape that suggests its edge is scalloped, like a pie crust, and changes.",
-   "sam": "A bubble bigger than all the planets? Please, nobody pop it!",
-   "url": "https://science.nasa.gov/science-research/heliophysics/nasas-imap-reveals-new-structures-at-solar-systems-edge/",
-   "released": "2026-12-08",
-   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/imap/IMAP_Ribbon_Still.jpg?w=1600&fit=clip",
-   "credit": "Artist's concept: NASA/Conceptual Image Laboratory"
+   "headline": "Mars helicopter rotor finishes its first wind tests",
+   "text": "NASA's SkyFall plans to drop three helicopters into the Martian sky to scout for buried ice. The rotor was tested in a wind tunnel with thin air, like on Mars.",
+   "sam": "Three helicopters! What would you name them? Tell us in the chat!",
+   "url": "https://science.nasa.gov/blogs/mars/2026/12/16/nasas-skyfall-mission-completes-initial-wind-tunnel-rotor-testing/",
+   "released": "2026-12-16",
+   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/skyfall/Rotor.png?w=2048&h=2048&fit=clip",
+   "credit": "SkyFall rotor in the wind tunnel: NASA/Mark Knopp"
   }
  ]
 }
