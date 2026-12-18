@@ -124,6 +124,11 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - So any new sound made by the page will NOT be heard on the stream.
 - Greg (2026-12-15): keep the server inside Oracle's Always Free limits. Make the work lighter, never the server bigger.
 
+## Day and night music (Greg, 2026-12-18: some viewers complained about the ambient sound; he likes it, so it stays at night)
+- 7 AM to 8 PM Eastern: `lofi-day.mp3` (26:40 loop, eight original lo-fi songs made by `python3 music/make_lofi.py`, nothing to license). 8 PM to 7 AM: `ambient.mp3`. 20 s crossfade.
+- `server/music_mix.py` writes the ffmpeg volume filter when the stream starts; both files loop all the time and only the volumes change, so a switch needs no restart. Daylight saving time is handled.
+- Change the hours with `DAY_START` / `DAY_END` (24-hour clock) in `/etc/ons/stream.env`. Without `lofi-day.mp3` the stream plays ambient all day. A new file or new hours are only picked up when the stream restarts.
+
 ## Viewer count and YouTube quota (2026-12-15)
 - "N watching now" comes from the supporters relay (`/live`, reads YouTube's own page, no quota). The last count stays up for 10 minutes if the relay hiccups. The Data API is only the backup.
 - 2026-12-16: the channel's /live page gave the relay nothing for a while (no id, no count), so the count on air came from the Data API every 5 minutes and showed 1 while YouTube showed 3. Now the page sends the video id it knows (`&v=`) and the relay then also reads that video's watch page (`via` in the answer says which page worked); the relay keeps an answer 60 s instead of 120 s; and while the relay has no count the page asks the Data API every 2 minutes (about 720 units a day at most). The Worker change needs a redeploy (`npx wrangler deploy` in supporters-worker/, or paste worker.js in the dashboard).
