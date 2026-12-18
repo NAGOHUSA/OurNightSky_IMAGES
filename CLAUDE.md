@@ -200,3 +200,6 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 
 ## Subscriber count on the stream (2026-12-18)
 - YouTube's Data API rounds subscriberCount down to three significant figures, so the stream shows it as "1,920+ of 2,000 subscribers" (the + appears from 1,000 up). The exact count is only in YouTube Studio. A number that seems stuck is normally this rounding, not a fault.
+
+## Space trend radar (2026-12-18)
+- `trends/`: log and rules for the twice-a-day check for space stories that are about to take off. A scheduled task keeps `trends/radar.tsv`; nothing in this folder is shown on the stream.
