@@ -129,6 +129,10 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - `server/music_mix.py` writes the ffmpeg volume filter when the stream starts; both files loop all the time and only the volumes change, so a switch needs no restart. Daylight saving time is handled.
 - Change the hours with `DAY_START` / `DAY_END` (24-hour clock) in `/etc/ons/stream.env`. Without `lofi-day.mp3` the stream plays ambient all day. A new file or new hours are only picked up when the stream restarts.
 
+## Telescope evenings (Greg, 2026-12-18)
+- Greg turns the Seestar on every clear evening and wants viewers to know, so they tune in. Always "clear evening", "after dark, Eastern time", "weather permitting": never promise a night or a clock time he has not given.
+- Where: first row of `events` (`seeRow()`), one LIVE SKY line, three Sam lines, and a chat-style card every 20 minutes from 10 AM to 10 PM ET (test: `?seecard=1`, shows it at once). While the scope is live the row says "Now" and the line is left out. To add a clock time, change `seeRow()`, `ltFacts()` and the Sam lines.
+
 ## Viewer count and YouTube quota (2026-12-15)
 - "N watching now" comes from the supporters relay (`/live`, reads YouTube's own page, no quota). The last count stays up for 10 minutes if the relay hiccups. The Data API is only the backup.
 - 2026-12-16: the channel's /live page gave the relay nothing for a while (no id, no count), so the count on air came from the Data API every 5 minutes and showed 1 while YouTube showed 3. Now the page sends the video id it knows (`&v=`) and the relay then also reads that video's watch page (`via` in the answer says which page worked); the relay keeps an answer 60 s instead of 120 s; and while the relay has no count the page asks the Data API every 2 minutes (about 720 units a day at most). The Worker change needs a redeploy (`npx wrangler deploy` in supporters-worker/, or paste worker.js in the dashboard).
