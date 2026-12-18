@@ -1,0 +1,26 @@
+{
+ "date": "2026-12-19",
+ "pill": "VIRAL SPACE NEWS 🔭",
+ "scene": "roman",
+ "lines": [
+  [
+   "g",
+   "NASA's new telescope got 300 MILLION stars in one picture!"
+  ],
+  [
+   "s",
+   "300 million? And NOBODY blinked?!"
+  ],
+  [
+   "g",
+   "They all held very still, Sam."
+  ],
+  [
+   "s",
+   "I'm ONE puppy and I blink in EVERY photo!"
+  ]
+ ],
+ "fact": "NASA's Roman telescope took a picture with about 300 million stars. This is just one small piece!",
+ "photo": "roman/galactic-center.jpg",
+ "credit": "Picture: NASA, STScI, Caltech/IPAC"
+}

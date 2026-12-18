@@ -1,0 +1,26 @@
+{
+ "date": "2026-12-19",
+ "pill": "HIDDEN PLANET? 🪐",
+ "scene": "hidden",
+ "lines": [
+  [
+   "g",
+   "Some scientists think a hidden planet could be far past Neptune!"
+  ],
+  [
+   "s",
+   "Far away, really round, and NOBODY can find it?"
+  ],
+  [
+   "g",
+   "Exactly, Sam!"
+  ],
+  [
+   "s",
+   "GREG! That's not a planet. That's my tennis ball!"
+  ]
+ ],
+ "fact": "A new study says a planet up to twice Earth's mass could be out there. Nobody has found it yet!",
+ "endTitle": "Greg & Sam are looking too!",
+ "endText": "See our Deep Sky Hunter\non the live stream 👇"
+}

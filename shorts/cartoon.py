@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
 """Greg & Sam cartoon Shorts: a space joke, a true fact, then a plug for the live stream. 1080x1920, about 20 s, under 3.7 MB.
 usage: python3 shorts/cartoon.py joke.json out.mp4 [--still 3.0 still.jpg]      (needs playwright + chromium, numpy, ffmpeg)
-joke.json: {"pill": "SPACE JOKE TIME 🚀", "scene": "moon" | "haircut" | "party", "lines": [["g","..."],["s","..."]], "fact": "..."}
+joke.json: {"pill": "SPACE JOKE TIME 🚀", "scene": "moon" | "haircut" | "party" | "roman" | "hidden" | "rock" | "voyager", "lines": [["g","..."],["s","..."]], "fact": "..."}
  - lines: "g" = Greg, "s" = Sam, 2 to 4 lines, at most 75 characters each. The LAST line is the punchline. fact: at most 120 characters.
  - the first line fills the first frame, which is also the Short's cover: make it the hook.
  - optional "endTitle" and "endText" (use \n for a line break) replace the words on the closing card, for an announcement Short.
  - optional "date": "YYYY-MM-DD" = the day the Short goes public (default today). It picks Greg's outfit and the holiday hats.
  - optional "outfit": planets, merch, flannel, space, hoodie, cowboy, scientist, hawaiian, baseball, winter, sweater, elf, sleigh, pjs, tux.
    Leave it out and Greg wears a different one each day (outfit_for below; drawn in cartoon.html, OUT).
+ - optional "photo" (a NASA picture in this repo, e.g. "roman/carina.jpg") with "credit": shown on the fact card.
+ - guest characters in the Moon's place: scene "roman" (telescope, camera flash), "hidden" (mystery planet, turns into a tennis ball
+   at the punchline), "rock" (asteroid), "voyager" (spacecraft).
  - scenes: "haircut" eclipses the Moon at the punchline and "party" brings party planets; use "moon" for every other joke.
 Voices, music and sound effects are made here from scratch, so there is nothing to license. Log each joke in shorts/jokes.tsv."""
 import asyncio
+import base64
 import datetime
 import json
 import pathlib
@@ -50,9 +54,13 @@ def plan(j):
     md = (d.month, d.day)
     fit = j.get('outfit') or outfit_for(d)
     fit = 'planets' if fit == 'classic' else fit      # the old striped shirt is retired
+    ph = ''
+    if j.get('photo'):           # a NASA picture from this repo, shown with its credit on the fact card
+        assert j.get('credit'), 'a photo needs its credit line'
+        ph = 'data:image/jpeg;base64,' + base64.b64encode((D.parent / j['photo']).read_bytes()).decode()
     assert fit in ROT + list(SPECIAL.values()), f'unknown outfit: {fit}'
     return {'pill': j.get('pill', 'SPACE JOKE TIME 🚀'), 'scene': j.get('scene', 'moon'), 'lines': L, 'fact': j['fact'], 'punch': punch, 'tf': tf, 'te': te,
-            'end': te + 3.6, 'endTitle': j.get('endTitle', ''), 'endText': j.get('endText', ''), 'hats': (11, 28) <= md <= (12, 25), 'ny': md in ((12, 31), (1, 1)), 'outfit': fit}
+            'end': te + 3.6, 'endTitle': j.get('endTitle', ''), 'endText': j.get('endText', ''), 'photo': ph, 'credit': j.get('credit', ''), 'hats': (11, 28) <= md <= (12, 25), 'ny': md in ((12, 31), (1, 1)), 'outfit': fit}
 
 
 def sound(sp, out):

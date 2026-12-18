@@ -10,8 +10,9 @@
 #fact b{display:block;font-size:46px;color:#7fe3d0;letter-spacing:2px;margin-bottom:12px}#fact span{font-weight:600;font-size:58px;line-height:1.2}
 #end{position:absolute;left:40px;right:40px;top:130px;text-align:center;opacity:0}#end h1{font-size:104px;line-height:1.02;font-weight:800;text-shadow:0 6px 30px rgba(0,0,0,.6)}
 #end .l{display:inline-block;background:#e5263b;border-radius:22px;font-weight:800;font-size:56px;padding:12px 34px;margin-bottom:22px}#end p{font-size:54px;font-weight:700;color:#ffd27f;margin-top:20px;text-shadow:0 4px 20px rgba(0,0,0,.7)}
-</style><div id="s"></div><div id="pill"></div><div class="b" id="bg"></div><div class="b" id="bs"></div>
-<div id="fact"><b>⭐ TRUE SPACE FACT</b><span id="ft"></span></div>
+#ph img{display:block;width:100%;height:420px;object-fit:cover;border-radius:28px;margin-top:24px}#ph i{display:block;font-style:normal;font-size:30px;color:#c9d6f2;margin-top:10px}
+</style><div id="s"></div><div id="pill"></div><div id="fl" style="position:absolute;inset:0;background:#fff;opacity:0"></div><div class="b" id="bg"></div><div class="b" id="bs"></div>
+<div id="fact"><b>⭐ TRUE SPACE FACT</b><span id="ft"></span><div id="ph" style="display:none"><img><i></i></div></div>
 <div id="end"><div class="l">● LIVE 24/7</div><h1>See the real sky with Greg &amp; Sam!</h1><p>Tap the video link below 👇<br>or visit our channel any time</p></div>
 <script>
 const G=__GREG__,S=__SAM__,SP=__SPEC__,$=i=>document.getElementById(i);
@@ -22,6 +23,11 @@ const bits=[...Array(46)].map((_,i)=>({a:rnd()*6.3,v:350+rnd()*800,c:['#ffd27f',
 const hair=`<g id="hair"><path d="M-104 -62 C-128 -138 -70 -176 -42 -150 C-30 -196 26 -196 36 -152 C70 -182 124 -132 102 -62 C70 -98 -60 -100 -104 -62Z" fill="#7a4a2a" stroke="#4a2a14" stroke-width="5"/></g>`;
 const party=`<path d="M-44 -98 L4 -214 L48 -92 Z" fill="#ff5a7a" stroke="#a3203f" stroke-width="5"/><circle cx="4" cy="-218" r="17" fill="#ffd27f"/>`;
 const pl=(id,c,x,y,s,ring)=>`<g id="${id}" data-x="${x}" data-y="${y}"><g transform="scale(${s})">${ring?'<ellipse rx="150" ry="34" fill="none" stroke="#f3d9a0" stroke-width="16" transform="rotate(-14)"/>':''}<circle r="84" fill="${c}"/><circle cx="-26" cy="-8" r="11" fill="#141a22"/><circle cx="26" cy="-8" r="11" fill="#141a22"/><path d="M-26 22 q26 30 52 0" fill="none" stroke="#141a22" stroke-width="8" stroke-linecap="round"/><g transform="translate(0 14) scale(.7)">${party}</g></g></g>`;
+const ST='stroke="#141a22" stroke-width="5" stroke-linejoin="round"',GUEST={
+ roman:`<g transform="translate(0 4)"><path d="M-250 -40 h92 v120 h-92z M158 -40 h92 v120 h-92z" fill="#2c4f9e" ${ST}/><path d="M-250 20 h92 M-204 -40 v120 M158 20 h92 M204 -40 v120" stroke="#8fb6ff" stroke-width="4"/><path d="M-158 20 h40 M118 20 h40" stroke="#c9d3e2" stroke-width="14"/><path d="M-118 -118 L118 -118 L132 -92 L118 118 L-118 118 L-132 -92Z" fill="#e9edf3" ${ST}/><path d="M-118 -118 L-84 -176 L84 -176 L118 -118Z" fill="#d9a43a" ${ST}/><path d="M-122 92 h244" stroke="#d9a43a" stroke-width="16"/></g>`,
+ hidden:`<circle r="122" fill="#5b4bb0" ${ST}/><g clip-path="url(#mc)" opacity=".55"><path d="M-130 -66 q130 40 260 0 v30 q-130 40 -260 0z M-130 44 q130 40 260 0 v26 q-130 40 -260 0z" fill="#8f7fe6"/></g><g id="ball" style="display:none"><circle r="122" fill="#d7ee3a" ${ST}/><path d="M-96 -76 Q-20 0 -96 76 M96 -76 Q20 0 96 76" fill="none" stroke="#fff" stroke-width="13"/></g><text id="qm" x="112" y="-96" font-size="130" font-weight="800" fill="#ffd27f" stroke="#141a22" stroke-width="5" paint-order="stroke">?</text>`,
+ rock:`<path d="M60 -110 L250 -236 M104 -62 L270 -160 M8 -126 L150 -262" stroke="#ffb04a" stroke-width="20" stroke-linecap="round" opacity=".9"/><path d="M-112 -44 L-70 -108 L10 -126 L86 -96 L128 -20 L112 66 L44 120 L-52 112 L-118 52Z" fill="#a58a74" ${ST}/><g fill="#86705d"><circle cx="-74" cy="-58" r="15"/><circle cx="84" cy="66" r="20"/><circle cx="-58" cy="84" r="13"/><circle cx="70" cy="-70" r="11"/></g>`,
+ voyager:`<path d="M96 60 L300 150" stroke="#c9d3e2" stroke-width="12"/><path d="M-96 60 L-270 130" stroke="#c9d3e2" stroke-width="12"/><rect x="-300" y="112" width="54" height="64" rx="8" fill="#5f6b80" ${ST}/><path d="M-84 96 h168 l-18 62 h-132z" fill="#d9a43a" ${ST}/><circle r="126" fill="#f4f6fa" ${ST}/><circle r="104" fill="none" stroke="#c9d3e2" stroke-width="5"/><g id="sig" fill="none" stroke="#7fe3d0" stroke-width="11" stroke-linecap="round"><path d="M-64 -150 Q0 -192 64 -150"/><path d="M-92 -186 Q0 -246 92 -186"/></g>`};
 $('s').innerHTML=`<svg width="1080" height="1920" viewBox="0 0 1080 1920"><defs>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070d2b"/><stop offset=".55" stop-color="#1a2c6b"/><stop offset="1" stop-color="#3a5aa6"/></linearGradient>
 <linearGradient id="au" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe3d0" stop-opacity="0"/><stop offset=".5" stop-color="#5fe0a8" stop-opacity=".55"/><stop offset="1" stop-color="#b58cff" stop-opacity="0"/></linearGradient>
@@ -30,7 +36,7 @@ $('s').innerHTML=`<svg width="1080" height="1920" viewBox="0 0 1080 1920"><defs>
 <g id="st">${stars.map(s=>`<circle cx="${s.x}" cy="${s.y}" r="${s.s}" fill="#fff"/>`).join('')}</g>
 <path id="met" d="M0 0 L170 -70" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
 ${SP.scene==='party'?pl('p1','#e8915a',150,500,.85)+pl('p2','#e9c987',430,410,.8,1)+pl('p3','#6fb6ff',575,930,.62):''}
-<g id="moon"><circle r="160" fill="#fff6cf" opacity=".13"/><circle r="118" fill="url(#mg)"/><g fill="#d3c791" opacity=".7"><circle cx="-62" cy="-48" r="17"/><circle cx="66" cy="50" r="21"/><circle cx="-34" cy="72" r="12"/></g>
+<g id="moon">${GUEST[SP.scene]?`<g transform="scale(.92)">${GUEST[SP.scene]}</g>`:`<circle r="160" fill="#fff6cf" opacity=".13"/><circle r="118" fill="url(#mg)"/><g fill="#d3c791" opacity=".7"><circle cx="-62" cy="-48" r="17"/><circle cx="66" cy="50" r="21"/><circle cx="-34" cy="72" r="12"/></g>`}
  <g id="me"><ellipse cx="-36" cy="-12" rx="13" ry="18" fill="#2b2540"/><ellipse cx="36" cy="-12" rx="13" ry="18" fill="#2b2540"/><circle cx="-32" cy="-19" r="5" fill="#fff"/><circle cx="40" cy="-19" r="5" fill="#fff"/></g><g fill="#ff9aa8" opacity=".6"><circle cx="-66" cy="20" r="14"/><circle cx="66" cy="20" r="14"/></g>
  <path id="mm" d="M-28 28 q28 26 56 0" fill="none" stroke="#2b2540" stroke-width="7" stroke-linecap="round"/><path id="mo" d="M-32 24 h64 q-4 50 -32 50 t-32 -50z" fill="#7a2338"/>
  ${SP.scene==='haircut'?hair+'<g clip-path="url(#mc)"><circle id="ecl" r="119" fill="#131a3a"/></g><g id="cor" fill="none" stroke="#fff3c4" stroke-width="6" opacity="0"><circle r="122"/><circle r="140" opacity=".4"/></g>':SP.scene==='party'?party:''}</g>
@@ -38,7 +44,7 @@ ${SP.scene==='party'?pl('p1','#e8915a',150,500,.85)+pl('p2','#e9c987',430,410,.8
 ${[[60,1560],[230,1610],[520,1580],[820,1620],[1000,1560],[380,1700],[680,1740],[900,1780],[140,1790]].map(([x,y])=>`<path d="M${x} ${y} l-12 -30 M${x} ${y} l3 -38 M${x} ${y} l16 -28" stroke="#3b8a62" stroke-width="6" stroke-linecap="round"/>`).join('')}
 <ellipse id="gs" cx="275" cy="1512" rx="140" ry="20" opacity=".3"/><ellipse id="ss" cx="775" cy="1512" rx="130" ry="18" opacity=".3"/>
 <g id="greg">${G}</g><g id="sam">${S}</g><g id="conf">${bits.map(b=>`<rect x="${-b.w/2}" y="${-b.w/3}" width="${b.w}" height="${b.w*.66}" rx="3" fill="${b.c}"/>`).join('')}</g></svg>`;
-$('pill').textContent=SP.pill;$('ft').textContent=SP.fact;
+if(SP.photo){$('ph').style.display='';$('ph').querySelector('img').src=SP.photo;$('ph').querySelector('i').textContent=SP.credit}$('pill').textContent=SP.pill;$('ft').textContent=SP.fact;
 const Q=(a,s)=>$(a).querySelector(s),ns='http://www.w3.org/2000/svg';
 // talking mouths drawn over the still ones
 const gm=document.createElementNS(ns,'ellipse');gm.setAttribute('cx',220);gm.setAttribute('cy',257);gm.setAttribute('fill','#5a1c24');gm.setAttribute('stroke','#7a3d2e');gm.setAttribute('stroke-width',3);Q('greg','.g-eyes').before(gm);
@@ -94,12 +100,14 @@ if(fit&&fit.hat)gq('.xhat').style.display='none';if(fit&&fit.santa)gq('.xhat').s
 if(SP.ny){const n=document.querySelector('#sam .shat-ny');if(n)n.style.display='inline';}
 const T=(e,tr)=>e.setAttribute('transform',tr),C=(x,a,b)=>Math.max(a,Math.min(b,x)),ease=x=>{x=C(x,0,1);return 1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2)};
 const rot=(e,d,x,y)=>T(e,`rotate(${d} ${x} ${y})`),blink=(t,o)=>{const p=(t+o)%3.1;return p<.14?Math.max(.08,Math.abs(p-.07)/.07):1};
-window.draw=t=>{const L=SP.lines,cur=L.find(l=>t>=l.t0&&t<l.t1),talk=w=>cur&&cur.who===w&&t<cur.talk?1:0,P=SP.punch,lt=t-P,laugh=lt>0&&lt<2.3?1:0,fa=t>=SP.tf&&t<SP.te,en=t>=SP.te;
+window.draw=t=>{const down=SP.photo?C(t>=SP.te?1-(t-SP.te)/.3:(t-SP.tf)/.3,0,1)*350:0;$('s').firstChild.style.transform=`translateY(${down}px)`;const L=SP.lines,cur=L.find(l=>t>=l.t0&&t<l.t1),talk=w=>cur&&cur.who===w&&t<cur.talk?1:0,P=SP.punch,lt=t-P,laugh=lt>0&&lt<2.3?1:0,fa=t>=SP.tf&&t<SP.te,en=t>=SP.te;
  document.querySelectorAll('#st circle').forEach((c,i)=>c.setAttribute('opacity',.55+.45*Math.sin(t*stars[i].f+stars[i].p)));
  T($('a1'),`translate(${Math.sin(t*.5)*40} ${Math.cos(t*.4)*14})`);const mt=((t+1.2)%5.2)/.7;$('met').setAttribute('opacity',mt<1?1-mt:0);T($('met'),`translate(${900-mt*520} ${330+mt*215})`);
  // Moon: watches whoever talks, laughs at the punchline
  const mx=820,my=830+Math.sin(t*1.3)*9;T($('moon'),`translate(${mx} ${my}) rotate(${laugh?Math.sin(t*26)*5:Math.sin(t*.9)*3})`);
  T($('me'),`translate(${talk('g')||!cur?-9:4} 7) scale(1 ${laugh?.35:blink(t,1.7)})`);$('mm').style.display=laugh||fa?'none':'';$('mo').style.display=laugh||fa?'':'none';
+ if($('ball')){const b=t>P;$('ball').style.display=b?'':'none';$('qm').style.display=b?'none':''}if($('sig'))$('sig').setAttribute('opacity',.35+.65*Math.abs(Math.sin(t*4)));
+ if(SP.scene==='roman'){const f=[.15,P].reduce((m,k)=>Math.max(m,t>=k&&t<k+.3?1-(t-k)/.3:0),0);$('fl').style.opacity=f*.6}
  if($('ecl')){const e=C((t-P+.1)/1.1,0,1),out=C((t-P-2.4)/.9,0,1);$('ecl').setAttribute('cx',(1-e)*250-out*250);$('cor').setAttribute('opacity',e>.95&&out<.1?.9:0);$('hair').style.display=t>P+.9?'none':'';}
  ['p1','p2','p3'].forEach((p,i)=>{const e=$(p);if(!e)return;const k=ease((t-P+.1-i*.18)/.5),o=t>P-.1+i*.18&&(t<SP.tf||i===2);e.style.display=o?'':'none';T(e,`translate(${e.dataset.x} ${+e.dataset.y+Math.sin(t*5+i*2)*(laugh?26:10)}) scale(${Math.max(.01,k)}) rotate(${Math.sin(t*3+i)*9})`)});
  // Greg
