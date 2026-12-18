@@ -130,8 +130,8 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Change the hours with `DAY_START` / `DAY_END` (24-hour clock) in `/etc/ons/stream.env`. Without `lofi-day.mp3` the stream plays ambient all day. A new file or new hours are only picked up when the stream restarts.
 
 ## Telescope evenings (Greg, 2026-12-18)
-- Greg turns the Seestar on every clear evening and wants viewers to know, so they tune in. Always "clear evening", "after dark, Eastern time", "weather permitting": never promise a night or a clock time he has not given.
-- Where: first row of `events` (`seeRow()`), one LIVE SKY line, three Sam lines, and a chat-style card every 20 minutes from 10 AM to 10 PM ET (test: `?seecard=1`, shows it at once). While the scope is live the row says "Now" and the line is left out. To add a clock time, change `seeRow()`, `ltFacts()` and the Sam lines.
+- Greg turns the Seestar on every clear evening and wants viewers to know, so they tune in. He usually starts around 7:30 PM Eastern (Greg, 2026-12-18). Always "around 7:30 PM Eastern", "clear evening", "weather permitting": never promise a night. In summer it is still light at 7:30 PM in Georgia, so ask him for a later time by about April.
+- Where: first row of `events` (`seeRow()`), one LIVE SKY line, three Sam lines, and a chat-style card every 20 minutes from 10 AM to 10 PM ET (test: `?seecard=1`, shows it at once). While the scope is live the row says "Now" and the line is left out. To change the time, edit `seeRow()`, `ltFacts()` and the Sam lines.
 
 ## Viewer count and YouTube quota (2026-12-15)
 - "N watching now" comes from the supporters relay (`/live`, reads YouTube's own page, no quota). The last count stays up for 10 minutes if the relay hiccups. The Data API is only the backup.
