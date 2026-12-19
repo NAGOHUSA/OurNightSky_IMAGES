@@ -1167,6 +1167,8 @@ const tFmtU=iso=>iso?String(iso).slice(11,16):'—';
 const GAL=__GALLERY__,GB='https://raw.githubusercontent.com/NAGOHUSA/OurNightSky_IMAGES/main/';
 // gallery: the older GitHub photos alternate with Greg's Seestar S50 captures (gallery/seestar.json, served from this folder)
 const SEE=__SEESTAR__;
+// Greg's own sky photos from Instagram @ournightsky.us, 2013-2022 (gallery/instagram.json: f file, t title, d month shared, x = December only)
+const IGP=__INSTA__;
 // ===== Mystery Object of the Day (Greg, 2026-12-19) =====
 // The close-up widens every hour from 9 AM to 8 PM Eastern; the answer is out at 8:45 PM (8:51 PM on quiz show Saturdays), just before the prayer.
 // Viewers type !guess <name>; the newest guess of each viewer counts, and stars are paid with the answer so nobody gives it away. Test: ?scene=myst&mysth=14 (hour, 20.8 = answer) &mystd=3 (photo number)
@@ -1199,14 +1201,15 @@ const stickersOn=()=>Date.now()>=Date.UTC(2027,0,1,5);
 // Sam's Telescope Pick: one Seestar photo per night (same for everyone), shown in the gallery at least every 40 minutes and announced from the cam
 let pickShown=0;function samPick(){const L=SEE.filter(x=>x.by==='seestar');if(!L.length)return null;const d=new Date(Date.now()-12*36e5-5*36e5),k=d.getUTCFullYear()*400+d.getUTCMonth()*32+d.getUTCDate();return L[(k*2654435761>>>0)%L.length]}
 const gSaved=(()=>{try{return JSON.parse(localStorage.getItem('ons_gal'))||{}}catch(e){return {}}})();
-let gi=gSaved.gi>=0?gSaved.gi:Math.floor(Math.random()*GAL.length),si2=gSaved.si2>=0?gSaved.si2:Math.floor(Math.random()*SEE.length),gflip=0,gturn=gSaved.gt||0;
+let gi=gSaved.gi>=0?gSaved.gi:Math.floor(Math.random()*GAL.length),si2=gSaved.si2>=0?gSaved.si2:Math.floor(Math.random()*SEE.length),gflip=0,gturn=gSaved.gt||0,igi=gSaved.ig>=0?gSaved.ig:Math.floor(Math.random()*IGP.length);
 function gallery(){const el=$(gflip?'g1':'g2'),old=$(gflip?'g2':'g1');gflip^=1;el.classList.remove('on');void el.offsetWidth;
   const pick=samPick(),usePick=pick&&Date.now()-pickShown>40*6e4;
-  const see=SEE.length&&(usePick||gturn++%3!==2),it=see?(usePick?pick:(myHide(SEE[si2%SEE.length].file)&&si2++,SEE[si2++%SEE.length])):null;if(usePick)pickShown=Date.now();const isPick=see&&it===pick;try{localStorage.setItem('ons_gal',JSON.stringify({gi:gi+(see?0:1),si2,gt:gturn}))}catch(e){}
-  const u=see?it.file.split('/').map(encodeURIComponent).join('/'):GB+GAL[gi++%GAL.length].split('/').map(encodeURIComponent).join('/'),im=new Image();
-  $('gcK').textContent=isPick?"🐶🔭 Sam's Telescope Pick tonight · Shot on a Seestar S50":see?(it.by==='seestar'?'🔭 Shot on a Seestar S50 by Our Night Sky':'📷 From the Our Night Sky camera'):'From the Our Night Sky gallery';
-  $('gcT').textContent=see?it.title:"Captured under the same sky you're watching. More at ournightsky.us";
-  $('gcS').textContent=see&&it.by==='seestar'?'Got a Seestar too? Show us your shots: tag #OurNightSky':'';
+  // order: Seestar, Instagram, Seestar, Instagram, older GitHub photo
+  const turn=usePick?0:gturn++%5;if(turn%2&&IGP.length&&IGP[igi%IGP.length].x&&new Date(Date.now()-18e6).getUTCMonth()!==11)igi++;const ig=turn%2&&IGP.length?IGP[igi++%IGP.length]:null,see=!ig&&SEE.length&&turn!==4,it=see?(usePick?pick:(myHide(SEE[si2%SEE.length].file)&&si2++,SEE[si2++%SEE.length])):null;if(usePick)pickShown=Date.now();const isPick=see&&it===pick;try{localStorage.setItem('ons_gal',JSON.stringify({gi:gi+(see||ig?0:1),si2,gt:gturn,ig:igi}))}catch(e){}
+  const u=ig?`gallery/instagram/${ig.f}.jpg`:see?it.file.split('/').map(encodeURIComponent).join('/'):GB+GAL[gi++%GAL.length].split('/').map(encodeURIComponent).join('/'),im=new Image();
+  $('gcK').textContent=ig?"📸 From Greg's Instagram · @ournightsky.us":isPick?"🐶🔭 Sam's Telescope Pick tonight · Shot on a Seestar S50":see?(it.by==='seestar'?'🔭 Shot on a Seestar S50 by Our Night Sky':'📷 From the Our Night Sky camera'):'From the Our Night Sky gallery';
+  $('gcT').textContent=ig?ig.t:see?it.title:"Captured under the same sky you're watching. More at ournightsky.us";
+  $('gcS').textContent=ig?`Shared ${ig.d}`:see&&it.by==='seestar'?'Got a Seestar too? Show us your shots: tag #OurNightSky':'';
   {const on=see&&it.by==='seestar';document.body.classList.toggle('see-on',on);if(on){$('seT').textContent=it.title.split(' · ')[0];const R=[];
     if(it.frames){const m=Math.round(it.frames*it.exp/60);R.push(['Frames stacked',it.frames.toLocaleString()],['Each exposure',it.exp+' seconds'],['Total light',m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`])}
     if(it.filter)R.push(['Filter',it.filter]);if(it.date)R.push(['Captured',it.date]);R.push(['Telescope','50 mm, f/5 smart scope']);

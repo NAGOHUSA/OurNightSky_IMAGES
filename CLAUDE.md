@@ -245,3 +245,8 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 ## Sticker drawing (starts 2027-01-01)
 - Greg approved the rules 2026-12-19; published at live.ournightsky.us/stickers (repo ONSLIVE). Scene `stickers` (40 s, once per cycle) turns itself on Jan 1, 2027 (`stickersOn()`). Three winners a month, US only, chat spots only. Monthly steps: `merch/DRAWING.md`. Short PWD_prvQ708 is scheduled for Dec 29, 2026, 11:00 AM ET (source `shorts/announce/stickers.json`). It is tied to a date: no task may move it. With the 3 PM joke and "A Day Longer Than a Year", Dec 29 has three Shorts, so add none that day.
 - Never tie an entry to a like, subscription or payment.
+
+## Instagram photos in the gallery (Greg, 2026-12-19)
+- 292 of Greg's own sky photos from @ournightsky.us (posts from 2013 to 2022), picked by hand from 758. Files: `gallery/instagram/<post code>.jpg` (at most 1040x600), list: `gallery/instagram.json` (`f` file, `t` title, `d` month shared, `x`:1 = December only). build.py puts the list in the page as `IGP`, so rebuild after a change.
+- `gallery()` order: Seestar, Instagram, Seestar, Instagram, older GitHub photo. The place is kept in `ons_gal` (`ig`). A full round of the Instagram photos takes most of a day.
+- Left out on purpose: people's faces, family and friends, children, screenshots, NASA or other people's pictures, Star Wars shots, food and travel, near-copies, and photos already in the gallery. Keep to this when adding more. Composites and double exposures say so in the title.
