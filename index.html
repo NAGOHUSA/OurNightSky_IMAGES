@@ -61,6 +61,18 @@ h1,h2{font-family:Outfit,sans-serif;font-weight:500;margin:0}
 @keyframes samUp{0%{transform:translateY(110%)}8%,92%{transform:translateY(0)}100%{transform:translateY(110%)}}
 body.short #samA,body.short #gregA,body.short #samB,body.sleep #samA,body.sleep #gregA,body.sleep #samB{display:none!important}
 
+/* caught! the celebration when someone spots Sam first (samParty) */
+#samC{position:absolute;left:460px;top:330px;width:1000px;height:330px;z-index:59;display:none;pointer-events:none;box-sizing:border-box;padding:68px 48px 0 300px;border-radius:36px;background:linear-gradient(135deg,#14224a,#0a1030);border:4px solid #ffd27f;box-shadow:0 16px 60px rgba(0,0,0,.6);font-family:Outfit;color:#fff}
+#samC.on{display:block;animation:samPop .4s ease-out}
+#samC small{display:block;font:700 28px Outfit;letter-spacing:.12em;color:#ffd27f}
+#samC b{display:block;margin:6px 0 4px;font:800 76px/1.1 Outfit;white-space:nowrap}
+#samC p{margin:0;font:600 32px/1.3 Outfit;color:#bff5ea}
+#samA.caught{left:510px;top:352px;animation:none}#samA.caught svg{animation:samHop .32s ease-in-out infinite alternate}
+#samF{position:absolute;inset:0;z-index:62;overflow:hidden;pointer-events:none}
+#samF i{position:absolute;top:-40px;width:16px;height:26px;border-radius:3px;opacity:0;animation:samFall 4s linear forwards}
+@keyframes samFall{0%{transform:translateY(0) rotate(0);opacity:1}85%{opacity:1}100%{transform:translateY(1150px) rotate(700deg);opacity:0}}
+body.quiz-on #samC{transform:scale(.55);transform-origin:50% 0;top:800px;animation:none}body.quiz-on #samA.caught{transform:scale(.55);transform-origin:450px 0;top:812px}
+
 /* --- the Greg & Sam "streamer cam" bubble, bottom-left; chat cards and the live-sky line sit to its right --- */
 #cam{position:absolute;left:52px;bottom:84px;width:184px;height:184px;z-index:5;border-radius:50%;box-shadow:0 0 0 4px rgba(6,10,22,.6),0 10px 34px rgba(0,0,0,.6),0 0 30px rgba(127,227,208,.25)}
 #cam svg{width:100%;height:100%;display:block}
@@ -564,7 +576,7 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
 <path d="M150 124 C146 146 148 162 160 160" fill="#2a1c13"/>
 <g class="xhat" transform="translate(222 80) rotate(-5) scale(.86 .86)"><path d="M-92 4 C-78 -63 -23 -115 9 -117 C64 -121 115 -86 129 -34 C110 -52 87 -46 83 4 Z" fill="#d62839" stroke="#7a1020" stroke-width="3"/><path d="M-55 -58 C-28 -92 0 -104 28 -106" fill="none" stroke="#ff5a6a" stroke-width="5" stroke-linecap="round" opacity=".6"/><circle cx="131" cy="-32" r="22" fill="#fff" stroke="#d8dde6" stroke-width="2"/><rect x="-101" y="-15" width="202" height="40" rx="20" fill="#fff" stroke="#d8dde6" stroke-width="2"/></g>
 </svg>
-</div><div id="samB"></div>
+</div><div id="samB"></div><div id="samC"><small id="samCk"></small><b id="samCn"></b><p id="samCt"></p></div><div id="samF"></div>
 <div id="ribbon"><b id="rbT"></b><span id="rbS"></span></div>
 <div id="upN" aria-hidden="true"></div>
 <div id="scPip" aria-hidden="true"><img id="scPi" alt=""><canvas id="scPc" width="270" height="146"></canvas><span class="pb"><i></i>LIVE · REAL TIME</span><span class="pc">Greg&#39;s Seestar is looking right now</span></div>
@@ -3283,20 +3295,41 @@ function samTick(){if(MODE==='short'||MODE==='sleep'||document.body.classList.co
   if(a&&now>=a.start&&now<a.end&&(!samCur||samCur.n!==a.n))samShow(a);
   // results card once chat (read once a minute) and phones have had time to report
   for(const k of[n,n-1]){const b=samAt(k);if(b&&!samDone[k]&&now>b.end+95e3){samDone[k]=1;if(samSeen[b.n])samResult(b)}}}
-function samShow(a){samCur=a;samSeen[a.n]=1;camRoot()&&camRoot().classList.add('samout');const el=$('samA'),g=$('gregA'),bb=$('samB'),d=a.end-a.start;el.className='';void el.offsetWidth;
+function samShow(a){samPartyEnd();samCur=a;samSeen[a.n]=1;camRoot()&&camRoot().classList.add('samout');const el=$('samA'),g=$('gregA'),bb=$('samB'),d=a.end-a.start;el.className='';void el.offsetWidth;
   el.style.cssText='--d:'+d+'ms';el.classList.add('on',a.act);
   if(a.act==='duo'){g.style.cssText='--d:'+d+'ms';g.classList.remove('on');void g.offsetWidth;g.classList.add('on')}
   const L=camRoot()&&camRoot().classList.contains('sleep')?SAM_NIGHT:SAM_LINES[a.act],line=L[Math.floor(a.v*L.length)%L.length];
   const pos={peekL:'left:170px;top:470px',peekR:'right:170px;top:470px',trot:'left:50%;top:760px;transform:translateX(-50%)',rocket:'left:50%;top:230px;transform:translateX(-50%)',hang:'left:640px;top:150px',duo:'left:480px;bottom:300px'}[a.act];
-  setTimeout(()=>{if(samCur!==a)return;bb.style.cssText=pos;bb.innerHTML='';bb.append(line);const sm=document.createElement('small');sm.textContent='🐾 Spotted Sam? Type SAM in chat or tap Spot Sam on your phone!';bb.appendChild(sm);bb.classList.remove('on');void bb.offsetWidth;bb.classList.add('on')},a.act==='trot'||a.act==='rocket'?1500:2200);
+  setTimeout(()=>{if(samCur!==a||samWon(a.n))return;bb.style.cssText=pos;bb.innerHTML='';bb.append(line);const sm=document.createElement('small');sm.textContent='🐾 First to type SAM in chat or tap Spot Sam catches him!';bb.appendChild(sm);bb.classList.remove('on');void bb.offsetWidth;bb.classList.add('on')},a.act==='trot'||a.act==='rocket'?1500:2200);
   setTimeout(()=>{bb.classList.remove('on')},d-2200);
-  setTimeout(()=>{el.className='';g.classList.remove('on');if(samCur===a)samCur=null;const c=camRoot();if(c)c.classList.remove('samout')},d+300)}
+  setTimeout(()=>{if(samCur!==a)return;samCur=null;if(samPartyT)return;el.className='';g.classList.remove('on');const c=camRoot();if(c)c.classList.remove('samout')},d+300)}
 function samSpot(id,name,ts){const t=Date.parse(ts)||Date.now(),a=samNear(t,95e3);if(!a)return false;const S=samSpots[a.n]||(samSpots[a.n]={});
-  if(S[id])return true;S[id]={n:name,t};if(!String(id).startsWith('p:'))samOut.push({n:a.n,t,id,name});const first=Object.keys(S).length===1;if(name&&name!=='a friend'||String(id).startsWith('p:'))addPts(id,name||'a stargazer',first?5:3);return true}
-function samResult(a){const S=Object.values(samSpots[a.n]||{}).sort((x,y)=>x.t-y.t);delete samSpots[a.n];
-  if(chatQ.length>4)return;
-  if(!S.length)chatQ.push({k:'msg',kick:'🐾 Sam snuck by!',title:'Nobody spotted Sam that time',sub:'He pops in at random. Type SAM in chat or tap Spot Sam on your phone when you see him.'});
-  else{camPose('confetti',4000);const f=S.find(x=>x.n&&x.n!=='a friend');chatQ.push({k:'msg',kick:'🐾 Sam was spotted!',title:f?`First to spot him: ${f.n} ⭐`:`${S.length} stargazer${S.length>1?'s':''} spotted Sam!`,sub:`${S.length} spotter${S.length>1?'s':''} this time. First gets 5 stars, everyone else 3. Leaderboard coming up!`})}}
+  if(S[id])return true;S[id]={n:name,t};if(!String(id).startsWith('p:'))samOut.push({n:a.n,t,id,name});if(name&&name!=='a friend'||String(id).startsWith('p:'))addPts(id,name||'a stargazer',3);samDecide(a);return true}
+// --- Caught! Only one person catches Sam per visit (Greg, 2026-12-19), but the same person may catch him on as many visits as they like.
+// The first spot settles it: one quick look at the other source (phone or chat) in case somebody there was earlier, then the name goes up.
+// Later spots still get 3 stars and still count for the sticker drawing. The winner is saved, so a page reload cannot celebrate twice.
+let samWin=store.get('ons_samwin')||[],samDay=store.get('ons_samday'),samPartyT=0,samDeciding={};
+const samWon=n=>samWin.find(x=>x.n===n);
+async function samDecide(a){if(!samSeen[a.n]||samWon(a.n)||samDeciding[a.n])return;samDeciding[a.n]=1;
+  try{await Promise.race([Promise.all([samLook(),playFeed()]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+  const [id,w]=Object.entries(samSpots[a.n]||{}).sort((x,y)=>x[1].t-y[1].t)[0]||[];delete samDeciding[a.n];if(!w)return;
+  const name=w.n&&w.n!=='a friend'&&!isBad(w.n)?w.n:'A stargazer',d=etNow().toDateString();
+  if(!samDay||samDay.d!==d)samDay={d,c:{}};const c=samDay.c[id]=(samDay.c[id]||0)+1;store.set('ons_samday',samDay);
+  samWin=[...samWin,{n:a.n,name}].slice(-5);store.set('ons_samwin',samWin);if(name!=='A stargazer'||id.startsWith('p:'))addPts(id,w.n||'a stargazer',2);samParty(a,name,c)}
+function samParty(a,name,c){if(MODE==='short'||MODE==='sleep')return;const sub=c>1?`Catch number ${c} today! +5 stars ⭐`:'First one to spot him! +5 stars ⭐';
+  // never over the evening prayer, and never over a newer visit
+  if(document.body.classList.contains('prayer-on')||(samCur&&samCur.n!==a.n)){chatQ.unshift({k:'msg',kick:'🐾 Sam was caught!',title:`${name} caught Sam!`,sub});return}
+  samPartyEnd();$('samB').classList.remove('on');$('gregA').classList.remove('on');
+  $('samCk').textContent='🎉 SAM WAS CAUGHT!';$('samCn').textContent=name;$('samCt').textContent=sub;$('samC').classList.add('on');
+  const b=$('samCn');b.style.fontSize='';const w=b.scrollWidth;if(w>b.clientWidth)b.style.fontSize=Math.floor(76*b.clientWidth/w)+'px';
+  const el=$('samA');el.style.cssText='';el.className='on caught';camRoot()&&camRoot().classList.add('samout');
+  // 36 light pieces, transform and opacity only: the server CPU is nearly full
+  const F=$('samF'),C=['#ffd27f','#7fe3d0','#ff7a9c','#8fb8ff','#fff'];for(let i=0;i<36;i++){const p=document.createElement('i');p.style.cssText=`left:${(i*2.8+Math.random()*2).toFixed(1)}%;background:${C[i%5]};animation-delay:${(Math.random()*2.5).toFixed(2)}s`;F.appendChild(p)}
+  samPartyT=setTimeout(()=>{samPartyEnd();camBusy=false;camSay('s',`You got me, ${name}! Catch me again next time! 🐾`,7000)},9000)}
+function samPartyEnd(){if(!samPartyT)return;clearTimeout(samPartyT);samPartyT=0;$('samC').classList.remove('on');$('samF').textContent='';$('samA').className='';const c=camRoot();if(c)c.classList.remove('samout')}
+function samResult(a){const n=Object.keys(samSpots[a.n]||{}).length,w=samWon(a.n);delete samSpots[a.n];if(chatQ.length>4)return;
+  if(!n&&!w)chatQ.push({k:'msg',kick:'🐾 Sam got away!',title:'Nobody caught Sam that time',sub:'He pops in at random. Be the first to type SAM in chat or tap Spot Sam on your phone.'});
+  else if(w&&n>1)chatQ.push({k:'msg',kick:'🐾 Good eyes, everyone!',title:`${w.name} caught Sam`,sub:`${n-1} more stargazer${n>2?'s':''} spotted him too and got 3 stars. He will be back soon!`})}
 
 // --- Greg & Sam cam: they blink and look around (CSS); every ~70 s one of them says a space fact, a joke or acts out a gag.
 // Santa hats Dec 1 to Jan 6; asleep with Zzz from 11:30 PM to 5 AM Eastern. Lines: chars/lines.js
@@ -3509,7 +3542,7 @@ var CAM_JOKES=[
 var SAM_ISMS=['If you like the stars, tap Like! If you like me, tap it with your paw. 🐾','Subscribe and you\'re officially in the pack! 🐶⭐','Every clear evening, Greg points his telescope up and you can look through it right here! 🔭🐾','Clear sky tonight? The telescope goes live around 7:30 PM Eastern. I\'ll save you a spot! 🐶🔭','Clouds are my least favorite thing. No clouds means telescope night! ☁️🐾','Teachers! Put your class on our map: live.ournightsky.us/classroom 🏫🐾','Watching from a classroom? Hi, class! I\'m Sam. I\'m the one with the ears. 🐶','A new sky question every day for classrooms. I always guess "treats". 🏫','The Sam-ta Tracker launches Christmas Eve! It\'s a sleigh tracker with ME in the sleigh. 🛷🐾','Christmas Eve, 6 AM Eastern: Greg & Sam\'s Sam-ta Tracker! Don\'t miss it! 🎅','I get to ride in the sleigh! Sam-ta Tracker, Christmas Eve! 🦌🐾','I just turned 1 in November! First Christmas as a big dog. 🎂🐾','One year old and already an astronomer. Greg says I\'m a natural. 🔭🐶','Psst! I sneak onto the stream when nobody\'s looking. Spot me for stars! 🐾',
 'Type SAM in chat the second you see me running around!','I\'m getting wiggly… I might sneak off soon. Keep watching! 👀',
 'The Top Dog on the leaderboard gets a shout-out every week! 🏆','Scan the code to spot me from your phone! 📱',
-'I hide in different places every time. Bet you can\'t find me!','First to spot me gets 5 stars! Everyone else gets 3. ⭐'];
+'I hide in different places every time. Bet you can\'t find me!','Only one person can catch me each time I sneak out. Be first and your name goes up BIG! ⭐'];
 var CAM_SLEEP=[['s','Zzz… so many stars… one for each treat… 💤'],['s','Zzz… five more minutes, Greg…'],['g','Zzz… *snore* …is that a comet?…'],
 ['s','Zzz… dreaming of tennis-ball moons…'],['g','Zzz… the night watch is resting. The sky keeps going. 🌙'],['g','Zzz… Sam still sneaks around while we sleep. Spot him! 🐾'],
 ['g','Zzz… Seestar… stack… one more frame…'],['s','Zzz… *paws twitching* …chasing a comet…']];
@@ -3580,7 +3613,7 @@ let tagI=0;setInterval(()=>{const L=['<i></i>Greg &amp; Sam','🐾 Spot Sam = st
 // --- Sam Spotter leaderboard: kept by the play Worker (chat spotters by YouTube name, phone spotters by the name they type) ---
 let samBoardData=store.get('ons_samboard')||null,samTop=samBoardData&&samBoardData.week&&samBoardData.week[0]?samBoardData.week[0].name:'',samOut=[];
 async function samBoardFeed(){if(!PLAY)return;try{const d=await j(PLAY+'/api/samboard');samBoardData=d;store.set('ons_samboard',d);const t=d.week&&d.week[0];
-  if(t&&samTop&&t.name!==samTop&&chatQ.length<4)camPose('confetti',4500);chatQ.push({k:'msg',kick:'👑 New Top Dog!',title:`${t.name} leads the Sam Spotters`,sub:`${t.pts} stars this week. Can anyone catch up? Type SAM when you see him!`});if(t)samTop=t.name}catch(e){}}
+  if(t&&samTop&&t.name!==samTop&&chatQ.length<4){camPose('confetti',4500);chatQ.push({k:'msg',kick:'👑 New Top Dog!',title:`${t.name} leads the Sam Spotters`,sub:`${t.pts} stars this week. Can anyone catch up? Type SAM when you see him!`})}if(t)samTop=t.name}catch(e){}}
 setTimeout(samBoardFeed,3000);setInterval(samBoardFeed,60000);
 // chat spotters go to the Worker so the board lasts and phones can see it
 setInterval(async()=>{const key=window.ONS_LOCAL&&window.ONS_LOCAL.samkey;if(!key||!samOut.length||!PLAY)return;const spots=samOut.splice(0,60);
@@ -3649,7 +3682,7 @@ const ptNow=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{tim
 const quota=()=>{const t=ptNow();let q=store.get('ons_q');if(!q||q.d!==t.d)q={d:t.d,u:0,over:null};q.f=t.f;return q};
 const quotaAdd=n=>{const q=quota();q.u+=n;store.set('ons_q',q)};
 function chatGap(){const q=quota(),n=etNow(),m=n.getHours()*60+n.getMinutes(),busy=Date.now()-msgAt<10*6e4||(m>=1245&&m<1270)||(n.getDay()===6&&m>=1195&&m<1252);
-  return q.u>QCAP*q.f+400&&!busy?5*6e4:busy&&q.u<9000?6e4:2*6e4}
+  return q.u-(q.s||0)>QCAP*q.f+400&&!busy?5*6e4:busy&&q.u<9000?6e4:2*6e4}
 async function ytj(u){if(Date.now()<ytOff)throw 0;quotaAdd(u.includes('liveChat/messages')?5:1);const r=await fetch(u,{cache:'no-store'});if(r.ok)return r.json();if(r.status===403||r.status===429){const t=await r.text();if(/quota|rateLimit/i.test(t)){ytOff=Date.now()+15*6e4;const q=quota();if(!q.over){q.over=new Date().toISOString()+' at '+q.u;store.set('ons_q',q)}}}throw 0}
 const vwShow=n=>{const el=$('vw');if(n!=null){vwAt=Date.now();el.textContent=`${(+n).toLocaleString()} watching now`;el.classList.add('on')}else if(Date.now()-vwAt>10*6e4)el.classList.remove('on')};
 let liveChat=null,chatTok=null,chatPrimed=false,goal={likes:null,subs:null},gi2=0;
@@ -3659,6 +3692,18 @@ function goalShow(){const g=$('goal'),opts=[];if(goal.likes!=null)opts.push(['li
   $('gT').textContent=`${ic} ${n.toLocaleString()}${k==='subs'&&n>=1000?'+':''} of ${t.toLocaleString()} ${k==='likes'?'likes':'subscribers'}`;$('gB').style.width=Math.max(3,Math.min(100,(n-from)/(t-from)*100))+'%';g.classList.add('on')}
 setInterval(goalShow,30000);
 let subsAt=0;
+// one look at the chat (5 units). Never sooner than YouTube's own pollingIntervalMillis: too-early looks are refused and would switch chat off for 15 minutes.
+let chatNext=0,chatLooking=false;
+async function chatLook(){if(!YTK||!liveChat||chatLooking||Date.now()<ytOff||Date.now()<chatNext)return false;chatLooking=true;chatAt=Date.now();chatNext=chatAt+5000;
+  try{const c=await ytj(`https://www.googleapis.com/youtube/v3/liveChat/messages?liveChatId=${encodeURIComponent(liveChat)}&part=snippet,authorDetails&maxResults=200${chatTok?'&pageToken='+encodeURIComponent(chatTok):''}&key=${encodeURIComponent(YTK)}`);
+    chatTok=c.nextPageToken;chatNext=Date.now()+Math.max(5000,(+c.pollingIntervalMillis||0)+500);if(chatPrimed&&(c.items||[]).length)msgAt=Date.now();if(chatPrimed)(c.items||[]).forEach(handleMsg);chatPrimed=true;return true}
+  catch(e){if(Date.now()>=ytOff)liveChat=null;return false}finally{chatLooking=false}}
+// Extra looks around Sam's visits, so a catch shows within seconds. They have their own allowance (q.s): at most SAMCAP units a day, spread over the day,
+// and none once the page has used 8,500. Each one also puts off the next normal look. They stop as soon as he is caught.
+const SAMCAP=2800,SAM_LOOKS=[16e3,26e3,37e3,50e3,90e3];let samLooked={};
+async function samLook(){const q=quota();if(q.u>8500||(q.s||0)>SAMCAP*q.f+250)return false;if(!await chatLook())return false;const k=quota();k.s=(k.s||0)+5;store.set('ons_q',k);return true}
+setInterval(()=>{const a=samNear(Date.now(),7e4);if(!a||!samSeen[a.n]||samWon(a.n)||samDeciding[a.n])return;const e=Date.now()-a.start,i=SAM_LOOKS.filter(x=>x<=e).length;
+  if(i>(samLooked[a.n]||0)&&Date.now()>=chatNext){samLooked[a.n]=i;samLook()}},1000);
 async function yt(){if(!YTK)return;
   if(YTC&&!qs.get('vid')){const id=await relayLive();if(id&&id!==YTV){YTV=id;store.set('ons_vid',id);liveChat=null}vwShow(id?relayWatch:null)}
   try{if(!YTV&&YTC)await findLive();
@@ -3671,8 +3716,7 @@ async function yt(){if(!YTK)return;
       if(ld.activeLiveChatId&&ld.activeLiveChatId!==liveChat){liveChat=ld.activeLiveChatId;chatTok=null;chatPrimed=false}}
   }catch(e){vwShow(null)}
   if(YTC&&Date.now()-subsAt>10*6e4){subsAt=Date.now();try{const c=await ytj(`https://www.googleapis.com/youtube/v3/channels?part=statistics&id=${encodeURIComponent(YTC)}&key=${encodeURIComponent(YTK)}`),st=c.items&&c.items[0]&&c.items[0].statistics;if(st&&!st.hiddenSubscriberCount)goal.subs=+st.subscriberCount}catch(e){}}
-  if(liveChat&&Date.now()>=ytOff&&Date.now()-chatAt>=chatGap()-5e3){chatAt=Date.now();try{const c=await ytj(`https://www.googleapis.com/youtube/v3/liveChat/messages?liveChatId=${encodeURIComponent(liveChat)}&part=snippet,authorDetails&maxResults=200${chatTok?'&pageToken='+encodeURIComponent(chatTok):''}&key=${encodeURIComponent(YTK)}`);
-    chatTok=c.nextPageToken;if(chatPrimed&&(c.items||[]).length)msgAt=Date.now();if(chatPrimed)(c.items||[]).forEach(handleMsg);chatPrimed=true}catch(e){if(Date.now()>=ytOff)liveChat=null}}
+  if(Date.now()-chatAt>=chatGap()-5e3)await chatLook();
   if(goal.likes!=null||goal.subs!=null){if(!$('goal').classList.contains('on'))goalShow()}}
 
 // --- ISS visible passes for the city on screen (TLE from wheretheiss.at, math by satellite.js) ---
@@ -4011,7 +4055,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1797712906';
+const BUILD='1797720235';
 setInterval(()=>{if(MODE==='short')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
