@@ -119,6 +119,11 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - `shorts/scheduled/` holds jokes that are already uploaded and scheduled (one a day at 3:00 PM ET through 2026-12-31, Dec 24 at 11 AM, Dec 25 at 9 AM). They are logged in jokes.tsv already, so the daily task must not reuse or re-upload them. They are not the queue.
 - Every Short's description starts with the live link `https://www.youtube.com/@ournightskyus/live` (it always opens the current broadcast; the Related video points at one broadcast and goes stale when a new one starts).
 
+## Joke of the Day (Greg, 2026-12-19: at least one joke every day, as a named series)
+- One Greg & Sam joke goes public every day at 3:00 PM ET, titled "Joke of the Day: <hook> #Shorts", with `"pill": "JOKE OF THE DAY 🐶"` in the joke file. The daily joke task keeps today and tomorrow covered; extra jokes are only made when there is room.
+- It goes out even on days marked full. **No task may move, rename or replace a scheduled Joke of the Day, even to make room for a viral Short:** move another undated Short instead, or use the next day.
+- Dec 19 to 31, 2026 are the Shorts in `shorts/scheduled/`, renamed in Studio on 2026-12-19 (their videos still show the old labels). Dec 24's is at 11 AM. Dec 25's Christmas star Short was not renamed, because it is about the wise men's star; the daily task makes a separate joke for that day at 3 PM.
+
 ## Music (2026-12-15)
 - On the server ffmpeg plays `ambient.mp3` itself, looped, straight from the file (`server/run-stream.sh`; loudness `MUSIC_VOL`, default 0.8). Do not move it back into the browser: with the CPU at about 95% the browser dropped bits of sound, about 8 clicks a minute on air. The page's own player (`?music=1`) is for other hosts only; run-stream.sh switches it off.
 - So any new sound made by the page will NOT be heard on the stream.
@@ -205,5 +210,5 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 
 ## Space trend radar (2026-12-18)
 - `trends/`: log and rules for the twice-a-day check for space stories that are about to take off. A scheduled task keeps `trends/radar.tsv`; nothing in this folder is shown on the stream.
-- Greg (2026-12-18): when a story could go viral, make the Greg & Sam Short and publish it without waiting for him, then tell him. Limits: facts confirmed at the original source, one Short a run and two a day, still at most 5 Shorts a day (an undated joke moves to make room). Held back for Greg: unconfirmed claims, deaths or injuries, politics, real danger, a raised asteroid impact chance.
+- Greg (2026-12-18): when a story could go viral, make the Greg & Sam Short and publish it without waiting for him, then tell him. Limits: facts confirmed at the original source, one Short a run and two a day, still at most 5 Shorts a day (an undated joke moves to make room, never a Joke of the Day). Held back for Greg: unconfirmed claims, deaths or injuries, politics, real danger, a raised asteroid impact chance.
 - If Chrome is not reachable in a run, the joke goes in `shorts/queue/` as `00-viral-*.json` and the morning joke task publishes it first.
