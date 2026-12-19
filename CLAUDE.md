@@ -243,5 +243,5 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Test: `?scene=myst&mysth=14&mystd=3` (hour, photo number; `mysth=21` = answer).
 
 ## Sticker drawing (starts 2027-01-01)
-- Greg approved the rules 2026-12-19; published at live.ournightsky.us/stickers (repo ONSLIVE). Scene `stickers` (40 s, once per cycle) turns itself on Jan 1, 2027 (`stickersOn()`). Three winners a month, US only, chat spots only. Monthly steps: `merch/DRAWING.md`. Short source: `shorts/announce/stickers.json`, for Dec 29.
+- Greg approved the rules 2026-12-19; published at live.ournightsky.us/stickers (repo ONSLIVE). Scene `stickers` (40 s, once per cycle) turns itself on Jan 1, 2027 (`stickersOn()`). Three winners a month, US only, chat spots only. Monthly steps: `merch/DRAWING.md`. Short PWD_prvQ708 is scheduled for Dec 29, 2026, 11:00 AM ET (source `shorts/announce/stickers.json`). It is tied to a date: no task may move it. With the 3 PM joke and "A Day Longer Than a Year", Dec 29 has three Shorts, so add none that day.
 - Never tie an entry to a like, subscription or payment.
