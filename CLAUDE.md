@@ -229,3 +229,9 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 
 ## Viewer map city names (2026-12-19)
 - Names on the viewer map (`mapLabels()` in index.src.html) never overlap: each of the 10 newest pins takes the nearest free spot around its dot, with a thin line when it has to move away. In a very crowded area the oldest names are left off (the dot stays). Worked out only when the pins change, so it adds almost no load. Test: `?scene=map` with `ons_pins` set in localStorage.
+
+## Like and subscribe (Greg, 2026-12-19)
+- Stream: one "From Sam" card every 30 minutes (`SUB_L` in index.src.html, test `?subcard=1`), one LIVE SKY line, two Sam lines in chars/lines.js. Shorts: cartoon.html shows a small "Like & subscribe" badge on every closing card. Shorts already uploaded do not have it.
+- Never offer a prize, stars or a drawing entry for a like or a subscription (YouTube's spam and contest rules). Asking is fine.
+- Sticker giveaway: Greg's idea, NOT approved or on air yet. Sticker draft: `merch/greg-sam-sticker.png`. Needs his yes on number, countries and how winners claim, plus published official rules, before anything mentions it.
+- News desk: Greg's waving arm is hidden in the `news` scene (CSS on `#news .nwG`).
