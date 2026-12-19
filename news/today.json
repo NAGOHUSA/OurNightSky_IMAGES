@@ -1,31 +1,31 @@
 {
  "stories": [
   {
-   "headline": "Hubble catches an exploding star",
-   "text": "See the small blue dot below the galaxy's bright center? That's a supernova. These blasts help astronomers measure distances and how fast the universe is expanding.",
-   "sam": "One tiny dot, one giant KABOOM! Can you spot it in the picture?",
-   "url": "https://science.nasa.gov/missions/hubble/nasas-hubble-catches-an-exploding-star/",
-   "released": "2026-12-16",
-   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/stars/supernovae/Hubble_SN2023ONO_v2_final.jpg?w=1600&fit=clip",
-   "credit": "NASA, ESA, STScI, R. Foley (UCSC); Image Processing: A. Pagan (STScI)"
+   "headline": "Webb may have spotted the universe's first kind of stars",
+   "text": "The galaxy Hebe seems full of stars made of just hydrogen and helium, like the very first ones. It sits near GN-z11, the yellow dot in the box.",
+   "sam": "Wow, so many tiny galaxies! How many can you count before the next story?",
+   "url": "https://science.nasa.gov/missions/webb/evidence-stacks-up-nasas-webb-details-some-of-first-stars-to-form/",
+   "released": "2026-12-18",
+   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/webb/science/2024/03/STScI-01HDHJT8RHWT291JE8ZJVP9NM2.png?w=1600&fit=clip",
+   "credit": "NASA, ESA, CSA, STScI, Brant Robertson (UC Santa Cruz) et al."
   },
   {
-   "headline": "NASA spacecraft spots Earth's oceans shining",
-   "text": "From as far as 10 million miles away, OSIRIS-APEX picked up sunlight glinting off our seas. The same kind of sparkle may help us find oceans on faraway planets.",
-   "sam": "Can you find Earth and the Moon? The big bright bits are the spacecraft!",
-   "url": "https://science.nasa.gov/missions/osiris-apex/distant-view-of-earths-shining-oceans-aids-nasa-habitable-world-hunt/",
-   "released": "2026-12-16",
-   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/planetary-science-division/2025/StowCam_EarthMoon_DoubleExposure_2.png?w=2048&h=1944&fit=clip",
-   "credit": "Moon and Earth: NASA/Goddard/University of Arizona/Lockheed Martin"
+   "headline": "Titan-bound Dragonfly gets a ground-sensing tool",
+   "text": "NASA's flying explorer is set to launch in 2028 for Saturn's hazy moon Titan. Its new instrument will check what the ground is made of each time it lands.",
+   "sam": "Saturn is in the south early this evening! Have you ever seen its rings? Tell us!",
+   "url": "https://science.nasa.gov/directorates/smd/nasas-dragonfly-gears-up-to-probe-titan-element-by-element/",
+   "released": "2026-12-18",
+   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/planetary-science-division/2025/Dragonfly_2024_Factsheet-LandStill_1.jpg?w=1600&fit=clip",
+   "credit": "Artist's concept: NASA/Johns Hopkins APL"
   },
   {
-   "headline": "Mars helicopter rotor finishes its first wind tests",
-   "text": "NASA's SkyFall plans to drop three helicopters into the Martian sky to scout for buried ice. The rotor was tested in a wind tunnel with thin air, like on Mars.",
-   "sam": "Three helicopters! What would you name them? Tell us in the chat!",
-   "url": "https://science.nasa.gov/blogs/mars/2026/12/16/nasas-skyfall-mission-completes-initial-wind-tunnel-rotor-testing/",
-   "released": "2026-12-16",
-   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/skyfall/Rotor.png?w=2048&h=2048&fit=clip",
-   "credit": "SkyFall rotor in the wind tunnel: NASA/Mark Knopp"
+   "headline": "Mars rover leaves a doughnut shape in a rock",
+   "text": "Perseverance tried to drill a sample from very hard, ancient rock, but all it left was this ring. It later got a sample of the same kind of rock nearby.",
+   "sam": "A doughnut on Mars? I call the first bite! What flavor do you think it is?",
+   "url": "https://science.nasa.gov/blog/perseverance-update-the-martian-graffiti-artist/",
+   "released": "2026-12-18",
+   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/mars2020/2026/perseverance-rover-updates/Mars_Perseverance_SIF_1977_0842463315_562EBY_N0910806SRLC02503_0000LMJ.jpg?w=1648&h=1200&fit=clip",
+   "credit": "NASA/JPL-Caltech"
   }
  ]
 }
