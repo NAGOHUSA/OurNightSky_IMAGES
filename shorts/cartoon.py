@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Greg & Sam cartoon Shorts: a space joke, a true fact, then a plug for the live stream. 1080x1920, about 20 s, under 3.7 MB.
 usage: python3 shorts/cartoon.py joke.json out.mp4 [--still 3.0 still.jpg]      (needs playwright + chromium, numpy, ffmpeg)
-joke.json: {"pill": "SPACE JOKE TIME 🚀", "scene": "moon" | "haircut" | "party" | "roman" | "hidden" | "rock" | "voyager", "lines": [["g","..."],["s","..."]], "fact": "..."}
+joke.json: {"pill": "SPACE JOKE TIME 🚀", "scene": "moon" | "haircut" | "party" | "roman" | "hidden" | "rock" | "voyager" | "supermoon", "lines": [["g","..."],["s","..."]], "fact": "..."}
  - lines: "g" = Greg, "s" = Sam, 2 to 4 lines, at most 75 characters each. The LAST line is the punchline. fact: at most 120 characters.
  - the first line fills the first frame, which is also the Short's cover: make it the hook.
  - optional "endTitle" and "endText" (use \n for a line break) replace the words on the closing card, for an announcement Short.
@@ -11,6 +11,7 @@ joke.json: {"pill": "SPACE JOKE TIME 🚀", "scene": "moon" | "haircut" | "party
  - optional "photo" (a NASA picture in this repo, e.g. "roman/carina.jpg") with "credit": shown on the fact card.
  - guest characters in the Moon's place: scene "roman" (telescope, camera flash), "hidden" (mystery planet, turns into a tennis ball
    at the punchline), "rock" (asteroid), "voyager" (spacecraft).
+ - scene "supermoon": the normal Moon swells a little as the first line plays.
  - scenes: "haircut" eclipses the Moon at the punchline and "party" brings party planets; use "moon" for every other joke.
 Voices, music and sound effects are made here from scratch, so there is nothing to license. Log each joke in shorts/jokes.tsv."""
 import asyncio
