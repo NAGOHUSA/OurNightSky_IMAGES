@@ -226,3 +226,6 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - `trends/`: log and rules for the twice-a-day check for space stories that are about to take off. A scheduled task keeps `trends/radar.tsv`; nothing in this folder is shown on the stream.
 - Greg (2026-12-18): when a story could go viral, make the Greg & Sam Short and publish it without waiting for him, then tell him. Limits: facts confirmed at the original source, one Short a run and two a day, still at most 5 Shorts a day (an undated joke moves to make room, never a Joke of the Day). Held back for Greg: unconfirmed claims, deaths or injuries, politics, real danger, a raised asteroid impact chance.
 - If Chrome is not reachable in a run, the joke goes in `shorts/queue/` as `00-viral-*.json` and the morning joke task publishes it first.
+
+## Viewer map city names (2026-12-19)
+- Names on the viewer map (`mapLabels()` in index.src.html) never overlap: each of the 10 newest pins takes the nearest free spot around its dot, with a thin line when it has to move away. In a very crowded area the oldest names are left off (the dot stays). Worked out only when the pins change, so it adds almost no load. Test: `?scene=map` with `ons_pins` set in localStorage.

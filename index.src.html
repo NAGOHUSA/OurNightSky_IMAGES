@@ -1798,8 +1798,24 @@ function drawMap(){const cv=$('vmapW'),c=cv.getContext('2d'),W=cv.width,H=cv.hei
   pins.forEach((p,i)=>{const xy=pr([p.lon,p.lat]);if(!xy)return;const fresh=Date.now()-p.at<36e5,r=fresh?7:5,pul=1+0.35*Math.sin(t*2+i);
     const g=c.createRadialGradient(xy[0],xy[1],0,xy[0],xy[1],r*5*pul);g.addColorStop(0,fresh?'rgba(255,210,127,.85)':'rgba(127,227,208,.6)');g.addColorStop(1,'rgba(0,0,0,0)');
     c.fillStyle=g;c.beginPath();c.arc(xy[0],xy[1],r*5*pul,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(xy[0],xy[1],r*.55,0,7);c.fill()});
-  c.font='500 22px Outfit';c.fillStyle='#e8eef8';c.shadowColor='#000';c.shadowBlur=8;
-  pins.slice(0,10).forEach(p=>{const xy=pr([p.lon,p.lat]);if(xy)c.fillText(p.name,xy[0]+12,xy[1]-10)});c.shadowBlur=0}
+  mapLabels(c,pr,W,H).forEach(l=>{if(l.lead){c.strokeStyle='rgba(232,238,248,.55)';c.lineWidth=1.5;c.beginPath();c.moveTo(l.x,l.y);c.lineTo(l.ex,l.ey);c.stroke()}
+    c.font='500 22px Outfit';c.fillStyle='#e8eef8';c.shadowColor='#000';c.shadowBlur=8;c.fillText(l.name,l.bx+4,l.by+21);c.shadowBlur=0})}
+// city names on the viewer map never overlap: each takes the nearest free spot around its dot, with a thin line when it has to move away.
+// Worked out only when the pins change (drawMap runs 8 times a second), newest pin first; a name with no free spot is left off (its dot stays).
+let mlKey='',mlOut=[];
+function mapLabels(c,pr,W,H){const ps=pins.slice(0,10),key=ps.map(p=>p.k).join()+pins.length+(document.fonts&&document.fonts.check('500 22px Outfit'));if(key===mlKey)return mlOut;mlKey=key;mlOut=[];
+  c.font='500 22px Outfit';const h=28,hit=pins.map(p=>pr([p.lon,p.lat])).filter(Boolean).map(q=>[q[0]-7,q[1]-7,14,14]),lines=[];
+  const over=(a,b)=>a[0]<b[0]+b[2]&&a[0]+a[2]>b[0]&&a[1]<b[1]+b[3]&&a[1]+a[3]>b[1];
+  const cut=(l,b)=>{for(let i=0;i<=24;i++){const x=l[0]+(l[2]-l[0])*i/24,y=l[1]+(l[3]-l[1])*i/24;if(x>b[0]&&x<b[0]+b[2]&&y>b[1]&&y<b[1]+b[3])return true}return false};
+  const side=(p,q,r,s)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])>0;
+  const cross=(a,b)=>{const A=[a[0],a[1]],B=[a[2],a[3]],C=[b[0],b[1]],D=[b[2],b[3]];return side(A,B,C)!==side(A,B,D)&&side(C,D,A)!==side(C,D,B)};
+  ps.forEach(p=>{const q=pr([p.lon,p.lat]);if(!q)return;const [x,y]=q,w=c.measureText(p.name).width+8;
+    for(const d of [10,34,60,90,125,165])for(const g of [-20,20,-160,160,-50,50,-130,130,-90,90,0,180]){const t=g*Math.PI/180,ex=x+Math.cos(t)*d,ey=y+Math.sin(t)*d,cs=Math.cos(t);
+      const b=[cs>.3?ex:cs<-.3?ex-w:ex-w/2,Math.abs(cs)>.3?ey-h/2:g<0?ey-h:ey,w,h],lead=d>10,l=[x,y,ex,ey];
+      if(b[0]<6||b[0]+w>W-6||b[1]<6||b[1]+h>H-6||hit.some(o=>over(b,o))||lines.some(o=>cut(o,b)))continue;
+      if(lead&&(mlOut.some(o=>cut(l,[o.bx,o.by,o.w,h]))||lines.some(o=>cross(l,o))))continue;
+      hit.push(b);if(lead)lines.push(l);mlOut.push({name:p.name,x,y,ex,ey,bx:b[0],by:b[1],w,lead});return}});
+  return mlOut}
 function mapScene(){loadLand().then(drawMap);drawMap();
   const n=pins.length,places=new Set(pins.map(p=>p.rg)).size;
   $('mapN').textContent=n?`${n} ${n===1?'place':'places'} in ${places} ${places===1?'state or country':'states and countries'} this week`:'Be the first pin on the map tonight';
