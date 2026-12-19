@@ -235,3 +235,12 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Never offer a prize, stars or a drawing entry for a like or a subscription (YouTube's spam and contest rules). Asking is fine.
 - Sticker giveaway: Greg's idea, NOT approved or on air yet. Sticker draft: `merch/greg-sam-sticker.png`. Needs his yes on number, countries and how winners claim, plus published official rules, before anything mentions it.
 - News desk: Greg's waving arm is hidden in the `news` scene (CSS on `#news .nwG`).
+
+## Mystery Object of the Day (Greg, 2026-12-19)
+- Scene `myst` (50 s, twice per cycle): a close-up of one of Greg's photos that widens every hour from 9 AM to 8 PM ET, with clues at midnight, 1 PM and 5 PM. Answer at 8:45 PM ET (8:51 PM on quiz show Saturdays), shown for a minute even while the telescope is live. The enlarged close-up is on purpose: the one exception to "never blow up a picture".
+- Chat: `!guess <name>`. The newest guess counts (so trying every name does not help) and nobody is told right or wrong early. Stars are paid with the answer: 10 first, 5 others. Saved in localStorage `ons_myst`. Phones cannot guess yet (needs a play Worker change).
+- `mystery-data.js`: 20 objects in order from Dec 19, 2026 (Dec 25 = Christmas Tree Cluster), then they repeat from Jan 8, 2027. New ones go at the END, and adding any shifts later days. The gallery skips today's photo until the answer is out.
+- Test: `?scene=myst&mysth=14&mystd=3` (hour, photo number; `mysth=21` = answer).
+
+## Sticker drawing (2026-12-19, OFF)
+- Scene `stickers` is built but `STICKERS_ON=false` until Greg approves the rules. Steps in `merch/DRAWING.md`; Short source `shorts/announce/stickers.json` (rendered, not uploaded; not before Dec 29 because of the two-a-day test).

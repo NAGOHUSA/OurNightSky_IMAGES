@@ -556,6 +556,23 @@ body:has(#samA.on) #news .nwS{opacity:0}
 body:not(.news-on) #news *{animation-play-state:paused!important}
 body.news-on #game,body.news-on #pp,body.news-on .qr,body.news-on .lthird,body.news-on #cam,body.news-on #camB{display:none!important}body.news-on .verse{opacity:0}
 </style>
+<section class="scene" id="myst"><div class="myF"><canvas id="myC" width="594" height="594"></canvas></div>
+<div class="myB"><small id="myK">Mystery Object of the Day</small><h2 id="myH"></h2><ul id="myL"></ul><p id="myP"></p><em id="myE"></em></div></section>
+<section class="scene" id="stickers"><img src="merch/greg-sam-sticker.png" alt=""><div class="stkB"><small>Spot Sam sticker drawing</small><h2>Win a Greg &amp; Sam sticker</h2>
+ <ol><li>Watch for Sam. He pops up on screen at random.</li><li>Type <b>SAM</b> in the live chat when you see him.</li><li>That's it! We draw three names every month.</li></ol>
+ <div class="stkQ"><i id="stkQr"></i><p>Free to enter. US only. You must be 18, or 13 to 17 with a parent who agrees. Full rules: <b>live.ournightsky.us/stickers</b></p></div></div></section>
+<style>
+/* Mystery Object of the Day: a close-up of one of Greg's photos that zooms out every hour (9 AM to 8 PM ET). Data: mystery-data.js */
+#myst .myF{position:absolute;left:150px;top:182px;width:594px;height:594px;border-radius:50%;overflow:hidden;border:8px solid #2a3657;box-shadow:0 0 0 3px var(--warm),0 20px 60px rgba(0,0,0,.6);background:#04060c}#myst .myF canvas{display:block;width:100%;height:100%}
+#myst.ans .myF{border-radius:26px}
+#myst .myB,#stickers .stkB{position:absolute;left:840px;right:64px;top:188px;height:594px;background:rgba(10,18,38,.86);border:1px solid rgba(127,227,208,.5);border-radius:26px;padding:30px 40px;overflow:hidden}
+#myst small,#stickers small{display:block;font:700 22px Outfit;letter-spacing:1.4px;text-transform:uppercase;color:var(--warm)}#myst h2,#stickers h2{font:700 52px/1.1 Outfit;margin:10px 0 18px}
+#myst ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}#myst li{font:500 28px/1.3 Outfit;background:rgba(127,160,220,.1);border-radius:16px;padding:13px 20px}#myst li b{color:var(--acc);margin-right:12px;font-weight:600}#myst li.off{color:var(--dim)}
+#myst p{font:400 27px/1.38 Outfit;margin:20px 0 0}#myst p b{color:var(--acc)}#myst em{position:absolute;left:40px;right:40px;bottom:26px;font:500 24px/1.35 Outfit;font-style:normal;color:var(--warm)}
+#stickers>img{position:absolute;left:150px;top:182px;width:594px;height:594px;filter:drop-shadow(0 20px 40px rgba(0,0,0,.6))}#stickers ol{margin:0;padding-left:34px;display:grid;gap:14px;font:500 30px/1.3 Outfit}#stickers ol b{color:var(--acc)}
+#stickers .stkQ{position:absolute;left:40px;right:40px;bottom:28px;display:flex;gap:24px;align-items:center}#stickers .stkQ i{flex:none;width:150px;height:150px;background:#fff;border-radius:14px;padding:8px}#stickers .stkQ svg{width:100%;height:100%;display:block}#stickers .stkQ p{font:400 22px/1.4 Outfit;margin:0;color:#c9d3e6}
+body.myst-on #game,body.myst-on #pp,body.myst-on .qr,body.myst-on .lthird{display:none!important}body.myst-on .verse{opacity:0}
+</style>
 <section class="scene" id="driftwood"><div class="dwF"><img src="driftwood/1.jpg" alt=""><img src="driftwood/2.jpg" alt=""><img src="driftwood/3.jpg" alt=""><video id="dwV" muted playsinline preload="none" poster="driftwood/1.jpg"></video><span>Driftwood · gameplay trailer</span></div>
 <div class="dwB"><small>A game by Greg · for stargazers of all ages</small><h2>Driftwood</h2><p class="t">A gentle sailing adventure under the real night sky</p>
   <ul><li>The sky in the game matches tonight's: 94 named stars, with the planets where they really are</li><li>Raise a telescope and log 53 stars, planets, constellations and nebulae</li><li>No enemies and no timers. Sail, sketch wildlife, dive the reefs</li></ul>
@@ -1150,13 +1167,42 @@ const tFmtU=iso=>iso?String(iso).slice(11,16):'—';
 const GAL=__GALLERY__,GB='https://raw.githubusercontent.com/NAGOHUSA/OurNightSky_IMAGES/main/';
 // gallery: the older GitHub photos alternate with Greg's Seestar S50 captures (gallery/seestar.json, served from this folder)
 const SEE=__SEESTAR__;
+// ===== Mystery Object of the Day (Greg, 2026-12-19) =====
+// The close-up widens every hour from 9 AM to 8 PM Eastern; the answer is out at 8:45 PM (8:51 PM on quiz show Saturdays), just before the prayer.
+// Viewers type !guess <name>; the newest guess of each viewer counts, and stars are paid with the answer so nobody gives it away. Test: ?scene=myst&mysth=14 (hour, 20.8 = answer) &mystd=3 (photo number)
+__MYSTERY__
+const mySto={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function myNow(ms){const e=new Date(new Date(ms||Date.now()).toLocaleString('en-US',{timeZone:'America/New_York'})),q=new URLSearchParams(location.search),d=Math.round((Date.UTC(e.getFullYear(),e.getMonth(),e.getDate())-Date.UTC(2026,11,19))/864e5);
+  const h=q.has('mysth')?+q.get('mysth'):e.getHours()+e.getMinutes()/60,day=`${e.getFullYear()}-${String(e.getMonth()+1).padStart(2,'0')}-${String(e.getDate()).padStart(2,'0')}`;
+  const quiz=typeof SHOW_SETS==='object'&&!!SHOW_SETS[day],at=quiz?20.85:20.75,i=q.has('mystd')?+q.get('mystd'):d;
+  return {day,h,at,atT:quiz?'8:51 PM':'8:45 PM',ans:h>=at,step:Math.max(0,Math.min(12,Math.floor(h)-8)),o:MYST[((i%MYST.length)+MYST.length)%MYST.length]}}
+const myFile=o=>`gallery/seestar/${o.f}.jpg`,myHide=f=>{const m=myNow();return !m.ans&&f===myFile(m.o)};   // the gallery skips today's photo until the answer is out
+function myGuesses(){const m=myNow(),g=mySto.get('ons_myst');return g&&g.d===m.day?g:{d:m.day,g:{},paid:0}}
+function myGuess(id,name,text){const m=myNow();if(m.ans){if(chatQ.length<6)chatQ.push({k:'msg',kick:'🔍 Mystery Object',title:`The answer is already out, ${name}`,sub:'A new mystery starts at midnight Eastern.'});return}
+  const s=myGuesses(),ok=new RegExp(m.o.k,'i').test(text);s.g[id]={n:name,t:Date.now(),ok};mySto.set('ons_myst',s);if(chatQ.length<6)chatQ.push({k:'msg',kick:'🔍 Mystery Object',title:`${name} made a guess!`,sub:`We will know at ${m.atT} Eastern. Your newest guess is the one that counts.`})}
+const myRight=s=>Object.entries(s.g).filter(x=>x[1].ok).sort((a,b)=>a[1].t-b[1].t);
+function myPay(){const m=myNow();if(!m.ans)return;const s=myGuesses();if(s.paid)return;s.paid=1;mySto.set('ons_myst',s);myRight(s).forEach(([id,x],i)=>addPts(id,x.n,i?5:10))}
+const myDue=ms=>{const m=myNow(ms);return m.h>=m.at&&m.h<m.at+.14&&mySto.get('ons_mystDone')!==m.day};
+function mystScene(){const m=myNow(),o=m.o,c=$('myC').getContext('2d'),im=new Image();myPay();$('myst').classList.toggle('ans',m.ans);c.clearRect(0,0,594,594);
+  im.onload=()=>{const W=im.naturalWidth,H=im.naturalHeight;c.fillStyle='#04060c';c.fillRect(0,0,594,594);c.imageSmoothingQuality='high';
+    if(m.ans){const k=Math.min(594/W,594/H);c.drawImage(im,(594-W*k)/2,(594-H*k)/2,W*k,H*k);return}
+    const s=W*.13*Math.pow(.95/.13,m.step/12),x=Math.max(0,Math.min(W-s,o.x*W-s/2)),y=Math.max(0,Math.min(H-s,o.y*H-s/2));c.drawImage(im,x,y,s,s,0,0,594,594)};im.src=myFile(o);
+  const L=$('myL'),add=(n,t,off)=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=n;li.append(b,t);if(off)li.className='off';L.append(li)};L.textContent='';
+  if(m.ans){const r=myRight(myGuesses()).map(x=>x[1].n);$('myK').textContent='Mystery Object of the Day · the answer';$('myH').textContent=o.a;$('myP').textContent=o.w;
+    if(r.length)add(r.length===1?'Solved by':'First to solve it',r[0]+(r.length>1?`, then ${r.slice(1,5).join(', ')}${r.length>5?' and more':''}`:'')+' ⭐');else add('Nobody got this one.','Sam says it was the squirrel.');
+    $('myE').textContent="From Greg's own photos. A new mystery starts at midnight Eastern."}
+  else{$('myK').textContent='Mystery Object of the Day';$('myH').textContent='What is this?';o.c.forEach((t,i)=>{const at=[0,13,17][i],on=m.h>=at;add(`Clue ${i+1}`,on?t:`comes at ${at-12} PM Eastern`,!on)});
+    $('myP').innerHTML='Type <b>!guess</b> and your answer in the live chat.<br>First one right wins 10 stars. Everyone else who is right wins 5.';
+    $('myE').textContent=(m.step<12?`The picture zooms out every hour${m.h<9?' from 9 AM':''}. `:'Last look! ')+`Answer tonight at ${m.atT} Eastern.`}}
+// Sticker drawing screen: built 2026-12-19, OFF until Greg approves the official rules and they are published at live.ournightsky.us/stickers. Test: ?scene=stickers
+const STICKERS_ON=false;
 // Sam's Telescope Pick: one Seestar photo per night (same for everyone), shown in the gallery at least every 40 minutes and announced from the cam
 let pickShown=0;function samPick(){const L=SEE.filter(x=>x.by==='seestar');if(!L.length)return null;const d=new Date(Date.now()-12*36e5-5*36e5),k=d.getUTCFullYear()*400+d.getUTCMonth()*32+d.getUTCDate();return L[(k*2654435761>>>0)%L.length]}
 const gSaved=(()=>{try{return JSON.parse(localStorage.getItem('ons_gal'))||{}}catch(e){return {}}})();
 let gi=gSaved.gi>=0?gSaved.gi:Math.floor(Math.random()*GAL.length),si2=gSaved.si2>=0?gSaved.si2:Math.floor(Math.random()*SEE.length),gflip=0,gturn=gSaved.gt||0;
 function gallery(){const el=$(gflip?'g1':'g2'),old=$(gflip?'g2':'g1');gflip^=1;el.classList.remove('on');void el.offsetWidth;
   const pick=samPick(),usePick=pick&&Date.now()-pickShown>40*6e4;
-  const see=SEE.length&&(usePick||gturn++%3!==2),it=see?(usePick?pick:SEE[si2++%SEE.length]):null;if(usePick)pickShown=Date.now();const isPick=see&&it===pick;try{localStorage.setItem('ons_gal',JSON.stringify({gi:gi+(see?0:1),si2,gt:gturn}))}catch(e){}
+  const see=SEE.length&&(usePick||gturn++%3!==2),it=see?(usePick?pick:(myHide(SEE[si2%SEE.length].file)&&si2++,SEE[si2++%SEE.length])):null;if(usePick)pickShown=Date.now();const isPick=see&&it===pick;try{localStorage.setItem('ons_gal',JSON.stringify({gi:gi+(see?0:1),si2,gt:gturn}))}catch(e){}
   const u=see?it.file.split('/').map(encodeURIComponent).join('/'):GB+GAL[gi++%GAL.length].split('/').map(encodeURIComponent).join('/'),im=new Image();
   $('gcK').textContent=isPick?"🐶🔭 Sam's Telescope Pick tonight · Shot on a Seestar S50":see?(it.by==='seestar'?'🔭 Shot on a Seestar S50 by Our Night Sky':'📷 From the Our Night Sky camera'):'From the Our Night Sky gallery';
   $('gcT').textContent=see?it.title:"Captured under the same sky you're watching. More at ournightsky.us";
@@ -1210,8 +1256,8 @@ let lastF=0;function loop(t){if(t-lastF>=32){lastF=t;drawDome(t)}requestAnimatio
 // scenes
 const F=+(qs.get('fast')||1),dur=(k,v)=>+(qs.get(k)||v)/F;
 // ~26-minute cycle; screens change about once a minute, nothing stays up longer than 75 seconds. Four gallery visits of four photos each (the place for the last one is remembered across reloads), so all of Greg's photos come round in about an hour and a half. Each 'sky' visits the next US city, each 'south' the next southern-hemisphere city (dark ones first).
-const SCN=[['sky',75],['gallery',68],['santamap',45],['sun',60],['map',35],['sky',75],['cand',75],['scope',75],['meteor',45],['gallery',68],['santa',35],['south',60],['roman',60],['driftwood',62],['iss',64],['sky',75],['gallery',68],['voyager',60],['deep',75],['events',60],['comets',60],['app',30],['meet',50],['class',52],['map',35],['santa',35],['earth',45],['news',64],['scope',75],['gallery',68],['santamap',45],['sky',75],['meteor',45],['nasa',45],['comet',45],['south',60]].map(([k,v])=>[k,dur(k,v)]);
-const SUB={comets:'Comets in the sky right now, and where to look',scope:"Live through Greg's telescope, right now",iss:'Live: the space station and other satellites, right now',class:"Classroom Sky Crew: today's sky question",news:"Space News with Greg & Sam: today's headlines",driftwood:"Driftwood: Greg's sailing game under the real night sky",meet:'Meet your hosts: Greg and Sam',quiz:'Cosmic Quiz Show: family trivia night, live',santamap:"Greg & Sam's Sam-ta Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',deep:'Deep Sky Hunter: searching old sky photos for new worlds',nasa:'Astronomy Picture of the Day, from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
+const SCN=[['sky',75],['gallery',68],['santamap',45],['sun',60],['map',35],['sky',75],['cand',75],['scope',75],['meteor',45],['gallery',68],['santa',35],['south',60],['roman',60],['driftwood',62],['iss',64],['myst',50],['sky',75],['gallery',68],['voyager',60],['deep',75],['events',60],['comets',60],['app',30],['meet',50],['class',52],['map',35],['santa',35],['earth',45],['news',64],['myst',50],['stickers',40],['scope',75],['gallery',68],['santamap',45],['sky',75],['meteor',45],['nasa',45],['comet',45],['south',60]].map(([k,v])=>[k,dur(k,v)]);
+const SUB={myst:'Mystery Object of the Day: can you name it?',stickers:'Spot Sam and win a Greg & Sam sticker',comets:'Comets in the sky right now, and where to look',scope:"Live through Greg's telescope, right now",iss:'Live: the space station and other satellites, right now',class:"Classroom Sky Crew: today's sky question",news:"Space News with Greg & Sam: today's headlines",driftwood:"Driftwood: Greg's sailing game under the real night sky",meet:'Meet your hosts: Greg and Sam',quiz:'Cosmic Quiz Show: family trivia night, live',santamap:"Greg & Sam's Sam-ta Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',deep:'Deep Sky Hunter: searching old sky photos for new worlds',nasa:'Astronomy Picture of the Day, from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
 function setCity(k){if(k===CK&&obs)return;CK=k;[CNAME,CREG,LAT,LON,TZ,SOUTHERN]=CITIES[k];REQBY=CITIES[k][6]||'';obs=null;if(window.Astronomy){compute();tick()}feeds()}
 function nextCity(kind){if(hereQ.length)return hereQ.shift();const L2=kind==='south'?SOUTH:US,A=window.Astronomy;
   const dark=k=>{try{const c=CITIES[k],o=new A.Observer(c[2],c[3],0),e=A.Equator('Sun',NOW(),o,true,true);return A.Horizon(NOW(),o,e.ra,e.dec,'normal').altitude<-8}catch(e){return true}};
@@ -1239,15 +1285,17 @@ function show(n){$('upN').classList.remove('on');curScene=n;if(n==='news'&&newsO
   if(n!=='gallery')document.body.classList.remove('see-on');const photo=n==='gallery'||n==='meteor';document.body.classList.toggle('photo-on',photo);if(photo&&$('qr').dataset.k==='play')qcard();clearInterval(ltT);if(photo){ltTick();ltT=setInterval(ltTick,11000)}
   clearInterval(mT);if(n==='map'){mapScene();mT=setInterval(drawMap,120)}if(n==='meteor')meteorScene();if(n==='prayer')prayerScene();else{const v=$('mvid');if(n!=='meteor'&&v)v.pause()}
   if(n==='gallery'){gallery();gT=setInterval(gallery,17000)}if(n==='comet')lasco();if(n==='nasa')nasa();if(n==='earth')epic();if(n==='sun')swImgs();if(n==='events')events(NOW());
+  document.body.classList.toggle('myst-on',n==='myst'||n==='stickers');if(n==='myst')mystScene();if(n==='stickers'&&!$('stkQr').innerHTML)$('stkQr').innerHTML=QR.stk;
   if(n==='roman'){roman();rT=setInterval(roman,20000)}
   if(n==='voyager'){voyMap();voyTick();voyFind();vT=setInterval(()=>{voyTick();voyMap()},1000);vF=setInterval(voyFind,22000)}
   if(n==='cand'){ci=0;candFeed().then(()=>{candShow();if(CD.list.length>1)cT=setInterval(candShow,Math.max(20,SCN[si][1]/CD.list.length)*1000)})}}
 const SKIPT=new Set(['gallery','nasa','earth','comet','roman','map']);
 function takeover(){return shower&&shower.near&&sky.sunAlt<-12}
-const canShow=k=>!(takeover()&&SKIPT.has(k))&&!(k==='meteor'&&!hasMeteors())&&!(k==='santa'&&!season())&&!(k==='santamap'&&season()!=='christmas')&&!(k==='news'&&!newsOK())&&!(k==='iss'&&!isOK())&&!(k==='scope'&&!scopeLive())&&!(k==='comets'&&!cmOK());
+const canShow=k=>!(takeover()&&SKIPT.has(k))&&!(k==='meteor'&&!hasMeteors())&&!(k==='santa'&&!season())&&!(k==='santamap'&&season()!=='christmas')&&!(k==='news'&&!newsOK())&&!(k==='iss'&&!isOK())&&!(k==='scope'&&!scopeLive())&&!(k==='comets'&&!cmOK())&&!(k==='stickers'&&!STICKERS_ON);
 let santaAt=0,sceneT=0,sceneEnd=0,sceneLen=0;
 const hold=ms=>{sceneEnd=Date.now()+ms;sceneLen=ms;sceneT=setTimeout(scene,ms)};   // every screen is timed here, so "Up next" knows when it ends
 function scene(){if(prayerDue()){show('prayer');hold(dur('prayer',180)*1000);return}
+  if(MODE==='stream'&&!showAt(Date.now())&&myDue()){mySto.set('ons_mystDone',myNow().day);show('myst');hold(60000);return}
   if(MODE==='stream'&&showAt(Date.now())){if(!document.body.classList.contains('quiz-on'))show('quiz');hold(3000);return}
   // Greg's Seestar is sending: it is the main screen and the rotation waits (only the 9 PM prayer and the Saturday show come first)
   if(MODE==='stream'&&scopeLive()){if(curScene!=='scope')show('scope');hold(15000);return}
@@ -1259,13 +1307,13 @@ function scene(){if(prayerDue()){show('prayer');hold(dur('prayer',180)*1000);ret
   show(SCN[si][0]);hold(SCN[si][1]*1000)}
 let auroraForce=false,auroraAt=0;
 // ===== "Up next" line: the last 10 seconds of each screen say what comes after it; the big screens are also teased once, about 5 minutes ahead =====
-let curScene='';const NX={scope:"live through Greg's telescope 🔭",sky:'the live sky over another city ✨',south:'southern skies, live 🌏',gallery:"photos from Greg's telescope 🔭",santamap:'where is Sam-ta flying? 🛷',santa:'Christmas countdown 🎄',sun:'what is the Sun doing right now? ☀️',map:'where are you all watching from? 🌍',cand:'did our software spot a comet? ☄️',
+let curScene='';const NX={myst:'the Mystery Object. Can you name it? 🔍',stickers:'how to win a Greg & Sam sticker 🐾',scope:"live through Greg's telescope 🔭",sky:'the live sky over another city ✨',south:'southern skies, live 🌏',gallery:"photos from Greg's telescope 🔭",santamap:'where is Sam-ta flying? 🛷',santa:'Christmas countdown 🎄',sun:'what is the Sun doing right now? ☀️',map:'where are you all watching from? 🌍',cand:'did our software spot a comet? ☄️',
   meteor:'real meteors caught on camera ☄️',roman:"first light from NASA's Roman telescope 🌌",driftwood:"sail under the stars in Greg's game ⛵",iss:'where is the space station right now? 🛰️',voyager:'how far away is Voyager now? 📡',deep:'hunting old photos for new worlds 🔎',events:'what is coming up in the sky 📅',app:'a devotional for your phone 📱',
   meet:'meet Greg & Sam 🐾',class:"today's sky question 🤔",earth:'our whole planet, from space 🌎',news:'Space News with Greg & Sam 🐾',nasa:'a picture from NASA 🚀',comet:'watching for comets near the Sun ☄️',comets:'which comets are up tonight? ☄️',quiz:'family space trivia. Play along! 🏆',prayer:'evening prayer 🙏'};
-const AHEAD={news:'Space News with Greg & Sam 🐾',iss:'the live space station tracker 🛰️',meteor:'real meteors caught on camera ☄️'},aheadAt={};
+const AHEAD={myst:'a new look at the Mystery Object 🔍',news:'Space News with Greg & Sam 🐾',iss:'the live space station tracker 🛰️',meteor:'real meteors caught on camera ☄️'},aheadAt={};
 const prayerAt=ms=>{const e=new Date(new Date(ms).toLocaleString('en-US',{timeZone:'America/New_York'}));return e.getHours()===21&&e.getMinutes()<20&&store.get('ons_prayed')!==`${e.getFullYear()}-${e.getMonth()+1}-${e.getDate()}`};
 // the same choices as scene(), made for the moment this screen ends and without changing anything
-function nextUp(){const T=sceneEnd;if(prayerAt(T))return 'prayer';if(MODE==='stream'&&showAt(T))return 'quiz';if(santaNow(new Date(T))&&T-santaAt>6*6e4)return 'santamap';if(scopeNew&&scopeLive())return 'scope';if(voteNext)return voteNext;
+function nextUp(){const T=sceneEnd;if(prayerAt(T))return 'prayer';if(MODE==='stream'&&showAt(T))return 'quiz';if(myDue(T))return 'myst';if(santaNow(new Date(T))&&T-santaAt>6*6e4)return 'santamap';if(scopeNew&&scopeLive())return 'scope';if(voteNext)return voteNext;
   let n=si;for(let i=0;i<SCN.length;i++){n=(n+1)%SCN.length;if(canShow(SCN[n][0]))break}
   return auroraForce&&SCN[n][0]!=='sun'&&T-auroraAt>36e5?'sun':SCN[n][0]}
 function upText(){const left=sceneEnd-Date.now();if(curScene==='scope'&&scopeLive())return '';if(MODE!=='stream'||document.hidden||curScene==='prayer'||curScene==='quiz'||left<0)return '';
@@ -1613,6 +1661,7 @@ function handleMsg(m){const sn=m.snippet,ad=m.authorDetails||{};if(!sn||sn.type!
   if(lc.startsWith('!here')){const q=text.slice(5).replace(/[^\p{L} .,'-]/gu,'').trim().slice(0,40);if(q.length>1){hereCity(q,name);addPts(id,name,2)}return}
   if(lc.startsWith('!class')){const raw=text.slice(6).replace(/[^\p{L}\p{N} .,'-]/gu,'').trim().slice(0,60);if(raw.length>1){classChat(raw,name);addPts(id,name,2)}return}
   if(lc.startsWith('!pray')){const q=text.slice(5).trim();if(q.length>=3&&q.length<=140&&!/\d{4,}/.test(q)){chatQ.push({k:'pray',name,text:q});addPrayer(name,q)}return}
+  if(lc.startsWith('!guess')){const q=text.slice(6).trim();if(q.length>1)myGuess(id,name,q);return}
   if(lc.startsWith('!verse')){verse();return}
   const greet=/^(hi|hello|hey|howdy|hiya|greetings|hola|bonjour|good (morning|afternoon|evening|night))\b/i.test(text);
   let from=(text.match(/\bfrom\s+([\p{L}][\p{L} .,'-]{1,30})/iu)||[])[1];from=from&&!isBad(from)?from.trim().replace(/[.,!]+$/,''):'';
@@ -1843,6 +1892,7 @@ function ltFacts(){const f=[],d=NOW();try{computeSky(d)}catch(e){return f}
   if(cmOK()){const c=CM.list[0],u=CM.list.find(x=>x.trend==='brighter');f.push(u?`Comet watch: ${u.nick||u.name} is getting brighter every night. It is magnitude ${ONS_CHART.today(u)[3].toFixed(1)} now, in ${u.con}.`:`Comet watch: ${CM.list.length} ${CM.list.length===1?'comet is':'comets are'} in reach of a telescope tonight. Brightest: ${c.nick||c.name}, in ${c.con}.`)}
   if(DS.stats&&DS.stats.tiles)f.push(`Greg & Sam's Deep Sky Hunter is searching old telescope photos for undiscovered objects: ${DS.stats.unc} ${DS.stats.unc===1?'lead':'leads'} to check so far. See them at comets.ournightsky.us`);
   if(!scopeLive())f.push(seeNext()==='Tonight'?"Clear sky tonight? Greg's telescope goes live right here around 7:30 PM Eastern":"Greg's telescope goes live right here every clear evening around 7:30 PM Eastern");
+  {const m=myNow();f.push(m.ans?`Today's Mystery Object was ${m.o.a}. A new one starts at midnight Eastern`:`Mystery Object of the Day: type !guess and your answer in chat. The answer is out at ${m.atT} Eastern`)}
   f.push('Say hi in the chat and tell us where you are watching from');
   f.push('Enjoying the sky? Tap Like and subscribe. It helps other stargazers find us');
   f.push(typeof clsList!=='undefined'&&clsList.length>1?`${clsList.length} classrooms are on our Sky Crew map. Teachers, add yours: live.ournightsky.us/classroom`:'Teachers and homeschool families: put your class on our map at live.ournightsky.us/classroom');
