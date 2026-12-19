@@ -11,6 +11,7 @@ joke.json: {"pill": "SPACE JOKE TIME 🚀", "scene": "moon" | "haircut" | "party
  - optional "photo" (a NASA picture in this repo, e.g. "roman/carina.jpg") with "credit": shown on the fact card.
  - guest characters in the Moon's place: scene "roman" (telescope, camera flash), "hidden" (mystery planet, turns into a tennis ball
    at the punchline), "rock" (asteroid), "voyager" (spacecraft).
+ - optional "factTitle" (at most 22 characters) replaces "TRUE SPACE FACT" on the card: "HERE'S WHY ⭐" for a sky question, "SCRIPTURE" for a verse.
  - scene "supermoon": the normal Moon swells a little as the first line plays.
  - scenes: "haircut" eclipses the Moon at the punchline and "party" brings party planets; use "moon" for every other joke.
 Voices, music and sound effects are made here from scratch, so there is nothing to license. Log each joke in shorts/jokes.tsv."""
@@ -61,7 +62,7 @@ def plan(j):
         ph = 'data:image/jpeg;base64,' + base64.b64encode((D.parent / j['photo']).read_bytes()).decode()
     assert fit in ROT + list(SPECIAL.values()), f'unknown outfit: {fit}'
     return {'pill': j.get('pill', 'SPACE JOKE TIME 🚀'), 'scene': j.get('scene', 'moon'), 'lines': L, 'fact': j['fact'], 'punch': punch, 'tf': tf, 'te': te,
-            'end': te + 3.6, 'endTitle': j.get('endTitle', ''), 'endText': j.get('endText', ''), 'photo': ph, 'credit': j.get('credit', ''), 'hats': (11, 28) <= md <= (12, 25), 'ny': md in ((12, 31), (1, 1)), 'outfit': fit}
+            'end': te + 3.6, 'endTitle': j.get('endTitle', ''), 'endText': j.get('endText', ''), 'factTitle': j.get('factTitle', ''), 'photo': ph, 'credit': j.get('credit', ''), 'hats': (11, 28) <= md <= (12, 25), 'ny': md in ((12, 31), (1, 1)), 'outfit': fit}
 
 
 def sound(sp, out):
