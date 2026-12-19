@@ -233,7 +233,7 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 ## Like and subscribe (Greg, 2026-12-19)
 - Stream: one "From Sam" card every 30 minutes (`SUB_L` in index.src.html, test `?subcard=1`), one LIVE SKY line, two Sam lines in chars/lines.js. Shorts: cartoon.html shows a small "Like & subscribe" badge on every closing card. Shorts already uploaded do not have it.
 - Never offer a prize, stars or a drawing entry for a like or a subscription (YouTube's spam and contest rules). Asking is fine.
-- Sticker giveaway: Greg's idea, NOT approved or on air yet. Sticker draft: `merch/greg-sam-sticker.png`. Needs his yes on number, countries and how winners claim, plus published official rules, before anything mentions it.
+- Sticker art: `merch/greg-sam-sticker.png`. See "Sticker drawing".
 - News desk: Greg's waving arm is hidden in the `news` scene (CSS on `#news .nwG`).
 
 ## Mystery Object of the Day (Greg, 2026-12-19)
@@ -242,5 +242,6 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - `mystery-data.js`: 20 objects in order from Dec 19, 2026 (Dec 25 = Christmas Tree Cluster), then they repeat from Jan 8, 2027. New ones go at the END, and adding any shifts later days. The gallery skips today's photo until the answer is out.
 - Test: `?scene=myst&mysth=14&mystd=3` (hour, photo number; `mysth=21` = answer).
 
-## Sticker drawing (2026-12-19, OFF)
-- Scene `stickers` is built but `STICKERS_ON=false` until Greg approves the rules. Steps in `merch/DRAWING.md`; Short source `shorts/announce/stickers.json` (rendered, not uploaded; not before Dec 29 because of the two-a-day test).
+## Sticker drawing (starts 2027-01-01)
+- Greg approved the rules 2026-12-19; published at live.ournightsky.us/stickers (repo ONSLIVE). Scene `stickers` (40 s, once per cycle) turns itself on Jan 1, 2027 (`stickersOn()`). Three winners a month, US only, chat spots only. Monthly steps: `merch/DRAWING.md`. Short source: `shorts/announce/stickers.json`, for Dec 29.
+- Never tie an entry to a like, subscription or payment.

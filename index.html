@@ -2238,8 +2238,8 @@ function mystScene(){const m=myNow(),o=m.o,c=$('myC').getContext('2d'),im=new Im
   else{$('myK').textContent='Mystery Object of the Day';$('myH').textContent='What is this?';o.c.forEach((t,i)=>{const at=[0,13,17][i],on=m.h>=at;add(`Clue ${i+1}`,on?t:`comes at ${at-12} PM Eastern`,!on)});
     $('myP').innerHTML='Type <b>!guess</b> and your answer in the live chat.<br>First one right wins 10 stars. Everyone else who is right wins 5.';
     $('myE').textContent=(m.step<12?`The picture zooms out every hour${m.h<9?' from 9 AM':''}. `:'Last look! ')+`Answer tonight at ${m.atT} Eastern.`}}
-// Sticker drawing screen: built 2026-12-19, OFF until Greg approves the official rules and they are published at live.ournightsky.us/stickers. Test: ?scene=stickers
-const STICKERS_ON=false;
+// Sticker drawing screen: starts by itself Jan 1, 2027, midnight Eastern (Greg approved the rules 2026-12-19; live.ournightsky.us/stickers). Test: ?scene=stickers
+const stickersOn=()=>Date.now()>=Date.UTC(2027,0,1,5);
 // Sam's Telescope Pick: one Seestar photo per night (same for everyone), shown in the gallery at least every 40 minutes and announced from the cam
 let pickShown=0;function samPick(){const L=SEE.filter(x=>x.by==='seestar');if(!L.length)return null;const d=new Date(Date.now()-12*36e5-5*36e5),k=d.getUTCFullYear()*400+d.getUTCMonth()*32+d.getUTCDate();return L[(k*2654435761>>>0)%L.length]}
 const gSaved=(()=>{try{return JSON.parse(localStorage.getItem('ons_gal'))||{}}catch(e){return {}}})();
@@ -2335,7 +2335,7 @@ function show(n){$('upN').classList.remove('on');curScene=n;if(n==='news'&&newsO
   if(n==='cand'){ci=0;candFeed().then(()=>{candShow();if(CD.list.length>1)cT=setInterval(candShow,Math.max(20,SCN[si][1]/CD.list.length)*1000)})}}
 const SKIPT=new Set(['gallery','nasa','earth','comet','roman','map']);
 function takeover(){return shower&&shower.near&&sky.sunAlt<-12}
-const canShow=k=>!(takeover()&&SKIPT.has(k))&&!(k==='meteor'&&!hasMeteors())&&!(k==='santa'&&!season())&&!(k==='santamap'&&season()!=='christmas')&&!(k==='news'&&!newsOK())&&!(k==='iss'&&!isOK())&&!(k==='scope'&&!scopeLive())&&!(k==='comets'&&!cmOK())&&!(k==='stickers'&&!STICKERS_ON);
+const canShow=k=>!(takeover()&&SKIPT.has(k))&&!(k==='meteor'&&!hasMeteors())&&!(k==='santa'&&!season())&&!(k==='santamap'&&season()!=='christmas')&&!(k==='news'&&!newsOK())&&!(k==='iss'&&!isOK())&&!(k==='scope'&&!scopeLive())&&!(k==='comets'&&!cmOK())&&!(k==='stickers'&&!stickersOn());
 let santaAt=0,sceneT=0,sceneEnd=0,sceneLen=0;
 const hold=ms=>{sceneEnd=Date.now()+ms;sceneLen=ms;sceneT=setTimeout(scene,ms)};   // every screen is timed here, so "Up next" knows when it ends
 function scene(){if(prayerDue()){show('prayer');hold(dur('prayer',180)*1000);return}
@@ -3714,7 +3714,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1797694466';
+const BUILD='1797694710';
 setInterval(()=>{if(MODE==='short')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
