@@ -1647,6 +1647,9 @@ async function samBoardFeed(){if(!PLAY)return;try{const d=await j(PLAY+'/api/sam
   if(t&&samTop&&t.name!==samTop&&chatQ.length<4){camPose('confetti',4500);chatQ.push({k:'msg',kick:'👑 New Top Dog!',title:`${t.name} leads the Sam Spotters`,sub:`${t.pts} stars this week. Can anyone catch up? Type SAM when you see him!`})}if(t)samTop=t.name}catch(e){}}
 setTimeout(samBoardFeed,3000);setInterval(samBoardFeed,60000);
 // chat spotters go to the Worker so the board lasts and phones can see it
+// map lights for the website's map (live.ournightsky.us): city, region and place only, every 10 minutes when something changed
+let pinSent='';setInterval(async()=>{const key=window.ONS_LOCAL&&window.ONS_LOCAL.samkey;if(!key||!PLAY||MODE==='short')return;const L=pins.slice(0,80).map(p=>({name:p.name,rg:p.rg,lat:p.lat,lon:p.lon,at:p.at})),sig=L.map(p=>p.name+p.rg+p.at).join();if(!L.length||sig===pinSent)return;
+  try{const r=await fetch(PLAY+'/api/spinsave',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key,pins:L})});if(r.ok)pinSent=sig}catch(e){}},10*6e4);
 setInterval(async()=>{const key=window.ONS_LOCAL&&window.ONS_LOCAL.samkey;if(!key||!samOut.length||!PLAY)return;const spots=samOut.splice(0,60);
   try{await fetch(PLAY+'/api/samchat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key,spots})});setTimeout(samBoardFeed,4000)}catch(e){samOut.unshift(...spots)}},20000);
 setInterval(samTick,500);

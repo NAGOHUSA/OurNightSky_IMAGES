@@ -35,6 +35,7 @@ async function init(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS sam(n INTEGER,voter TEXT,name TEXT,t INTEGER,PRIMARY KEY(n,voter))'),
     db.prepare('CREATE TABLE IF NOT EXISTS samx(voter TEXT,t INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS cls(id INTEGER PRIMARY KEY AUTOINCREMENT,t INTEGER,grade TEXT,label TEXT,city TEXT,region TEXT,cc TEXT,lat REAL,lon REAL,h TEXT)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS spin(k TEXT PRIMARY KEY,city TEXT,region TEXT,lat REAL,lon REAL,t INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS ans(n INTEGER,voter TEXT,choice INTEGER,name TEXT,t INTEGER,PRIMARY KEY(n,voter))'),
   ]);
 }
@@ -81,6 +82,13 @@ export default {
         if (Math.random() < 0.05) await db.batch([db.prepare('DELETE FROM ev WHERE t<?').bind(now - 15 * 864e5), db.prepare('DELETE FROM ans WHERE t<?').bind(now - 2 * 864e5), db.prepare('DELETE FROM sam WHERE t<?').bind(now - 400 * 864e5), db.prepare('DELETE FROM samx WHERE t<?').bind(now - 864e5), db.prepare('DELETE FROM cls WHERE t<?').bind(now - 400 * 864e5)]);
       }
       return json(o);
+    }
+
+    if (p === '/api/spins') {
+      // the stream's own map lights (cities named in live chat), city level only, no names; for the website's map (2026-12-20)
+      const list = (await db.prepare('SELECT city,region,lat,lon,t FROM spin WHERE t>? ORDER BY t DESC LIMIT 300').bind(now - 14 * 864e5).all()).results;
+      if (Math.random() < 0.02) await db.prepare('DELETE FROM spin WHERE t<?').bind(now - 15 * 864e5).run();
+      return json({ now, list });
     }
 
     if (p === '/api/classes') {
@@ -142,6 +150,19 @@ export default {
         const a = samAt(+x.n), t = +x.t, id = clip(x.id, 40).replace(/\s/g, '');
         if (!a || !id || !(t >= a.start - 3000 && t <= a.end + 12e4)) continue;
         st.push(db.prepare('INSERT OR IGNORE INTO sam(n,voter,name,t) VALUES(?,?,?,?)').bind(a.n, 'yt:' + id, ytName(x.name), t));
+      }
+      if (st.length) await db.batch(st);
+      return json({ ok: true, n: st.length });
+    }
+
+    if (p === '/api/spinsave') {
+      // the stream page sends its map lights here, with the same key as /api/samchat
+      if (await sha(String(b.key || '')) !== SAMKEY_HASH) return json({ error: 'forbidden' }, 403);
+      const st = [];
+      for (const x of (Array.isArray(b.pins) ? b.pins.slice(0, 80) : [])) {
+        const city = clip(x.name, 40), region = clip(x.rg, 40), lat = +x.lat, lon = +x.lon, t = Math.min(+x.at || 0, now);
+        if (!city || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180 || !(t > now - 14 * 864e5) || BAD.test(city + ' ' + region)) continue;
+        st.push(db.prepare('INSERT INTO spin(k,city,region,lat,lon,t) VALUES(?,?,?,?,?,?) ON CONFLICT(k) DO UPDATE SET t=MAX(t,excluded.t)').bind((city + '|' + region).toLowerCase(), city, region, Math.round(lat * 10) / 10, Math.round(lon * 10) / 10, t));
       }
       if (st.length) await db.batch(st);
       return json({ ok: true, n: st.length });

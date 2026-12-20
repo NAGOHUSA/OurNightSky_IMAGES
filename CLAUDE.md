@@ -266,3 +266,6 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - **Later spots must stay recorded:** the published sticker rules give an entry to everyone who types SAM while he is visible, not only the catcher.
 - Timing: phone taps arrive within about 5 s. Chat gets extra looks 16, 26, 37, 50 and 90 s into a visit until he is caught (`SAM_LOOKS`), so about 10 to 15 s, plus YouTube's own delay. Extra looks have their own quota allowance: `ons_q.s`, at most `SAMCAP` (2,800) units a day, none above 8,500 used. `chatLook()` never asks sooner than YouTube's `pollingIntervalMillis`.
 - When a spot arrives the page checks the other source for up to 2.5 s, so the earlier of phone and chat wins. Winners are kept in localStorage `ons_samwin`, daily counts in `ons_samday`.
+
+## Website map lights (2026-12-20)
+- The stream page sends its map lights (city, region, place, time; no names) every 10 minutes to the play Worker, POST `/api/spinsave` with the `samkey`. The Worker keeps them in D1 table `spin` for 14 days and serves them at GET `/api/spins`, which live.ournightsky.us reads so its map matches the stream.
