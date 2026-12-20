@@ -1,31 +1,31 @@
 {
  "stories": [
   {
-   "headline": "Webb may have spotted the universe's first kind of stars",
-   "text": "The galaxy Hebe seems full of stars made of just hydrogen and helium, like the very first ones. It sits near GN-z11, the yellow dot in the box.",
-   "sam": "Wow, so many tiny galaxies! How many can you count before the next story?",
-   "url": "https://science.nasa.gov/missions/webb/evidence-stacks-up-nasas-webb-details-some-of-first-stars-to-form/",
+   "headline": "Mars-bound spacecraft snaps a goodbye photo of Earth",
+   "text": "NASA's Gold spacecraft took this from about 38,500 miles away in November. Gold and its twin, Blue, are due at Mars in September 2027 to study space weather.",
+   "sam": "Monday is our longest night of the year! What will you look for in the sky?",
+   "url": "https://science.nasa.gov/earth/earth-observatory/a-gold-view-of-the-blue-planet/",
    "released": "2026-12-18",
-   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/webb/science/2024/03/STScI-01HDHJT8RHWT291JE8ZJVP9NM2.png?w=1600&fit=clip",
-   "credit": "NASA, ESA, CSA, STScI, Brant Robertson (UC Santa Cruz) et al."
+   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2026/a-gold-view-of-the-blue-planet/escapade_earth_20261109.jpg?w=2000&h=1998&fit=clip",
+   "credit": "NASA/UC Berkeley/Northern Arizona University/Lucint"
   },
   {
-   "headline": "Titan-bound Dragonfly gets a ground-sensing tool",
-   "text": "NASA's flying explorer is set to launch in 2028 for Saturn's hazy moon Titan. Its new instrument will check what the ground is made of each time it lands.",
-   "sam": "Saturn is in the south early this evening! Have you ever seen its rings? Tell us!",
-   "url": "https://science.nasa.gov/directorates/smd/nasas-dragonfly-gears-up-to-probe-titan-element-by-element/",
+   "headline": "Astronauts get ready to re-park their Dragon",
+   "text": "On Monday morning, four space station crew members plan to undock their Dragon and move it to another port. The trip should take just over 40 minutes.",
+   "sam": "Moving a Dragon before breakfast? I can't even move off the couch!",
+   "url": "https://www.nasa.gov/blogs/spacestation/2026/12/18/biotech-spacesuits-and-dragon-preps-wrap-up-workweek/",
    "released": "2026-12-18",
-   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/planetary-science-division/2025/Dragonfly_2024_Factsheet-LandStill_1.jpg?w=1600&fit=clip",
-   "credit": "Artist's concept: NASA/Johns Hopkins APL"
+   "image": "https://www.nasa.gov/wp-content/uploads/2026/12/relocation.jpg",
+   "credit": "NASA (a Dragon moving ports in May 2024)"
   },
   {
-   "headline": "Mars rover leaves a doughnut shape in a rock",
-   "text": "Perseverance tried to drill a sample from very hard, ancient rock, but all it left was this ring. It later got a sample of the same kind of rock nearby.",
-   "sam": "A doughnut on Mars? I call the first bite! What flavor do you think it is?",
-   "url": "https://science.nasa.gov/blog/perseverance-update-the-martian-graffiti-artist/",
-   "released": "2026-12-18",
-   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/mars2020/2026/perseverance-rover-updates/Mars_Perseverance_SIF_1977_0842463315_562EBY_N0910806SRLC02503_0000LMJ.jpg?w=1648&h=1200&fit=clip",
-   "credit": "NASA/JPL-Caltech"
+   "headline": "Hera gets its best look yet at two asteroids",
+   "text": "Europe's Hera viewed Didymos and little Dimorphos from about 11 miles away. This older picture is from NASA's DART, which hit Dimorphos on purpose in 2022.",
+   "sam": "Didymos spins once every 2.2 hours. I get dizzy just chasing my tail!",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-closes-in-on-worldlet-in-motion",
+   "released": "2026-12-17",
+   "image": "https://www.nasa.gov/wp-content/uploads/2022/09/both_dart_0401929889_03770_01_iof_imagedisplay-final.png",
+   "credit": "NASA/Johns Hopkins APL"
   }
  ]
 }
