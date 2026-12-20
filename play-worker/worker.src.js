@@ -25,6 +25,42 @@ async function samBoard(db, since, lim) {
   return r.results.map(x => ({ name: x.name || ('Stargazer ' + String(x.voter).slice(-3).toUpperCase()), pts: x.pts, spots: x.c, firsts: x.f, yt: String(x.voter).startsWith('yt:') }));
 }
 
+// ---- iPhone app: "Greg's telescope just went live" push (Apple Push Notification service) ----
+// The stream page reports once a minute while Seestar frames arrive (same key as chat spotters). The first report after
+// SCOPE_QUIET starts one push; the cron trigger then sends it in small batches (free plan: 50 outside requests a run).
+// Secrets Greg adds in the dashboard: APNS_KEY (the whole .p8 file) and APNS_KEY_ID. Without them nothing is sent.
+const APP_TOPIC = 'NagohCreative.OurNightSky', APNS_TEAM = '5UMX8P46PH', SCOPE_FRESH = 18e4, SCOPE_QUIET = 4 * 36e5, PUSH_LIFE = 45 * 6e4, PUSH_BATCH = 40;
+const getKv = async (db, k) => { const r = await db.prepare('SELECT v FROM kv WHERE k=?').bind(k).first(); return r ? JSON.parse(r.v) : null; };
+const putKv = (db, k, v) => db.prepare('INSERT OR REPLACE INTO kv(k,v) VALUES(?,?)').bind(k, JSON.stringify(v)).run();
+const b64u = x => btoa(typeof x === 'string' ? x : String.fromCharCode(...new Uint8Array(x))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function apnsJwt(env, db, now) {
+  // Apple wants the same sign-in token reused for 20 to 60 minutes
+  const old = await getKv(db, 'jwt'); if (old && now - old.t < 40 * 6e4) return old.j;
+  const der = Uint8Array.from(atob(env.APNS_KEY.replace(/-----[^-]+-----|\s/g, '')), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('pkcs8', der, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const body = b64u(JSON.stringify({ alg: 'ES256', kid: env.APNS_KEY_ID })) + '.' + b64u(JSON.stringify({ iss: APNS_TEAM, iat: Math.floor(now / 1000) }));
+  const j = body + '.' + b64u(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(body)));
+  await putKv(db, 'jwt', { t: now, j }); return j;
+}
+async function sendPushes(env, now) {
+  const db = env.DB; await init(db);
+  const job = await getKv(db, 'push'); if (!job || !env.APNS_KEY || !env.APNS_KEY_ID) return 0;
+  const done = () => db.prepare('DELETE FROM kv WHERE k=?').bind('push').run();
+  if (now - job.t > PUSH_LIFE) { await done(); return 0; }
+  const L = (await db.prepare('SELECT token,sb FROM dev WHERE scope=1 AND token>? ORDER BY token LIMIT ?').bind(job.after, PUSH_BATCH).all()).results;
+  // move on before sending: if a run is cut short, a few people miss one alert, and nobody gets it twice
+  if (L.length < PUSH_BATCH) await done(); else await putKv(db, 'push', { ...job, after: L[L.length - 1].token });
+  if (!L.length) return 0;
+  const jwt = await apnsJwt(env, db, now), gone = [];
+  const body = JSON.stringify({ aps: { alert: { title: "🔭 Greg's telescope is live!", body: job.target ? `Now showing: ${job.target}. Come look with us.` : 'See the real sky through his Seestar, right now.' }, sound: 'default' }, tab: 'live' });
+  await Promise.all(L.map(async d => { try {
+    const r = await fetch(`https://api.${d.sb ? 'sandbox.' : ''}push.apple.com/3/device/${d.token}`, { method: 'POST', body, headers: { authorization: 'bearer ' + jwt, 'apns-topic': APP_TOPIC, 'apns-push-type': 'alert', 'apns-priority': '10', 'apns-collapse-id': 'scope', 'apns-expiration': String(Math.floor(now / 1000) + 2700) } });
+    if (r.status === 410 || (r.status === 400 && /BadDeviceToken|DeviceTokenNotForTopic/.test(await r.text()))) gone.push(d.token);
+  } catch (e) {} }));
+  if (gone.length) await db.batch(gone.map(t => db.prepare('DELETE FROM dev WHERE token=?').bind(t)));
+  return L.length;
+}
+
 let ready = false;
 async function init(db) {
   if (ready) return; ready = true;
@@ -35,6 +71,8 @@ async function init(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS sam(n INTEGER,voter TEXT,name TEXT,t INTEGER,PRIMARY KEY(n,voter))'),
     db.prepare('CREATE TABLE IF NOT EXISTS samx(voter TEXT,t INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS cls(id INTEGER PRIMARY KEY AUTOINCREMENT,t INTEGER,grade TEXT,label TEXT,city TEXT,region TEXT,cc TEXT,lat REAL,lon REAL,h TEXT)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS dev(token TEXT PRIMARY KEY,scope INTEGER,sb INTEGER,t INTEGER,h TEXT)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT)'),
     db.prepare('CREATE TABLE IF NOT EXISTS ans(n INTEGER,voter TEXT,choice INTEGER,name TEXT,t INTEGER,PRIMARY KEY(n,voter))'),
   ]);
 }
@@ -56,6 +94,7 @@ function pubRound(now) {
 }
 
 export default {
+  async scheduled(ev, env, ctx) { ctx.waitUntil(sendPushes(env, Date.now())); },
   async fetch(req, env) {
     const url = new URL(req.url), p = url.pathname, now = Date.now();
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
@@ -97,6 +136,11 @@ export default {
       return json({ now, wk, week, all, today: today || { c: 0, v: 0 } });
     }
 
+    if (p === '/api/scope' && req.method === 'GET') {
+      const s = await getKv(db, 'scope'), live = !!s && now - s.t < SCOPE_FRESH;
+      return json({ live, target: live && s.target ? s.target : null, push: !!(env.APNS_KEY && env.APNS_KEY_ID) });
+    }
+
     if (req.method !== 'POST') return json({ error: 'not found' }, 404);
     let b = {}; try { b = await req.json(); } catch (e) { return json({ error: 'bad request' }, 400); }
     const h = await ipHash(req);
@@ -132,6 +176,26 @@ export default {
         db.prepare('INSERT INTO ev(t,k,city,region,cc,lat,lon,name,h) VALUES(?,?,?,?,?,?,?,?,?)').bind(now, 'class', loc.city, loc.region, loc.cc, loc.lat, loc.lon, name, h),
       ]);
       return json({ ok: true, city: loc.city, region: loc.region, name });
+    }
+
+    if (p === '/api/scope') {
+      if (await sha(String(b.key || '')) !== SAMKEY_HASH) return json({ error: 'forbidden' }, 403);
+      const s = await getKv(db, 'scope'), raw = clip(b.target, 40), target = BAD.test(raw) ? '' : raw;
+      // clouds and restarts make the feed come and go: one push, then quiet until it has been off for hours
+      if (!s || now - s.t > SCOPE_QUIET) await putKv(db, 'push', { t: now, after: '', target });
+      await putKv(db, 'scope', { t: now, target });
+      return json({ ok: true });
+    }
+
+    if (p === '/api/device') {
+      // an iPhone that wants (or no longer wants) the telescope alert; only Apple's push token is kept
+      const tok = String(b.token || '').toLowerCase();
+      if (!/^[0-9a-f]{64,200}$/.test(tok)) return json({ error: 'bad token' }, 400);
+      if (!(Array.isArray(b.topics) && b.topics.includes('scope'))) { await db.prepare('DELETE FROM dev WHERE token=?').bind(tok).run(); return json({ ok: true }); }
+      const many = await db.prepare('SELECT COUNT(*) c FROM dev WHERE h=? AND token<>?').bind(h, tok).first();
+      if (many && many.c >= 20) return json({ error: 'too many' }, 429);
+      await db.prepare('INSERT OR REPLACE INTO dev(token,scope,sb,t,h) VALUES(?,1,?,?,?)').bind(tok, b.sandbox ? 1 : 0, now, h).run();
+      return json({ ok: true });
     }
 
     if (p === '/api/samchat') {

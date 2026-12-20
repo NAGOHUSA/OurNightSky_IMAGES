@@ -6,3 +6,7 @@ compatibility_date = "2026-12-01"
 binding = "DB"
 database_name = "ons-play"
 database_id = "3097ae02-2d3f-4b60-98bc-08747ea4d175"
+
+# sends the app's "telescope is live" push in batches
+[triggers]
+crons = ["* * * * *"]

@@ -1646,6 +1646,9 @@ let samBoardData=store.get('ons_samboard')||null,samTop=samBoardData&&samBoardDa
 async function samBoardFeed(){if(!PLAY)return;try{const d=await j(PLAY+'/api/samboard');samBoardData=d;store.set('ons_samboard',d);const t=d.week&&d.week[0];
   if(t&&samTop&&t.name!==samTop&&chatQ.length<4){camPose('confetti',4500);chatQ.push({k:'msg',kick:'👑 New Top Dog!',title:`${t.name} leads the Sam Spotters`,sub:`${t.pts} stars this week. Can anyone catch up? Type SAM when you see him!`})}if(t)samTop=t.name}catch(e){}}
 setTimeout(samBoardFeed,3000);setInterval(samBoardFeed,60000);
+// tell the Worker once a minute while Greg's Seestar is sending, so the iPhone app can say so (key only on the stream server)
+setInterval(()=>{const key=window.ONS_LOCAL&&window.ONS_LOCAL.samkey;if(!key||!PLAY||MODE!=='stream'||!scopeLive())return;
+  fetch(PLAY+'/api/scope',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key,target:typeof scopeSt.target==='string'?scopeSt.target:''})}).catch(()=>{})},60000);
 // chat spotters go to the Worker so the board lasts and phones can see it
 setInterval(async()=>{const key=window.ONS_LOCAL&&window.ONS_LOCAL.samkey;if(!key||!samOut.length||!PLAY)return;const spots=samOut.splice(0,60);
   try{await fetch(PLAY+'/api/samchat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key,spots})});setTimeout(samBoardFeed,4000)}catch(e){samOut.unshift(...spots)}},20000);

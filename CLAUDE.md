@@ -256,3 +256,8 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - **Later spots must stay recorded:** the published sticker rules give an entry to everyone who types SAM while he is visible, not only the catcher.
 - Timing: phone taps arrive within about 5 s. Chat gets extra looks 16, 26, 37, 50 and 90 s into a visit until he is caught (`SAM_LOOKS`), so about 10 to 15 s, plus YouTube's own delay. Extra looks have their own quota allowance: `ons_q.s`, at most `SAMCAP` (2,800) units a day, none above 8,500 used. `chatLook()` never asks sooner than YouTube's `pollingIntervalMillis`.
 - When a spot arrives the page checks the other source for up to 2.5 s, so the earlier of phone and chat wins. Winners are kept in localStorage `ons_samwin`, daily counts in `ons_samday`.
+
+## iPhone app alerts (2026-12-20)
+- The app (repo OurNightSky, `Packages/OurNightSkyChannel`) plays the same games and reads the same feeds. It carries its own copy of `gameRng`, `samRaw` and `samAt`: if they change in games-data.js, change `SamClock.swift` too, or the app announces Sam at the wrong time.
+- Quiz dates in the app come from `SHOW_SETS` in games-data.js on this branch. Keep the `'YYYY-MM-DD':{title:'...'` form.
+- "Telescope is live" push: the page posts to `/api/scope` once a minute while frames arrive; the Worker's cron sends one push per evening (again only after 4 hours off). Needs the Worker secrets APNS_KEY and APNS_KEY_ID and the cron trigger `* * * * *`.
