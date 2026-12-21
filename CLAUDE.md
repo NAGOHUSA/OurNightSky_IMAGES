@@ -274,3 +274,13 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Scene `apps` (60 s, once per cycle, in place of the old `app` card): three store screenshots at a time from `apps/`, how it works, QR codes for the App Store and Google Play (build.py `URLS`: app, onsand). The rotating QR card's app entry then points at live.ournightsky.us/app/?s=qr, which sends each phone to its own store, and one LIVE SKY line joins.
 - It turns on by itself: `appsOn()` reads ONSLIVE `data/apps.json` (raw.githubusercontent.com, every 30 min, kept in localStorage `ons_apps`); a GitHub Action there flips `android` once Google Play shows the app. Until then the old iPhone-only `app` scene plays.
 - Test: `?scene=apps&appson=1`.
+
+## Breaking Sky News (Greg, 2026-12-20: he attaches a photo in a Claude chat and it goes on the stream as soon as possible, fun, with Greg & Sam)
+- When Greg sends a photo and says "breaking news" (or "put this on the stream now"), do it straight away, no approval step:
+  1. Write `breaking/event.json` (format at the top of `breaking/make_breaking.py`; the last one is the example): headline, two plain sentences, 5 to 7 short lines of Greg & Sam banter with one real fact and one thing to try. Science checked, no long dashes, no town or address, say "tonight" and not "right now" (it repeats for hours).
+  2. `python3 breaking/make_breaking.py breaking/event.json photo1.jpg photo2.jpg`
+  3. Commit and push `breaking/` only. **No build and no version bump.** The server pulls every 2 minutes and the page looks every 20 s, so it cuts in within about 2 to 3 minutes.
+- It interrupts any screen, the telescope too, except the 9 PM prayer and the quiz show (then it runs right after). After that it returns every `every` minutes (20 or more while the telescope is live) until `hours` is up, then disappears by itself. One LIVE SKY line joins.
+- Take it off early: `python3 breaking/make_breaking.py --off`, commit, push. A new event replaces the old one.
+- Only Greg's own photos. They are shown whole, never stretched; location data is removed. A photo with faces, a house number or a licence plate: ask him first.
+- Scene `breaking` is not in `SCN`; `bkTick()` cuts in, `bkDue()` brings it back (in `scene()` and `nextUp()`). The page does not reload itself during the prayer or a breaking segment.

@@ -588,6 +588,30 @@ body:has(#samA.on) #news .nwS{opacity:0}
 body:not(.news-on) #news *{animation-play-state:paused!important}
 body.news-on #game,body.news-on #pp,body.news-on .qr,body.news-on .lthird,body.news-on #cam,body.news-on #camB{display:none!important}body.news-on .verse{opacity:0}
 </style>
+<section class="scene" id="breaking"><div class="bkF"><img id="bkA" alt=""><img id="bkZ" alt=""><span class="bkBug"><i></i>BREAKING SKY NEWS</span><span class="bkC" id="bkC"></span></div>
+<div class="bkB"><small id="bkK"></small><h2 id="bkH"></h2><p id="bkP"></p><div class="bkQ" id="bkQ"><b id="bkW"></b><span id="bkT"></span></div></div>
+<div class="bkX"><b>BREAKING</b><b>SKY NEWS</b><span>Fetched fresh by Greg &amp; Sam</span></div>
+<div class="bkG">__GREG_SVG3__</div><div class="bkS">__SAM_SVG4__</div><div class="bkD">GREG &amp; SAM · SKY DESK</div></section>
+<style>
+/* Breaking Sky News: Greg's own photo, just taken, from breaking/breaking.js (made by breaking/make_breaking.py) */
+#breaking{transition-duration:.5s}
+#breaking .bkF{position:absolute;left:64px;top:188px;width:1056px;height:594px;border-radius:26px;overflow:hidden;border:2px solid rgba(255,77,77,.8);box-sizing:border-box;background:#0b1326}#breaking .bkF img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s}#breaking .bkF img.on{opacity:1}
+#breaking .bkBug{position:absolute;left:18px;top:14px;font:700 21px Outfit;letter-spacing:1px;background:#d92b2b;color:#fff;padding:8px 16px;border-radius:999px}#breaking .bkBug i{display:inline-block;width:11px;height:11px;border-radius:50%;background:#fff;margin-right:10px;animation:bkBl 1.2s steps(2,jump-none) infinite}@keyframes bkBl{to{opacity:.15}}
+#breaking .bkC{position:absolute;right:18px;bottom:14px;font:500 19px Outfit;background:rgba(4,8,20,.8);padding:7px 14px;border-radius:999px}
+#breaking .bkB{position:absolute;left:1156px;top:188px;width:700px;height:594px;box-sizing:border-box;background:rgba(10,18,38,.92);border:2px solid rgba(255,77,77,.8);border-radius:26px;padding:22px 30px}
+#breaking small{display:block;font:700 21px Outfit;letter-spacing:1.2px;text-transform:uppercase;color:#ff8f8f}#breaking h2{font:700 45px/1.1 Outfit;margin:8px 0 10px}#breaking p{font:400 26px/1.32 Outfit;margin:0}
+#breaking .bkQ{position:absolute;left:200px;width:318px;bottom:58px;min-height:90px;background:#fff;color:#101a33;border-radius:22px;padding:12px 18px;box-sizing:border-box;opacity:0;transform:scale(.9);transition:opacity .3s,transform .3s}#breaking .bkQ.on{opacity:1;transform:none}
+#breaking .bkQ b{display:block;font:700 18px Outfit;color:#b3261e}#breaking .bkQ span{font:600 23px/1.24 Outfit}
+#breaking .bkQ:after{content:'';position:absolute;bottom:34px;left:-15px;border:9px solid transparent;border-right-color:#fff}#breaking .bkQ.s:after{left:auto;right:-15px;border-right-color:transparent;border-left-color:#fff}
+#breaking .bkG,#breaking .bkS{position:absolute;z-index:3;transform-origin:50% 100%;transition:transform .7s}#breaking .bkG{left:1172px;top:556px;width:168px;height:206px}#breaking .bkS{left:1688px;top:582px;width:153px;height:180px}
+#breaking .bkG svg,#breaking .bkS svg{display:block;width:100%;height:100%;overflow:visible}
+#breaking .bkD{position:absolute;left:1158px;top:738px;width:696px;height:42px;z-index:4;background:#b3261e;border-radius:0 0 24px 24px;font:700 21px/42px Outfit;letter-spacing:3px;text-align:center;transition:opacity .4s}
+#breaking.sayg .bkG svg,#breaking.says .bkS svg{animation:bkHop .45s ease-out 3}@keyframes bkHop{50%{transform:translateY(-14px)}}
+#breaking .bkX{position:absolute;left:64px;top:188px;width:1792px;height:594px;z-index:2;border-radius:26px;background:linear-gradient(120deg,#7d1212,#d92b2b 55%,#7d1212);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .5s}#breaking .bkX b{font:700 132px/1.02 Outfit;letter-spacing:5px;color:#fff}#breaking .bkX span{font:600 36px Outfit;margin-top:18px;color:#ffe3a8}
+#breaking.intro .bkX{opacity:1}#breaking.intro .bkD{opacity:0}#breaking.intro .bkG{transform:translate(-1010px,18px) scale(2)}#breaking.intro .bkS{transform:translate(-90px,18px) scale(2)}
+body:not(.brk-on) #breaking *{animation-play-state:paused!important}body:has(#samA.on) #breaking:not(.intro) .bkS{opacity:0}
+body.brk-on #game,body.brk-on #pp,body.brk-on .qr,body.brk-on .lthird,body.brk-on #cam,body.brk-on #camB,body.brk-on #scPip{display:none!important}body.brk-on .verse{opacity:0}
+</style>
 <section class="scene" id="myst"><div class="myF"><canvas id="myC" width="594" height="594"></canvas></div>
 <div class="myB"><small id="myK">Mystery Object of the Day</small><h2 id="myH"></h2><ul id="myL"></ul><p id="myP"></p><em id="myE"></em></div></section>
 <section class="scene" id="stickers"><img src="merch/greg-sam-sticker.png" alt=""><div class="stkB"><small>Spot Sam sticker drawing</small><h2>Win a Greg &amp; Sam sticker</h2>
@@ -761,6 +785,7 @@ body.short #dome{top:330px;left:40px;margin:0;width:1000px;height:1000px}
 <script src="meteors/meteors.js"></script>
 <script src="supporters.js"></script>
 <script src="news/news.js"></script>
+<script src="breaking/breaking.js"></script>
 <script src="sats/tles.js"></script>
 <script src="sats/places.js"></script>
 <script src="comets/stars.js"></script>
@@ -1298,7 +1323,7 @@ let lastF=0;function loop(t){if(t-lastF>=32){lastF=t;drawDome(t)}requestAnimatio
 const F=+(qs.get('fast')||1),dur=(k,v)=>+(qs.get(k)||v)/F;
 // ~26-minute cycle; screens change about once a minute, nothing stays up longer than 75 seconds. Four gallery visits of four photos each (the place for the last one is remembered across reloads), so all of Greg's photos come round in about an hour and a half. Each 'sky' visits the next US city, each 'south' the next southern-hemisphere city (dark ones first).
 const SCN=[['sky',75],['gallery',68],['santamap',45],['sun',60],['map',35],['sky',75],['cand',75],['scope',75],['meteor',45],['gallery',68],['santa',35],['south',60],['roman',60],['driftwood',62],['iss',64],['myst',50],['sky',75],['gallery',68],['voyager',60],['deep',75],['events',60],['comets',60],['app',30],['apps',60],['meet',50],['class',52],['map',35],['santa',35],['earth',45],['news',64],['myst',50],['stickers',40],['scope',75],['gallery',68],['santamap',45],['sky',75],['meteor',45],['nasa',45],['comet',45],['south',60]].map(([k,v])=>[k,dur(k,v)]);
-const SUB={apps:'The Our Night Sky app, free on iPhone and Android',myst:'Mystery Object of the Day: can you name it?',stickers:'Spot Sam and win a Greg & Sam sticker',comets:'Comets in the sky right now, and where to look',scope:"Live through Greg's telescope, right now",iss:'Live: the space station and other satellites, right now',class:"Classroom Sky Crew: today's sky question",news:"Space News with Greg & Sam: today's headlines",driftwood:"Driftwood: Greg's sailing game under the real night sky",meet:'Meet your hosts: Greg and Sam',quiz:'Cosmic Quiz Show: family trivia night, live',santamap:"Greg & Sam's Sam-ta Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',deep:'Deep Sky Hunter: searching old sky photos for new worlds',nasa:'Astronomy Picture of the Day, from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
+const SUB={breaking:'Breaking Sky News with Greg & Sam: just in',apps:'The Our Night Sky app, free on iPhone and Android',myst:'Mystery Object of the Day: can you name it?',stickers:'Spot Sam and win a Greg & Sam sticker',comets:'Comets in the sky right now, and where to look',scope:"Live through Greg's telescope, right now",iss:'Live: the space station and other satellites, right now',class:"Classroom Sky Crew: today's sky question",news:"Space News with Greg & Sam: today's headlines",driftwood:"Driftwood: Greg's sailing game under the real night sky",meet:'Meet your hosts: Greg and Sam',quiz:'Cosmic Quiz Show: family trivia night, live',santamap:"Greg & Sam's Sam-ta Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',deep:'Deep Sky Hunter: searching old sky photos for new worlds',nasa:'Astronomy Picture of the Day, from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
 function setCity(k){if(k===CK&&obs)return;CK=k;[CNAME,CREG,LAT,LON,TZ,SOUTHERN]=CITIES[k];REQBY=CITIES[k][6]||'';obs=null;if(window.Astronomy){compute();tick()}feeds()}
 function nextCity(kind){if(hereQ.length)return hereQ.shift();const L2=kind==='south'?SOUTH:US,A=window.Astronomy;
   const dark=k=>{try{const c=CITIES[k],o=new A.Observer(c[2],c[3],0),e=A.Equator('Sun',NOW(),o,true,true);return A.Horizon(NOW(),o,e.ra,e.dec,'normal').altitude<-8}catch(e){return true}};
@@ -1317,7 +1342,25 @@ function newsStart(){newsStop();if(!newsOK())return;document.body.classList.add(
       $('nwN').innerHTML=L.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('');$('nwT').style.opacity=$('nwI').style.opacity=1},i?600:0),setTimeout(()=>sec.classList.add('sam'),each*.42));
     if(i+1<L.length)nwT.push(setTimeout(()=>go(i+1),each))};go(0)}
 if(MODE!=='short')setInterval(()=>{const sc=document.createElement('script');sc.src='news/news.js?t='+Date.now();sc.onload=sc.onerror=()=>sc.remove();document.head.appendChild(sc)},5*6e4);
-function show(n){$('upN').classList.remove('on');curScene=n;if(n==='news'&&newsOK())newsStart();else newsStop();try{camReact(n)}catch(e){}const isSky=n==='sky'||n==='south';document.body.classList.toggle('sky-on',isSky);
+// Breaking Sky News (Greg, 2026-12-20): breaking/breaking.js is read every 20 s. A new one cuts in at once (after the 9 PM prayer or the quiz show if they are on), then comes back every `every` minutes until `until`
+let bkT=[],bkRdy='',bkI=0;const bkLen=()=>(5+9*window.ONS_BREAK.lines.length)*1000/F;
+const bkOK=()=>{const b=window.ONS_BREAK;return !!(b&&b.lines&&b.img&&Date.now()<b.until&&bkRdy===b.id)};
+const bkNew=()=>bkOK()&&(store.get('ons_brk')||{}).id!==window.ONS_BREAK.id;
+const bkDue=(t=Date.now())=>{const s=store.get('ons_brk')||{},b=window.ONS_BREAK;return bkOK()&&t<b.until&&(s.id!==b.id||t-s.at>=(scopeLive()?Math.max(20,b.every):b.every)*6e4)};
+function bkLoad(){const b=window.ONS_BREAK;if(!b||!b.img||bkRdy===b.id||Date.now()>=b.until)return;   // on air only once every photo has arrived
+  Promise.all(b.img.map(f=>new Promise((y,n)=>{const i=new Image();i.onload=y;i.onerror=n;i.src=f}))).then(()=>{bkRdy=b.id}).catch(()=>{})}
+function bkStop(){bkT.forEach(clearTimeout);bkT=[];document.body.classList.remove('brk-on')}
+function bkStart(){bkStop();const b=window.ONS_BREAK,sec=$('breaking'),at=(ms,f)=>bkT.push(setTimeout(f,ms/F));store.set('ons_brk',{id:b.id,at:Date.now()});document.body.classList.add('brk-on');
+  sec.classList.remove('sayg','says');sec.classList.add('intro');$('bkQ').classList.remove('on');const d=new Date(b.shot),z={timeZone:'America/New_York'};
+  $('bkK').textContent=Date.now()-b.shot<45*6e4?'🚨 Just in':'🚨 In case you missed it';$('bkH').textContent=b.headline;$('bkP').textContent=b.text;
+  $('bkC').textContent=`📸 Photo by Greg · ${d.toLocaleDateString('en-US',{...z,month:'short',day:'numeric'})}, ${d.toLocaleTimeString('en-US',{...z,hour:'numeric',minute:'2-digit'})} ET`;
+  $('bkA').src=b.img[0];$('bkA').classList.add('on');$('bkZ').classList.remove('on');
+  at(4000,()=>sec.classList.remove('intro'));
+  if(b.img.length>1)for(let k=1,t=16000;t<bkLen()*F-4000;k++,t+=12000)at(t,()=>{const [a,z]=k%2?['bkA','bkZ']:['bkZ','bkA'];$(z).src=b.img[k%b.img.length];$(z).classList.add('on');$(a).classList.remove('on')});
+  b.lines.forEach(([w,t],i)=>{at(4600+i*9000,()=>{$('bkQ').classList.remove('on')});at(5000+i*9000,()=>{$('bkW').textContent=w==='s'?'🐶 Sam':'🔭 Greg';$('bkT').textContent=t;$('bkQ').classList.toggle('s',w==='s');$('bkQ').classList.add('on');sec.classList.remove('sayg','says');void sec.offsetWidth;sec.classList.add('say'+w)})})}
+function bkTick(){bkLoad();if(MODE!=='stream'||!sceneT||!bkNew()||['prayer','quiz','breaking'].includes(curScene)||showAt(Date.now())||prayerAt(Date.now())||prayerAt(Date.now()+bkLen()))return;clearTimeout(sceneT);show('breaking');hold(bkLen())}
+if(MODE==='stream'){setInterval(bkTick,1000);setInterval(()=>{const sc=document.createElement('script');sc.src='breaking/breaking.js?t='+Date.now();sc.onload=sc.onerror=()=>sc.remove();document.head.appendChild(sc)},20000)}
+function show(n){if(n==='breaking')bkStart();else bkStop();$('upN').classList.remove('on');curScene=n;if(n==='news'&&newsOK())newsStart();else newsStop();try{camReact(n)}catch(e){}const isSky=n==='sky'||n==='south';document.body.classList.toggle('sky-on',isSky);
   if(isSky)setCity(nextCity(n==='south'?'south':'us'));else if(SOUTHERN)setCity(US[Math.max(0,ptr.us)]);
   document.querySelectorAll('.scene').forEach(e=>e.style.opacity=e.id===n?1:0);document.querySelectorAll('.sky').forEach(e=>e.style.opacity=isSky?1:0);
   $('sub').textContent=(n==='south'?`Southern skies: right now over ${cityLabel()}`:n==='sky'?`The sky right now over ${cityLabel()}`:SUB[n])+(isSky&&REQBY?` · requested by ${REQBY}`:'');logScene(n);clearInterval(gT);clearInterval(cT);clearInterval(cAnim);clearInterval(rT);clearInterval(vT);clearInterval(vF);
@@ -1342,6 +1385,7 @@ const hold=ms=>{sceneEnd=Date.now()+ms;sceneLen=ms;sceneT=setTimeout(scene,ms)};
 function scene(){if(prayerDue()){show('prayer');hold(dur('prayer',180)*1000);return}
   if(MODE==='stream'&&!showAt(Date.now())&&myDue()){mySto.set('ons_mystDone',myNow().day);show('myst');hold(60000);return}
   if(MODE==='stream'&&showAt(Date.now())){if(!document.body.classList.contains('quiz-on'))show('quiz');hold(3000);return}
+  if(MODE==='stream'&&bkDue()){show('breaking');hold(bkLen());return}
   // Greg's Seestar is sending: it is the main screen and the rotation waits (only the 9 PM prayer and the Saturday show come first)
   if(MODE==='stream'&&scopeLive()){if(curScene!=='scope')show('scope');hold(15000);return}
   if(santaNow()&&Date.now()-santaAt>6*6e4){santaAt=Date.now();show('santamap');hold(90000);return}
@@ -1352,13 +1396,13 @@ function scene(){if(prayerDue()){show('prayer');hold(dur('prayer',180)*1000);ret
   show(SCN[si][0]);hold(SCN[si][1]*1000)}
 let auroraForce=false,auroraAt=0;
 // ===== "Up next" line: the last 10 seconds of each screen say what comes after it; the big screens are also teased once, about 5 minutes ahead =====
-let curScene='';const NX={myst:'the Mystery Object. Can you name it? 🔍',stickers:'how to win a Greg & Sam sticker 🐾',scope:"live through Greg's telescope 🔭",sky:'the live sky over another city ✨',south:'southern skies, live 🌏',gallery:"photos from Greg's telescope 🔭",santamap:'where is Sam-ta flying? 🛷',santa:'Christmas countdown 🎄',sun:'what is the Sun doing right now? ☀️',map:'where are you all watching from? 🌍',cand:'did our software spot a comet? ☄️',
+let curScene='';const NX={breaking:'Breaking Sky News with Greg & Sam 🚨',myst:'the Mystery Object. Can you name it? 🔍',stickers:'how to win a Greg & Sam sticker 🐾',scope:"live through Greg's telescope 🔭",sky:'the live sky over another city ✨',south:'southern skies, live 🌏',gallery:"photos from Greg's telescope 🔭",santamap:'where is Sam-ta flying? 🛷',santa:'Christmas countdown 🎄',sun:'what is the Sun doing right now? ☀️',map:'where are you all watching from? 🌍',cand:'did our software spot a comet? ☄️',
   meteor:'real meteors caught on camera ☄️',roman:"first light from NASA's Roman telescope 🌌",driftwood:"sail under the stars in Greg's game ⛵",iss:'where is the space station right now? 🛰️',voyager:'how far away is Voyager now? 📡',deep:'hunting old photos for new worlds 🔎',events:'what is coming up in the sky 📅',app:'a devotional for your phone 📱',apps:'Greg & Sam in your pocket, on iPhone and Android 📱',
   meet:'meet Greg & Sam 🐾',class:"today's sky question 🤔",earth:'our whole planet, from space 🌎',news:'Space News with Greg & Sam 🐾',nasa:'a picture from NASA 🚀',comet:'watching for comets near the Sun ☄️',comets:'which comets are up tonight? ☄️',quiz:'family space trivia. Play along! 🏆',prayer:'evening prayer 🙏'};
 const AHEAD={myst:'a new look at the Mystery Object 🔍',news:'Space News with Greg & Sam 🐾',iss:'the live space station tracker 🛰️',meteor:'real meteors caught on camera ☄️'},aheadAt={};
 const prayerAt=ms=>{const e=new Date(new Date(ms).toLocaleString('en-US',{timeZone:'America/New_York'}));return e.getHours()===21&&e.getMinutes()<20&&store.get('ons_prayed')!==`${e.getFullYear()}-${e.getMonth()+1}-${e.getDate()}`};
 // the same choices as scene(), made for the moment this screen ends and without changing anything
-function nextUp(){const T=sceneEnd;if(prayerAt(T))return 'prayer';if(MODE==='stream'&&showAt(T))return 'quiz';if(myDue(T))return 'myst';if(santaNow(new Date(T))&&T-santaAt>6*6e4)return 'santamap';if(scopeNew&&scopeLive())return 'scope';if(voteNext)return voteNext;
+function nextUp(){const T=sceneEnd;if(prayerAt(T))return 'prayer';if(MODE==='stream'&&showAt(T))return 'quiz';if(myDue(T))return 'myst';if(bkDue(T))return 'breaking';if(santaNow(new Date(T))&&T-santaAt>6*6e4)return 'santamap';if(scopeNew&&scopeLive())return 'scope';if(voteNext)return voteNext;
   let n=si;for(let i=0;i<SCN.length;i++){n=(n+1)%SCN.length;if(canShow(SCN[n][0]))break}
   return auroraForce&&SCN[n][0]!=='sun'&&T-auroraAt>36e5?'sun':SCN[n][0]}
 function upText(){const left=sceneEnd-Date.now();if(curScene==='scope'&&scopeLive())return '';if(MODE!=='stream'||document.hidden||curScene==='prayer'||curScene==='quiz'||left<0)return '';
@@ -1806,7 +1850,7 @@ function scopeLive(){return !!scopeSt&&Math.abs(Date.now()-scopeSt.t*1000)<45000
 function scopeRead(){return new Promise(r=>{try{const x=new XMLHttpRequest();x.open('GET',SCOPE+'live.json?'+Date.now());x.timeout=5000;
   x.onload=()=>{try{r(JSON.parse(x.responseText))}catch(e){r(null)}};x.onerror=x.ontimeout=()=>r(null);x.send()}catch(e){r(null)}})}
 async function scopePoll(){const v=await scopeRead();scopeSt=v&&v.t?v:null;const l=scopeLive();if(l&&!scopeWas)scopeNew=true;if(!l)scopeNew=false;
-  if(l&&MODE==='stream'&&sceneT&&curScene!=='scope'&&curScene!=='prayer'&&curScene!=='quiz'){clearTimeout(sceneT);scene()}
+  if(l&&MODE==='stream'&&sceneT&&curScene!=='scope'&&curScene!=='prayer'&&curScene!=='quiz'&&curScene!=='breaking'){clearTimeout(sceneT);scene()}
   scopeWas=l;document.body.classList.toggle('scope-live',l)}
 // corner window: crop to the bright part (the Moon or a planet) so it fills the box; never enlarged past the frame's own pixels
 const scSm=document.createElement('canvas');
@@ -1964,6 +2008,7 @@ function ltFacts(){const f=[],d=NOW();try{computeSky(d)}catch(e){return f}
   const up=sky.pl.filter(p=>p.alt>5).sort((a,b)=>b.alt-a.alt);
   if(sky.sunAlt<-6&&up.length)f.push(`Right now over ${CNAME}: ${up.map(p=>`${p.n} in the ${dir(p.az)}`).slice(0,2).join(' and ')}`);
   f.push(`The Moon is ${Math.round(sky.moon.ill*100)}% lit${sky.moon.alt>0?` and up in the ${dir(sky.moon.az)}`:''}`);
+  if(bkOK())f.push(`🚨 Breaking Sky News: ${window.ONS_BREAK.headline}`);
   if(shower)f.push(`${shower.n} meteor shower: up to ${shower.rate} an hour under dark skies`);
   if(issPass&&passFor===CK)f.push(`Next space station pass over ${CNAME}: ${passText()}`);
   if(sw&&sw.kp!=null)f.push(sw.kp>=5?`Geomagnetic storm: Kp ${sw.kp.toFixed(1)}. Watch for aurora`:`Space weather is calm: Kp ${sw.kp.toFixed(1)}`);
@@ -2121,7 +2166,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
 const BUILD='__BUILD__';
-setInterval(()=>{if(MODE==='short')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
+setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
 function boot(){
