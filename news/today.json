@@ -1,31 +1,31 @@
 {
  "stories": [
   {
-   "headline": "Mars-bound spacecraft snaps a goodbye photo of Earth",
-   "text": "NASA's Gold spacecraft took this from about 38,500 miles away in November. Gold and its twin, Blue, are due at Mars in September 2027 to study space weather.",
-   "sam": "Monday is our longest night of the year! What will you look for in the sky?",
-   "url": "https://science.nasa.gov/earth/earth-observatory/a-gold-view-of-the-blue-planet/",
-   "released": "2026-12-18",
-   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2026/a-gold-view-of-the-blue-planet/escapade_earth_20261109.jpg?w=2000&h=1998&fit=clip",
-   "credit": "NASA/UC Berkeley/Northern Arizona University/Lucint"
+   "headline": "Astronauts move their Dragon to a new parking spot",
+   "text": "Four crew members undocked from the space station at 6:20 a.m. Eastern Monday, then redocked at a different port. It leaves room for Boeing's Starliner-1.",
+   "sam": "They moved a whole Dragon before breakfast! I just moved to the warm spot on the couch.",
+   "url": "https://www.nasa.gov/blogs/spacestation/2026/12/21/dragon-spacecraft-undocks-from-station-to-switch-ports/",
+   "released": "2026-12-21",
+   "image": "https://www.nasa.gov/wp-content/uploads/2026/10/crew-13-docking-still-1.png",
+   "credit": "NASA (this Dragon arriving on October 1)"
   },
   {
-   "headline": "Astronauts get ready to re-park their Dragon",
-   "text": "On Monday morning, four space station crew members plan to undock their Dragon and move it to another port. The trip should take just over 40 minutes.",
-   "sam": "Moving a Dragon before breakfast? I can't even move off the couch!",
-   "url": "https://www.nasa.gov/blogs/spacestation/2026/12/18/biotech-spacesuits-and-dragon-preps-wrap-up-workweek/",
+   "headline": "NASA sends single bits of light between plane and ground",
+   "text": "It's a first for U.S. researchers: single light particles sent between a plane and a rooftop in Cleveland. It may help build future quantum networks.",
+   "sam": "One tiny speck of light? I can't even find my tennis ball!",
+   "url": "https://www.nasa.gov/aeronautics/quantum-communications-first/",
    "released": "2026-12-18",
-   "image": "https://www.nasa.gov/wp-content/uploads/2026/12/relocation.jpg",
-   "credit": "NASA (a Dragon moving ports in May 2024)"
+   "image": "https://www.nasa.gov/wp-content/uploads/2026/12/grc-2026-c-06732.jpg?w=1600",
+   "credit": "NASA/Jef Janis"
   },
   {
-   "headline": "Hera gets its best look yet at two asteroids",
-   "text": "Europe's Hera viewed Didymos and little Dimorphos from about 11 miles away. This older picture is from NASA's DART, which hit Dimorphos on purpose in 2022.",
-   "sam": "Didymos spins once every 2.2 hours. I get dizzy just chasing my tail!",
-   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-closes-in-on-worldlet-in-motion",
+   "headline": "After nearly 27 years, Terra takes its last pictures",
+   "text": "NASA's Terra satellite was built for a six-year mission. It took this view of Texas and Louisiana on November 30, the day before its science work ended.",
+   "sam": "Good job, Terra! Wednesday's full moon is a supermoon. Will you look for it?",
+   "url": "https://science.nasa.gov/earth/earth-observatory/terras-parting-shot/",
    "released": "2026-12-17",
-   "image": "https://www.nasa.gov/wp-content/uploads/2022/09/both_dart_0401929889_03770_01_iof_imagedisplay-final.png",
-   "credit": "NASA/Johns Hopkins APL"
+   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2026/terra%E2%80%99s-parting-shot/terrafirstlast_tmo_20261130.jpg?w=1600&fit=clip",
+   "credit": "NASA Earth Observatory/Lauren Dauphin"
   }
  ]
 }
