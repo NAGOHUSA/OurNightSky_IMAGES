@@ -588,14 +588,14 @@ body:has(#samA.on) #news .nwS{opacity:0}
 body:not(.news-on) #news *{animation-play-state:paused!important}
 body.news-on #game,body.news-on #pp,body.news-on .qr,body.news-on .lthird,body.news-on #cam,body.news-on #camB{display:none!important}body.news-on .verse{opacity:0}
 </style>
-<section class="scene" id="breaking"><div class="bkF"><img id="bkA" alt=""><img id="bkZ" alt=""><span class="bkBug"><i></i>BREAKING SKY NEWS</span><span class="bkC" id="bkC"></span></div>
+<section class="scene" id="breaking"><div class="bkF"><img id="bkA" alt=""><img id="bkZ" alt=""><video id="bkV" muted playsinline loop preload="auto"></video><span class="bkBug"><i></i>BREAKING SKY NEWS</span><span class="bkC" id="bkC"></span></div>
 <div class="bkB"><small id="bkK"></small><h2 id="bkH"></h2><p id="bkP"></p><div class="bkQ" id="bkQ"><b id="bkW"></b><span id="bkT"></span></div></div>
 <div class="bkX"><b>BREAKING</b><b>SKY NEWS</b><span>Fetched fresh by Greg &amp; Sam</span></div>
 <div class="bkG">__GREG_SVG3__</div><div class="bkS">__SAM_SVG4__</div><div class="bkD">GREG &amp; SAM · SKY DESK</div></section>
 <style>
 /* Breaking Sky News: Greg's own photo, just taken, from breaking/breaking.js (made by breaking/make_breaking.py) */
 #breaking{transition-duration:.5s}
-#breaking .bkF{position:absolute;left:64px;top:188px;width:1056px;height:594px;border-radius:26px;overflow:hidden;border:2px solid rgba(255,77,77,.8);box-sizing:border-box;background:#0b1326}#breaking .bkF img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s}#breaking .bkF img.on{opacity:1}
+#breaking .bkF{position:absolute;left:64px;top:188px;width:1056px;height:594px;border-radius:26px;overflow:hidden;border:2px solid rgba(255,77,77,.8);box-sizing:border-box;background:#0b1326}#breaking .bkF.vid .bkC{right:auto;left:18px}#breaking .bkF img,#breaking .bkF video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s}#breaking .bkF img.on,#breaking .bkF video.on{opacity:1}
 #breaking .bkBug{position:absolute;left:18px;top:14px;font:700 21px Outfit;letter-spacing:1px;background:#d92b2b;color:#fff;padding:8px 16px;border-radius:999px}#breaking .bkBug i{display:inline-block;width:11px;height:11px;border-radius:50%;background:#fff;margin-right:10px;animation:bkBl 1.2s steps(2,jump-none) infinite}@keyframes bkBl{to{opacity:.15}}
 #breaking .bkC{position:absolute;right:18px;bottom:14px;font:500 19px Outfit;background:rgba(4,8,20,.8);padding:7px 14px;border-radius:999px}
 #breaking .bkB{position:absolute;left:1156px;top:188px;width:700px;height:594px;box-sizing:border-box;background:rgba(10,18,38,.92);border:2px solid rgba(255,77,77,.8);border-radius:26px;padding:22px 30px}
@@ -786,6 +786,7 @@ body.short #dome{top:330px;left:40px;margin:0;width:1000px;height:1000px}
 <script src="supporters.js"></script>
 <script src="news/news.js"></script>
 <script src="breaking/breaking.js"></script>
+<script src="breaking/archive.js"></script>
 <script src="sats/tles.js"></script>
 <script src="sats/places.js"></script>
 <script src="comets/stars.js"></script>
@@ -1349,17 +1350,24 @@ const bkNew=()=>bkOK()&&(store.get('ons_brk')||{}).id!==window.ONS_BREAK.id;
 const bkDue=(t=Date.now())=>{const s=store.get('ons_brk')||{},b=window.ONS_BREAK;return bkOK()&&t<b.until&&(s.id!==b.id||t-s.at>=(scopeLive()?Math.max(20,b.every):b.every)*6e4)};
 function bkLoad(){const b=window.ONS_BREAK;if(!b||!b.img||bkRdy===b.id||Date.now()>=b.until)return;   // on air only once every photo has arrived
   Promise.all(b.img.map(f=>new Promise((y,n)=>{const i=new Image();i.onload=y;i.onerror=n;i.src=f}))).then(()=>{bkRdy=b.id}).catch(()=>{})}
-function bkStop(){bkT.forEach(clearTimeout);bkT=[];document.body.classList.remove('brk-on')}
+// when a breaking run ends (or is replaced), its photos join the gallery and its clip joins "Caught on camera" for good (breaking/archive.js)
+const bkIn=new Set();function bkArchive(){for(const a of window.ONS_BRKS||[]){if(bkIn.has(a.id)||Date.now()<a.from)continue;bkIn.add(a.id);a.img.forEach(f=>SEE.push({file:f,title:a.title+' · '+a.date,by:'camera'}));
+  if(a.vid)(window.METEORS=window.METEORS||[]).unshift({file:'../'+a.vid,title:a.vtitle,date:a.date,sub:'Our Night Sky sky camera',subtitle:'Caught on camera: '+a.vtitle})}}
+function bkStop(){bkT.forEach(clearTimeout);bkT=[];document.body.classList.remove('brk-on');$('bkV').pause()}
 function bkStart(){bkStop();const b=window.ONS_BREAK,sec=$('breaking'),at=(ms,f)=>bkT.push(setTimeout(f,ms/F));store.set('ons_brk',{id:b.id,at:Date.now()});document.body.classList.add('brk-on');
   sec.classList.remove('sayg','says');sec.classList.add('intro');$('bkQ').classList.remove('on');const d=new Date(b.shot),z={timeZone:'America/New_York'};
-  $('bkK').textContent=Date.now()-b.shot<45*6e4?'🚨 Just in':'🚨 In case you missed it';$('bkH').textContent=b.headline;$('bkP').textContent=b.text;
-  $('bkC').textContent=`📸 Photo by Greg · ${d.toLocaleDateString('en-US',{...z,month:'short',day:'numeric'})}, ${d.toLocaleTimeString('en-US',{...z,hour:'numeric',minute:'2-digit'})} ET`;
-  $('bkA').src=b.img[0];$('bkA').classList.add('on');$('bkZ').classList.remove('on');
+  $('bkK').textContent=Date.now()-b.shot<90*6e4?'🚨 Just in':'🚨 In case you missed it';$('bkH').textContent=b.headline;$('bkP').textContent=b.text;
+  // photo, video, photo... 12 s each (the first stays through the splash)
+  const M=b.img.map(f=>({f}));if(b.vid)M.splice(1,0,{f:b.vid.f,v:1,shot:b.vid.shot});let cur=null;
+  const pic=m=>{const e=m.v?$('bkV'):cur===$('bkA')?$('bkZ'):$('bkA'),d=new Date(m.shot||b.shot);if(m.v){if(!e.src.endsWith(m.f))e.src=m.f;try{e.currentTime=0}catch(x){}e.play().catch(()=>{})}else{$('bkV').pause();e.src=m.f}
+    for(const x of['bkA','bkZ','bkV'])$(x).classList.toggle('on',$(x)===e);cur=e;$('bkC').parentNode.classList.toggle('vid',!!m.v);
+    $('bkC').textContent=`${m.v?"🎥 Greg's sky camera":'📸 Photo by Greg'} · ${d.toLocaleDateString('en-US',{...z,month:'short',day:'numeric'})}, ${d.toLocaleTimeString('en-US',{...z,hour:'numeric',minute:'2-digit'})} ET`};
+  pic(M[0]);if(M.length>1)for(let k=1,t=b.vid?8000:16000;t<bkLen()*F-4000;k++,t+=12000)at(t,()=>pic(M[k%M.length]));
   at(4000,()=>sec.classList.remove('intro'));
-  if(b.img.length>1)for(let k=1,t=16000;t<bkLen()*F-4000;k++,t+=12000)at(t,()=>{const [a,z]=k%2?['bkA','bkZ']:['bkZ','bkA'];$(z).src=b.img[k%b.img.length];$(z).classList.add('on');$(a).classList.remove('on')});
   b.lines.forEach(([w,t],i)=>{at(4600+i*9000,()=>{$('bkQ').classList.remove('on')});at(5000+i*9000,()=>{$('bkW').textContent=w==='s'?'🐶 Sam':'🔭 Greg';$('bkT').textContent=t;$('bkQ').classList.toggle('s',w==='s');$('bkQ').classList.add('on');sec.classList.remove('sayg','says');void sec.offsetWidth;sec.classList.add('say'+w)})})}
 function bkTick(){bkLoad();if(MODE!=='stream'||!sceneT||!bkNew()||['prayer','quiz','breaking'].includes(curScene)||showAt(Date.now())||prayerAt(Date.now())||prayerAt(Date.now()+bkLen()))return;clearTimeout(sceneT);show('breaking');hold(bkLen())}
-if(MODE==='stream'){setInterval(bkTick,1000);setInterval(()=>{const sc=document.createElement('script');sc.src='breaking/breaking.js?t='+Date.now();sc.onload=sc.onerror=()=>sc.remove();document.head.appendChild(sc)},20000)}
+if(MODE==='stream'){setInterval(bkTick,1000);setInterval(()=>{const sc=document.createElement('script');sc.src='breaking/breaking.js?t='+Date.now();sc.onload=sc.onerror=()=>sc.remove();document.head.appendChild(sc)},20000);
+  setInterval(()=>{const sc=document.createElement('script');sc.src='breaking/archive.js?t='+Date.now();sc.onload=sc.onerror=()=>{sc.remove();bkArchive()};document.head.appendChild(sc)},5*6e4);setTimeout(bkArchive,0)}
 function show(n){if(n==='breaking')bkStart();else bkStop();$('upN').classList.remove('on');curScene=n;if(n==='news'&&newsOK())newsStart();else newsStop();try{camReact(n)}catch(e){}const isSky=n==='sky'||n==='south';document.body.classList.toggle('sky-on',isSky);
   if(isSky)setCity(nextCity(n==='south'?'south':'us'));else if(SOUTHERN)setCity(US[Math.max(0,ptr.us)]);
   document.querySelectorAll('.scene').forEach(e=>e.style.opacity=e.id===n?1:0);document.querySelectorAll('.sky').forEach(e=>e.style.opacity=isSky?1:0);

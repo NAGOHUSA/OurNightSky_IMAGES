@@ -278,9 +278,11 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 ## Breaking Sky News (Greg, 2026-12-20: he attaches a photo in a Claude chat and it goes on the stream as soon as possible, fun, with Greg & Sam)
 - When Greg sends a photo and says "breaking news" (or "put this on the stream now"), do it straight away, no approval step:
   1. Write `breaking/event.json` (format at the top of `breaking/make_breaking.py`; the last one is the example): headline, two plain sentences, 5 to 7 short lines of Greg & Sam banter with one real fact and one thing to try. Science checked, no long dashes, no town or address, say "tonight" and not "right now" (it repeats for hours).
-  2. `python3 breaking/make_breaking.py breaking/event.json photo1.jpg photo2.jpg`
+  2. `python3 breaking/make_breaking.py breaking/event.json photo1.jpg photo2.jpg clip.mov` (the clip is optional, 3 to 20 s; at least one photo)
   3. Commit and push `breaking/` only. **No build and no version bump.** The server pulls every 2 minutes and the page looks every 20 s, so it cuts in within about 2 to 3 minutes.
 - It interrupts any screen, the telescope too, except the 9 PM prayer and the quiz show (then it runs right after). After that it returns every `every` minutes (20 or more while the telescope is live) until `hours` is up, then disappears by itself. One LIVE SKY line joins.
+- **Then it joins the regular rotation (Greg, 2026-12-20: about two hours as breaking news, then regular).** Use `hours` 2. When the time is up the page itself adds the photos to the gallery and the clip to "Caught on camera", from `breaking/archive.js` (written by make_breaking.py, titles from `after` and `after_video`). Nothing to do by hand. To take something out of the rotation, delete its entry in archive.js; keep the files of entries that are still listed.
+- A flying light nobody has identified stays "we don't know for sure", with the ordinary explanations first.
 - Take it off early: `python3 breaking/make_breaking.py --off`, commit, push. A new event replaces the old one.
 - Only Greg's own photos. They are shown whole, never stretched; location data is removed. A photo with faces, a house number or a licence plate: ask him first.
 - Scene `breaking` is not in `SCN`; `bkTick()` cuts in, `bkDue()` brings it back (in `scene()` and `nextUp()`). The page does not reload itself during the prayer or a breaking segment.

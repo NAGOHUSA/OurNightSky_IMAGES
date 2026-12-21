@@ -1,10 +1,40 @@
-{"headline": "There's a giant ring around the Moon!",
- "text": "Greg caught this huge halo tonight. It forms when moonlight bends through tiny ice crystals in high, thin clouds.",
- "shot": "2026-12-20 20:50", "hours": 4, "every": 12,
- "lines": [["s", "WOOF! WOOF! Breaking news! Greg, somebody put a giant donut around the Moon!"],
-  ["g", "That's a 22 degree halo, Sam. Ice crystals miles above us are bending the moonlight into a ring."],
-  ["s", "Ice crystals? So the sky is one big snow cone? I volunteer to lick it."],
-  ["g", "Hold your hand out at arm's length and spread it wide. Thumb to pinky is about the distance from Moon to ring!"],
-  ["s", "I tried that with my paw. I lost the Moon, the ring AND Greg."],
-  ["g", "Folks say a ring around the Moon means rain or snow. Not always, but those clouds often do come ahead of a storm."],
-  ["s", "Step outside and look up! Got a ring too? Tell us your town in the chat. I'll be here, guarding the donut."]]}
+{
+ "headline": "Something flew past the Moon's giant halo!",
+ "text": "Greg's sky camera filmed tonight's ring around the Moon, and something zipped right by it. The ring is moonlight bent by tiny ice crystals.",
+ "shot": "2026-12-20 20:50",
+ "shot_video": "2026-12-20 21:07",
+ "hours": 2,
+ "every": 12,
+ "after": "A giant halo around the Moon",
+ "after_video": "What flew past the Moon's halo?",
+ "lines": [
+  [
+   "s",
+   "WOOF! Breaking update! The Moon has a giant donut, and something just FLEW past it!"
+  ],
+  [
+   "g",
+   "Good eye, Sam. My sky camera filmed it at 9:07 PM. Watch the left side of the ring."
+  ],
+  [
+   "s",
+   "Bird? Bug? Plane? Flying squirrel?! PLEASE say flying squirrel."
+  ],
+  [
+   "g",
+   "We don't know for sure! A bird, a bug or a low plane is most likely. What's your guess? Tell us in the chat."
+  ],
+  [
+   "g",
+   "And that ring? It's a 22 degree halo. Ice crystals in high, thin clouds bend the moonlight into a circle."
+  ],
+  [
+   "g",
+   "Hold your hand out at arm's length and spread it wide. Thumb to pinky is about the distance from Moon to ring!"
+  ],
+  [
+   "s",
+   "I tried that with my paw. I lost the Moon, the ring AND Greg. Keep looking up!"
+  ]
+ ]
+}
