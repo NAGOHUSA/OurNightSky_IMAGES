@@ -371,6 +371,26 @@ body.app-on .qr{opacity:0!important}
     <p>Scan the code with your phone's camera to open it on the App Store.</p>
     <div class="u">App Store · search "Our Night Sky Devotionals"</div></div></div></section>
 
+<!-- BOTH APPS (scene `apps`): shown once data/apps.json in ONSLIVE says the Android app is live -->
+<style>
+#apps .apF{position:absolute;left:64px;top:188px;width:1056px;height:594px;display:grid;grid-template-columns:repeat(3,334px);gap:27px}
+#apps .apF div{position:relative;width:334px;height:594px;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.55);background:#0b1326}
+#apps .apF img{position:absolute;inset:0;width:334px;height:594px;opacity:0;transition:opacity .9s}#apps .apF img.on{opacity:1}
+#apps .apB{position:absolute;right:64px;top:188px;width:700px;height:594px;background:rgba(10,18,38,.86);border:1px solid rgba(127,227,208,.5);border-radius:26px;padding:22px 30px;overflow:hidden}
+#apps .apB small{display:block;font:700 19px Outfit;letter-spacing:1.2px;text-transform:uppercase;color:var(--acc)}#apps .apB h2{font:700 50px/1.05 Outfit;margin:6px 0 12px}
+#apps .apB ol{margin:0 0 14px;padding-left:30px}#apps .apB li{font:400 21px/1.3 Outfit;margin-bottom:7px}#apps .apB li b{color:var(--star);font-weight:600}
+#apps .apQ{display:grid;grid-template-columns:1fr 1fr;gap:20px;text-align:center}#apps .apQ i{display:block;background:#fff;border-radius:14px;padding:8px;width:168px;height:168px;margin:0 auto 6px}#apps .apQ svg{display:block;width:100%;height:100%}
+#apps .apQ b{display:block;font:700 22px Outfit}#apps .apQ u{display:block;text-decoration:none;font:500 16px Outfit;color:var(--dim)}
+body.apps-on .qr{opacity:0!important}
+</style>
+<section class="scene" id="apps"><div class="apF" id="apF"><div></div><div></div><div></div></div>
+ <div class="apB"><small>New · free on iPhone and Android</small><h2>Greg &amp; Sam in your pocket</h2>
+  <ol><li><b>Scan a code</b> and get the free Our Night Sky app.</li>
+   <li><b>Watch the stream</b> and play along: tap when you spot Sam, vote and answer trivia.</li>
+   <li><b>Read the daily devotional.</b> Every day you finish adds one of Greg's sky photos to your album.</li>
+   <li><b>Turn on alerts</b> for Sam's visits, quiz night and the 9 PM prayer.</li></ol>
+  <div class="apQ"><div><i id="apQi"></i><b>iPhone</b><u>App Store</u></div><div><i id="apQa"></i><b>Android</b><u>Google Play</u></div></div></div></section>
+
 <!-- NASA PICTURE -->
 <section class="scene" id="nasa"><div class="cw" style="grid-template-columns:760px 1fr">
   <div class="cv" style="width:760px;height:620px"><img id="nImg" alt="" style="object-fit:contain"><span id="nTag">From NASA</span></div>
@@ -805,11 +825,17 @@ verse();setInterval(()=>{$('verse').style.opacity=0;setTimeout(()=>{verse();$('v
 // rotating support card
 const QR=__QRS__;
 const QC=[['play','Play along on your phone','Light up the map · vote · trivia','Scan with your camera'],['app','Get the devotional app','Our Night Sky: Devotionals','On the App Store for iPhone'],['coffee','Support Our Night Sky','Scan to buy us a coffee','buymeacoffee.com/ournightsky'],['sub','Devotionals and photos','Free weekly letter','ournightsky.us/subscribe'],['app','Get the devotional app','Our Night Sky: Devotionals','On the App Store for iPhone'],['merch','Wear the night sky','Shirts, mugs and prints','ournightsky.printify.me'],['play','Play along on your phone','Light up the map · vote · trivia','Scan with your camera']];
+// Our Night Sky app on both stores. ONSLIVE's GitHub Action sets android:true in data/apps.json once Google Play shows the app.
+let APPS=(()=>{try{return JSON.parse(localStorage.getItem('ons_apps'))||{}}catch(e){return {}}})();
+const appsOn=()=>qs.has('appson')||APPS.android===true;
+function appsLoad(){fetch('https://raw.githubusercontent.com/NAGOHUSA/ONSLIVE/main/data/apps.json?t='+Math.floor(Date.now()/9e5)).then(r=>r.ok?r.json():null).then(d=>{if(d&&typeof d.android==='boolean'){APPS=d;try{localStorage.setItem('ons_apps',JSON.stringify(d))}catch(e){}}}).catch(()=>{})}
+appsLoad();setInterval(appsLoad,30*60*1000);
 let qi=0;function qcard(){let [k,t,s,u]=QC[qi++%QC.length];
   if(document.body.classList.contains('scope-on'))[k,t,s,u]=['coffee','Support Our Night Sky','Keep the telescope live!','buymeacoffee.com/ournightsky'];  // Greg's Seestar is on air: the coffee card stays up
+  else if(k==='app'&&appsOn())[k,t,s,u]=['appx','Get the Our Night Sky app','Free on iPhone and Android','live.ournightsky.us/app'];  // both stores: the page sends each phone to its own store
   else if(k==='play'&&document.body.classList.contains('photo-on'))[k,t,s,u]=QC[qi++%QC.length];  // the big play-along panel is already up on photo scenes
   $('qr').dataset.k=k;$('qr').style.opacity=0;setTimeout(()=>{$('qrSvg').innerHTML=QR[k];$('qrT').textContent=t;$('qrS').textContent=s;$('qrU').textContent=u;$('qr').style.opacity=''},800)}
-qcard();setInterval(qcard,30000);$('appQr').innerHTML=QR.app;if(QR.cls)$('ckQr').innerHTML=QR.cls;$('gmQr').innerHTML=QR.play;$('ppQr').innerHTML=QR.play;$('mapQr').innerHTML=QR.play;
+qcard();setInterval(qcard,30000);$('appQr').innerHTML=QR.app;$('apQi').innerHTML=QR.app;$('apQa').innerHTML=QR.onsand;if(QR.cls)$('ckQr').innerHTML=QR.cls;$('gmQr').innerHTML=QR.play;$('ppQr').innerHTML=QR.play;$('mapQr').innerHTML=QR.play;
 
 // stars (J2000 RA h, Dec °, mag)
 const S=__STARS__;
@@ -1271,8 +1297,8 @@ let lastF=0;function loop(t){if(t-lastF>=32){lastF=t;drawDome(t)}requestAnimatio
 // scenes
 const F=+(qs.get('fast')||1),dur=(k,v)=>+(qs.get(k)||v)/F;
 // ~26-minute cycle; screens change about once a minute, nothing stays up longer than 75 seconds. Four gallery visits of four photos each (the place for the last one is remembered across reloads), so all of Greg's photos come round in about an hour and a half. Each 'sky' visits the next US city, each 'south' the next southern-hemisphere city (dark ones first).
-const SCN=[['sky',75],['gallery',68],['santamap',45],['sun',60],['map',35],['sky',75],['cand',75],['scope',75],['meteor',45],['gallery',68],['santa',35],['south',60],['roman',60],['driftwood',62],['iss',64],['myst',50],['sky',75],['gallery',68],['voyager',60],['deep',75],['events',60],['comets',60],['app',30],['meet',50],['class',52],['map',35],['santa',35],['earth',45],['news',64],['myst',50],['stickers',40],['scope',75],['gallery',68],['santamap',45],['sky',75],['meteor',45],['nasa',45],['comet',45],['south',60]].map(([k,v])=>[k,dur(k,v)]);
-const SUB={myst:'Mystery Object of the Day: can you name it?',stickers:'Spot Sam and win a Greg & Sam sticker',comets:'Comets in the sky right now, and where to look',scope:"Live through Greg's telescope, right now",iss:'Live: the space station and other satellites, right now',class:"Classroom Sky Crew: today's sky question",news:"Space News with Greg & Sam: today's headlines",driftwood:"Driftwood: Greg's sailing game under the real night sky",meet:'Meet your hosts: Greg and Sam',quiz:'Cosmic Quiz Show: family trivia night, live',santamap:"Greg & Sam's Sam-ta Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',deep:'Deep Sky Hunter: searching old sky photos for new worlds',nasa:'Astronomy Picture of the Day, from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
+const SCN=[['sky',75],['gallery',68],['santamap',45],['sun',60],['map',35],['sky',75],['cand',75],['scope',75],['meteor',45],['gallery',68],['santa',35],['south',60],['roman',60],['driftwood',62],['iss',64],['myst',50],['sky',75],['gallery',68],['voyager',60],['deep',75],['events',60],['comets',60],['app',30],['apps',60],['meet',50],['class',52],['map',35],['santa',35],['earth',45],['news',64],['myst',50],['stickers',40],['scope',75],['gallery',68],['santamap',45],['sky',75],['meteor',45],['nasa',45],['comet',45],['south',60]].map(([k,v])=>[k,dur(k,v)]);
+const SUB={apps:'The Our Night Sky app, free on iPhone and Android',myst:'Mystery Object of the Day: can you name it?',stickers:'Spot Sam and win a Greg & Sam sticker',comets:'Comets in the sky right now, and where to look',scope:"Live through Greg's telescope, right now",iss:'Live: the space station and other satellites, right now',class:"Classroom Sky Crew: today's sky question",news:"Space News with Greg & Sam: today's headlines",driftwood:"Driftwood: Greg's sailing game under the real night sky",meet:'Meet your hosts: Greg and Sam',quiz:'Cosmic Quiz Show: family trivia night, live',santamap:"Greg & Sam's Sam-ta Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',deep:'Deep Sky Hunter: searching old sky photos for new worlds',nasa:'Astronomy Picture of the Day, from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
 function setCity(k){if(k===CK&&obs)return;CK=k;[CNAME,CREG,LAT,LON,TZ,SOUTHERN]=CITIES[k];REQBY=CITIES[k][6]||'';obs=null;if(window.Astronomy){compute();tick()}feeds()}
 function nextCity(kind){if(hereQ.length)return hereQ.shift();const L2=kind==='south'?SOUTH:US,A=window.Astronomy;
   const dark=k=>{try{const c=CITIES[k],o=new A.Observer(c[2],c[3],0),e=A.Equator('Sun',NOW(),o,true,true);return A.Horizon(NOW(),o,e.ra,e.dec,'normal').altitude<-8}catch(e){return true}};
@@ -1295,7 +1321,7 @@ function show(n){$('upN').classList.remove('on');curScene=n;if(n==='news'&&newsO
   if(isSky)setCity(nextCity(n==='south'?'south':'us'));else if(SOUTHERN)setCity(US[Math.max(0,ptr.us)]);
   document.querySelectorAll('.scene').forEach(e=>e.style.opacity=e.id===n?1:0);document.querySelectorAll('.sky').forEach(e=>e.style.opacity=isSky?1:0);
   $('sub').textContent=(n==='south'?`Southern skies: right now over ${cityLabel()}`:n==='sky'?`The sky right now over ${cityLabel()}`:SUB[n])+(isSky&&REQBY?` · requested by ${REQBY}`:'');logScene(n);clearInterval(gT);clearInterval(cT);clearInterval(cAnim);clearInterval(rT);clearInterval(vT);clearInterval(vF);
-  document.body.classList.toggle('app-on',n==='app');document.body.classList.toggle('prayer-on',n==='prayer');document.body.classList.toggle('quiz-on',n==='quiz');document.body.classList.toggle('meet-on',n==='meet');document.body.classList.toggle('class-on',n==='class');if(n==='class')classScene();document.body.classList.toggle('dw-on',n==='driftwood');dwPlay(n==='driftwood');document.body.classList.toggle('santa-on',n==='santa');snow(n==='santa'&&season()==='christmas');if(n==='santa')santaScene();if(n==='santamap')stStart();else stStop();if(n==='iss')isStart();else isStop();if(n==='deep')deepStart();else deepStop();if(n==='comets')cmStart();else cmStop();{const was=document.body.classList.contains('scope-on');document.body.classList.toggle('scope-on',n==='scope');if(was!==(n==='scope'))qcard()}if(n==='scope')scopeStart();else scopeStop();
+  document.body.classList.toggle('app-on',n==='app');document.body.classList.toggle('apps-on',n==='apps');if(n==='apps')apStart();else apStop();document.body.classList.toggle('prayer-on',n==='prayer');document.body.classList.toggle('quiz-on',n==='quiz');document.body.classList.toggle('meet-on',n==='meet');document.body.classList.toggle('class-on',n==='class');if(n==='class')classScene();document.body.classList.toggle('dw-on',n==='driftwood');dwPlay(n==='driftwood');document.body.classList.toggle('santa-on',n==='santa');snow(n==='santa'&&season()==='christmas');if(n==='santa')santaScene();if(n==='santamap')stStart();else stStop();if(n==='iss')isStart();else isStop();if(n==='deep')deepStart();else deepStop();if(n==='comets')cmStart();else cmStop();{const was=document.body.classList.contains('scope-on');document.body.classList.toggle('scope-on',n==='scope');if(was!==(n==='scope'))qcard()}if(n==='scope')scopeStart();else scopeStop();
   if(typeof sponNext==='function')sponNext(n);
   if(n!=='gallery')document.body.classList.remove('see-on');const photo=n==='gallery'||n==='meteor';document.body.classList.toggle('photo-on',photo);if(photo&&$('qr').dataset.k==='play')qcard();clearInterval(ltT);if(photo){ltTick();ltT=setInterval(ltTick,11000)}
   clearInterval(mT);if(n==='map'){mapScene();mT=setInterval(drawMap,120)}if(n==='meteor')meteorScene();if(n==='prayer')prayerScene();else{const v=$('mvid');if(n!=='meteor'&&v)v.pause()}
@@ -1306,7 +1332,11 @@ function show(n){$('upN').classList.remove('on');curScene=n;if(n==='news'&&newsO
   if(n==='cand'){ci=0;candFeed().then(()=>{candShow();if(CD.list.length>1)cT=setInterval(candShow,Math.max(20,SCN[si][1]/CD.list.length)*1000)})}}
 const SKIPT=new Set(['gallery','nasa','earth','comet','roman','map']);
 function takeover(){return shower&&shower.near&&sky.sunAlt<-12}
-const canShow=k=>!(takeover()&&SKIPT.has(k))&&!(k==='meteor'&&!hasMeteors())&&!(k==='santa'&&!season())&&!(k==='santamap'&&season()!=='christmas')&&!(k==='news'&&!newsOK())&&!(k==='iss'&&!isOK())&&!(k==='scope'&&!scopeLive())&&!(k==='comets'&&!cmOK())&&!(k==='stickers'&&!stickersOn());
+const AP_SETS=[['1-live','2-catch-sam','3-devotional'],['4-rewards','6-sky','7-hunt'],['5-shorts','8-alerts','2-catch-sam']];let apT=[],apI=0;
+function apSet(i){document.querySelectorAll('#apF>div').forEach((d,j)=>{const f='apps/'+AP_SETS[i][j]+'.jpg';let im=[...d.children].find(x=>x.dataset.f===f);if(!im){im=new Image();im.alt='';im.dataset.f=f;im.src=f;d.append(im)}[...d.children].forEach(x=>x.classList.toggle('on',x===im))})}
+function apStart(){apStop();apI=0;apSet(0);const step=SCN.find(x=>x[0]==='apps')[1]*1000/AP_SETS.length;for(let i=1;i<AP_SETS.length;i++)apT.push(setTimeout(()=>apSet(i),step*i))}
+function apStop(){apT.forEach(clearTimeout);apT=[]}
+const canShow=k=>!(takeover()&&SKIPT.has(k))&&!(k==='meteor'&&!hasMeteors())&&!(k==='santa'&&!season())&&!(k==='santamap'&&season()!=='christmas')&&!(k==='news'&&!newsOK())&&!(k==='iss'&&!isOK())&&!(k==='scope'&&!scopeLive())&&!(k==='comets'&&!cmOK())&&!(k==='stickers'&&!stickersOn())&&!(k==='app'&&appsOn())&&!(k==='apps'&&!appsOn());
 let santaAt=0,sceneT=0,sceneEnd=0,sceneLen=0;
 const hold=ms=>{sceneEnd=Date.now()+ms;sceneLen=ms;sceneT=setTimeout(scene,ms)};   // every screen is timed here, so "Up next" knows when it ends
 function scene(){if(prayerDue()){show('prayer');hold(dur('prayer',180)*1000);return}
@@ -1323,7 +1353,7 @@ function scene(){if(prayerDue()){show('prayer');hold(dur('prayer',180)*1000);ret
 let auroraForce=false,auroraAt=0;
 // ===== "Up next" line: the last 10 seconds of each screen say what comes after it; the big screens are also teased once, about 5 minutes ahead =====
 let curScene='';const NX={myst:'the Mystery Object. Can you name it? 🔍',stickers:'how to win a Greg & Sam sticker 🐾',scope:"live through Greg's telescope 🔭",sky:'the live sky over another city ✨',south:'southern skies, live 🌏',gallery:"photos from Greg's telescope 🔭",santamap:'where is Sam-ta flying? 🛷',santa:'Christmas countdown 🎄',sun:'what is the Sun doing right now? ☀️',map:'where are you all watching from? 🌍',cand:'did our software spot a comet? ☄️',
-  meteor:'real meteors caught on camera ☄️',roman:"first light from NASA's Roman telescope 🌌",driftwood:"sail under the stars in Greg's game ⛵",iss:'where is the space station right now? 🛰️',voyager:'how far away is Voyager now? 📡',deep:'hunting old photos for new worlds 🔎',events:'what is coming up in the sky 📅',app:'a devotional for your phone 📱',
+  meteor:'real meteors caught on camera ☄️',roman:"first light from NASA's Roman telescope 🌌",driftwood:"sail under the stars in Greg's game ⛵",iss:'where is the space station right now? 🛰️',voyager:'how far away is Voyager now? 📡',deep:'hunting old photos for new worlds 🔎',events:'what is coming up in the sky 📅',app:'a devotional for your phone 📱',apps:'Greg & Sam in your pocket, on iPhone and Android 📱',
   meet:'meet Greg & Sam 🐾',class:"today's sky question 🤔",earth:'our whole planet, from space 🌎',news:'Space News with Greg & Sam 🐾',nasa:'a picture from NASA 🚀',comet:'watching for comets near the Sun ☄️',comets:'which comets are up tonight? ☄️',quiz:'family space trivia. Play along! 🏆',prayer:'evening prayer 🙏'};
 const AHEAD={myst:'a new look at the Mystery Object 🔍',news:'Space News with Greg & Sam 🐾',iss:'the live space station tracker 🛰️',meteor:'real meteors caught on camera ☄️'},aheadAt={};
 const prayerAt=ms=>{const e=new Date(new Date(ms).toLocaleString('en-US',{timeZone:'America/New_York'}));return e.getHours()===21&&e.getMinutes()<20&&store.get('ons_prayed')!==`${e.getFullYear()}-${e.getMonth()+1}-${e.getDate()}`};
@@ -1938,6 +1968,7 @@ function ltFacts(){const f=[],d=NOW();try{computeSky(d)}catch(e){return f}
   if(issPass&&passFor===CK)f.push(`Next space station pass over ${CNAME}: ${passText()}`);
   if(sw&&sw.kp!=null)f.push(sw.kp>=5?`Geomagnetic storm: Kp ${sw.kp.toFixed(1)}. Watch for aurora`:`Space weather is calm: Kp ${sw.kp.toFixed(1)}`);
   {const L=(typeof supList==='function'?supList():[]).map(x=>cleanName(x.name));if(L.length)f.push(`Thank you to our supporters: ${L.slice(0,4).join(', ')}${L.length>4?' and more':''}`)}
+  if(appsOn())f.push('New: the Our Night Sky app is free on iPhone and Android. Search "Our Night Sky" in your app store');
   if(newsOK()){const L=window.ONS_NEWS.stories,x=L[Math.floor(Date.now()/6e4)%L.length];f.push(`Space news: ${x.headline} (${x.src})`)}
   if(cmOK()){const c=CM.list[0],u=CM.list.find(x=>x.trend==='brighter');f.push(u?`Comet watch: ${u.nick||u.name} is getting brighter every night. It is magnitude ${ONS_CHART.today(u)[3].toFixed(1)} now, in ${u.con}.`:`Comet watch: ${CM.list.length} ${CM.list.length===1?'comet is':'comets are'} in reach of a telescope tonight. Brightest: ${c.nick||c.name}, in ${c.con}.`)}
   if(DS.stats&&DS.stats.tiles)f.push(`Greg & Sam's Deep Sky Hunter is searching old telescope photos for undiscovered objects: ${DS.stats.unc} ${DS.stats.unc===1?'lead':'leads'} to check so far. See them at comets.ournightsky.us`);

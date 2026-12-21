@@ -269,3 +269,8 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 
 ## Website map lights (2026-12-20)
 - The stream page sends its map lights (city, region, place, time; no names) every 10 minutes to the play Worker, POST `/api/spinsave` with the `samkey`. The Worker keeps them in D1 table `spin` for 14 days and serves them at GET `/api/spins`, which live.ournightsky.us reads so its map matches the stream.
+
+## Both apps on the stream (2026-12-20)
+- Scene `apps` (60 s, once per cycle, in place of the old `app` card): three store screenshots at a time from `apps/`, how it works, QR codes for the App Store and Google Play (build.py `URLS`: app, onsand). The rotating QR card's app entry then points at live.ournightsky.us/app/?s=qr, which sends each phone to its own store, and one LIVE SKY line joins.
+- It turns on by itself: `appsOn()` reads ONSLIVE `data/apps.json` (raw.githubusercontent.com, every 30 min, kept in localStorage `ons_apps`); a GitHub Action there flips `android` once Google Play shows the app. Until then the old iPhone-only `app` scene plays.
+- Test: `?scene=apps&appson=1`.
