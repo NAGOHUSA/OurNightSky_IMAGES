@@ -1,7 +1,7 @@
 {
  "date": "2026-12-26",
  "title": "Can you build a snowman on Mars? ⛄🔴 #Shorts",
- "pill": "SAM EXPLAINS SPACE 🐶",
+ "pill": "JOKE OF THE DAY 🐶",
  "scene": "moon",
  "lines": [
   [
@@ -17,5 +17,7 @@
    "A Mars snowman! I call dibs on the carrot."
   ]
  ],
- "fact": "It really snows on Mars! Some Martian snow is frozen carbon dioxide, also known as dry ice."
+ "fact": "It really snows on Mars! Some Martian snow is frozen carbon dioxide, also known as dry ice.",
+ "set": "marssnow",
+ "flip": false
 }

@@ -8,6 +8,10 @@ joke.json: {"pill": "SPACE JOKE TIME 🚀", "scene": "moon" | "haircut" | "party
  - optional "date": "YYYY-MM-DD" = the day the Short goes public (default today). It picks Greg's outfit and the holiday hats.
  - optional "outfit": planets, merch, flannel, space, hoodie, cowboy, scientist, hawaiian, baseball, winter, sweater, elf, sleigh, pjs, tux.
    Leave it out and Greg wears a different one each day (outfit_for below; drawn in cartoon.html, OUT).
+ - optional "set" = the PLACE (Greg, 2026-12-20: every Short in a different setting): hills, beach, mars, marssnow, lunar, cabin, desert, station,
+   camp, dome, living, bedroom, city, saturn, mercury, belt, blackhole, northpole, yard. Pick one that fits the joke. Leave it out and the
+   date picks one (set_for below), never the same two days running. Drawn in settings.js; add new ones there and to SETS.
+ - optional "flip": true or false = Greg on the right, Sam on the left. Left out, it changes from day to day.
  - optional "photo" (a NASA picture in this repo, e.g. "roman/carina.jpg") with "credit": shown on the fact card.
  - guest characters in the Moon's place: scene "roman" (telescope, camera flash), "hidden" (mystery planet, turns into a tennis ball
    at the punchline), "rock" (asteroid), "voyager" and "clipper" (spacecraft).
@@ -40,6 +44,15 @@ def outfit_for(d):               # Greg wears something different every day (Gre
     return SPECIAL.get((d.month, d.day)) or ROT[d.toordinal() % len(ROT)]
 
 
+SETS = ['beach', 'station', 'camp', 'mars', 'city', 'lunar', 'yard', 'saturn', 'desert', 'dome', 'belt', 'bedroom', 'mercury', 'blackhole']
+ALLSETS = SETS + ['hills', 'marssnow', 'cabin', 'living', 'northpole']      # the old green hill, snow and Christmas places: only when named in "set"
+
+
+def set_for(d, j):               # a different place every day; other Shorts on the same day land far apart in the list
+    k = 0 if 'JOKE OF THE DAY' in j.get('pill', '') else 7 if j.get('factTitle') else 4
+    return SETS[(d.toordinal() + k) % len(SETS)]
+
+
 def plan(j):
     assert 2 <= len(j['lines']) <= 4 and len(j['fact']) <= 120, 'need 2-4 lines and a fact of at most 120 characters'
     t, L = 0.0, []
@@ -60,8 +73,11 @@ def plan(j):
     if j.get('photo'):           # a NASA picture from this repo, shown with its credit on the fact card
         assert j.get('credit'), 'a photo needs its credit line'
         ph = 'data:image/jpeg;base64,' + base64.b64encode((D.parent / j['photo']).read_bytes()).decode()
+    place = j.get('set') or set_for(d, j)
+    assert place in ALLSETS, f'unknown set: {place}'
+    flip = bool(j.get('flip', d.toordinal() % 2)) and j.get('scene') != 'party' and place != 'northpole'      # the sign must stay readable
     assert fit in ROT + list(SPECIAL.values()), f'unknown outfit: {fit}'
-    return {'pill': j.get('pill', 'SPACE JOKE TIME 🚀'), 'scene': j.get('scene', 'moon'), 'lines': L, 'fact': j['fact'], 'punch': punch, 'tf': tf, 'te': te,
+    return {'set': place, 'flip': flip, 'pill': j.get('pill', 'SPACE JOKE TIME 🚀'), 'scene': j.get('scene', 'moon'), 'lines': L, 'fact': j['fact'], 'punch': punch, 'tf': tf, 'te': te,
             'end': te + 3.6, 'endTitle': j.get('endTitle', ''), 'endText': j.get('endText', ''), 'factTitle': j.get('factTitle', ''), 'photo': ph, 'credit': j.get('credit', ''), 'hats': (11, 28) <= md <= (12, 25), 'ny': md in ((12, 31), (1, 1)), 'outfit': fit}
 
 
@@ -135,8 +151,8 @@ def page(sp):
     s = re.sub(r'(id="|url\(#|href="#)', r'\1sm_', (D.parent / 'chars/sam.svg').read_text())
     font = '\n'.join(re.findall(r'<link[^>]+fonts[^>]+>', (D.parent / 'index.src.html').read_text())) + '<style>' + '\n'.join(re.findall(r'@font-face\{.*?\}', (D.parent / 'index.html').read_text(), re.S)) + '</style>'
     h = (D / 'cartoon.html').read_text()
-    for k, v in (('__FONT__', font), ('__GREG__', json.dumps(g)), ('__SAM__', json.dumps(s)), ('__SPEC__', json.dumps(sp))):
-        h = h.replace(k, v.replace('</', '<\\/') if k != '__FONT__' else v, 1)
+    for k, v in (('__PLACES__', (D / 'settings.js').read_text()), ('__FONT__', font), ('__GREG__', json.dumps(g)), ('__SAM__', json.dumps(s)), ('__SPEC__', json.dumps(sp))):
+        h = h.replace(k, v.replace('</', '<\\/') if k not in ('__FONT__', '__PLACES__') else v, 1)
     return h
 
 

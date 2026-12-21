@@ -1,0 +1,22 @@
+{
+ "pill": "SAM EXPLAINS SPACE 🐶",
+ "scene": "moon",
+ "lines": [
+  [
+   "s",
+   "Greg! I looked in your telescope and you SHRANK!"
+  ],
+  [
+   "g",
+   "Sam, you're looking in the wrong end."
+  ],
+  [
+   "s",
+   "Phew! I thought my treats got tiny too!"
+  ]
+ ],
+ "fact": "The Webb Space Telescope's main mirror is about 21 feet wide, built from 18 six-sided mirrors!",
+ "date": "2026-12-21",
+ "set": "dome",
+ "flip": false
+}

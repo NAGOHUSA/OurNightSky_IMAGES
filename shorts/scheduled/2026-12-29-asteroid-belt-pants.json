@@ -1,7 +1,7 @@
 {
  "date": "2026-12-29",
  "title": "How does the solar system hold up its pants? 👖☄️ #Shorts",
- "pill": "SPACE JOKE TIME 🚀",
+ "pill": "JOKE OF THE DAY 🐶",
  "scene": "moon",
  "lines": [
   [
@@ -17,5 +17,7 @@
    "With an asteroid belt!"
   ]
  ],
- "fact": "The asteroid belt lies between Mars and Jupiter. It holds millions of space rocks!"
+ "fact": "The asteroid belt lies between Mars and Jupiter. It holds millions of space rocks!",
+ "set": "belt",
+ "flip": true
 }

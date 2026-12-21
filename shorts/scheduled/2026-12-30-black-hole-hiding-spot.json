@@ -1,7 +1,7 @@
 {
  "date": "2026-12-30",
  "title": "Sam's secret hiding spot is a black hole 🕳️🐶 #Shorts",
- "pill": "SAM EXPLAINS SPACE 🐶",
+ "pill": "JOKE OF THE DAY 🐶",
  "scene": "moon",
  "lines": [
   [
@@ -17,5 +17,7 @@
    "A black hole. Not even light can find them there!"
   ]
  ],
- "fact": "A black hole's gravity is so strong that nothing can escape it. Not even light!"
+ "fact": "A black hole's gravity is so strong that nothing can escape it. Not even light!",
+ "set": "blackhole",
+ "flip": false
 }

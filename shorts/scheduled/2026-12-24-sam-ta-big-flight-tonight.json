@@ -1,7 +1,7 @@
 {
  "date": "2026-12-24",
  "title": "Sam-ta's big flight is TONIGHT 🎅🐶 Santa Tracker Live #Shorts",
- "pill": "IT'S CHRISTMAS EVE! 🎄",
+ "pill": "JOKE OF THE DAY 🐶",
  "scene": "moon",
  "lines": [
   [
@@ -23,5 +23,7 @@
  ],
  "fact": "At the North Pole the Sun sets in September and does not rise again until March!",
  "endTitle": "Follow Sam-ta tonight!",
- "endText": "Just for fun on our live stream 👇\nOfficial tracker: noradsanta.org"
+ "endText": "Just for fun on our live stream 👇\nOfficial tracker: noradsanta.org",
+ "set": "northpole",
+ "flip": false
 }
