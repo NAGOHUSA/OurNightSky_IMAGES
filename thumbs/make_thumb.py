@@ -2,6 +2,8 @@
 """Make a catchy 1280x720 YouTube thumbnail (JPEG under 2 MB) from thumbs/thumb.html.
 usage: python3 thumbs/make_thumb.py --bg FRAME.jpg --t1 "GEMINIDS" --t2 "PEAK TONIGHT" [--kicker "LIVE NOW"] [--calm] --out thumb.jpg
 Themes: moon (crescent close-up; use for any Moon topic), blood-moon (ONLY lunar eclipses), eclipse (solar), meteor, comet, planets, christmas (star over a nativity silhouette), stars, nebula, galaxy.
+Camera wall (Greg, 2026-12-22): --kicker "LIVE NOW" (the live stream's own thumbnails) puts six fresh pictures from the stream's cameras on the right,
+so people see how much is on; keep t1/t2 to about 7 letters a word there. --no-wall turns it off. The red dot is only on pictures that are live this minute; the meteor and Moon tiles are Greg's own earlier captures. Pictures too dark, too old or missing are swapped for the next one.
 Every thumbnail carries the Greg & Sam cam bubble (chars/cam.svg) bottom-left, so viewers learn the faces.
 Rules for good thumbnails: 2-5 big words total, t1 = the subject, t2 = the payoff or time ("TONIGHT", "THIS WEEK");
 bright, uncluttered background frame (Moon, meteor, colorful sky); never repeat the full title. Needs: pip install playwright && playwright install chromium"""
@@ -16,7 +18,7 @@ from playwright.async_api import async_playwright
 a = argparse.ArgumentParser()
 a.add_argument('--bg', default='', help='image file or URL; or use --theme')
 a.add_argument('--theme', default='', help='use one of Greg\'s own photos: '+', '.join(sorted(THEMES))); a.add_argument('--t1', required=True); a.add_argument('--t2', default='')
-a.add_argument('--pose', default='random', help='cam-wave, cam-point, sampeek, duo, rocket or random (default: a different one each time)');a.add_argument('--kicker', default=''); a.add_argument('--calm', action='store_true'); a.add_argument('--out', default='thumb.jpg')
+a.add_argument('--pose', default='random', help='cam-wave, cam-point, sampeek, duo, rocket or random (default: a different one each time)');a.add_argument('--kicker', default=''); a.add_argument('--calm', action='store_true'); a.add_argument('--no-wall', action='store_true'); a.add_argument('--out', default='thumb.jpg')
 o = a.parse_args()
 import datetime as _dt
 _d = _dt.date.today()
@@ -52,13 +54,53 @@ if o.theme and not o.bg:
 if o.bg:
     if o.bg.startswith('http'): bg = o.bg
     else: bg = f"data:{mimetypes.guess_type(o.bg)[0] or 'image/jpeg'};base64," + base64.b64encode(open(o.bg, 'rb').read()).decode()
+W = 'https://volcview.wr.usgs.gov/ashcam-api/images/webcams/'; N = 'https://cdn.star.nesdis.noaa.gov/'; P = 'https://services.swpc.noaa.gov/images/animations/'
+ME = pathlib.Path(__file__).resolve().parent.parent
+# label, picture, fit (round pictures), kind: cam = must be fresh and bright enough. Only cameras that are on the stream (LW in index.src.html). Groups: one from each
+WALL = [[('VOLCANO', W+'kilauea-v1-cam/current.jpg', 0, 'glow'), ('VOLCANO', W+'kilauea-v3-cam/current.jpg', 0, 'glow'), ('HEAT CAM', W+'kilauea-f1-cam/current.jpg', 0, 'glow')],
+  [('EARTH', N+'GOES19/ABI/FD/GEOCOLOR/678x678.jpg', 1, ''), ('PACIFIC', N+'GOES18/ABI/FD/GEOCOLOR/678x678.jpg', 1, '')],
+  [('METEOR CAM', str(ME/'meteors'/'meteor-01.mp4'), 0, 'clip')],
+  [('THE SUN', P+'suvi/primary/304/latest.png', 1, ''), ('THE SUN', P+'suvi/primary/171/latest.png', 1, '')],
+  [('SNOW CAM', W+'ys-lake/current.jpg', 0, 'cam'), ('SNOW CAM', W+'rainier-puyallup-PR04/current.jpeg', 0, 'cam'), ('HOT SPRING', W+'ys-bbsn/current.jpg', 0, 'cam'), ('USA', N+'GOES19/ABI/CONUS/GEOCOLOR/1250x750.jpg', 0, '')],
+  [('TELESCOPE', str(ME/'gallery'/'seestar'/'moon-2025-10-06.jpg'), 0, 'file'), ('TELESCOPE', str(ME/'gallery'/'seestar'/'moon-2026-02-27.jpg'), 0, 'file')]]
+def wall_pic(u, kind):
+    import io, time, subprocess, email.utils, urllib.request
+    from PIL import Image, ImageStat
+    if kind == 'clip':   # the brightest moment of a real meteor from Greg's own camera
+        r = subprocess.run(['ffmpeg', '-v', 'error', '-i', u, '-vf', 'format=gbrp,lagfun=decay=1,format=yuvj420p', '-update', '1', '-q:v', '3', '-f', 'image2', '-y', '/tmp/wall_clip.jpg']); d = open('/tmp/wall_clip.jpg', 'rb').read()
+    elif kind == 'file': d = open(u, 'rb').read()
+    else:
+        q = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 OurNightSky'}), timeout=25); d = q.read()
+        t = q.headers.get('last-modified')
+        if kind and (not t or time.time() - email.utils.parsedate_to_datetime(t).timestamp() > 5400): return None
+    im = Image.open(io.BytesIO(d)).convert('RGB'); w, h = im.size
+    if kind == 'cam' and (ImageStat.Stat(im.convert('L')).mean[0] < 45 or ImageStat.Stat(im.convert('L')).stddev[0] < 14): return None   # night or fog
+    if kind == 'glow':   # crop in on what shines (dark picture) so it reads at phone size
+        g = im.convert('L').crop((0, int(h*.08), w, int(h*.92))); m = ImageStat.Stat(g).mean[0]
+        if m < 45:
+            b = g.point(lambda v: 255 if v > 150 else 0).getbbox()
+            if not b: return None
+            cx, cy = (b[0]+b[2])//2, (b[1]+b[3])//2 + int(h*.08); cw = max(w//3, min(w, int((b[2]-b[0])*2.2))); ch = cw*2//3; x = max(0, min(w-cw, cx-cw//2)); y = max(0, min(h-ch, cy-ch//2)); im = im.crop((x, y, x+cw, y+ch))
+    if h > w * 1.3: im = im.crop((0, (h - int(w*.72))//2, w, (h + int(w*.72))//2))
+    im.thumbnail((900, 900)); o_ = io.BytesIO(); im.save(o_, 'JPEG', quality=88); return 'data:image/jpeg;base64,' + base64.b64encode(o_.getvalue()).decode()
+def wall():
+    out = []
+    for grp in WALL:
+        for lab, u, fit, kind in grp:
+            try: d = wall_pic(u, kind)
+            except Exception as e: print('wall:', lab, 'skipped', type(e).__name__); d = None
+            if d: out.append([lab, d, fit, kind not in ('clip', 'file')]); break
+    return out if len(out) == 6 else []
+WALLP = wall() if o.kicker.upper().startswith('LIVE') and not o.no_wall else []
+if WALLP and o.pose in ('duo', 'rocket'): o.pose = 'sampeek'
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 1280, 'height': 720})
         url = pathlib.Path(__file__).with_name('thumb.html').resolve().as_uri() + '?' + urllib.parse.urlencode(
-            {'t1': o.t1, 't2': o.t2, 'kicker': o.kicker, 'pose': 'cam' if o.pose.startswith('cam') else o.pose, **({'xmas': '1'} if XMAS else {}), **({'hat': HAT} if HAT else {}), **({'calm': '1'} if o.calm else {})})
+            {'t1': o.t1, 't2': o.t2, 'kicker': o.kicker, 'pose': 'cam' if o.pose.startswith('cam') else o.pose, **({'xmas': '1'} if XMAS else {}), **({'hat': HAT} if HAT else {}), **({'calm': '1'} if o.calm else {}), **({'wall': '1'} if WALLP else {})})
         await pg.goto(url)
         if bg: await pg.evaluate("u=>{for(const id of ['bg','hero'])document.getElementById(id).style.backgroundImage=`url(\"${u}\")`}", bg)
+        if WALLP: await pg.evaluate("w=>{const g=document.getElementById('wall');for(const [n,u,f,live] of w){const d=document.createElement('div');if(f)d.className='fit';d.style.backgroundImage=`url(\"${u}\")`;const s=document.createElement('span');s.textContent=n;d.append(s);if(live)d.append(document.createElement('i'));g.append(d)}}", WALLP)
         C = pathlib.Path(__file__).resolve().parent.parent / 'chars'
         import re as _re
         def pre(t, k): t = _re.sub(r'id="([^"]+)"', lambda m: f'id="{k}{m.group(1)}"', t); return _re.sub(r'url\(#([^)]+)\)', lambda m: f'url(#{k}{m.group(1)})', t)

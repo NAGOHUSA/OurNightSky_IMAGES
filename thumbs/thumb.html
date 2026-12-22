@@ -25,17 +25,24 @@ body.p-rocket #helm,body.p-rocket #flame{display:block}
 body:not(.p-cam) #cam{display:none}body.p-sampeek #brand,body.p-duo #brand,body.p-rocket #brand{left:300px}body.p-duo #brand,body.p-rocket #brand{left:58px}
 body:not(.xmas) .xhat{display:none}.shat{display:none}body.hat-ny .shat-ny{display:inline}body.hat-val .shat-val{display:inline}body.hat-pat .shat-pat{display:inline}body.hat-jul4 .shat-jul4{display:inline}body.hat-fall .shat-fall{display:inline}body.hat-thx .shat-thx{display:inline}body.hat-easter .shat-easter{display:inline}body.hat-bday .shat-bday{display:inline}
 #brand{position:absolute;left:262px;bottom:52px;color:#e8eef8;font:600 30px Outfit;opacity:.95;text-shadow:0 2px 10px #000}#brand b{color:#7fe3d0}
+/* camera wall (Greg, 2026-12-22): live thumbnails show real pictures from the cameras on the stream */
+#wall{display:none}body.wall #wall{display:grid;position:absolute;right:22px;top:22px;width:640px;height:676px;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:12px}
+#wall div{position:relative;border-radius:18px;background:#02040a center/cover no-repeat;border:4px solid #fff;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.6)}#wall .fit{background-size:auto 118%}
+#wall span{position:absolute;left:0;bottom:0;padding:5px 14px 6px 12px;border-radius:0 14px 0 0;background:rgba(3,5,12,.88);color:#fff;font:800 27px/1.05 Outfit;letter-spacing:.5px}
+#wall i{position:absolute;right:10px;top:10px;width:20px;height:20px;border-radius:50%;background:#ff3b3b;border:3px solid #fff}
+body.wall #hero,body.wall #glow{display:none}body.wall #shade{background:rgba(3,5,12,.42)}body.wall #txt{left:40px;width:560px;top:40%}
+body.wall.p-duo #gregT,body.wall.p-duo #samT,body.wall.p-rocket #samT,body.wall.p-rocket #helm,body.wall.p-rocket #flame{display:none}
 </style></head><body>
 <div id="bg"></div><div id="hero"></div><div id="glow"></div><div id="shade"></div>
-<div id="txt"><span id="kick"><i></i><span id="kt"></span></span><b id="t1"></b><b id="t2"></b></div>
+<div id="wall"></div><div id="txt"><span id="kick"><i></i><span id="kt"></span></span><b id="t1"></b><b id="t2"></b></div>
 <div id="flame"></div><div id="gregT"></div><div id="samT"></div><div id="helm"></div><div id="cam"></div><div id="brand"><b>●</b> Our Night Sky<br><small style="font-size:22px;color:#ffd27f">with Greg &amp; Sam</small></div>
 <script>
 const q=new URLSearchParams(location.search),$=id=>document.getElementById(id);
 
-document.body.classList.add('p-'+(q.get('pose')||'cam'));if(q.get('xmas'))document.body.classList.add('xmas');if(q.get('hat'))document.body.classList.add('hat-'+q.get('hat'));
+if(q.get('wall'))document.body.classList.add('wall');document.body.classList.add('p-'+(q.get('pose')||'cam'));if(q.get('xmas'))document.body.classList.add('xmas');if(q.get('hat'))document.body.classList.add('hat-'+q.get('hat'));
 $('t1').textContent=q.get('t1')||'';$('t2').textContent=q.get('t2')||'';
 const k=q.get('kicker');if(k){$('kt').textContent=k;if(q.get('calm'))$('kick').classList.add('calm')}else $('kick').style.display='none';
 // shrink long lines so each fits on one line
 document.fonts.ready.then(()=>{for(const id of['t1','t2']){const e=$(id);let s=parseFloat(getComputedStyle(e).fontSize);e.style.whiteSpace='nowrap';e.style.display='inline-block';
-  while(e.scrollWidth>760&&s>48){s-=4;e.style.fontSize=s+'px'}e.style.display='block'}window.READY=true});
+  while(e.scrollWidth>(document.body.classList.contains('wall')?560:760)&&s>48){s-=4;e.style.fontSize=s+'px'}e.style.display='block'}window.READY=true});
 </script></body></html>

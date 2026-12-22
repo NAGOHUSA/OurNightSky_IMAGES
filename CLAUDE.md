@@ -18,6 +18,7 @@ A1, 2 OCPU/12 GB) pulls this branch into /home/ubuntu/ons-live every 2 minutes (
 - `server/` holds the live server scripts. A changed `server/run-stream.sh` is installed automatically and
   restarts the stream (a short gap on YouTube), so change it only when needed.
 - Stream output: 1280x720, 24 fps, keyframe every 2 s, ~3 Mbps, about 80% CPU. Heavier animations can drop frames.
+- Since 2026-12-22 the sky map (`drawDome`) draws only while the `sky` or `south` screen is up. Before that it drew 30 times a second behind every screen (browser work fell by about a quarter to a third on the others in a test). Keep hidden screens idle.
 - **Unattended restarts can take the channel dark (found 2026-12-15).** After a broadcast ends, the stream key alone did not start a new one:
   it stayed dark after a 45 s gap and again after a 3-minute gap, with the server sending normally. Both times it went live only after
   Studio's Live Control Room was opened (a new broadcast appeared, stuck on "Preparing stream") and `ons-stream` was then stopped and started
@@ -61,6 +62,7 @@ Chat is polled once a minute (YouTube API quota), so rounds stay open at least 2
 ## Thumbnails (thumbs/)
 `python3 thumbs/make_thumb.py --theme meteor --t1 "GEMINIDS" --t2 "PEAK TONIGHT" --kicker "LIVE NOW" --out thumb.jpg`
 1280x720 JPEG with big two-line text over Greg's own astrophotography (themes listed in make_thumb.py; `--bg file` for any other image, `--calm` for a teal kicker instead of red).
+**Live stream thumbnails show the camera wall (Greg, 2026-12-22: so people see we are watching a lot more).** It switches itself on with `--kicker "LIVE NOW"`: six pictures (volcano, Earth, meteor cam, Sun, snow cam, telescope) fetched fresh. Always use that kicker for the live stream, keep each line to about 9 letters, and look at the result before uploading. Other videos keep the old look.
 Keep it to 2-5 words, never the whole title. Every new video and every live title change gets a fresh thumbnail.
 
 ## Weekly video
@@ -299,12 +301,14 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Greg's Wyze sky camera in a small window (`#mwP`, top right, beside the clock) on every screen from 8 PM to 5 AM ET when it is dark (`MW_H`, `mwDark()`). Hidden when pictures stop, during breaking news and launch countdowns, and while the Seestar corner window needs the same place. While it is up the event pill is one line and sits to its left.
 - `skycam/skycam_setup.sh` (run on the Mac mini: `bash ~/Downloads/skycam_setup.sh CAMERA-IP`, camera 192.168.0.193) installs the relay. At night ffmpeg on the Mac uses every video frame: `lagfun` keeps a streak glowing about 8 s and `dilation` thickens it, one picture every 2 s, so a half-second meteor is not missed. By day one picture every 30 s. Written to `../skycam/live.jpg` and `live.json` ({t, f:1 at night}) on the server.
 - ffmpeg 9 needs `-tls_verify 0`: the camera signs its own certificate. Password only in the Mac's Keychain. Status `skycam.status`, pause file `SKYCAM_PAUSE`, in ~/Movies/OurNightSkyStream.
+- **With the telescope:** while the Seestar has the main screen, it is dark and the sky camera is sending, both show side by side at the same size (`body.duo`, `mwDuo()`); if the sky camera stops, the old single layout comes back.
 - Not real video on purpose: the server CPU is nearly full. Aircraft, satellites and bugs streak too, so never call every streak a meteor.
 - Test: `?mw=1&skydir=/path/to/folder/`. Test on air in daylight: set `MW_TEST` to an end time (label says SKY CAMERA TEST, and Live Windows plays once early); it ends by itself.
 
 ## Live Windows Around the World (Greg, 2026-12-22: "I want it all"; on air since that day, one-week trial: on Dec 29 compare average view time)
-- Scene `windows` (60 s, once per cycle, before `earth`): one large picture and up to six tiles, about 10 s each, plus the next rocket launch. Test: `?scene=windows`.
+- **Greg loves these (2026-12-22): longer and more often, the other screens shorter.** Scene `windows` (84 s, every third or fourth screen, about a third of the ~35-minute cycle): one large picture and up to six tiles, about 14 s each, plus the next rocket launch. Each visit shows Greg's camera and the next five in the list (`ons_lwp`), from 20. Test: `?scene=windows`.
 - **Still pictures only, from public-domain US government cameras and satellites (USGS, NOAA), and Greg's own sky camera. Never a frame or feed taken from anyone's YouTube stream:** YouTube scans live streams for other broadcasts, and its reused content rule applies even with permission.
-- List: `LW` in index.src.html, in order; the first six that pass are shown and under four the scene is skipped. `day` = only in daylight there, `glow` = at night only if something shines, `max` = oldest allowed picture in minutes (from the file's own time). SWPC re-saves old pictures, so its tiles say "Latest picture".
-- Read every 12 minutes, one at a time, then drawn once: no video and no motion, so little server work. No server change needed.
+- Only cameras owned by USGS or NOAA (some in the USGS camera feed belong to ski resorts or schools: leave those out).
+- List: `LW` in index.src.html, in order; those that pass are shown and under four the scene is skipped. `day` = only in daylight there, `glow` = at night only if something shines, `max` = oldest allowed picture in minutes (from the file's own time). SWPC re-saves old pictures, so its tiles say "Latest picture".
+- The next set is read right after each visit, one picture at a time, then drawn once: no video and no motion, so little server work. No server change needed.
 - Greg's sky camera appears first by itself when `../skycam/live.jpg` and `live.json` ({t: unix seconds}, under 5 minutes old) exist beside the page folder, like the Seestar. Relay: see "Meteor Watch window".
