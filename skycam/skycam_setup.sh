@@ -17,9 +17,15 @@ PORT=; for p in 322 554; do nc -z -w 5 "$CAM" $p 2>/dev/null && { PORT=$p; break
 echo "Found it."
 
 say "2 of 4: the camera's stream username and password (NOT your Wyze login)."
+CU=; [ -f "$SC/skycam.conf" ] && CU=$(. "$SC/skycam.conf"; printf %s "$CU"); again=
+if [ -n "$CU" ] && security find-generic-password -a "$CU" -s ons-skycam >/dev/null 2>&1; then
+  printf 'Use the ones you typed last time? Press Return for yes, or type n: '; read -r again; case $again in n|N|no|No) CU=;; esac
+else CU=; fi
+if [ -z "$CU" ]; then
 printf 'Username: '; read -r CU; [ -n "$CU" ] || stop "no username typed."
 echo "Now the password, twice. Nothing shows while you type; that is normal."
 security add-generic-password -U -a "$CU" -s ons-skycam -w || stop "the password was not saved."
+fi
 printf 'CAM=%q\nPORT=%q\nSCHEME=%q\nCU=%q\nSERVER=%q\n' "$CAM" "$PORT" "$SCHEME" "$CU" "$SERVER" > "$SC/skycam.conf"; chmod 600 "$SC/skycam.conf"
 
 cat > "$SC/skycam_relay.sh" <<'RELAY'
@@ -31,12 +37,15 @@ enc(){ perl -pe 'chomp; s/([^A-Za-z0-9._~-])/sprintf("%%%02X",ord($1))/ge'; }
 url(){ printf '%s://%s:%s@%s:%s/stream0' "$SCHEME" "$(printf %s "$CU" | enc)" "$(security find-generic-password -a "$CU" -s ons-skycam -w | enc)" "$CAM" "$PORT"; }
 age(){ perl -e '@s=stat($ARGV[0]); print @s ? time-$s[9] : 99999' "$OUT"; }
 mtime(){ perl -e '@s=stat($ARGV[0]); print $s[9]' "$1"; }
-FF=0; IN=(ffmpeg -nostdin -hide_banner -loglevel error -rtsp_transport tcp -skip_frame nokey -i)
+FF=0; IN=(ffmpeg -nostdin -hide_banner -loglevel error -rtsp_transport tcp)
+# The camera makes its own certificate, which ffmpeg 9 refuses by default. The link stays encrypted; only the "who signed this" check is off (home network).
+[ "$SCHEME" = rtsps ] && ffmpeg -hide_banner -h demuxer=rtsp 2>/dev/null | grep -q tls_verify && IN+=(-tls_verify 0)
+IN+=(-skip_frame nokey -i)
 if [ "$1" = test ]; then
   T="$SC/test.jpg"; rm -f "$T"; "${IN[@]}" "$(url)" -an -frames:v 1 -vf scale=1056:-2 -q:v 4 -y "$T" 2> "$SC/test.txt" & p=$!
   for i in $(seq 40); do kill -0 $p 2>/dev/null || break; sleep 1; done; kill -9 $p 2>/dev/null; sed -E 's#://[^@]*@#://***@#g' "$SC/test.txt" > "$SC/test.log"; rm -f "$SC/test.txt"
   [ -s "$T" ] && exit 0
-  grep -qi '401\|unauthor' "$SC/test.log" && exit 2; exit 1
+  grep -qi '401\|unauthor' "$SC/test.log" && exit 2; [ -s "$SC/test.log" ] || echo "no answer in 40 seconds" > "$SC/test.log"; exit 1
 fi
 [ -f "$SC/relay.pid" ] && kill -0 "$(cat "$SC/relay.pid")" 2>/dev/null && { echo "The sky camera relay is already running."; exit 0; }
 echo $$ > "$SC/relay.pid"
@@ -60,7 +69,7 @@ RELAY
 say "3 of 4: taking a test picture (up to 40 seconds)..."
 bash "$SC/skycam_relay.sh" test; r=$?
 [ $r = 2 ] && stop "the camera said the username or password is wrong. Run this again."
-[ $r = 0 ] || stop "connected, but no picture came. Tell Claude: test picture failed."
+[ $r = 0 ] || stop "connected, but no picture came. Paste this to Claude (it holds no password): $(ffmpeg -version 2>/dev/null | head -1 | cut -c1-30) | $(tail -n 4 "$SC/test.log" | cut -c1-300)"
 echo "Got it. Opening the picture so you can check it shows the sky and nothing private."; open "$SC/test.jpg"
 printf 'Put this camera on the public live stream? Type y for yes: '; read -r ok
 case $ok in y|Y|yes|Yes|YES) ;; *) stop "nothing was sent anywhere.";; esac
