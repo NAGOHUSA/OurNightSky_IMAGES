@@ -178,6 +178,13 @@ body.scope-live #scPip{display:flex}body.scope-live.scope-on #scPip,body.sleep #
 @keyframes scBl{50%{opacity:.25}}
 #scPip .pc{position:absolute;left:0;right:0;bottom:0;padding:16px 9px 5px;font:600 13px/1.2 Outfit;text-align:center;background:linear-gradient(transparent,rgba(2,4,10,.92))}
 body.scope-live:not(.scope-on) #upN{left:840px;max-width:380px}
+/* Meteor Watch: Greg's sky camera in a small window after dark, on every screen (Greg, 2026-12-22) */
+#mwP{position:absolute;left:1112px;top:34px;width:272px;height:153px;z-index:4;border-radius:16px;overflow:hidden;background:#02040a;border:2px solid rgba(127,227,208,.8);box-shadow:0 10px 30px rgba(0,0,0,.5);display:none}
+body.mw-on #mwP{display:block}body.sleep #mwP,body.short #mwP,body.brk-on #mwP,body.lcon #mwP,body.scope-live:not(.scope-on):not(.quiz-on) #mwP{display:none}
+#mwP img{display:block;width:272px;height:153px;object-fit:contain}
+#mwP .pb{position:absolute;left:7px;top:6px;font:700 14px Outfit;letter-spacing:.6px;background:rgba(4,8,20,.82);padding:3px 9px;border-radius:99px}#mwP .pb i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4d4d;margin-right:6px;animation:scBl 2s infinite}
+#mwP .pc{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 5px;font:600 14px/1.2 Outfit;text-align:center;background:linear-gradient(transparent,rgba(2,4,10,.92))}
+body.mw-on:not(.brk-on):not(.sleep):not(.short) #ribbon{left:850px;top:52px;max-width:500px;box-sizing:border-box;padding:9px 20px}body.mw-on:not(.brk-on):not(.sleep):not(.short) #ribbon b{font-size:20px}body.mw-on:not(.brk-on):not(.sleep):not(.short) #ribbon:not(.alert) span{display:none}body.mw-on:not(.brk-on) #upN{left:850px;max-width:500px}
 #upN.on{opacity:1}#upN b{font-weight:700;color:var(--acc);margin-right:10px}#upN i{font-style:normal;color:var(--warm)}body.lcon #upN,body.sleep #upN,body.short #upN{display:none}
 #ribbon.alert{background:linear-gradient(90deg,rgba(80,220,140,.3),rgba(160,90,255,.3));border-color:rgba(120,255,170,.7)}#ribbon.alert b{color:#9dffc4}
 body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc,body.short .goal{display:none!important}
@@ -579,6 +586,7 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
 </div><div id="samB"></div><div id="samC"><small id="samCk"></small><b id="samCn"></b><p id="samCt"></p></div><div id="samF"></div>
 <div id="ribbon"><b id="rbT"></b><span id="rbS"></span></div>
 <div id="upN" aria-hidden="true"></div>
+<div id="mwP" aria-hidden="true"><img id="mwI" alt=""><span class="pb"><i></i>METEOR WATCH</span><span class="pc" id="mwC"></span></div>
 <div id="scPip" aria-hidden="true"><img id="scPi" alt=""><canvas id="scPc" width="270" height="146"></canvas><span class="pb"><i></i>LIVE · REAL TIME</span><span class="pc">Greg&#39;s Seestar is looking right now</span></div>
 <div id="lc"><b id="lcT"></b><span id="lcN"></span><small id="lcL"></small></div>
 <aside id="chat"><small id="chK"></small><b id="chT"></b><span id="chS"></span></aside>
@@ -3984,6 +3992,19 @@ function scopeStart(){scopeStop();const im=$('scI');im.classList.remove('on');
   tick();scopeT=setInterval(tick,2500);let tp=0;
   const tip=()=>{const tg=((scopeSt&&scopeSt.target)||'').toLowerCase(),moon=!tg||tg.includes('moon'),L=SC_TIPS.filter(t=>moon||!t[2]),t=L[tp++%L.length];$('scTip').innerHTML=`<b>${esc(t[0])}</b><span>${esc(t[1])}</span>`};
   tip();scopeTipT=setInterval(tip,20000)}
+// ===== Meteor Watch: Greg's sky camera in a small corner window, 8 PM to 5 AM Eastern when it is dark (Greg, 2026-12-22) =====
+// The Mac mini relay (skycam/skycam_setup.sh) writes ../skycam/live.jpg and live.json {t: unix seconds, f: 1 = night mode, a new picture every 2 s in which a streak stays for a few seconds}.
+// Hidden when the pictures stop, and while the Seestar corner window is up (same place). Test: ?mw=1&skydir=<folder>/
+const MW_H=[20,5],MWD=qs.get('skydir')||'../skycam/',MW_AT=[32.8,-83.6];let mwSt=null,mwN=0;
+const mwDark=()=>{if(qs.get('mw'))return true;const h=+new Date().toLocaleString('en-US',{timeZone:'America/New_York',hour:'numeric',hourCycle:'h23'});if(h<MW_H[0]&&h>=MW_H[1])return false;
+  const A=window.Astronomy;if(!A)return true;const d=new Date(),o=new A.Observer(MW_AT[0],MW_AT[1],0),e=A.Equator('Sun',d,o,true,true);return A.Horizon(d,o,e.ra,e.dec,'normal').altitude<-8};
+const mwLive=()=>!!mwSt&&Math.abs(Date.now()/1000-mwSt.t)<(mwSt.f?40:120);
+const MW_T=["Greg's sky camera, right now",'See a streak? Tell us in chat! ☄️','Meteors zip by in about a second','Slow and steady? Likely a satellite'];
+function mwPoll(){const x=new XMLHttpRequest();x.open('GET',MWD+'live.json?'+Date.now());x.timeout=5000;const end=v=>{mwSt=v&&v.t?v:null;const on=mwDark()&&mwLive();if(!on)document.body.classList.remove('mw-on');else mwPic(true)};
+  x.onload=()=>{try{end(JSON.parse(x.responseText))}catch(e){end(null)}};x.onerror=x.ontimeout=()=>end(null);x.send()}
+function mwPic(first){if(!first&&!document.body.classList.contains('mw-on'))return;if(document.body.classList.contains('brk-on'))return;
+  const n=new Image();n.onload=()=>{$('mwI').src=n.src;if(first)document.body.classList.add('mw-on')};n.src=MWD+'live.jpg?'+Date.now()}
+if(MODE==='stream'){$('mwC').textContent=MW_T[0];mwPoll();setInterval(mwPoll,15000);setInterval(()=>{if(mwSt&&mwSt.f)mwPic()},2500);setInterval(()=>{$('mwC').textContent=MW_T[++mwN%MW_T.length]},12000)}
 let scopeTipT=0;const SC_TIPS=[['Why only the Moon, planets and Sun?','Faint galaxies and nebulas take hours of stacked photos. Those finished pictures show up in our gallery!'],
   ['Watch the shadow line','Where light meets dark on the Moon, crater walls cast long shadows. That is where the craters pop out best.',1],
   ['How far away is it?','The Moon is about 239,000 miles away. Its light takes just over one second to reach us.',1],
@@ -4275,7 +4296,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1797950669';
+const BUILD='1797953704';
 setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 

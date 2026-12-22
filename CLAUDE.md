@@ -294,3 +294,10 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Take it off early: `python3 breaking/make_breaking.py --off`, commit, push. A new event replaces the old one.
 - Only Greg's own photos. They are shown whole, never stretched; location data is removed. A photo with faces, a house number or a licence plate: ask him first.
 - Scene `breaking` is not in `SCN`; `bkTick()` cuts in, `bkDue()` brings it back (in `scene()` and `nextUp()`). The page does not reload itself during the prayer or a breaking segment.
+
+## Meteor Watch window (Greg, 2026-12-22)
+- Greg's Wyze sky camera in a small window (`#mwP`, top right, beside the clock) on every screen from 8 PM to 5 AM ET when it is dark (`MW_H`, `mwDark()`). Hidden when pictures stop, during breaking news and launch countdowns, and while the Seestar corner window needs the same place. While it is up the event pill is one line and sits to its left.
+- `skycam/skycam_setup.sh` (run on the Mac mini: `bash ~/Downloads/skycam_setup.sh CAMERA-IP`, camera 192.168.0.193) installs the relay. At night ffmpeg on the Mac uses every video frame: `lagfun` keeps a streak glowing about 8 s and `dilation` thickens it, one picture every 2 s, so a half-second meteor is not missed. By day one picture every 30 s. Written to `../skycam/live.jpg` and `live.json` ({t, f:1 at night}) on the server.
+- ffmpeg 9 needs `-tls_verify 0`: the camera signs its own certificate. Password only in the Mac's Keychain. Status `skycam.status`, pause file `SKYCAM_PAUSE`, in ~/Movies/OurNightSkyStream.
+- Not real video on purpose: the server CPU is nearly full. Aircraft, satellites and bugs streak too, so never call every streak a meteor.
+- Test: `?mw=1&skydir=/path/to/folder/`.
