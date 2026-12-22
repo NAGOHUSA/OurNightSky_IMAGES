@@ -293,3 +293,10 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Take it off early: `python3 breaking/make_breaking.py --off`, commit, push. A new event replaces the old one.
 - Only Greg's own photos. They are shown whole, never stretched; location data is removed. A photo with faces, a house number or a licence plate: ask him first.
 - Scene `breaking` is not in `SCN`; `bkTick()` cuts in, `bkDue()` brings it back (in `scene()` and `nextUp()`). The page does not reload itself during the prayer or a breaking segment.
+
+## Live Windows Around the World (Greg asked 2026-12-22; TEST, not on air until merged into live-stream)
+- Scene `windows` (60 s, once per cycle, before `earth`): one large picture and up to six tiles, about 10 s each, plus the next rocket launch. Test: `?scene=windows`.
+- **Still pictures only, from public-domain US government cameras and satellites (USGS, NOAA), and Greg's own sky camera. Never a frame or feed taken from anyone's YouTube stream:** YouTube scans live streams for other broadcasts, and its reused content rule applies even with permission.
+- List: `LW` in index.src.html, in order; the first six that pass are shown and under four the scene is skipped. `day` = only in daylight there, `glow` = at night only if something shines, `max` = oldest allowed picture in minutes (from the file's own time). SWPC re-saves old pictures, so its tiles say "Latest picture".
+- Read every 12 minutes, one at a time, then drawn once: no video and no motion, so little server work. No server change needed.
+- Greg's sky camera appears first by itself when `../skycam/live.jpg` and `live.json` ({t: unix seconds}, under 5 minutes old) exist beside the page folder, like the Seestar. The Wyze relay that would write them is not built yet.
