@@ -298,12 +298,13 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Scene `breaking` is not in `SCN`; `bkTick()` cuts in, `bkDue()` brings it back (in `scene()` and `nextUp()`). The page does not reload itself during the prayer or a breaking segment.
 
 ## Meteor Watch window (Greg, 2026-12-22)
-- Greg's Wyze sky camera in a small window (`#mwP`, top right, beside the clock) on every screen from dark (Sun 8 degrees down: about 6:15 PM ET in December, later in summer) to 5 AM ET (`MW_H`, `mwDark()`); the Mac's night mode follows the Sun the same way. Hidden when pictures stop, during breaking news and launch countdowns, and while the Seestar corner window needs the same place. While it is up the event pill is one line and sits to its left.
+- **Its own window all day and night since 2026-12-22 (Greg: "a dedicated tile"):** SKY CAMERA by day, METEOR WATCH after dark.
+- Greg's Wyze sky camera in a small window (`#mwP`, top right, beside the clock) on every screen; METEOR WATCH runs from dark (Sun 8 degrees down: about 6:15 PM ET in December, later in summer) to 5 AM ET (`MW_H`, `mwDark()`); the Mac's night mode follows the Sun the same way. Hidden when pictures stop, during breaking news and launch countdowns, and while the Seestar corner window needs the same place. While it is up the event pill is one line and sits to its left.
 - `skycam/skycam_setup.sh` (run on the Mac mini: `bash ~/Downloads/skycam_setup.sh CAMERA-IP`, camera 192.168.0.193) installs the relay. At night ffmpeg on the Mac uses every video frame: `lagfun` keeps a streak glowing about 8 s and `dilation` thickens it, one picture every 2 s, so a half-second meteor is not missed. By day one picture every 30 s. Written to `../skycam/live.jpg` and `live.json` ({t, f:1 at night}) on the server.
 - ffmpeg 9 needs `-tls_verify 0`: the camera signs its own certificate. Password only in the Mac's Keychain. Status `skycam.status`, pause file `SKYCAM_PAUSE`, in ~/Movies/OurNightSkyStream.
 - **With the telescope:** while the Seestar has the main screen, it is dark and the sky camera is sending, both show side by side at the same size (`body.duo`, `mwDuo()`); if the sky camera stops, the old single layout comes back.
 - Not real video on purpose: the server CPU is nearly full. Aircraft, satellites and bugs streak too, so never call every streak a meteor.
-- Test: `?mw=1&skydir=/path/to/folder/`. Test on air in daylight: set `MW_TEST` to an end time (label says SKY CAMERA TEST, and Live Windows plays once early); it ends by itself.
+- Test: `?mw=1&skydir=/path/to/folder/`.
 
 ## Live Windows Around the World (Greg, 2026-12-22: "I want it all"; on air since that day, one-week trial: on Dec 29 compare average view time)
 - **Greg loves these (2026-12-22): longer and more often, the other screens shorter.** Scene `windows` (84 s, every third or fourth screen, about a third of the ~35-minute cycle): one large picture and up to six tiles, about 14 s each, plus the next rocket launch. Each visit shows Greg's camera and the next five in the list (`ons_lwp`), from 20. Test: `?scene=windows`.
