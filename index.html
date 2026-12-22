@@ -2827,8 +2827,8 @@ let lastF=0,domeAt=0;function loop(t){if(t-lastF>=32){lastF=t;if(MODE!=='stream'
 
 // scenes
 const F=+(qs.get('fast')||1),dur=(k,v)=>+(qs.get(k)||v)/F;
-// ~30-minute cycle. Every third or fourth screen is Live Windows, the cameras (Greg, 2026-12-22: longer and more often, the others shorter); about a third of the time. Four gallery visits of two to four photos each (the place for the last one is remembered across reloads), so all of Greg's photos come round in about an hour and a half. Each 'sky' visits the next US city, each 'south' the next southern-hemisphere city (dark ones first).
-const SCN=[['sky',45],['windows',84],['gallery',68],['santamap',45],['sun',45],['windows',84],['iss',64],['cand',60],['scope',75],['meteor',45],['windows',84],['gallery',34],['driftwood',62],['map',30],['south',45],['windows',84],['news',64],['myst',40],['roman',40],['voyager',45],['windows',84],['sky',45],['gallery',68],['events',45],['comets',60],['windows',84],['class',52],['app',30],['apps',45],['meet',35],['deep',60],['windows',84],['earth',40],['santa',35],['myst',40],['stickers',40],['scope',75],['sky',45],['meteor',45],['windows',84],['nasa',35],['comet',35],['gallery',34],['south',45]].map(([k,v])=>[k,dur(k,v)]);
+// ~30-minute cycle. Live Windows, the cameras, takes half of the time (Greg, 2026-12-22): it is put in between the others by lwDue(), not by its place in this list (keep it first). Four gallery visits of two to four photos each (the place for the last one is remembered across reloads), so all of Greg's photos come round in about an hour and a half. Each 'sky' visits the next US city, each 'south' the next southern-hemisphere city (dark ones first).
+const SCN=[['windows',84],['sky',45],['gallery',68],['santamap',45],['sun',45],['iss',64],['cand',60],['scope',75],['meteor',45],['gallery',34],['driftwood',62],['map',30],['south',45],['news',64],['myst',40],['roman',40],['voyager',45],['sky',45],['gallery',68],['events',45],['comets',60],['class',52],['app',30],['apps',45],['meet',35],['deep',60],['earth',40],['santa',35],['myst',40],['stickers',40],['scope',75],['sky',45],['meteor',45],['nasa',35],['comet',35],['gallery',34],['south',45]].map(([k,v])=>[k,dur(k,v)]);
 const SUB={windows:'Live windows around the world',breaking:'Breaking Sky News with Greg & Sam: just in',apps:'The Our Night Sky app, free on iPhone and Android',myst:'Mystery Object of the Day: can you name it?',stickers:'Spot Sam and win a Greg & Sam sticker',comets:'Comets in the sky right now, and where to look',scope:"Live through Greg's telescope, right now",iss:'Live: the space station and other satellites, right now',class:"Classroom Sky Crew: today's sky question",news:"Space News with Greg & Sam: today's headlines",driftwood:"Driftwood: Greg's sailing game under the real night sky",meet:'Meet your hosts: Greg and Sam',quiz:'Cosmic Quiz Show: family trivia night, live',santamap:"Greg & Sam's Sam-ta Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:'Comet Hunter: what our software spotted',deep:'Deep Sky Hunter: searching old sky photos for new worlds',nasa:'Astronomy Picture of the Day, from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
 function setCity(k){if(k===CK&&obs)return;CK=k;[CNAME,CREG,LAT,LON,TZ,SOUTHERN]=CITIES[k];REQBY=CITIES[k][6]||'';obs=null;if(window.Astronomy){compute();tick()}feeds()}
 function nextCity(kind){if(hereQ.length)return hereQ.shift();const L2=kind==='south'?SOUTH:US,A=window.Astronomy;
@@ -2907,25 +2907,29 @@ function scene(){if(prayerDue()){show('prayer');hold(dur('prayer',180)*1000);ret
   if(santaNow()&&Date.now()-santaAt>6*6e4){santaAt=Date.now();show('santamap');hold(90000);return}
   if(scopeNew&&canShow('scope')){scopeNew=false;show('scope');hold(SCN.find(x=>x[0]==='scope')[1]*1000);return}
   if(voteNext){const k=voteNext,d=(SCN.find(x=>x[0]===k)||[k,60])[1];voteNext=null;show(k);$('sub').textContent+=' · picked by chat';hold(d*1000);return}
-  for(let i=0;i<SCN.length;i++){si=(si+1)%SCN.length;if(canShow(SCN[si][0]))break}
+  if(lwDue()){lwCount('windows',SCN[0][1]);show('windows');hold(SCN[0][1]*1000);return}
+  for(let i=0;i<SCN.length;i++){si=(si+1)%SCN.length;if(si&&canShow(SCN[si][0]))break}
   if(auroraForce&&SCN[si][0]!=='sun'&&Date.now()-auroraAt>36e5){auroraAt=Date.now();show('sun');hold(dur('sun',90)*1000);return}
-  show(SCN[si][0]);hold(SCN[si][1]*1000)}
+  lwCount(SCN[si][0],SCN[si][1]);show(SCN[si][0]);hold(SCN[si][1]*1000)}
+// Cameras half of the time: lwBal = seconds of cameras minus seconds of everything else in the rotation. Below zero, and with a fresh set of pictures ready, the cameras are next.
+// (The prayer, quiz show, telescope, breaking news and chat picks do not count.) scene() and nextUp() both ask lwDue().
+let lwBal=0;const lwDue=()=>lwBal<0&&curScene!=='windows'&&!lwUsed&&!lwBusy&&canShow('windows'),lwCount=(k,d)=>{const w=SCN[0][1];lwBal=k==='windows'?Math.min(w,lwBal+d):Math.max(-w,lwBal-d)};
 let auroraForce=false,auroraAt=0;
 // ===== "Up next" line: the last 10 seconds of each screen say what comes after it; the big screens are also teased once, about 5 minutes ahead =====
 let curScene='';const NX={windows:'live windows around the world 🌋❄️🌎',breaking:'Breaking Sky News with Greg & Sam 🚨',myst:'the Mystery Object. Can you name it? 🔍',stickers:'how to win a Greg & Sam sticker 🐾',scope:"live through Greg's telescope 🔭",sky:'the live sky over another city ✨',south:'southern skies, live 🌏',gallery:"photos from Greg's telescope 🔭",santamap:'where is Sam-ta flying? 🛷',santa:'Christmas countdown 🎄',sun:'what is the Sun doing right now? ☀️',map:'where are you all watching from? 🌍',cand:'did our software spot a comet? ☄️',
   meteor:'real meteors caught on camera ☄️',roman:"first light from NASA's Roman telescope 🌌",driftwood:"sail under the stars in Greg's game ⛵",iss:'where is the space station right now? 🛰️',voyager:'how far away is Voyager now? 📡',deep:'hunting old photos for new worlds 🔎',events:'what is coming up in the sky 📅',app:'a devotional for your phone 📱',apps:'Greg & Sam in your pocket, on iPhone and Android 📱',
   meet:'meet Greg & Sam 🐾',class:"today's sky question 🤔",earth:'our whole planet, from space 🌎',news:'Space News with Greg & Sam 🐾',nasa:'a picture from NASA 🚀',comet:'watching for comets near the Sun ☄️',comets:'which comets are up tonight? ☄️',quiz:'family space trivia. Play along! 🏆',prayer:'evening prayer 🙏'};
-const AHEAD={windows:'live windows around the world 🌋❄️🌎',myst:'a new look at the Mystery Object 🔍',news:'Space News with Greg & Sam 🐾',iss:'the live space station tracker 🛰️',meteor:'real meteors caught on camera ☄️'},aheadAt={};
+const AHEAD={myst:'a new look at the Mystery Object 🔍',news:'Space News with Greg & Sam 🐾',iss:'the live space station tracker 🛰️',meteor:'real meteors caught on camera ☄️'},aheadAt={};
 const prayerAt=ms=>{const e=new Date(new Date(ms).toLocaleString('en-US',{timeZone:'America/New_York'}));return e.getHours()===21&&e.getMinutes()<20&&store.get('ons_prayed')!==`${e.getFullYear()}-${e.getMonth()+1}-${e.getDate()}`};
 // the same choices as scene(), made for the moment this screen ends and without changing anything
 function nextUp(){const T=sceneEnd;if(prayerAt(T))return 'prayer';if(MODE==='stream'&&showAt(T))return 'quiz';if(myDue(T))return 'myst';if(bkDue(T))return 'breaking';if(santaNow(new Date(T))&&T-santaAt>6*6e4)return 'santamap';if(scopeNew&&scopeLive())return 'scope';if(voteNext)return voteNext;
-  let n=si;for(let i=0;i<SCN.length;i++){n=(n+1)%SCN.length;if(canShow(SCN[n][0]))break}
+  if(lwDue())return 'windows';let n=si;for(let i=0;i<SCN.length;i++){n=(n+1)%SCN.length;if(n&&canShow(SCN[n][0]))break}
   return auroraForce&&SCN[n][0]!=='sun'&&T-auroraAt>36e5?'sun':SCN[n][0]}
 function upText(){const left=sceneEnd-Date.now();if(curScene==='scope'&&scopeLive())return '';if(MODE!=='stream'||document.hidden||curScene==='prayer'||curScene==='quiz'||left<0)return '';
   if(left<=10500/F){const k=nextUp(),q=(k==='sky'||k==='south')&&hereQ.length&&CITIES[hereQ[0]];return NX[k]?`<b>Up next</b>${esc(q?`the live sky over ${q[0]} ✨`:NX[k])}${voteNext===k?' <i>picked by chat</i>':''}`:''}
   // halfway through: a screen worth waiting for, 3.5 to 6.5 minutes away
   const mid=left-sceneLen/2;if(mid>0||mid<-8500/F)return '';let ms=left,n=si;
-  for(let i=0;i<SCN.length&&ms<=6.5*6e4;i++){n=(n+1)%SCN.length;const k=SCN[n][0];if(!canShow(k))continue;if(AHEAD[k]&&ms>=3.5*6e4&&k!==curScene&&Date.now()-(aheadAt[k]||0)>(aheadAt['_'+k]===sceneEnd?-1:15*6e4)){if(aheadAt['_'+k]!==sceneEnd){aheadAt['_'+k]=sceneEnd;aheadAt[k]=Date.now()}return `<b>In about ${Math.round(ms/6e4)} minutes</b>${esc(AHEAD[k])}`}ms+=SCN[n][1]*1000}
+  for(let i=0;i<SCN.length&&ms<=6.5*6e4;i++){n=(n+1)%SCN.length;const k=SCN[n][0];if(!n||!canShow(k))continue;if(AHEAD[k]&&ms>=3.5*6e4&&k!==curScene&&Date.now()-(aheadAt[k]||0)>(aheadAt['_'+k]===sceneEnd?-1:15*6e4)){if(aheadAt['_'+k]!==sceneEnd){aheadAt['_'+k]=sceneEnd;aheadAt[k]=Date.now()}return `<b>In about ${Math.round(ms/6e4)} minutes</b>${esc(AHEAD[k])}`}ms+=SCN[n][1]*(lwGood().length>=4?2000:1000)}
   return ''}
 function upTick(){let h='';try{h=upText()}catch(e){}const el=$('upN');if(h&&el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}el.classList.toggle('on',!!h)}
 
@@ -4031,7 +4035,7 @@ async function lwOne(o){const night=o.ll&&lwAlt(o.ll)<-3;if(o.day&&night)return 
   const sq=im.width<im.height*1.3,big=sq?lwFit(im,1056,452):lwFit(im,1056,594),small=lwFit(im,342,sq?146:180,!sq,180);if(im.close)im.close();
   if(o.glow&&night&&!lwShines(big))return null;return {...o,max:o.own?15:o.max,at,night,big,small}}
 // each visit: our own camera first, then the next five that pass, carrying on where the last visit stopped (ons_lwp)
-async function lwLoad(){if(lwBusy)return;lwBusy=true;lwUsed=false;const L=[],R=LW.slice(1);let p=(store.get('ons_lwp')||0)%R.length;const wait=()=>new Promise(r=>setTimeout(r,qs.get('scene')?50:2500));
+async function lwLoad(){if(lwBusy)return;lwBusy=true;lwUsed=false;const L=[],R=LW.slice(1);let p=(store.get('ons_lwp')||0)%R.length;const wait=()=>new Promise(r=>setTimeout(r,qs.get('scene')?50:2500/F));
   try{const x=await lwOne(LW[0]);if(x)L.push(x)}catch(e){}
   for(let i=0;i<R.length&&L.length<6;i++){const o=R[p];p=(p+1)%R.length;try{const x=await lwOne(o);if(x)L.push(x)}catch(e){}await wait()}
   store.set('ons_lwp',p);
@@ -4046,7 +4050,7 @@ function lwStart(){lwStop();lwUsed=true;document.body.classList.add('lw-on');con
       $('lwK').textContent=x.i+' Live windows around the world';$('lwN').textContent=x.n;$('lwP').textContent=x.night&&x.tn||x.t;$('lwCr').textContent='Picture: '+x.c;
       const m=Math.round((Date.now()-x.at)/6e4);$('lwA').textContent=x.max?(m<1?'Updated just now':`Updated ${m} min ago`):'Latest picture';
       [...G.children].forEach((e,j)=>e.classList.toggle('on',j===i))},i?500:0));if(i+1<L.length)lwT.push(setTimeout(()=>go(i+1),len))};go(0)}
-if(MODE==='stream'){setTimeout(lwLoad,qs.get('scene')?1500:45000);setInterval(()=>{if(curScene!=='windows'&&(lwUsed||Date.now()-lwAt>12*6e4))lwLoad()},15000)}
+if(MODE==='stream'){setTimeout(lwLoad,qs.get('scene')?1500:45000/F);setInterval(()=>{if(curScene!=='windows'&&(lwUsed||Date.now()-lwAt>12*6e4))lwLoad()},15000/F)}
 
 // ===== Live through Greg's telescope (scene `scope`) =====
 // The Mac mini relay (seestar_relay.sh) copies a frame from Greg's Seestar S50 to ../seestar/live.jpg every few seconds,
@@ -4388,7 +4392,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1797957184';
+const BUILD='1797958967';
 setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
@@ -4397,7 +4401,7 @@ function boot(){
   if(MODE==='short'){window.READY=true;return}
   seasonTick();compute();setInterval(compute,30000);feeds();setInterval(feeds,60000);launchFeed();setInterval(launchFeed,30*6e4);yt();setInterval(yt,60000);setTimeout(issPasses,4000);setInterval(()=>{if(launches.some(l=>{const t=new Date(l.net)-Date.now();return t>-3e5&&t<2*36e5}))launchFeed()},10*6e4);
   requestAnimationFrame(loop);
-  if(MODE!=='sleep'){const st=qs.get('scene');si=Math.max(0,SCN.findIndex(x=>x[0]===st));show(SCN[si][0]);hold(SCN[si][1]*1000);setInterval(upTick,1000)}
+  if(MODE!=='sleep'){const st=qs.get('scene');si=SCN.findIndex(x=>x[0]===st);if(si<0)si=1;show(SCN[si][0]);hold(SCN[si][1]*1000);setInterval(upTick,1000)}
   window.READY=true;
 }
 boot();
