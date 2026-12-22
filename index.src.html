@@ -1368,7 +1368,7 @@ function bkStart(){bkStop();const b=window.ONS_BREAK,sec=$('breaking'),at=(ms,f)
 function bkTick(){bkLoad();if(MODE!=='stream'||!sceneT||!bkNew()||['prayer','quiz','breaking'].includes(curScene)||showAt(Date.now())||prayerAt(Date.now())||prayerAt(Date.now()+bkLen()))return;clearTimeout(sceneT);show('breaking');hold(bkLen())}
 if(MODE==='stream'){setInterval(bkTick,1000);setInterval(()=>{const sc=document.createElement('script');sc.src='breaking/breaking.js?t='+Date.now();sc.onload=sc.onerror=()=>sc.remove();document.head.appendChild(sc)},20000);
   setInterval(()=>{const sc=document.createElement('script');sc.src='breaking/archive.js?t='+Date.now();sc.onload=sc.onerror=()=>{sc.remove();bkArchive()};document.head.appendChild(sc)},5*6e4);setTimeout(bkArchive,0)}
-function show(n){if(n==='breaking')bkStart();else bkStop();$('upN').classList.remove('on');curScene=n;if(n==='news'&&newsOK())newsStart();else newsStop();try{camReact(n)}catch(e){}const isSky=n==='sky'||n==='south';document.body.classList.toggle('sky-on',isSky);
+function show(n){if(n==='driftwood')store.set('ons_dw',dwSlot());if(n==='breaking')bkStart();else bkStop();$('upN').classList.remove('on');curScene=n;if(n==='news'&&newsOK())newsStart();else newsStop();try{camReact(n)}catch(e){}const isSky=n==='sky'||n==='south';document.body.classList.toggle('sky-on',isSky);
   if(isSky)setCity(nextCity(n==='south'?'south':'us'));else if(SOUTHERN)setCity(US[Math.max(0,ptr.us)]);
   document.querySelectorAll('.scene').forEach(e=>e.style.opacity=e.id===n?1:0);document.querySelectorAll('.sky').forEach(e=>e.style.opacity=isSky?1:0);
   $('sub').textContent=(n==='south'?`Southern skies: right now over ${cityLabel()}`:n==='sky'?`The sky right now over ${cityLabel()}`:SUB[n])+(isSky&&REQBY?` · requested by ${REQBY}`:'');logScene(n);clearInterval(gT);clearInterval(cT);clearInterval(cAnim);clearInterval(rT);clearInterval(vT);clearInterval(vF);
@@ -1387,7 +1387,10 @@ const AP_SETS=[['1-live','2-catch-sam','3-devotional'],['4-rewards','6-sky','7-h
 function apSet(i){document.querySelectorAll('#apF>div').forEach((d,j)=>{const f='apps/'+AP_SETS[i][j]+'.jpg';let im=[...d.children].find(x=>x.dataset.f===f);if(!im){im=new Image();im.alt='';im.dataset.f=f;im.src=f;d.append(im)}[...d.children].forEach(x=>x.classList.toggle('on',x===im))})}
 function apStart(){apStop();apI=0;apSet(0);const step=SCN.find(x=>x[0]==='apps')[1]*1000/AP_SETS.length;for(let i=1;i<AP_SETS.length;i++)apT.push(setTimeout(()=>apSet(i),step*i))}
 function apStop(){apT.forEach(clearTimeout);apT=[]}
-const canShow=k=>!(takeover()&&SKIPT.has(k))&&!(k==='meteor'&&!hasMeteors())&&!(k==='santa'&&!season())&&!(k==='santamap'&&season()!=='christmas')&&!(k==='news'&&!newsOK())&&!(k==='iss'&&!isOK())&&!(k==='scope'&&!scopeLive())&&!(k==='comets'&&!cmOK())&&!(k==='stickers'&&!stickersOn())&&!(k==='app'&&appsOn())&&!(k==='apps'&&!appsOn());
+// Driftwood plays twice a day (Greg, 2026-12-22: lighter on the server): the first turn after noon and the first after 6 PM Eastern
+const DW_AT=[12,18];function dwSlot(ms=Date.now()){const e=new Date(new Date(ms).toLocaleString('en-US',{timeZone:'America/New_York'})),h=DW_AT.filter(x=>x<=e.getHours()).pop();return h===undefined?'':`${e.getFullYear()}-${e.getMonth()+1}-${e.getDate()}-${h}`}
+const dwDue=()=>{const k=dwSlot();return !!k&&store.get('ons_dw')!==k};
+const canShow=k=>!(k==='driftwood'&&!dwDue())&&!(takeover()&&SKIPT.has(k))&&!(k==='meteor'&&!hasMeteors())&&!(k==='santa'&&!season())&&!(k==='santamap'&&season()!=='christmas')&&!(k==='news'&&!newsOK())&&!(k==='iss'&&!isOK())&&!(k==='scope'&&!scopeLive())&&!(k==='comets'&&!cmOK())&&!(k==='stickers'&&!stickersOn())&&!(k==='app'&&appsOn())&&!(k==='apps'&&!appsOn());
 let santaAt=0,sceneT=0,sceneEnd=0,sceneLen=0;
 const hold=ms=>{sceneEnd=Date.now()+ms;sceneLen=ms;sceneT=setTimeout(scene,ms)};   // every screen is timed here, so "Up next" knows when it ends
 function scene(){if(prayerDue()){show('prayer');hold(dur('prayer',180)*1000);return}
