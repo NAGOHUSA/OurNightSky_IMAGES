@@ -49,7 +49,7 @@ if [ "$1" = test ]; then
   [ -s "$T" ] && exit 0
   grep -qi '401\|unauthor' "$SC/test.log" && exit 2; [ -s "$SC/test.log" ] || echo "no answer in 40 seconds" > "$SC/test.log"; exit 1
 fi
-[ -f "$SC/relay.pid" ] && kill -0 "$(cat "$SC/relay.pid")" 2>/dev/null && { echo "The sky camera relay is already running."; exit 0; }
+[ -f "$SC/relay.pid" ] && ps -p "$(cat "$SC/relay.pid")" -o args= 2>/dev/null | grep -q skycam_relay && { echo "The sky camera relay is already running."; exit 0; }
 echo $$ > "$SC/relay.pid"
 end(){ [ "$FF" != 0 ] && kill -9 $FF 2>/dev/null; FF=0; }
 trap 'end; rm -f "$SC/relay.pid"; exit 0' INT TERM HUP EXIT
@@ -97,7 +97,10 @@ cat > "$PL" <<PLIST
 <plist version="1.0"><dict><key>Label</key><string>us.ournightsky.skycam</string><key>RunAtLoad</key><true/>
 <key>ProgramArguments</key><array><string>/usr/bin/open</string><string>-g</string><string>-a</string><string>Terminal</string><string>$SC/start-skycam.command</string></array></dict></plist>
 PLIST
-[ -f "$SC/relay.pid" ] && kill "$(cat "$SC/relay.pid")" 2>/dev/null && sleep 2
+# an older copy may take up to 45 s to finish its nap and quit; the new one must not start before that
+if [ -f "$SC/relay.pid" ]; then old=$(cat "$SC/relay.pid")
+  if ps -p "$old" -o args= 2>/dev/null | grep -q skycam_relay; then echo "Stopping the older copy (up to 45 seconds)..."; kill "$old"; for i in $(seq 45); do kill -0 "$old" 2>/dev/null || break; sleep 1; done; fi
+  rm -f "$SC/relay.pid"; fi
 launchctl unload "$PL" 2>/dev/null; launchctl load "$PL"
 echo "Waiting for the first picture to reach the server..."
 rm -f "$DIR/skycam.status"
