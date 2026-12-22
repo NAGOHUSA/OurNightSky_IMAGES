@@ -31,7 +31,7 @@ printf 'CAM=%q\nPORT=%q\nSCHEME=%q\nCU=%q\nSERVER=%q\n' "$CAM" "$PORT" "$SCHEME"
 cat > "$SC/skycam_relay.sh" <<'RELAY'
 #!/bin/bash
 # Pictures from the Wyze sky camera for the stream. Day: one frame every 10 s, sent every 30 s.
-# Night (8 PM to 5 AM Eastern, METEOR WATCH): every video frame is used. lagfun keeps bright spots glowing and fading, so a meteor
+# Night (from dark to 5 AM Eastern, METEOR WATCH): every video frame is used. lagfun keeps bright spots glowing and fading, so a meteor
 # that lasts half a second is still in the picture that goes out, every 2 s. dilation thickens thin streaks so they survive the small window. Reconnects by itself.
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 SC="$(cd "$(dirname "$0")" && pwd)"; . "$SC/skycam.conf"; OUT="$SC/live.jpg"; LOG="$SC/skycam.log"; ST="$SC/../skycam.status"
@@ -53,13 +53,15 @@ fi
 echo $$ > "$SC/relay.pid"
 end(){ [ "$FF" != 0 ] && kill -9 $FF 2>/dev/null; FF=0; }
 trap 'end; rm -f "$SC/relay.pid"; exit 0' INT TERM HUP EXIT
-night(){ local h; h=$(TZ=America/New_York date +%H); [ -n "$NIGHT" ] && return "$NIGHT"; [ "$h" -ge 20 ] || [ "$h" -lt 5 ]; }
+# dark enough? From when the Sun is 7 degrees down over Middle Georgia until 5 AM, so it follows the seasons
+night(){ [ -n "$NIGHT" ] && return "$NIGHT"; local h; h=$(TZ=America/New_York date ${NOW:+-d @$NOW} +%H); [ "$h" -ge 12 ] || [ "$h" -lt 5 ] || return 1
+  perl -e '$t=shift||time;$r=3.14159265/180;$n=$t/86400+2440587.5-2451545;$g=(357.528+.9856003*$n)*$r;$l=(280.46+.9856474*$n+1.915*sin($g)+.02*sin(2*$g))*$r;$e=23.439*$r;$d=atan2(sin($e)*sin($l),sqrt(1-(sin($e)*sin($l))**2));$a=atan2(cos($e)*sin($l),cos($l));$H=(280.46062+360.98564737*$n-83.6)*$r-$a;$s=sin(32.8*$r)*sin($d)+cos(32.8*$r)*cos($d)*cos($H);exit($s<sin(-7*$r)?0:1)' "$NOW"; }
 start(){ if night; then N=1; V=(-i "$(url)" -an -vf "scale=1056:-2,format=gbrp,lagfun=decay=0.985,fps=1/2,dilation,dilation,format=yuvj420p"); else N=0; V=(-skip_frame nokey -i "$(url)" -an -vf fps=1/10,scale=1056:-2); fi
   "${IN[@]}" "${V[@]}" -q:v 4 -update 1 -atomic_writing 1 -y "$OUT" 2> >(sed -E 's#://[^@]*@#://***@#g' >> "$LOG") & FF=$!; T0=$(date +%s); }
 SSH="ssh -o BatchMode=yes -o ConnectTimeout=10 -o ControlMaster=auto -o ControlPath=/tmp/ons-skycam-ssh -o ControlPersist=60 ${KEY:+-i $KEY}"; last=
 while :; do
   if [ -f "$SC/../SKYCAM_PAUSE" ]; then end; echo "$(date) paused" > "$ST"; sleep 20; continue; fi
-  # 8 PM or 5 AM: change between day and night pictures
+  # dark or 5 AM: change between day and night pictures
   if [ "$FF" != 0 ]; then night && w=1 || w=0; [ $w = $N ] || end; fi
   # not running, or no new picture for 90 s: connect again
   if [ "$FF" = 0 ] || ! kill -0 $FF 2>/dev/null; then end; start; elif [ $(( $(date +%s)-T0 )) -gt 90 ] && [ "$(age)" -gt 90 ]; then echo "$(date) no picture, connecting again" >> "$LOG"; end; sleep 5; start; fi

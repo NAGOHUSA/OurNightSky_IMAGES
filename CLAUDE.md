@@ -144,7 +144,7 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Change the hours with `DAY_START` / `DAY_END` (24-hour clock) in `/etc/ons/stream.env`. Without `lofi-day.mp3` the stream plays ambient all day. A new file or new hours are only picked up when the stream restarts.
 
 ## Telescope evenings (Greg, 2026-12-18)
-- Greg turns the Seestar on every clear evening and wants viewers to know, so they tune in. He usually starts around 7:30 PM Eastern (Greg, 2026-12-18). Always "around 7:30 PM Eastern", "clear evening", "weather permitting": never promise a night. In summer it is still light at 7:30 PM in Georgia, so ask him for a later time by about April.
+- Greg turns the Seestar on every clear evening and wants viewers to know, so they tune in. He now starts around 6:30 PM Eastern because it is dark early (Greg, 2026-12-22; it was 7:30). Always "around 6:30 PM Eastern", "clear evening", "weather permitting": never promise a night. It gets dark later from March on, so ask him for a later time by about early March.
 - Where: first row of `events` (`seeRow()`), one LIVE SKY line, three Sam lines, and a chat-style card every 20 minutes from 10 AM to 10 PM ET (test: `?seecard=1`, shows it at once). While the scope is live the row says "Now" and the line is left out. To change the time, edit `seeRow()`, `ltFacts()` and the Sam lines.
 
 ## Viewer count and YouTube quota (2026-12-15)
@@ -298,7 +298,7 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Scene `breaking` is not in `SCN`; `bkTick()` cuts in, `bkDue()` brings it back (in `scene()` and `nextUp()`). The page does not reload itself during the prayer or a breaking segment.
 
 ## Meteor Watch window (Greg, 2026-12-22)
-- Greg's Wyze sky camera in a small window (`#mwP`, top right, beside the clock) on every screen from 8 PM to 5 AM ET when it is dark (`MW_H`, `mwDark()`). Hidden when pictures stop, during breaking news and launch countdowns, and while the Seestar corner window needs the same place. While it is up the event pill is one line and sits to its left.
+- Greg's Wyze sky camera in a small window (`#mwP`, top right, beside the clock) on every screen from dark (Sun 8 degrees down: about 6:15 PM ET in December, later in summer) to 5 AM ET (`MW_H`, `mwDark()`); the Mac's night mode follows the Sun the same way. Hidden when pictures stop, during breaking news and launch countdowns, and while the Seestar corner window needs the same place. While it is up the event pill is one line and sits to its left.
 - `skycam/skycam_setup.sh` (run on the Mac mini: `bash ~/Downloads/skycam_setup.sh CAMERA-IP`, camera 192.168.0.193) installs the relay. At night ffmpeg on the Mac uses every video frame: `lagfun` keeps a streak glowing about 8 s and `dilation` thickens it, one picture every 2 s, so a half-second meteor is not missed. By day one picture every 30 s. Written to `../skycam/live.jpg` and `live.json` ({t, f:1 at night}) on the server.
 - ffmpeg 9 needs `-tls_verify 0`: the camera signs its own certificate. Password only in the Mac's Keychain. Status `skycam.status`, pause file `SKYCAM_PAUSE`, in ~/Movies/OurNightSkyStream.
 - **With the telescope:** while the Seestar has the main screen, it is dark and the sky camera is sending, both show side by side at the same size (`body.duo`, `mwDuo()`); if the sky camera stops, the old single layout comes back.

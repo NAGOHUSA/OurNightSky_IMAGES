@@ -967,7 +967,7 @@ function ribbon(d){
 
 // Greg's telescope evenings (Greg, 2026-12-18): he turns the Seestar on every clear evening, so tell viewers to tune in. Weather permitting, never a promise.
 const seeNext=()=>{const h=+new Date(NOW()).toLocaleString('en-US',{timeZone:'America/New_York',hour:'numeric',hour12:false})%24;return h>=5&&h<23?'Tonight':'Next'};
-function seeRow(){const l=scopeLive(),t=seeNext();return `<div class="ei see"><div class="d">${l?'Now':t}</div><div><b>Live through Greg's telescope</b><small>Clear evenings around 7:30 PM Eastern · Seestar S50, weather permitting</small></div><div class="c">${l?'on air':t==='Tonight'?'if it is clear':'clear evening'}</div></div>`}
+function seeRow(){const l=scopeLive(),t=seeNext();return `<div class="ei see"><div class="d">${l?'Now':t}</div><div><b>Live through Greg's telescope</b><small>Clear evenings around 6:30 PM Eastern · Seestar S50, weather permitting</small></div><div class="c">${l?'on air':t==='Tonight'?'if it is clear':'clear evening'}</div></div>`}
 // events calendar
 let launches=[];
 function events(d){
@@ -1632,7 +1632,7 @@ async function playFeed(){if(!PLAY||MODE==='short')return;
 const SEE_M=qs.has('seecard')?1:20;let seeSlot=qs.has('seecard')?-1:Math.floor(Date.now()/(SEE_M*6e4));
 if(MODE==='stream')setInterval(()=>{const k=Math.floor(Date.now()/(SEE_M*6e4));if(k===seeSlot||chatQ.length>3)return;seeSlot=k;
   const h=+new Date().toLocaleString('en-US',{timeZone:'America/New_York',hour:'numeric',hour12:false})%24;if(scopeLive()||(!qs.has('seecard')&&(h<10||h>=22)))return;
-  chatQ.push({k:'msg',kick:'🔭 Telescope night',title:"See through Greg's telescope",sub:'Live right here every clear evening around 7:30 PM Eastern, weather permitting.'})},15000);
+  chatQ.push({k:'msg',kick:'🔭 Telescope night',title:"See through Greg's telescope",sub:'Live right here every clear evening around 6:30 PM Eastern, weather permitting.'})},15000);
 // Like and subscribe, from Sam: one card every 30 minutes (test: ?subcard=1). Never tie a like or a subscription to a prize: YouTube does not allow it.
 const SUB_M=qs.has('subcard')?1:30,SUB_L=[['Sam has one small request','Tap Like if you are enjoying the sky. It helps other stargazers find us.'],['New here? Join the pack!','Subscribe, and the night sky is always one tap away.'],['Help us reach 2,000 stargazers','Subscribe and keep looking up with Greg & Sam.'],["Don't miss tomorrow's joke",'Subscribe for a new Greg & Sam space joke every day.']];
 let subSlot=qs.has('subcard')?-1:Math.floor((Date.now()+10*6e4)/(SUB_M*6e4));
@@ -1982,10 +1982,10 @@ function scopeStart(){scopeStop();const im=$('scI');im.classList.remove('on');
   tick();scopeT=setInterval(tick,2500);let tp=0;
   const tip=()=>{const tg=((scopeSt&&scopeSt.target)||'').toLowerCase(),moon=!tg||tg.includes('moon'),L=SC_TIPS.filter(t=>moon||!t[2]),t=L[tp++%L.length];$('scTip').innerHTML=`<b>${esc(t[0])}</b><span>${esc(t[1])}</span>`};
   tip();scopeTipT=setInterval(tip,20000)}
-// ===== Meteor Watch: Greg's sky camera in a small corner window, 8 PM to 5 AM Eastern when it is dark (Greg, 2026-12-22) =====
+// ===== Meteor Watch: Greg's sky camera in a small corner window, from dark (about 6:15 PM in December, later in summer) to 5 AM Eastern (Greg, 2026-12-22) =====
 // The Mac mini relay (skycam/skycam_setup.sh) writes ../skycam/live.jpg and live.json {t: unix seconds, f: 1 = night mode, a new picture every 2 s in which a streak stays for a few seconds}.
 // Hidden when the pictures stop, and while the Seestar corner window is up (same place). Test: ?mw=1&skydir=<folder>/
-const MW_H=[20,5],MWD=qs.get('skydir')||'../skycam/',MW_AT=[32.8,-83.6];let mwSt=null,mwN=0;
+const MW_H=[12,5],MWD=qs.get('skydir')||'../skycam/',MW_AT=[32.8,-83.6];let mwSt=null,mwN=0;
 // daytime test on air (Greg, 2026-12-22): until this time the window shows by day too, marked as a test
 const MW_TEST=Date.parse('2026-12-22T17:00:00Z'),mwT=()=>Date.now()<MW_TEST;
 const mwDark=()=>{if(qs.get('mw')||mwT())return true;const h=+new Date().toLocaleString('en-US',{timeZone:'America/New_York',hour:'numeric',hourCycle:'h23'});if(h<MW_H[0]&&h>=MW_H[1])return false;return mwSun()};
@@ -2142,7 +2142,7 @@ function ltFacts(){const f=[],d=NOW();try{computeSky(d)}catch(e){return f}
   if(newsOK()){const L=window.ONS_NEWS.stories,x=L[Math.floor(Date.now()/6e4)%L.length];f.push(`Space news: ${x.headline} (${x.src})`)}
   if(cmOK()){const c=CM.list[0],u=CM.list.find(x=>x.trend==='brighter');f.push(u?`Comet watch: ${u.nick||u.name} is getting brighter every night. It is magnitude ${ONS_CHART.today(u)[3].toFixed(1)} now, in ${u.con}.`:`Comet watch: ${CM.list.length} ${CM.list.length===1?'comet is':'comets are'} in reach of a telescope tonight. Brightest: ${c.nick||c.name}, in ${c.con}.`)}
   if(DS.stats&&DS.stats.tiles)f.push(`Greg & Sam's Deep Sky Hunter is searching old telescope photos for undiscovered objects: ${DS.stats.unc} ${DS.stats.unc===1?'lead':'leads'} to check so far. See them at comets.ournightsky.us`);
-  if(!scopeLive())f.push(seeNext()==='Tonight'?"Clear sky tonight? Greg's telescope goes live right here around 7:30 PM Eastern":"Greg's telescope goes live right here every clear evening around 7:30 PM Eastern");
+  if(!scopeLive())f.push(seeNext()==='Tonight'?"Clear sky tonight? Greg's telescope goes live right here around 6:30 PM Eastern":"Greg's telescope goes live right here every clear evening around 6:30 PM Eastern");
   {const m=myNow();f.push(m.ans?`Today's Mystery Object was ${m.o.a}. A new one starts at midnight Eastern`:`Mystery Object of the Day: type !guess and your answer in chat. The answer is out at ${m.atT} Eastern`)}
   f.push('Say hi in the chat and tell us where you are watching from');
   f.push('Enjoying the sky? Tap Like and subscribe. It helps other stargazers find us');
