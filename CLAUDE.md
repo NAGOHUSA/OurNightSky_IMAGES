@@ -300,4 +300,11 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - `skycam/skycam_setup.sh` (run on the Mac mini: `bash ~/Downloads/skycam_setup.sh CAMERA-IP`, camera 192.168.0.193) installs the relay. At night ffmpeg on the Mac uses every video frame: `lagfun` keeps a streak glowing about 8 s and `dilation` thickens it, one picture every 2 s, so a half-second meteor is not missed. By day one picture every 30 s. Written to `../skycam/live.jpg` and `live.json` ({t, f:1 at night}) on the server.
 - ffmpeg 9 needs `-tls_verify 0`: the camera signs its own certificate. Password only in the Mac's Keychain. Status `skycam.status`, pause file `SKYCAM_PAUSE`, in ~/Movies/OurNightSkyStream.
 - Not real video on purpose: the server CPU is nearly full. Aircraft, satellites and bugs streak too, so never call every streak a meteor.
-- Test: `?mw=1&skydir=/path/to/folder/`.
+- Test: `?mw=1&skydir=/path/to/folder/`. Test on air in daylight: set `MW_TEST` to an end time (label says SKY CAMERA TEST, and Live Windows plays once early); it ends by itself.
+
+## Live Windows Around the World (Greg, 2026-12-22: "I want it all"; on air since that day, one-week trial: on Dec 29 compare average view time)
+- Scene `windows` (60 s, once per cycle, before `earth`): one large picture and up to six tiles, about 10 s each, plus the next rocket launch. Test: `?scene=windows`.
+- **Still pictures only, from public-domain US government cameras and satellites (USGS, NOAA), and Greg's own sky camera. Never a frame or feed taken from anyone's YouTube stream:** YouTube scans live streams for other broadcasts, and its reused content rule applies even with permission.
+- List: `LW` in index.src.html, in order; the first six that pass are shown and under four the scene is skipped. `day` = only in daylight there, `glow` = at night only if something shines, `max` = oldest allowed picture in minutes (from the file's own time). SWPC re-saves old pictures, so its tiles say "Latest picture".
+- Read every 12 minutes, one at a time, then drawn once: no video and no motion, so little server work. No server change needed.
+- Greg's sky camera appears first by itself when `../skycam/live.jpg` and `live.json` ({t: unix seconds}, under 5 minutes old) exist beside the page folder, like the Seestar. Relay: see "Meteor Watch window".
