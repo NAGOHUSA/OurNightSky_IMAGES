@@ -45,7 +45,7 @@ CSS = '''@font-face{font-family:A;src:url(data:font/ttf;base64,%s)}*{box-sizing:
 .sh{inset:0;background:linear-gradient(0deg,#050814cc,transparent 60%%)}
 #t{position:absolute;color:#fff;text-transform:uppercase}#t b{display:block;font-weight:400;line-height:1.06;letter-spacing:1px;-webkit-text-stroke:22px #060814;paint-order:stroke fill;filter:drop-shadow(0 10px 0 #0009);white-space:nowrap}#t b+b{margin-top:-6px}
 .ch svg{width:100%%;height:auto;display:block;overflow:visible}.ch{filter:drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(0 12px 22px #000b)}.ch.no{filter:none}
-.ch .xhat,.ch .shat{display:none}.ch.xmas .xhat{display:inline}.ch .g-scope{display:none}
+.ch .xhat,.ch .shat{display:none}.ch.xmas .xhat{display:inline}.ch.hat-ny .shat-ny{display:inline}.ch.hat-val .shat-val{display:inline}.ch.hat-pat .shat-pat{display:inline}.ch.hat-jul4 .shat-jul4{display:inline}.ch.hat-fall .shat-fall{display:inline}.ch.hat-thx .shat-thx{display:inline}.ch.hat-easter .shat-easter{display:inline}.ch.hat-bday .shat-bday{display:inline}.ch .g-scope{display:none}
 .pill{position:absolute;left:48px;top:30px;background:#f00;color:#fff;font-size:52px;line-height:1;padding:12px 24px 14px;border-radius:14px;letter-spacing:2px}
 .row{position:absolute;left:44px;bottom:24px;display:flex;gap:14px}.tl{width:208px;height:134px;border:5px solid #fff;border-radius:16px;background:#000 center/cover;position:relative;overflow:hidden}.tl b{position:absolute;left:0;bottom:0;background:#060814e0;color:#fff;font-weight:400;font-size:27px;line-height:1;padding:5px 12px 7px;border-radius:0 12px 0 0}
 .sl{width:240px;height:96px;filter:drop-shadow(0 2px 3px #0008)}.sl #stSleigh{position:absolute;inset:0}.sl .rig{position:absolute;inset:0}.sl svg.rb,.sl svg.rf{position:absolute;left:0;top:0;width:240px;height:96px;overflow:visible}.sl .sm{position:absolute;left:162px;top:-14px;width:50px}
@@ -59,4 +59,44 @@ async def main():
             await g.set_content(f'<meta charset=utf-8><style>{CSS}</style>{S[w]()}', wait_until='networkidle'); await g.evaluate('document.fonts.ready'); await g.wait_for_timeout(300)
             await g.screenshot(path=str(out/f'{w}.jpg'), type='jpeg', quality=90); print(w)
         await b.close()
-asyncio.run(main())
+
+# --- any sky event: make_thumb.py uses this for every --kicker "LIVE ..." (Greg, 2026-12-22: daily refresh in the bold look) ---
+def moon_age(d): return ((d - datetime.date(2000, 1, 6)).days + .4) % 29.530588   # days since new Moon, good to about half a day
+FULL = 'gallery/seestar/moon-2025-11-04.jpg'
+def moon_bg(d):
+    a = moon_age(d); u, z = (FULL, 1) if 12.3 <= a <= 17.3 else ('gallery/seestar/moon-2026-02-27.jpg', 0) if 9.5 <= a < 12.3 else ('gallery/seestar/moon-2025-12-27.jpg', 0) if 6 <= a < 9.5 else ('gallery/seestar/moon-2026-04-14.jpg', 0) if a >= 24.5 else ('', 0)
+    if not u: return img(n(23), 'filter:contrast(1.25) brightness(1.1)')
+    sky = img(n(28), 'filter:brightness(.4) saturate(1.3)')
+    if z: return sky + '<div class="gl" style="left:520px;top:-150px;width:1000px;height:1000px;background:radial-gradient(circle,#ffdf9acc 48%,#ffb84055 58%,transparent 70%)"></div>' + f'<div class="moon" style="left:640px;top:-40px;width:760px;height:760px;background-image:url(\'{f(u)}\')"></div>'
+    return sky + f'<div style="position:absolute;left:520px;top:-300px;width:900px;height:1600px;background:url(\'{f(u)}\') center/cover;mix-blend-mode:screen;transform:translateY(-160px);filter:brightness(1.3)"></div>'
+POOL = {  # photo number on the main branch, css that puts the subject on the right, clear of the words
+ 'meteor': [(20, 'left:0;top:-420px;width:1280px;height:1600px;filter:brightness(1.55) contrast(1.3) saturate(1.7) hue-rotate(-35deg)'), (20, 'left:150px;top:-300px;width:1280px;height:1600px;filter:brightness(1.6) contrast(1.35) saturate(1.5)')],
+ 'comet': [(35, 'left:-375px;top:-411px;width:1700px;height:1131px;filter:brightness(1.5) contrast(1.3) saturate(1.9)'), (43, 'filter:brightness(1.5) contrast(1.3) saturate(1.5)'), (1, 'top:-330px;height:1280px;filter:brightness(1.4) contrast(1.2) saturate(1.6)')],
+ 'planets': [(37, 'left:0;top:-60px;width:1600px;height:1067px;filter:brightness(1.5) saturate(1.5)'), (38, 'left:0;top:-122px;width:1500px;height:989px;filter:brightness(1.55) contrast(1.15) saturate(1.5)')],
+ 'christmas': [(38, 'left:0;top:-122px;width:1280px;height:844px;filter:brightness(1.55) contrast(1.15) saturate(1.5)')],
+ 'stars': [(28, 'top:-280px;height:1280px;filter:brightness(1.15) contrast(1.15) saturate(1.5)'), (18, 'filter:brightness(1.25) contrast(1.15) saturate(1.5)'), (29, 'top:-330px;height:1280px;filter:brightness(1.35) contrast(1.15) saturate(1.45)')],
+ 'nebula': [(29, 'top:-330px;height:1280px;filter:brightness(1.35) contrast(1.15) saturate(1.45)'), (31, 'filter:brightness(1.25) contrast(1.15) saturate(1.4)'), (44, 'left:100px;filter:brightness(1.4) contrast(1.2) saturate(1.4)')],
+ 'galaxy': [(22, 'left:200px;top:-300px;width:1280px;height:1280px;filter:brightness(1.3) contrast(1.2) saturate(1.4)')],
+ 'eclipse': [(26, 'left:200px;filter:contrast(1.1)'), (33, 'left:150px;filter:saturate(1.3)')],
+ 'blood-moon': [(39, 'left:250px;top:-280px;width:1280px;height:1280px;filter:brightness(1.3) saturate(1.3)'), (40, 'left:200px;top:-300px;width:1280px;height:1280px;filter:brightness(1.2) saturate(1.3)')]}
+COL = ['#ffd400', '#5ff5ff', '#7dff6b', '#ff8af0', '#ffb02e']
+async def live(theme, t1, t2, kicker, out, bg='', hat='', xmas=False, day=None):
+    import html
+    d = day or datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-5))).date(); k = d.toordinal()
+    if bg: back = img(bg, 'filter:brightness(1.2) saturate(1.3)')
+    elif theme == 'moon': back = moon_bg(d)
+    else: o = POOL.get(theme) or POOL['stars']; i, css = o[k % len(o)]; back = img(n(i), css)
+    h = ('xmas ' if xmas else '') + (f'hat-{hat}' if hat else '')
+    who = [lambda: art('sam', 'left:745px;bottom:-95px;width:390px', 1, h), lambda: art('greg', 'left:700px;bottom:-130px;width:440px', 1, h),
+           lambda: art('greg', 'left:660px;bottom:-110px;width:380px', 1, h) + art('sam', 'left:985px;bottom:30px;width:235px', 1, h)][k % 3]()
+    try: row = [x for x in tiles() if x[0] in ('METEOR CAM', 'VOLCANO', 'HEAT CAM', 'THE SUN')][:3]
+    except Exception as e: print('no camera tiles:', type(e).__name__); row = []
+    t1, t2 = html.escape(t1), html.escape(t2)
+    body = back + '<div style="position:absolute;inset:0;background:linear-gradient(90deg,#050814a0,transparent 55%)"></div>' + who + f'<div class="pill">{html.escape(kicker)}</div>' + T(t1, t2, 'left:44px;top:112px', COL[k % 5], (205, 235)) + '<div class="row">' + ''.join(tile(u, l) for l, u in row) + '</div>'
+    async with async_playwright() as p:
+        b = await p.chromium.launch(); g = await b.new_page(viewport={'width': 1280, 'height': 720})
+        await g.set_content(f'<meta charset=utf-8><style>{CSS}</style>{body}', wait_until='networkidle'); await g.evaluate('document.fonts.ready')
+        await g.evaluate("()=>{for(const e of document.querySelectorAll('#t b')){e.style.width='max-content';let s=parseFloat(e.style.fontSize);while(e.offsetWidth>650&&s>70){s-=4;e.style.fontSize=s+'px'}}const t=document.getElementById('t'),B=[...t.children];while(t.offsetHeight>405){for(const e of B)e.style.fontSize=parseFloat(e.style.fontSize)*.98+'px'}t.style.top=(112+Math.max(0,(415-t.offsetHeight)/2))+'px'}")
+        await g.wait_for_timeout(300); await g.screenshot(path=out, type='jpeg', quality=90); await b.close()
+    print('ok bold', theme or 'photo', out)
+if __name__ == '__main__': asyncio.run(main())

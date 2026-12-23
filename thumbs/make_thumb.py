@@ -18,7 +18,7 @@ from playwright.async_api import async_playwright
 a = argparse.ArgumentParser()
 a.add_argument('--bg', default='', help='image file or URL; or use --theme')
 a.add_argument('--theme', default='', help='use one of Greg\'s own photos: '+', '.join(sorted(THEMES))); a.add_argument('--t1', required=True); a.add_argument('--t2', default='')
-a.add_argument('--pose', default='random', help='cam-wave, cam-point, sampeek, duo, rocket or random (default: a different one each time)');a.add_argument('--kicker', default=''); a.add_argument('--calm', action='store_true'); a.add_argument('--no-wall', action='store_true'); a.add_argument('--out', default='thumb.jpg')
+a.add_argument('--pose', default='random', help='cam-wave, cam-point, sampeek, duo, rocket or random (default: a different one each time)');a.add_argument('--kicker', default=''); a.add_argument('--calm', action='store_true'); a.add_argument('--no-wall', action='store_true'); a.add_argument('--old-look', action='store_true'); a.add_argument('--out', default='thumb.jpg')
 o = a.parse_args()
 import datetime as _dt
 _d = _dt.date.today()
@@ -41,6 +41,10 @@ def sam_hat(d):
     return ''
 HAT = sam_hat(_d)
 XMAS = (_d.month == 12 or (_d.month == 1 and _d.day <= 6)) and HAT != 'ny'
+if o.kicker.upper().startswith('LIVE') and not o.old_look:   # the live stream: bold look since 2026-12-22 (thumbs/make_bold.py)
+    import sys; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent)); import make_bold
+    _b = o.bg if (not o.bg or o.bg.startswith('http')) else 'data:image/jpeg;base64,' + base64.b64encode(open(o.bg, 'rb').read()).decode()
+    asyncio.run(make_bold.live(o.theme, o.t1, o.t2, o.kicker, o.out, _b, HAT, XMAS)); raise SystemExit
 POSES = ['cam-wave', 'cam-point', 'sampeek', 'duo', 'rocket']
 if o.pose == 'random':
     try: _last = pathlib.Path(__file__).with_name('.last_pose').read_text().strip()
