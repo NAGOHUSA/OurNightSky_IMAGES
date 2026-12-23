@@ -65,6 +65,8 @@ Chat is polled once a minute (YouTube API quota), so rounds stay open at least 2
 **Live stream thumbnails show the camera wall (Greg, 2026-12-22: so people see we are watching a lot more).** It switches itself on with `--kicker "LIVE NOW"`: six pictures (volcano, Earth, meteor cam, Sun, snow cam, telescope) fetched fresh. Always use that kicker for the live stream, keep each line to about 9 letters, and look at the result before uploading. Other videos keep the old look.
 Keep it to 2-5 words, never the whole title. Every new video and every live title change gets a fresh thumbnail.
 
+**Bold live and replay thumbnails (Greg, 2026-12-22: the old ones looked stale).** `python3 thumbs/make_bold.py [name]` writes thumbs/live/: one idea each, huge Anton text, one of Greg's own photos full frame, big surprised Greg & Sam. The seven replays and the live stream were changed that night (`thumbs/live/log.tsv`, earlier pictures in `thumbs/live/old/`). A finished replay never says LIVE; keep the bottom-right corner free for the time stamp; no two replays share a picture idea.
+
 ## Weekly video
 `ons-weekly` (server, Sundays 10:15 AM ET) makes week-<start>.mp4: 25 s from each night's 9:30 PM ET minute, 720p, under 3.7 MB
 (the browser upload tool's limit is 3.8 MB), plus week-<start>.full.mp4. It force-pushes the small file and chapters to this repo's
