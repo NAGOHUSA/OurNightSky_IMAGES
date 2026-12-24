@@ -2925,10 +2925,10 @@ function scene(){if(prayerDue()){show('prayer');hold(dur('prayer',180)*1000);ret
   if(MODE==='stream'&&bkDue()){show('breaking');hold(bkLen());return}
   // Greg's Seestar is sending: it is the main screen and the rotation waits (only the 9 PM prayer and the Saturday show come first)
   if(MODE==='stream'&&scopeLive()){if(curScene!=='scope')show('scope');hold(15000);return}
+  if(mnOn()){voteNext=null;if(curScene!=='moon')show('moon');hold(Math.max(1000,Math.min(15000,MN.to-Date.now())));return}   // full time (Greg)
   if(santaNow()&&Date.now()-santaAt>6*6e4){santaAt=Date.now();show('santamap');hold(90000);return}
   if(scopeNew&&canShow('scope')){scopeNew=false;show('scope');hold(SCN.find(x=>x[0]==='scope')[1]*1000);return}
   if(voteNext){const k=voteNext,d=(SCN.find(x=>x[0]===k)||[k,60])[1];voteNext=null;show(k);$('sub').textContent+=' · picked by chat';hold(d*1000);return}
-  if(mnDue()){show('moon');hold(MN_LEN);return}
   if(lwDue()){lwCount('windows',SCN[0][1]);show('windows');hold(SCN[0][1]*1000);return}
   for(let i=0;i<SCN.length;i++){si=(si+1)%SCN.length;if(si&&canShow(SCN[si][0]))break}
   if(auroraForce&&SCN[si][0]!=='sun'&&Date.now()-auroraAt>36e5){auroraAt=Date.now();show('sun');hold(dur('sun',90)*1000);return}
@@ -2936,17 +2936,19 @@ function scene(){if(prayerDue()){show('prayer');hold(dur('prayer',180)*1000);ret
 // Cameras half of the time: lwBal = seconds of cameras minus seconds of everything else in the rotation. Below zero, and with a fresh set of pictures ready, the cameras are next.
 // (The prayer, quiz show, telescope, breaking news and chat picks do not count.) scene() and nextUp() both ask lwDue().
 let lwBal=0;const lwDue=()=>lwBal<0&&curScene!=='windows'&&!lwUsed&&!lwBusy&&canShow('windows'),lwCount=(k,d)=>{const w=SCN[0][1];lwBal=k==='windows'?Math.min(w,lwBal+d):Math.max(-w,lwBal-d)};
-// ===== Super Moon Tonight (Greg, 2026-12-23): the main screen until 5 AM Eastern on Dec 24, one other screen after every 4 minutes. The Seestar, prayer, quiz, breaking news and chat picks still come first =====
+// ===== Super Moon Tonight (Greg, 2026-12-23): on screen full time until 5 AM Eastern on Dec 24. Only the Seestar, the prayer, the quiz show and breaking news come first; no next-screen votes meanwhile =====
 // moonnight/<n>.jpg: NASA SVS hourly Moon pictures for 2026 (5587), n = hours since Jan 1 00:00 UTC + 1. Test: ?scene=moon
 const MN={from:Date.UTC(2026,11,24,2),to:Date.UTC(2026,11,24,10),y0:Date.UTC(2026,0,1),a:8571,z:8579},MN_LEN=dur('moon',240)*1000;let mnTm=0,mnI=0;
-const mnOn=(t=Date.now())=>MODE==='stream'&&t>=MN.from&&t<MN.to,mnDue=(t=Date.now())=>mnOn(t)&&curScene!=='moon';
+const mnOn=(t=Date.now())=>MODE==='stream'&&t>=MN.from&&t<MN.to;
 const MN_L=[['Clouded out!',"Clouds are hiding Greg's Moon tonight. Sam is filing a complaint. 🐾"],['What makes it super?','The Moon is full while it is near its closest point to Earth. It can look up to 14% bigger than the smallest full Moon.'],
  ['Can you find Tycho?','Look for the bright spot near the bottom of both Moons, with long rays shooting out. A space rock made it!'],['Behind the clouds','Is your sky glowing? That is moonlight, shining through the clouds.'],
  ['Sam wants to know','Is it a giant tennis ball? Sorry, Sam. It is rock, about 2,159 miles wide.'],['The dark patches','Those are not real seas. They are old lava that cooled into smooth, dark rock.'],
+ ['How fast is moonlight?','It takes about 1.2 seconds for light to get from the Moon to you. Blink, and it is here!'],['Only one side','The Moon always keeps nearly the same face toward Earth. It spins once for each trip around us.'],
+ ['Footprints up there','Twelve astronauts have walked on the Moon. With no wind or rain, their footprints can last a very long time.'],['Why so bright?','The Moon makes no light of its own. Tonight sunlight hits the whole side we can see.'],
  ['Missed it?','Look up tomorrow evening too. The Moon will still look almost full.']];
 function mnStart(){clearInterval(mnTm);const tick=()=>{const n=Math.max(MN.a,Math.min(MN.z,Math.floor((Date.now()-MN.y0)/36e5)+1)),f=`moonnight/${n}.jpg`,l=MN_L[mnI++%MN_L.length];if(!$('mnA').src.endsWith(f))$('mnA').src=f;if(!$('mnB').src)$('mnB').src='gallery/seestar/moon-2025-11-04.jpg';
   try{$('mnD').textContent=(Math.round(Astronomy.Libration(new Date()).dist_km/1.609344/10)*10).toLocaleString('en-US');$('mnD').parentNode.style.display=''}catch(e){$('mnD').parentNode.style.display='none'}
-  $('mnT').innerHTML=`<b>${esc(l[0])}</b><span>${esc(l[1])}</span>`};tick();mnTm=setInterval(tick,18000)}
+  $('mnT').innerHTML=`<b>${esc(l[0])}</b><span>${esc(l[1])}</span>`;if(mnI%5===0&&typeof sponNext==='function')sponNext('moon')};tick();mnTm=setInterval(tick,18000)}
 let auroraForce=false,auroraAt=0;
 // ===== "Up next" line: the last 10 seconds of each screen say what comes after it; the big screens are also teased once, about 5 minutes ahead =====
 let curScene='';const NX={moon:'back to the Super Moon 🌕',windows:'live windows around the world 🌋❄️🌎',breaking:'Breaking Sky News with Greg & Sam 🚨',myst:'the Mystery Object. Can you name it? 🔍',stickers:'how to win a Greg & Sam sticker 🐾',scope:"live through Greg's telescope 🔭",sky:'the live sky over another city ✨',south:'southern skies, live 🌏',gallery:"photos from Greg's telescope 🔭",santamap:'where is Sam-ta flying? 🛷',santa:'Christmas countdown 🎄',sun:'what is the Sun doing right now? ☀️',map:'where are you all watching from? 🌍',cand:'did our software spot a comet? ☄️',
@@ -2955,10 +2957,10 @@ let curScene='';const NX={moon:'back to the Super Moon 🌕',windows:'live windo
 const AHEAD={myst:'a new look at the Mystery Object 🔍',news:'Space News with Greg & Sam 🐾',iss:'the live space station tracker 🛰️',meteor:'real meteors caught on camera ☄️'},aheadAt={};
 const prayerAt=ms=>{const e=new Date(new Date(ms).toLocaleString('en-US',{timeZone:'America/New_York'}));return e.getHours()===21&&e.getMinutes()<20&&store.get('ons_prayed')!==`${e.getFullYear()}-${e.getMonth()+1}-${e.getDate()}`};
 // the same choices as scene(), made for the moment this screen ends and without changing anything
-function nextUp(){const T=sceneEnd;if(prayerAt(T))return 'prayer';if(MODE==='stream'&&showAt(T))return 'quiz';if(myDue(T))return 'myst';if(bkDue(T))return 'breaking';if(santaNow(new Date(T))&&T-santaAt>6*6e4)return 'santamap';if(scopeNew&&scopeLive())return 'scope';if(voteNext)return voteNext;
-  if(mnDue(T))return 'moon';if(lwDue())return 'windows';let n=si;for(let i=0;i<SCN.length;i++){n=(n+1)%SCN.length;if(n&&canShow(SCN[n][0]))break}
+function nextUp(){const T=sceneEnd;if(prayerAt(T))return 'prayer';if(MODE==='stream'&&showAt(T))return 'quiz';if(myDue(T))return 'myst';if(bkDue(T))return 'breaking';if(mnOn(T))return 'moon';if(santaNow(new Date(T))&&T-santaAt>6*6e4)return 'santamap';if(scopeNew&&scopeLive())return 'scope';if(voteNext)return voteNext;
+  if(lwDue())return 'windows';let n=si;for(let i=0;i<SCN.length;i++){n=(n+1)%SCN.length;if(n&&canShow(SCN[n][0]))break}
   return auroraForce&&SCN[n][0]!=='sun'&&T-auroraAt>36e5?'sun':SCN[n][0]}
-function upText(){const left=sceneEnd-Date.now();if(curScene==='scope'&&scopeLive())return '';if(MODE!=='stream'||document.hidden||curScene==='prayer'||curScene==='quiz'||left<0)return '';
+function upText(){const left=sceneEnd-Date.now();if(curScene==='moon'&&nextUp()==='moon')return '';if(curScene==='scope'&&scopeLive())return '';if(MODE!=='stream'||document.hidden||curScene==='prayer'||curScene==='quiz'||left<0)return '';
   if(left<=10500/F){const k=nextUp(),q=(k==='sky'||k==='south')&&hereQ.length&&CITIES[hereQ[0]];return NX[k]?`<b>Up next</b>${esc(q?`the live sky over ${q[0]} ✨`:NX[k])}${voteNext===k?' <i>picked by chat</i>':''}`:''}
   if(mnOn())return '';
   // halfway through: a screen worth waiting for, 3.5 to 6.5 minutes away
@@ -3266,7 +3268,7 @@ function chatShow(){if(chatBusy||!chatQ.length)return;chatBusy=true;const m=chat
   if(m.k==='hi'&&m.more&&m.more.length){const L=[m.name,...m.more],n=L.length;$('chK').textContent='Welcome to the stream';$('chT').textContent=n<=3?`Hi, ${L.slice(0,-1).join(', ')} and ${L[n-1]}! 👋`:`Hi, ${L.slice(0,2).join(', ')} and ${n-2} others! 👋`;$('chS').textContent=`${n} stargazers just said hello. Keep looking up!`}
   else if(m.k==='hi'){$('chK').textContent='Welcome to the stream';$('chT').textContent=`Hi, ${m.name}! 👋`;$('chS').textContent=m.from?`Watching from ${m.from}. Keep looking up!`:'So glad you are here. Keep looking up!'}
   else if(m.k==='pray'){$('chK').textContent='🙏 Prayer request';$('chT').textContent=`From ${m.name}`;$('chS').textContent=`“${m.text}” We are praying with you.`}
-  else if(m.k==='here'){$('chK').textContent='Sky request';$('chT').textContent=`${m.name} asked for ${m.city}`;$('chS').textContent='Coming up next on the sky dome.'}
+  else if(m.k==='here'){$('chK').textContent='Sky request';$('chT').textContent=mnOn()?`${m.name} is watching from ${m.city}`:`${m.name} asked for ${m.city}`;$('chS').textContent=mnOn()?'Welcome to Super Moon night! 🌕':'Coming up next on the sky dome.';if(mnOn())$('chK').textContent='Hello, stargazer'}
   else if(m.k==='coffee'){$('chK').textContent=m.again?'⭐ Thank you to our supporters':m.kind==='member'?'⭐ New member':'☕ Supporting the stream';$('chT').textContent=`Thank you, ${m.name}!`;
     $('chS').textContent=m.again?`${m.level?m.level+' member. ':''}You help keep this sky on the air.`:m.kind==='member'?`${m.level?'Welcome, new '+m.level+'!':'Welcome aboard!'} You keep this sky on the air.`:m.kind==='extra'&&m.item?`${m.item}. You keep this sky on the air.`:`${m.count>1?m.count+' coffees! ':''}You keep this sky on the air. buymeacoffee.com/ournightsky`}
   else if(m.k==='msg'){$('chK').textContent=m.kick;$('chT').textContent=m.title;$('chS').textContent=m.sub}
@@ -3405,7 +3407,7 @@ let board=store.get('ons_board');if(!board||board.week!==weekId())board={week:we
 function addPts(id,name,p){if(board.week!==weekId())board={week:weekId(),pts:{}};const b=board.pts[id]||(board.pts[id]={n:name,p:0});b.n=name;b.p+=p;store.set('ons_board',board)}
 const ranked=()=>Object.entries(board.pts).map(([id,v])=>({id,...v})).sort((a,b)=>b.p-a.p);
 const mmss=s=>`${Math.floor(s/60)}:${String(Math.max(0,Math.floor(s%60))).padStart(2,'0')}`;
-function gameStart(r){if(r.show&&r.k!=='trivia'){game={k:'skip',n:r.n};return}
+function gameStart(r){if(r.k==='vote'&&mnOn()){game={k:'skip',n:r.n};return}if(r.show&&r.k!=='trivia'){game={k:'skip',n:r.n};return}
   const samB=r.k==='board'&&Math.floor(r.n/3)%2===0&&samBoardData&&samBoardData.week&&samBoardData.week.length;
   if(r.k==='board'&&!samB&&ranked().length<2){game={k:'skip',n:r.n};return}
   game={...r,votes:{},ans:{},result:r.k==='board',sam:!!samB};if(r.k==='board')game.close=Math.min(r.end,r.t0+25e3);
@@ -3940,7 +3942,7 @@ async function hereCity(q,name){
     if(!g||!g.timezone){chatQ.push({k:'herebad',name,city:q});return}
     const nm=g.name,rg=g.country_code==='US'?(g.admin1||'USA'):(g.country||g.admin1||'');if(isBad(nm)||isBad(rg))return;
     const key='v_'+g.id;CITIES[key]=[nm,rg,g.latitude,g.longitude,g.timezone,g.latitude<0?1:0,name];addPin(nm,rg,g.latitude,g.longitude,name);
-    if(!hereQ.includes(key))hereQ.push(key);chatQ.push({k:'here',name,city:`${nm}, ${rg}`})}catch(e){}}
+    if(!mnOn()&&!hereQ.includes(key))hereQ.push(key);chatQ.push({k:'here',name,city:`${nm}, ${rg}`})}catch(e){}}
 
 // --- !class <class name>, <city>: a teacher adds the class to the roll call and the map from chat ---
 async function classChat(raw,name){const i=raw.indexOf(','),lab0=(i>0?raw.slice(0,i):'').trim().slice(0,22),city=(i>0?raw.slice(i+1):raw).split(',')[0].trim();if(city.length<2)return;
@@ -4426,7 +4428,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1798078221';
+const BUILD='1798078808';
 setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 

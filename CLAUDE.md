@@ -317,6 +317,6 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Greg's sky camera appears first by itself when `../skycam/live.jpg` and `live.json` ({t: unix seconds}, under 5 minutes old) exist beside the page folder, like the Seestar. Relay: see "Meteor Watch window".
 
 ## Super Moon Tonight (Greg, 2026-12-23: clouds hid his Moon, he wanted it as the main screen)
-- Scene `moon`, on by itself only from the push until **5 AM ET Dec 24, 2026** (`MN` in index.src.html), then it never shows again. 4 minutes, then one other screen, then the Moon again. The Seestar, the 9 PM prayer, the quiz show, breaking news, Sam-ta and chat picks come first.
+- Scene `moon`, on by itself only from the push until **5 AM ET Dec 24, 2026** (`MN` in index.src.html), then it never shows again. **On screen full time (Greg, 9:19 PM that night).** Only the Seestar, the 9 PM prayer, the quiz show and breaking news come first. While it is on there are no next-screen votes on the stream, and `!here` gets a welcome card and a map light instead of a sky screen.
 - Pictures: `moonnight/` holds NASA SVS hourly Moon pictures (public domain, svs.gsfc.nasa.gov/5587; file number = hours since Jan 1 00:00 UTC + 1), beside Greg's own photo of Nov 4, 2025. **The NASA picture is computer made: never call it live.** No other channel's stream is used.
 - To use it for another full Moon: new dates and file numbers in `MN`, new pictures, and check the lines in `MN_L` and the panel heading. Test: `?scene=moon`.
