@@ -315,3 +315,8 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - List: `LW` in index.src.html, in order; those that pass are shown and under four the scene is skipped. `day` = only in daylight there, `glow` = at night only if something shines, `max` = oldest allowed picture in minutes (from the file's own time). SWPC re-saves old pictures, so its tiles say "Latest picture".
 - The next set is read right after each visit, one picture at a time, then drawn once: no video and no motion, so little server work. No server change needed.
 - Greg's sky camera appears first by itself when `../skycam/live.jpg` and `live.json` ({t: unix seconds}, under 5 minutes old) exist beside the page folder, like the Seestar. Relay: see "Meteor Watch window".
+
+## Super Moon Tonight (Greg, 2026-12-23: clouds hid his Moon, he wanted it as the main screen)
+- Scene `moon`, on by itself only from the push until **5 AM ET Dec 24, 2026** (`MN` in index.src.html), then it never shows again. 4 minutes, then one other screen, then the Moon again. The Seestar, the 9 PM prayer, the quiz show, breaking news, Sam-ta and chat picks come first.
+- Pictures: `moonnight/` holds NASA SVS hourly Moon pictures (public domain, svs.gsfc.nasa.gov/5587; file number = hours since Jan 1 00:00 UTC + 1), beside Greg's own photo of Nov 4, 2025. **The NASA picture is computer made: never call it live.** No other channel's stream is used.
+- To use it for another full Moon: new dates and file numbers in `MN`, new pictures, and check the lines in `MN_L` and the panel heading. Test: `?scene=moon`.
