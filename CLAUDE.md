@@ -316,7 +316,15 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - The next set is read right after each visit, one picture at a time, then drawn once: no video and no motion, so little server work. No server change needed.
 - Greg's sky camera appears first by itself when `../skycam/live.jpg` and `live.json` ({t: unix seconds}, under 5 minutes old) exist beside the page folder, like the Seestar. Relay: see "Meteor Watch window".
 
-## Super Moon Tonight (Greg, 2026-12-23: clouds hid his Moon, he wanted it as the main screen)
-- Scene `moon`, on by itself only from the push until **5 AM ET Dec 24, 2026** (`MN` in index.src.html), then it never shows again. **On screen full time (Greg, 9:19 PM that night).** Only the Seestar, the 9 PM prayer, the quiz show and breaking news come first. While it is on there are no next-screen votes on the stream, and `!here` gets a welcome card and a map light instead of a sky screen.
-- Pictures: `moonnight/` holds NASA SVS hourly Moon pictures (public domain, svs.gsfc.nasa.gov/5587; file number = hours since Jan 1 00:00 UTC + 1), beside Greg's own photo of Nov 4, 2025. **The NASA picture is computer made: never call it live.** No other channel's stream is used.
-- To use it for another full Moon: new dates and file numbers in `MN`, new pictures, and check the lines in `MN_L` and the panel heading. Test: `?scene=moon`.
+## Christmas Eve 2026 (Greg, 2026-12-24: special theme and message, Sam's sleigh for double stars, Moon backup for a cloudy night)
+- Everything here ends by itself: `eveOn()` = 6 AM ET Dec 24 to 7 AM ET Dec 25.
+- **Sam's sleigh:** act `sleigh` in games-data.js. About 7 of every 10 of Sam's normal visits from 11 AM ET Dec 24 to 7 AM ET Dec 25 (`SLEIGH_FROM`/`SLEIGH_TO`); only the act changes, never the time, so every phone and chat spot still counts. He crosses right to left, then back. `samMul()` doubles the stars: 10 for the catch, 6 for later spotters. The play Worker's leaderboard doubles the same visits (`DBL` in worker.src.js) once it is redeployed. Test: `?scene=gallery&sam=2&samact=sleigh`.
+- **Scene `eve`** (64 s, every 12 minutes, not in `SCN`; `evDue()`): message, Luke 2:10-11, the shepherds, and the candle row. Merry Christmas wording from midnight ET. Test: `?scene=eve`.
+- **`!candle`** in chat: one candle per person with their name on the `eve` screen, 2 stars, kept in localStorage `ons_candle`. Bottom-right verses are Luke 2 and John 1:5, one card every 13 minutes.
+- To use again next year: new dates in `eveOn()`, `SLEIGH_FROM`/`SLEIGH_TO`, `evXm()`, `CDL()` (year) and rebuild the page and the Worker.
+
+## Christmas Eve Moon (Greg, 2026-12-23 and 24: clouds hid his Moon, he wanted it as the main screen)
+- Scene `moon`: on by itself **6 PM ET Dec 24 to 5 AM ET Dec 25, 2026** (`MN` in index.src.html), then never again. It is the main screen; the Sam-ta Tracker (every 9 minutes) and `eve` (every 12) come in between. The Seestar, the 9 PM prayer, the quiz show and breaking news come first, so on a clear night the telescope takes over by itself. While it is on there are no next-screen votes on the stream, and `!here` gets a welcome card and a map light instead of a sky screen.
+- The Moon was exactly full at 8:28 PM ET on Dec 23, so Dec 24 is worded as "the night after".
+- Pictures: `moonnight/` holds NASA SVS hourly Moon pictures (public domain, svs.gsfc.nasa.gov/5587, follow the redirect; file number = hours since Jan 1 00:00 UTC + 1), beside Greg's own photo of Nov 4, 2025. **The NASA picture is computer made: never call it live.** No other channel's stream is used.
+- To use it for another full Moon: new dates and file numbers in `MN`, new pictures, and check the lines in `MN_L`, `SUB.moon` and the panel heading. Test: `?scene=moon`.

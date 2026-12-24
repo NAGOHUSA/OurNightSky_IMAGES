@@ -20,8 +20,10 @@ const ytName = s => { const n = String(s || '').replace(/[^\p{L}\p{N} ._'@-]/gu,
 async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 // Sunday 00:00 Eastern (UTC-5), the same week the stream page uses
 function weekStart(now) { const d = new Date(now - 5 * 36e5); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() - d.getUTCDay()); return d.getTime() + 5 * 36e5; }
+// visits worth double stars (Sam's sleigh, Christmas Eve 2026), worked out from the same clock as the stream
+const DBL = (() => { const o = []; for (let n = Math.floor((SLEIGH_FROM - GAME_EPOCH) / SAM_SLOT) - 1; n <= Math.floor((SLEIGH_TO - GAME_EPOCH) / SAM_SLOT); n++) if (samMul(samAt(n)) > 1) o.push(n); return o.join(',') || '-1'; })();
 async function samBoard(db, since, lim) {
-  const r = await db.prepare("SELECT voter, MAX(name) name, SUM(CASE WHEN rk=1 THEN 5 ELSE 3 END) pts, COUNT(*) c, SUM(CASE WHEN rk=1 THEN 1 ELSE 0 END) f FROM (SELECT voter,name,n,ROW_NUMBER() OVER (PARTITION BY n ORDER BY t) rk FROM sam WHERE t>?) GROUP BY voter ORDER BY pts DESC, c DESC LIMIT ?").bind(since, lim).all();
+  const r = await db.prepare("SELECT voter, MAX(name) name, SUM((CASE WHEN rk=1 THEN 5 ELSE 3 END)*(CASE WHEN n IN ("+DBL+") THEN 2 ELSE 1 END)) pts, COUNT(*) c, SUM(CASE WHEN rk=1 THEN 1 ELSE 0 END) f FROM (SELECT voter,name,n,ROW_NUMBER() OVER (PARTITION BY n ORDER BY t) rk FROM sam WHERE t>?) GROUP BY voter ORDER BY pts DESC, c DESC LIMIT ?").bind(since, lim).all();
   return r.results.map(x => ({ name: x.name || ('Stargazer ' + String(x.voter).slice(-3).toUpperCase()), pts: x.pts, spots: x.c, firsts: x.f, yt: String(x.voter).startsWith('yt:') }));
 }
 
@@ -178,7 +180,7 @@ export default {
       if (!a) { await db.prepare('INSERT INTO samx(voter,t) VALUES(?,?)').bind(voter, now).run(); return json({ ok: true, hit: false }); }
       await db.prepare('INSERT OR IGNORE INTO sam(n,voter,name,t) VALUES(?,?,?,?)').bind(a.n, voter, ytName(b.name), now).run();
       const r = await db.prepare('SELECT COUNT(*) c FROM sam WHERE n=? AND t<=(SELECT t FROM sam WHERE n=? AND voter=?)').bind(a.n, a.n, voter).first();
-      return json({ ok: true, hit: true, rank: r ? r.c : 1 });
+      return json({ ok: true, hit: true, rank: r ? r.c : 1, x: samMul(a) });
     }
 
     if (p === '/api/answer') {
@@ -248,7 +250,7 @@ let loc=null,skew=0,round=null,picked={};
 const loadBoard=()=>fetch('/api/samboard').then(r=>r.json()).then(d=>{if(!d.week||!d.week.length)return;const T=['🏆','🥈','🥉'];$('bd').innerHTML='';d.week.forEach((x,i)=>{const li=document.createElement('li');li.textContent=(T[i]||'')+' '+x.name+(x.firsts?' · '+x.firsts+' first':'');const b=document.createElement('b');b.textContent=x.pts+' ⭐';li.prepend(b);$('bd').appendChild(li)})}).catch(()=>{});loadBoard();setInterval(loadBoard,6e4);
 let samWait=0;$('samBtn').onclick=async()=>{if(Date.now()<samWait)return;const B=$('samBtn');B.disabled=true;$('samOk').textContent='';
   try{const r=await post('/api/sam',{voter});
-    if(r.hit){$('samOk').textContent=r.rank===1?'🎉 You got him FIRST! +5 stars. Watch for your name on the stream!':'🎉 You spotted Sam! You were #'+r.rank+'. +3 stars ⭐';setTimeout(loadBoard,1500);samWait=Date.now()+30e3;B.textContent='🐾 Got him! Watch for the next one';setTimeout(()=>{B.textContent='🐶 I spotted Sam!';B.disabled=false},30e3);return}
+    if(r.hit){$('samOk').textContent=r.rank===1?'🎉 You got him FIRST! +'+5*(r.x||1)+' stars'+(r.x>1?' (sleigh, DOUBLE!)':'')+'. Watch for your name on the stream!':'🎉 You spotted Sam! You were #'+r.rank+'. +'+3*(r.x||1)+' stars ⭐';setTimeout(loadBoard,1500);samWait=Date.now()+30e3;B.textContent='🐾 Got him! Watch for the next one';setTimeout(()=>{B.textContent='🐶 I spotted Sam!';B.disabled=false},30e3);return}
     $('samOk').textContent=r.wait?'Too many guesses! Take a breather and watch for him. 👀':'Not yet! Sam is hiding. Keep watching 👀';samWait=Date.now()+(r.wait?6e4:15e3)}
   catch(e){$('samOk').textContent='Could not reach the stream. Try again.';samWait=Date.now()+5e3}
   setTimeout(()=>{B.disabled=false},Math.max(0,samWait-Date.now()))};

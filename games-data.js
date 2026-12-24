@@ -54,9 +54,13 @@ function roundAt(ms){const sh=showAt(ms);if(sh)return sh;const n=Math.floor((ms-
 // so the stream, the chat reader and the phone Worker all agree on when he was on screen.
 var SAM_SLOT=480000,SAM_SHOW=26000,SAM_ACTS=['peekL','peekR','trot','rocket','hang','duo','peekL','trot'];
 // he shows up in about 4 of every 5 eight-minute windows, and never skips two windows in a row (so the longest wait is about 16 minutes)
+// Christmas Eve 2026 (Greg): from 11 AM ET until 7 AM on Christmas Day about 7 of every 10 visits are a sleigh ride worth DOUBLE stars. Only the act changes, never the time.
+var SLEIGH_FROM=Date.UTC(2026,11,24,16),SLEIGH_TO=Date.UTC(2026,11,25,12);
 function samRaw(n){return gameRng(n*97+13)()<=0.8}
 function samAt(n){if(!samRaw(n)&&samRaw(n-1))return null;const t0=GAME_EPOCH+n*SAM_SLOT,r=gameRng(n*97+13);r();
-  const start=t0+35000+Math.floor(r()*(SAM_SLOT-100000));return{n,start,end:start+SAM_SHOW,act:SAM_ACTS[Math.floor(r()*SAM_ACTS.length)],v:r()}}
+  const start=t0+35000+Math.floor(r()*(SAM_SLOT-100000));const a={n,start,end:start+SAM_SHOW,act:SAM_ACTS[Math.floor(r()*SAM_ACTS.length)],v:r()};
+  if(start>=SLEIGH_FROM&&start<SLEIGH_TO&&(r()<.6||n%3===0))a.act='sleigh';return a}
+function samMul(a){return a&&a.act==='sleigh'?2:1}
 // the appearance a spot at time ms belongs to; grace covers stream delay and chat being read once a minute
 function samNear(ms,grace){const n=Math.floor((ms-GAME_EPOCH)/SAM_SLOT);for(const k of[n,n-1]){const a=samAt(k);if(a&&ms>=a.start-3000&&ms<=a.end+grace)return a}return null}
 // --- Cosmic Quiz Show: family trivia night inside the stream, Saturdays 8:00 to 8:50 PM Eastern ---

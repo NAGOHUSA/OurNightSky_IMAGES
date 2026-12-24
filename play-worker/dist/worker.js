@@ -57,9 +57,13 @@ function roundAt(ms){const sh=showAt(ms);if(sh)return sh;const n=Math.floor((ms-
 // so the stream, the chat reader and the phone Worker all agree on when he was on screen.
 var SAM_SLOT=480000,SAM_SHOW=26000,SAM_ACTS=['peekL','peekR','trot','rocket','hang','duo','peekL','trot'];
 // he shows up in about 4 of every 5 eight-minute windows, and never skips two windows in a row (so the longest wait is about 16 minutes)
+// Christmas Eve 2026 (Greg): from 11 AM ET until 7 AM on Christmas Day about 7 of every 10 visits are a sleigh ride worth DOUBLE stars. Only the act changes, never the time.
+var SLEIGH_FROM=Date.UTC(2026,11,24,16),SLEIGH_TO=Date.UTC(2026,11,25,12);
 function samRaw(n){return gameRng(n*97+13)()<=0.8}
 function samAt(n){if(!samRaw(n)&&samRaw(n-1))return null;const t0=GAME_EPOCH+n*SAM_SLOT,r=gameRng(n*97+13);r();
-  const start=t0+35000+Math.floor(r()*(SAM_SLOT-100000));return{n,start,end:start+SAM_SHOW,act:SAM_ACTS[Math.floor(r()*SAM_ACTS.length)],v:r()}}
+  const start=t0+35000+Math.floor(r()*(SAM_SLOT-100000));const a={n,start,end:start+SAM_SHOW,act:SAM_ACTS[Math.floor(r()*SAM_ACTS.length)],v:r()};
+  if(start>=SLEIGH_FROM&&start<SLEIGH_TO&&(r()<.6||n%3===0))a.act='sleigh';return a}
+function samMul(a){return a&&a.act==='sleigh'?2:1}
 // the appearance a spot at time ms belongs to; grace covers stream delay and chat being read once a minute
 function samNear(ms,grace){const n=Math.floor((ms-GAME_EPOCH)/SAM_SLOT);for(const k of[n,n-1]){const a=samAt(k);if(a&&ms>=a.start-3000&&ms<=a.end+grace)return a}return null}
 // --- Cosmic Quiz Show: family trivia night inside the stream, Saturdays 8:00 to 8:50 PM Eastern ---
@@ -140,8 +144,10 @@ const ytName = s => { const n = String(s || '').replace(/[^\p{L}\p{N} ._'@-]/gu,
 async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 // Sunday 00:00 Eastern (UTC-5), the same week the stream page uses
 function weekStart(now) { const d = new Date(now - 5 * 36e5); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() - d.getUTCDay()); return d.getTime() + 5 * 36e5; }
+// visits worth double stars (Sam's sleigh, Christmas Eve 2026), worked out from the same clock as the stream
+const DBL = (() => { const o = []; for (let n = Math.floor((SLEIGH_FROM - GAME_EPOCH) / SAM_SLOT) - 1; n <= Math.floor((SLEIGH_TO - GAME_EPOCH) / SAM_SLOT); n++) if (samMul(samAt(n)) > 1) o.push(n); return o.join(',') || '-1'; })();
 async function samBoard(db, since, lim) {
-  const r = await db.prepare("SELECT voter, MAX(name) name, SUM(CASE WHEN rk=1 THEN 5 ELSE 3 END) pts, COUNT(*) c, SUM(CASE WHEN rk=1 THEN 1 ELSE 0 END) f FROM (SELECT voter,name,n,ROW_NUMBER() OVER (PARTITION BY n ORDER BY t) rk FROM sam WHERE t>?) GROUP BY voter ORDER BY pts DESC, c DESC LIMIT ?").bind(since, lim).all();
+  const r = await db.prepare("SELECT voter, MAX(name) name, SUM((CASE WHEN rk=1 THEN 5 ELSE 3 END)*(CASE WHEN n IN ("+DBL+") THEN 2 ELSE 1 END)) pts, COUNT(*) c, SUM(CASE WHEN rk=1 THEN 1 ELSE 0 END) f FROM (SELECT voter,name,n,ROW_NUMBER() OVER (PARTITION BY n ORDER BY t) rk FROM sam WHERE t>?) GROUP BY voter ORDER BY pts DESC, c DESC LIMIT ?").bind(since, lim).all();
   return r.results.map(x => ({ name: x.name || ('Stargazer ' + String(x.voter).slice(-3).toUpperCase()), pts: x.pts, spots: x.c, firsts: x.f, yt: String(x.voter).startsWith('yt:') }));
 }
 
@@ -298,7 +304,7 @@ export default {
       if (!a) { await db.prepare('INSERT INTO samx(voter,t) VALUES(?,?)').bind(voter, now).run(); return json({ ok: true, hit: false }); }
       await db.prepare('INSERT OR IGNORE INTO sam(n,voter,name,t) VALUES(?,?,?,?)').bind(a.n, voter, ytName(b.name), now).run();
       const r = await db.prepare('SELECT COUNT(*) c FROM sam WHERE n=? AND t<=(SELECT t FROM sam WHERE n=? AND voter=?)').bind(a.n, a.n, voter).first();
-      return json({ ok: true, hit: true, rank: r ? r.c : 1 });
+      return json({ ok: true, hit: true, rank: r ? r.c : 1, x: samMul(a) });
     }
 
     if (p === '/api/answer') {
@@ -368,7 +374,7 @@ let loc=null,skew=0,round=null,picked={};
 const loadBoard=()=>fetch('/api/samboard').then(r=>r.json()).then(d=>{if(!d.week||!d.week.length)return;const T=['🏆','🥈','🥉'];$('bd').innerHTML='';d.week.forEach((x,i)=>{const li=document.createElement('li');li.textContent=(T[i]||'')+' '+x.name+(x.firsts?' · '+x.firsts+' first':'');const b=document.createElement('b');b.textContent=x.pts+' ⭐';li.prepend(b);$('bd').appendChild(li)})}).catch(()=>{});loadBoard();setInterval(loadBoard,6e4);
 let samWait=0;$('samBtn').onclick=async()=>{if(Date.now()<samWait)return;const B=$('samBtn');B.disabled=true;$('samOk').textContent='';
   try{const r=await post('/api/sam',{voter});
-    if(r.hit){$('samOk').textContent=r.rank===1?'🎉 You got him FIRST! +5 stars. Watch for your name on the stream!':'🎉 You spotted Sam! You were #'+r.rank+'. +3 stars ⭐';setTimeout(loadBoard,1500);samWait=Date.now()+30e3;B.textContent='🐾 Got him! Watch for the next one';setTimeout(()=>{B.textContent='🐶 I spotted Sam!';B.disabled=false},30e3);return}
+    if(r.hit){$('samOk').textContent=r.rank===1?'🎉 You got him FIRST! +'+5*(r.x||1)+' stars'+(r.x>1?' (sleigh, DOUBLE!)':'')+'. Watch for your name on the stream!':'🎉 You spotted Sam! You were #'+r.rank+'. +'+3*(r.x||1)+' stars ⭐';setTimeout(loadBoard,1500);samWait=Date.now()+30e3;B.textContent='🐾 Got him! Watch for the next one';setTimeout(()=>{B.textContent='🐶 I spotted Sam!';B.disabled=false},30e3);return}
     $('samOk').textContent=r.wait?'Too many guesses! Take a breather and watch for him. 👀':'Not yet! Sam is hiding. Keep watching 👀';samWait=Date.now()+(r.wait?6e4:15e3)}
   catch(e){$('samOk').textContent='Could not reach the stream. Try again.';samWait=Date.now()+5e3}
   setTimeout(()=>{B.disabled=false},Math.max(0,samWait-Date.now()))};
