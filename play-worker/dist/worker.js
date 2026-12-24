@@ -146,9 +146,13 @@ async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new Text
 function weekStart(now) { const d = new Date(now - 5 * 36e5); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() - d.getUTCDay()); return d.getTime() + 5 * 36e5; }
 // visits worth double stars (Sam's sleigh, Christmas Eve 2026), worked out from the same clock as the stream
 const DBL = (() => { const o = []; for (let n = Math.floor((SLEIGH_FROM - GAME_EPOCH) / SAM_SLOT) - 1; n <= Math.floor((SLEIGH_TO - GAME_EPOCH) / SAM_SLOT); n++) if (samMul(samAt(n)) > 1) o.push(n); return o.join(',') || '-1'; })();
+// Greg, 2026-12-24: the channel's own spots stay off the board (he owns it), and a phone spotter who never typed a name gets the one he gave us
+const BOARD_OWNER = x => x.voter === 'yt:UCSkspmJPDddA9Hjt60BsWgg' || String(x.name || '').toLowerCase().replace(/[^a-z0-9]/g, '') === 'ournightskyus';
+const BOARD_NAMES = { '93A': 'scootamom' }; // last three characters of the phone's id, as shown in "Stargazer 93A"; a name typed on the phone wins
 async function samBoard(db, since, lim) {
-  const r = await db.prepare("SELECT voter, MAX(name) name, SUM((CASE WHEN rk=1 THEN 5 ELSE 3 END)*(CASE WHEN n IN ("+DBL+") THEN 2 ELSE 1 END)) pts, COUNT(*) c, SUM(CASE WHEN rk=1 THEN 1 ELSE 0 END) f FROM (SELECT voter,name,n,ROW_NUMBER() OVER (PARTITION BY n ORDER BY t) rk FROM sam WHERE t>?) GROUP BY voter ORDER BY pts DESC, c DESC LIMIT ?").bind(since, lim).all();
-  return r.results.map(x => ({ name: x.name || ('Stargazer ' + String(x.voter).slice(-3).toUpperCase()), pts: x.pts, spots: x.c, firsts: x.f, yt: String(x.voter).startsWith('yt:') }));
+  const r = await db.prepare("SELECT voter, MAX(name) name, SUM((CASE WHEN rk=1 THEN 5 ELSE 3 END)*(CASE WHEN n IN ("+DBL+") THEN 2 ELSE 1 END)) pts, COUNT(*) c, SUM(CASE WHEN rk=1 THEN 1 ELSE 0 END) f FROM (SELECT voter,name,n,ROW_NUMBER() OVER (PARTITION BY n ORDER BY t) rk FROM sam WHERE t>?) GROUP BY voter ORDER BY pts DESC, c DESC LIMIT ?").bind(since, lim + 10).all();
+  const tag = x => String(x.voter).slice(-3).toUpperCase(), phone = x => !String(x.voter).startsWith('yt:');
+  return r.results.filter(x => !BOARD_OWNER(x)).slice(0, lim).map(x => ({ name: x.name || (phone(x) && BOARD_NAMES[tag(x)]) || ('Stargazer ' + tag(x)), pts: x.pts, spots: x.c, firsts: x.f, yt: String(x.voter).startsWith('yt:') }));
 }
 
 let ready = false;
