@@ -94,7 +94,7 @@ body.photo-on #gallery .gcap,body.photo-on #meteor .mc{left:1178px;top:216px;bot
 #gallery .gcap span{font:700 24px/1.25 Outfit;margin-bottom:8px}#gallery .gcap b{font-size:42px;line-height:1.12;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#gallery .gcap em{font-size:25px;line-height:1.25;margin-top:10px}
 #meteor .mc b{font-size:42px;line-height:1.12}#meteor .mc span{font-size:26px;line-height:1.28;margin-top:10px}
 #seeC{left:1178px;right:auto;top:auto;bottom:320px;width:644px;padding:0;background:none;border:0;z-index:2}#seeC small,#seeT,#seeC p{display:none!important}
-#seeC{top:470px;bottom:auto}#seeC dl{gap:0;font:500 27px/1.2 Outfit}#seeC dt,#seeC dd{padding:8px 0;border-top:1px solid var(--line)}#seeC dd{font-weight:600}
+#seeC{top:436px;bottom:auto}#seeC>b{display:none!important}#seeC dl{gap:0;font:500 28px/1.2 Outfit}#seeC dt,#seeC dd{padding:10px 0;border-top:1px solid var(--line)}#seeC dd{font-weight:600}
 #pp{left:1168px;top:500px;width:664px;height:262px;padding:18px 24px;gap:24px;background:rgba(127,227,208,.09);border-color:rgba(127,227,208,.5);z-index:3}
 body.photo-on.see-on #pp{opacity:0!important}body.photo-on #pp{opacity:1}
 #pp .q{flex-basis:226px}#pp .q svg{width:226px;height:226px}#pp small{font-size:24px;letter-spacing:0;display:none}#pp b{font-size:32px;margin:0 0 6px}#pp ul{font-size:25px;line-height:1.42}#pp i,#pp em{display:none}
@@ -166,7 +166,7 @@ body:not(.game-qr) #gmQr{display:none!important}body.game-on:not(.game-qr) #game
 #comets figure,#comets figure img{width:176px}#comets figcaption{line-height:1.08}
 #game.nq em,#game.nq .gr:nth-child(n+4),#game.nq #gmQr{display:none!important}#game.nq>#gmH{display:-webkit-box!important;margin-top:5px}
 #chat{z-index:6;transition:opacity .4s .3s,transform .4s .3s}.qr,#game{transition:opacity .3s!important}
-body.duo #scope .scC{display:none}body.duo .verse{right:64px!important;width:752px}body.santa-on .verse{opacity:1}#santa .sw{top:236px}
+body.duo #scope .scC{display:none}body.duo .verse,body.met-on .verse{right:64px!important;width:752px}body.santa-on .verse{opacity:1}#santa .sw{top:236px}
 body.quiz-on .lthird{display:block!important;width:830px;max-width:830px!important;font-size:33px}body.quiz-on .verse{opacity:1!important}.qo{font-size:36px}#qzQ{font-size:50px}
 .qr em{overflow-wrap:normal}
 /* news desk: Greg and Sam are at the desk, so the strip starts at the left */

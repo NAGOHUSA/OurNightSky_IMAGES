@@ -318,6 +318,13 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Not real video on purpose: the server CPU is nearly full. Aircraft, satellites and bugs streak too, so never call every streak a meteor.
 - Test: `?mw=1&skydir=/path/to/folder/`.
 
+## Star names on the sky camera (Greg, 2026-12-25)
+- `skycam/overlay.js` draws constellation lines and star, planet and Moon names over Greg's sky camera: scene `metcam` (full size, 60 s, twice per cycle, night only), the camera's turn in `windows`, the telescope side-by-side (names) and the small corner window (lines only).
+- **Nobody sets the aim.** Every 5 minutes in the dark the page finds the stars in the picture, matches them with `comets/stars.js` and works out where the camera points (about 0.1 s of work). Kept in localStorage `ons_skyaim2`; a moved camera is found again by itself. Names show only if the stars were really recognised in the last 20 minutes (`ovOn()`), so never on clouds, and `metcam` is skipped then.
+- The lens was measured from the Nov 14, 2026 meteor clip: 104 x 56 degrees, 123 corner to corner (not 180). A different camera or a cropped picture needs new numbers in `L0`.
+- Tested on real frames from four nights (17 to 22 of 22 stars matched) and refused on two cloudy ones. The relay needs no change.
+- Test: `?scene=metcam&mw=1&skydir=<folder with live.jpg, live.json f:1>/&mwt=<ms when it was taken>`. The console prints "sky camera aim".
+
 ## Live Windows Around the World (Greg, 2026-12-22: "I want it all"; on air since that day, one-week trial: on Dec 29 compare average view time)
 - **Greg loves these (2026-12-22): longer and more often, the other screens shorter.** **Half of the time since 2026-12-22 (Greg):** `lwDue()` puts it between the other screens whenever the cameras have had less time than everything else, so a full round of the others takes about 47 minutes. Scene `windows` (84 s): one large picture and up to six tiles, about 14 s each, plus the next rocket launch. Each visit shows Greg's camera and the next five in the list (`ons_lwp`), from 20. Test: `?scene=windows`.
 - **Still pictures only, from public-domain US government cameras and satellites (USGS, NOAA), and Greg's own sky camera. Never a frame or feed taken from anyone's YouTube stream:** YouTube scans live streams for other broadcasts, and its reused content rule applies even with permission.
