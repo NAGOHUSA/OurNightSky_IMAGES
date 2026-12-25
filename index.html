@@ -1950,6 +1950,8 @@ body.news-on .lthird{display:block!important;left:64px!important;width:1024px!im
 
 body.brk-on .lthird{display:block!important;left:64px!important;width:1024px!important;max-width:1024px!important;font-size:33px}body.brk-on .verse{opacity:1!important;right:64px!important;width:752px}
 body.brk-on.camtalk .lthird,body.news-on.camtalk .lthird{opacity:1!important}
+/* a three-line question lets the card grow upward instead of spilling over */
+#game,body:not(.photo-on) #game,body.mw-on:not(.photo-on) #game,body.photo-on #game{height:auto;min-height:192px;max-height:228px;overflow:hidden}
 
 /* footer */
 .foot{bottom:18px;height:32px;align-items:center;font:500 24px/1 Outfit;color:var(--dim);white-space:nowrap}
@@ -2400,7 +2402,7 @@ function voyMap(){const A=window.Astronomy,c=$('vmap').getContext('2d'),W=640,M=
   c.strokeStyle='rgba(127,227,208,.45)';c.setLineDash([5,7]);c.beginPath();c.arc(M,M,sc(122),0,7);c.stroke();c.setLineDash([]);
   c.fillStyle='rgba(127,227,208,.8)';c.font='500 25px Outfit';c.textAlign='center';c.fillText('Edge of the Sun\'s bubble',M,M-sc(122)-10);
   [['Jupiter',5.2],['Saturn',9.58],['Uranus',19.2],['Neptune',30.07],['Earth',1]].forEach(([n,a])=>{c.strokeStyle='rgba(159,195,255,.18)';c.beginPath();c.arc(M,M,sc(a),0,7);c.stroke();
-    const h=A.HelioVector(n,d),[x,y]=xy([h.x,h.y,h.z],a);c.fillStyle=n==='Earth'?'#7fb8ff':PC[n]||'#cfd8e6';c.beginPath();c.arc(x,y,n==='Earth'?5:6,0,7);c.fill();c.font='500 24px Outfit';c.fillStyle='rgba(220,228,240,.8)';c.fillText(n,x+8,y-6)});
+    const h=A.HelioVector(n,d),[x,y]=xy([h.x,h.y,h.z],a);c.fillStyle=n==='Earth'?'#7fb8ff':PC[n]||'#cfd8e6';c.beginPath();c.arc(x,y,n==='Earth'?5:6,0,7);c.fill();c.font='500 24px Outfit';c.fillStyle='rgba(220,228,240,.8)';c.fillText(n,x+(n==='Neptune'?-40:8),n==='Neptune'?y+30:y-6)});
   c.fillStyle='#fff4c2';c.shadowColor='#ffe08a';c.shadowBlur=18;c.beginPath();c.arc(M,M,7,0,7);c.fill();c.shadowBlur=0;
   ['v1','v2'].forEach(k=>{const g=vgeo(k,d),au=g.sun/AUKM,[x,y]=xy(g.p,au);c.strokeStyle='rgba(255,210,127,.55)';c.lineWidth=2;c.beginPath();c.moveTo(M,M);c.lineTo(x,y);c.stroke();
     c.fillStyle='#ffd27f';c.beginPath();c.arc(x,y,7,0,7);c.fill();c.font='600 27px Outfit';const ux=(x-M)/Math.hypot(x-M,y-M),uy=(y-M)/Math.hypot(x-M,y-M);c.textAlign='center';c.fillText(k==='v1'?'Voyager 1':'Voyager 2',x+ux*24,y+uy*24+6);c.textAlign='start';c.lineWidth=1});
@@ -4752,7 +4754,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1798240469';
+const BUILD='1798241006';
 setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
