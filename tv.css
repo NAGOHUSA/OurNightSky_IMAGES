@@ -166,7 +166,7 @@ body:not(.game-qr) #gmQr{display:none!important}body.game-on:not(.game-qr) #game
 #comets figure,#comets figure img{width:176px}#comets figcaption{line-height:1.08}
 #game.nq em,#game.nq .gr:nth-child(n+4),#game.nq #gmQr{display:none!important}#game.nq>#gmH{display:-webkit-box!important;margin-top:5px}
 #chat{z-index:6;transition:opacity .4s .3s,transform .4s .3s}.qr,#game{transition:opacity .3s!important}
-body.duo #scope .scC{display:none}body.duo .verse,body.met-on .verse{right:64px!important;width:752px}body.santa-on .verse{opacity:1}#santa .sw{top:236px}
+body.duo #scope .scC{display:none}body.duo .verse,body.met-on .verse,body.find-on .verse{right:64px!important;width:752px}body.santa-on .verse{opacity:1}#santa .sw{top:236px}
 body.quiz-on .lthird{display:block!important;width:830px;max-width:830px!important;font-size:33px}body.quiz-on .verse{opacity:1!important}.qo{font-size:36px}#qzQ{font-size:50px}
 .qr em{overflow-wrap:normal}
 /* news desk: Greg and Sam are at the desk, so the strip starts at the left */

@@ -325,6 +325,19 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Tested on real frames from four nights (17 to 22 of 22 stars matched) and refused on two cloudy ones. The relay needs no change.
 - Test: `?scene=metcam&mw=1&skydir=<folder with live.jpg, live.json f:1>/&mwt=<ms when it was taken>`. The console prints "sky camera aim".
 
+## Eight fun things (Greg, 2026-12-25: "I want to add all 8")
+- Code in `fun/`: `fun.js`, `fun.html`, `fun.css`, `data.js` (86 star distances from the HYG catalog, 18 constellation figures from d3-celestial), `us-states.json` (us-atlas). build.py puts the first four in the page, inside the main script block. `canShow()` asks `funCan()`; `show()` calls `funShow()`; chat goes through `funChat()`.
+- **Meteor counter:** chat `METEOR` (once per person in 3 minutes, 2 stars) and the phone button. A night runs noon to noon ET (`ons_mc`). Always "reported by viewers": nobody checks them.
+- **Find it** (`find`, 120 s, clear nights only, `ovOn()`): `!find 1-6`. `FD_P` holds the exact spot each clue describes; the constellation's middle can be in another box, so do not go back to that. 5 stars first, 3 others.
+- **Last night** (`lastnight`, 45 s, 5:12 AM to 4 PM ET): the page keeps one picture every 2 minutes of the dark in IndexedDB `ons_night`, needs 60, deletes them after 40 h. Making a Short from it is not automated.
+- **Space station alert** (`ipTick()`): only for a sunlit pass that crosses the camera's picture while the stars are recognised, before 5 AM ET. Countdown from 10 minutes, then it cuts to `metcam`. Not over the prayer, quiz, breaking news or telescope. Late December 2026 passes are in Earth's shadow; the first evening ones come about Jan 8, 2027.
+- **Story time** (`story`, 60 s): `SY` in fun.js, 18 constellations, the highest one tonight that was not just told. Bible verses (ESV) only where Scripture names those stars; the old stories are told as "the Greeks said".
+- **Birthday Stars** (`bday`, 36 s): `!star 8-125`. It asks for "a number of years", never an age, never shows the number beside a name, and shows no name under 18. Keep it that way: children watch.
+- **You pick the target** (`aim`, 36 s, 7 AM to 10 PM ET): `!aim 1-3` until 6:15 PM ET (`AI_C`). One planet or the Moon when one is up, two deep-sky targets. Greg points the telescope himself. The 6:15 close goes with his 6:30 start: change both together.
+- **Sam's sky forecast** (`wx`, 45 s, 10 AM to 10 PM ET): National Weather Service sky cover, 8 PM to midnight in each city, read every 3 hours, no key.
+- Phones cannot use `!find`, `!star` or `!aim` yet (needs a play Worker change).
+- Test: `?scene=find|lastnight|story|bday|aim|wx`, `&funt=<ISO time>` sets their clock, `&storyk=Ori` picks a story.
+
 ## Live Windows Around the World (Greg, 2026-12-22: "I want it all"; on air since that day, one-week trial: on Dec 29 compare average view time)
 - **Greg loves these (2026-12-22): longer and more often, the other screens shorter.** **Half of the time since 2026-12-22 (Greg):** `lwDue()` puts it between the other screens whenever the cameras have had less time than everything else, so a full round of the others takes about 47 minutes. Scene `windows` (84 s): one large picture and up to six tiles, about 14 s each, plus the next rocket launch. Each visit shows Greg's camera and the next five in the list (`ons_lwp`), from 20. Test: `?scene=windows`.
 - **Still pictures only, from public-domain US government cameras and satellites (USGS, NOAA), and Greg's own sky camera. Never a frame or feed taken from anyone's YouTube stream:** YouTube scans live streams for other broadcasts, and its reused content rule applies even with permission.

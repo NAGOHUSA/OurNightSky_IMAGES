@@ -66,6 +66,10 @@
     const z = [-O.Q[2][0], -O.Q[2][1], -O.Q[2][2]]; O.az = (Math.atan2(-z[1], z[0]) / R + 360) % 360; O.alt = Math.asin(z[2]) / R;
     return O.last = { stars: B.length, ok: true, how, n: J.n, of: J.of, az: Math.round(O.az), alt: Math.round(O.alt) } };
 
+  // where a direction (north, west, up) lands in the picture, or null; and which of the places in L ([name, ra, dec], default the constellations) are in it
+  O.pix = (v, W, H) => { if (!O.Q) return null; const p = toPix(mul(O.Q, v), W); return p && p[0] > 4 && p[1] > 4 && p[0] < W - 4 && p[1] < H - 4 ? p : null };
+  O.where = (W, H, t, at, L) => { const S = sky(t, at, 0); return (L || window.ONS_SKY.c).map(([n, ra, de]) => { const p = O.pix(mul(S.M, vec(ra, de)), W, H); return p && { n, x: p[0], y: p[1] } }).filter(Boolean) };
+
   // lines and names on a canvas the size of the picture. o.names: false = lines only. Returns what is in view, for the panel beside it.
   O.draw = function (g, W, H, t, at, o = {}) {
     const K = window.ONS_SKY, S = sky(t, at, 0), Q = O.Q, T = v => mul(Q, mul(S.M, v)), px = (ra, de) => { const h = mul(S.M, vec(ra, de)); return h[2] < 0 ? null : toPix(mul(Q, h), W) }, inn = (p, m = 0) => p && p[0] > m && p[1] > m && p[0] < W - m && p[1] < H - m, u = W / 1056;

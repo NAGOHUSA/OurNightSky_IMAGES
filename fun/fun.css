@@ -1,0 +1,26 @@
+/* Eight fun things (Greg, 2026-12-25). Same boxes and sizes as tv.css: nothing under 24px */
+.fx .fxF{position:absolute;left:64px;top:192px;width:1056px;height:594px;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-sizing:border-box;background:#040817}
+.fx .fxF>img,.fx .fxF>canvas{position:absolute;left:0;top:0;width:1056px;height:594px}
+.fx .fxB,.fx .fxW{position:absolute;left:1144px;top:192px;width:712px;height:594px;box-sizing:border-box;padding:24px 34px;border-radius:26px;background:rgba(12,20,44,.94);border:1px solid rgba(127,227,208,.5);overflow:hidden}
+.fx .fxW{left:64px;width:1792px;padding:26px 44px}
+.fx small{display:block;font:700 25px/1.25 Outfit;color:var(--warm)}.fx h2{font:700 48px/1.1 Outfit;margin:4px 0 12px}
+.fx p{font:400 30px/1.32 Outfit;margin:0 0 14px;color:#e8eef9}.fx p.sm{font-size:26px;color:var(--dim)}.fx p b{color:var(--acc)}
+.fxBug{position:absolute;left:18px;top:14px;font:700 26px/1.2 Outfit;background:rgba(4,8,20,.86);padding:6px 16px;border-radius:999px}.fxBug i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#ff4d4d;margin-right:10px}
+.fxTm{position:absolute;right:18px;top:14px;font:700 34px/1.1 Outfit;font-variant-numeric:tabular-nums;background:rgba(4,8,20,.86);padding:6px 18px;border-radius:999px;color:var(--warm)}
+.fxBig{font:600 36px/1.2 Outfit;background:rgba(127,227,208,.13);border:1px solid rgba(127,227,208,.5);border-radius:18px;padding:15px 22px;margin:4px 0 16px}.fxBig b{color:var(--acc);font-weight:700}
+.fxT{position:absolute;left:30px;right:30px;bottom:24px;background:rgba(255,210,127,.13);border:1px solid rgba(255,210,127,.5);border-radius:18px;padding:13px 22px}.fxT b{display:block;font:700 27px/1.2 Outfit;color:var(--warm)}.fxT span{display:block;font:500 27px/1.24 Outfit;margin-top:3px}
+.fxR div{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding:9px 0;font:500 28px/1.2 Outfit;white-space:nowrap}.fxR div b{font-weight:700;color:var(--acc)}
+.fxN{position:absolute;right:34px;top:32px;display:flex;gap:9px}.fxN i{width:34px;height:8px;border-radius:4px;background:rgba(159,195,255,.25)}.fxN i.on{background:var(--acc)}
+#syP{transition:opacity .6s}#syP p{font-size:40px;line-height:1.3}#story .fxT span{font-size:29px}#story .fxT.vs span{font:italic 29px/1.32 Lora,serif}
+.aiG{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:18px 0 20px}.aiG>div{position:relative;height:316px;border-radius:22px;border:2px solid var(--line);background:rgba(18,29,60,.92);padding:24px 28px;box-sizing:border-box;overflow:hidden}
+.aiG>div.win{border-color:var(--warm);background:rgba(70,54,16,.75)}.aiG i{position:absolute;left:0;bottom:0;height:14px;background:var(--acc)}.aiG .win i{background:var(--warm)}
+.aiG u{text-decoration:none;font:700 30px/1.2 Outfit;color:var(--acc)}.aiG b{display:block;font:700 48px/1.1 Outfit;margin:6px 0 8px}.aiG span{display:block;font:500 32px/1.26 Outfit;color:#dfe7f3}.aiG em{position:absolute;right:28px;bottom:28px;font:700 30px Outfit;font-style:normal;color:var(--warm)}
+#aim p{font-size:29px;margin:0}
+.wxS{position:absolute;right:16px;bottom:-14px;width:142px;height:167px}.wxS svg{width:100%;height:100%;display:block;overflow:visible}
+#isAl{position:absolute;left:50%;top:30px;transform:translateX(-50%);z-index:7;display:none;text-align:center;background:#13204a;border:2px solid var(--acc);border-radius:22px;padding:12px 34px;white-space:nowrap}#isAl.on{display:block}#isAl b{display:block;font:700 36px/1.15 Outfit;color:#fff}#isAl span{display:block;font:500 25px/1.25 Outfit;color:#dfe7f3}
+body:has(#isAl.on) #upN,body:has(#isAl.on) #ribbon,body.lcon #isAl{display:none!important}
+.isMk{position:absolute;width:52px;height:52px;margin:-28px 0 0 -28px;border:4px solid var(--acc);border-radius:50%;display:none;z-index:2;box-shadow:0 0 16px rgba(127,227,208,.7);transition:left 1s linear,top 1s linear}.isMk.on{display:block}
+.mtF .isMk.on::after{content:'Space station';position:absolute;left:58px;top:9px;font:700 27px/1.2 Outfit;color:var(--acc);white-space:nowrap;background:rgba(4,8,20,.8);border-radius:8px;padding:0 8px}
+#mwP .isMk,#mwP .isMk.on{width:26px;height:26px;margin:-16px 0 0 -16px;border-width:3px}
+.mcN{position:absolute;right:18px;top:14px;display:none;font:700 28px/1.2 Outfit;background:rgba(4,8,20,.86);color:var(--warm);padding:6px 18px;border-radius:999px}.mtF .mcN.on{display:block}
+body:has(#isAl.on) #sub{visibility:hidden}
