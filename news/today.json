@@ -1,13 +1,22 @@
 {
  "stories": [
   {
-   "headline": "Astronauts move their Dragon to a new parking spot",
-   "text": "Four crew members undocked from the space station at 6:20 a.m. Eastern Monday, then redocked at a different port. It leaves room for Boeing's Starliner-1.",
-   "sam": "They moved a whole Dragon before breakfast! I just moved to the warm spot on the couch.",
-   "url": "https://www.nasa.gov/blogs/spacestation/2026/12/21/dragon-spacecraft-undocks-from-station-to-switch-ports/",
-   "released": "2026-12-21",
-   "image": "https://www.nasa.gov/wp-content/uploads/2026/10/crew-13-docking-still-1.png",
-   "credit": "NASA (this Dragon arriving on October 1)"
+   "headline": "Curiosity sets a new record for working on Mars",
+   "text": "NASA's Curiosity rover has now worked 5,112 Martian days, one more than Opportunity, making it the longest-running mission on Mars. It took a selfie to celebrate.",
+   "sam": "5,112 days of fetching rocks! What would you name a Mars rover? Tell us in chat!",
+   "url": "https://www.nasa.gov/missions/mars-science-laboratory/curiosity-rover/nasas-curiosity-mars-rover-becomes-longest-operating-surface-mission/",
+   "released": "2026-12-23",
+   "image": "https://www.nasa.gov/wp-content/uploads/2026/12/1-pia26844-curiosity-selfie-.jpg?w=1638",
+   "credit": "NASA/JPL-Caltech/MSSS"
+  },
+  {
+   "headline": "Hubble sees a star pulling air off its planet",
+   "text": "A young star 140 light-years away is stripping gas from a Neptune-sized planet. Its magnetic field pulls the gas in, something never seen before.",
+   "sam": "A star that slurps up a planet's air? Sounds like me at my water bowl!",
+   "url": "https://science.nasa.gov/missions/hubble/nasas-hubble-telescope-spots-host-star-stripping-planets-atmosphere/",
+   "released": "2026-12-24",
+   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/releases/2026/12/STScI-01M84XT7P39CEM95KFQCGVY1CT.jpg?w=1600&fit=clip",
+   "credit": "Artist's concept: NASA, ESA, Ralf Crawford (STScI)"
   },
   {
    "headline": "NASA sends single bits of light between plane and ground",
@@ -17,15 +26,6 @@
    "released": "2026-12-18",
    "image": "https://www.nasa.gov/wp-content/uploads/2026/12/grc-2026-c-06732.jpg?w=1600",
    "credit": "NASA/Jef Janis"
-  },
-  {
-   "headline": "After nearly 27 years, Terra takes its last pictures",
-   "text": "NASA's Terra satellite was built for a six-year mission. It took this view of Texas and Louisiana on November 30, the day before its science work ended.",
-   "sam": "Good job, Terra! Wednesday's full moon is a supermoon. Will you look for it?",
-   "url": "https://science.nasa.gov/earth/earth-observatory/terras-parting-shot/",
-   "released": "2026-12-17",
-   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2026/terra%E2%80%99s-parting-shot/terrafirstlast_tmo_20261130.jpg?w=1600&fit=clip",
-   "credit": "NASA Earth Observatory/Lauren Dauphin"
   }
  ]
 }
