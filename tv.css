@@ -1,0 +1,183 @@
+/* ===== The TV layout (Greg, 2026-12-25: boxes were hard to read, even on the TV) =====
+   The page is drawn at 1920x1080 but goes out at 1280x720, so every letter shrinks by a third.
+   RULE: nothing on the stream under 24px here (16px on air). Photo credits may be 22px.
+   ONE GRID for every screen:
+     header   y 40-170     name, what is on now (left), clock (right)
+     content  y 192-786    main window 1056x594 at x 64, side panel 712x594 at x 1144
+     rail     y 824-1016   Greg & Sam | LIVE SKY or speech (258-606) | QR or game (622-1088) | verse (1104-1499) | sky camera (1515-1856)
+     footer   y 1032-1060  links, thanks to a supporter, data credits
+   Vertical Shorts keep their own layout: everything here is for wide screens only. */
+@media (min-aspect-ratio:1/1){
+:root{--panel:rgba(12,20,44,.94);--edge:rgba(159,195,255,.34)}
+.card,.tile,.facts div,.cst div,#roman .rf div,.dstep div,.ei,.scT div,.isT div{background:rgba(18,29,60,.92);border-color:var(--edge);backdrop-filter:none}
+
+/* header */
+.top{top:36px}.brand h1{font-size:46px;font-weight:600;white-space:nowrap}
+.brand p#sub{margin-top:8px;color:#fff;font:500 30px/1.2 Outfit;white-space:nowrap}
+.live{font-size:24px;font-weight:700;margin-left:20px;color:#fff;background:#c92a2a;padding:3px 14px 4px 12px;border-radius:8px;vertical-align:6px;letter-spacing:.5px;line-height:1.25}.live i{background:#fff}
+.vw{font-size:24px;line-height:1.3;padding:3px 16px;margin-left:12px;vertical-align:6px;background:rgba(18,29,60,.92)}
+.hrow{margin-top:10px;gap:20px}.snpill{font-size:24px;line-height:1.25;padding:4px 16px 5px}
+.hrow .goal.on{display:flex;align-items:center;gap:14px;font-size:24px;line-height:1.25}.goal i{width:190px;height:10px;margin:0}
+.clock .big{font:400 66px/1 Outfit;font-variant-numeric:tabular-nums}.clock p{font:500 24px/1.3 Outfit;color:#dfe7f3;margin-top:8px}
+#upN{top:112px;font-size:25px;padding:7px 24px;max-width:760px;background:#13204a}
+#ribbon{max-width:760px}#ribbon b{font-size:27px;line-height:1.2}#ribbon span{font-size:24px;line-height:1.25}
+
+/* sky map */
+.panel{top:192px;width:470px;gap:22px}
+.panel .card{padding:18px 26px 16px}.panel .card h2{font-size:28px;margin-bottom:6px;color:var(--warm)}
+.row{font:500 24px/1.3 Outfit;padding:7px 0;gap:12px;white-space:nowrap}.row b{font-weight:600}
+#spnote:empty{display:none}
+#dome{top:180px;width:630px;height:630px;margin-left:-315px}
+body.sky-on.ded-on .panel.l{transform:none}
+
+/* side panels that used to be loose text beside a picture */
+.cw,#voyager .vg{top:192px;gap:24px;grid-template-columns:594px 1fr!important}
+#roman .cw,#nasa .cw{grid-template-columns:1056px 712px!important}
+.cv,#deep .cv{width:594px;height:594px;border-radius:26px}
+#roman .rbox{width:1056px;height:594px;border-radius:26px}
+#nasa .cv{width:1056px!important;height:594px!important}
+#earth .cv{width:594px!important;height:594px!important}
+.cw .ct,#voyager .vg>div{height:594px;overflow:hidden;box-sizing:border-box;padding:24px 34px;border-radius:26px;background:var(--panel);border:1px solid rgba(127,227,208,.5)}
+.ct .k{font:700 24px/1.25 Outfit;color:var(--warm)}
+.ct h2{font-size:46px;margin:6px 0 14px}.ct p{font:400 28px/1.36 Outfit;max-width:none;color:#e6ecf7}
+.cv span{font-size:24px;padding:5px 14px;background:rgba(4,8,20,.86);border-radius:999px}
+.facts{margin:20px 0;gap:14px}.facts b{font-size:36px}.facts span{font:500 24px/1.2 Outfit;display:block}
+#comet .ct p{margin-bottom:12px;font-size:27px}#comet .ct h2{font-size:42px}.cta{font-size:28px}
+#roman .ct h2,#nasa .ct h2{font-size:42px!important}#roman .rf{gap:14px;margin-top:16px}#roman .rf b{font-size:30px}#roman .rf span{font:500 24px/1.2 Outfit;display:block}
+#rC,#nCred{font-size:22px!important;color:var(--dim)!important}
+#nDesc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:8;overflow:hidden}#nasa h2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#earth .ct p{font-size:31px;margin-bottom:22px}#earth .ct h2{font-size:52px}#earth .ct p span{display:block;margin-top:6px}
+/* comets */
+#comets .ct{padding-top:20px}#comets h2{font-size:46px;margin:2px 0 4px}#comets .cmH{font-size:28px}
+#comets .facts{margin:14px 0;gap:14px}#comets .facts b{font-size:31px}#comets .facts div{padding:10px 16px}#comets .facts span{line-height:1.15}
+#comets .cmR p{margin-bottom:10px;font-size:26px;line-height:1.3}#comets figure,#comets figure img{width:210px}#comets figcaption{font-size:22px;line-height:1.15}
+#comets .cta{position:absolute;right:34px;bottom:18px;left:652px;margin:0;font-size:26px;padding:0}#comets .cw{height:594px}
+/* comet and deep-sky leads: fewer, bigger facts */
+#cand .cv,#deep .cv{align-self:start}
+#cand h2,#deep h2{font-size:38px;margin:2px 0 4px}#cand .sub2,#deep .sub2{font:500 24px/1.25 Outfit;margin-bottom:12px}
+#cand .tier,#deep .tier{font-size:24px;padding:3px 16px}
+.crow{grid-template-columns:164px 164px 1fr;gap:16px}#deep .crow{grid-template-columns:164px 1fr}.tl{width:164px;height:164px;background-size:cover}
+.tl+small,.tlc small{display:none}
+.cst{gap:10px}.cst div{padding:7px 16px}.cst b,#deep .cst b{font-size:28px;line-height:1.2}.cst span{font:500 24px/1.15 Outfit;display:block}
+.why{gap:26px;margin-top:14px}.why h3{font-size:26px;margin-bottom:4px;color:var(--star)}.why li{font:500 24px/1.22 Outfit;margin-bottom:5px}
+.why .y li:nth-child(n+4),.why .n li:nth-child(n+4){display:none}
+#cand .cta,#deep .cta{position:absolute;right:34px;left:652px;bottom:16px;margin:0;font:500 24px/1.2 Outfit;color:#dfe7f3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cand .cw,#deep .cw{height:594px}
+#deep #dI p{font-size:25px;line-height:1.3;margin-bottom:14px}.dstep{gap:12px;margin-bottom:14px}.dstep div{font:500 24px/1.2 Outfit;padding:10px 14px 10px 60px;min-height:0}
+#deep .planet{font:500 24px/1.28 Outfit;padding:12px 20px}
+/* voyager */
+#vmap{width:594px;height:594px;border-radius:26px}
+#voyager .vc{gap:18px}#voyager .vc .card{padding:14px 22px}#voyager .vc h2{font-size:30px;margin-bottom:2px}.vbig{font:600 36px/1.15 Outfit;margin:0 0 4px}
+#voyager .vg .ct{height:auto;background:none;border:0;padding:0}#voyager .ct h2{font-size:42px!important;margin:4px 0 16px!important}#voyager .vc .row{font-size:24px;padding:6px 0}
+#vFind{font:500 27px/1.35 Outfit;margin-top:20px}
+
+/* space weather */
+.imgs{top:192px;gap:24px}.imgs .ph{height:366px;border-radius:22px}.imgs figcaption{margin-top:10px;font:500 24px/1.25 Outfit;color:#dfe7f3}.imgs figcaption b{font-size:29px;line-height:1.2;color:#fff}
+.tiles{top:666px;gap:16px}.tile{padding:10px 18px;height:120px;overflow:hidden}.tile span,.tile i{font:500 24px/1.2 Outfit;margin:0;display:block;white-space:nowrap}.tile b{font-size:34px;line-height:1.2;white-space:nowrap}
+
+/* calendar */
+.ev{top:192px;grid-template-columns:1056px 712px;gap:24px}.ev h2{font-size:34px;margin-bottom:12px;line-height:1.1}
+.ei{grid-template-columns:130px 1fr auto;padding:11px 24px;margin-bottom:12px;border-radius:18px}.ei .d{font-size:28px}.ei b{font-size:29px;line-height:1.2;font-weight:600}.ei small{display:block;font:500 24px/1.25 Outfit}.ei .c{font-size:26px}
+#evLaunch .ei{height:122px}#evLaunch b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:27px}#evLaunch small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* viewer map */
+#map .mw{top:192px;bottom:auto;height:594px;grid-template-columns:1056px 712px;gap:24px;align-items:stretch}
+#map canvas{height:auto;align-self:center}
+#map .mw>div{background:var(--panel);border:1px solid rgba(127,227,208,.5);border-radius:26px;padding:26px 34px;position:relative;overflow:hidden;box-sizing:border-box}
+#map h2{font-size:48px;line-height:1.1}#map .mn{font-size:28px;margin:4px 0 12px}#map .ml div{font:500 27px/1.2 Outfit;padding:8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#map .mt{font-size:24px;margin-top:8px}#map .mq{position:absolute;left:34px;right:34px;bottom:26px;margin:0;padding:14px;background:rgba(255,210,127,.1)}#map .mq div{font:500 25px/1.25 Outfit;color:#e6ecf7}#map .mq b{font-size:29px}#mapQr{flex-basis:140px}#map .mq svg{width:140px;height:140px}
+
+/* photos and camera clips: framed window + caption panel */
+#gallery::before,#meteor::before{content:'';position:absolute;left:64px;top:192px;width:1056px;height:594px;border-radius:26px;background:#03050b;border:1px solid var(--edge);box-sizing:border-box}
+#gallery::after,#meteor::after{content:'';position:absolute;left:1144px;top:192px;width:712px;height:594px;border-radius:26px;background:var(--panel);border:1px solid rgba(127,227,208,.5);box-sizing:border-box}
+#gallery .ph,#meteor video{border:0;border-radius:24px;box-shadow:none}
+body.photo-on #gallery .gcap,body.photo-on #meteor .mc{left:1178px;top:216px;bottom:auto;width:644px;max-width:none;z-index:2;text-shadow:none}
+#gallery .gcap span{font:700 24px/1.25 Outfit;margin-bottom:8px}#gallery .gcap b{font-size:42px;line-height:1.12;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#gallery .gcap em{font-size:25px;line-height:1.25;margin-top:10px}
+#meteor .mc b{font-size:42px;line-height:1.12}#meteor .mc span{font-size:26px;line-height:1.28;margin-top:10px}
+#seeC{left:1178px;right:auto;top:auto;bottom:320px;width:644px;padding:0;background:none;border:0;z-index:2}#seeC small,#seeT,#seeC p{display:none!important}
+#seeC{top:470px;bottom:auto}#seeC dl{gap:0;font:500 27px/1.2 Outfit}#seeC dt,#seeC dd{padding:8px 0;border-top:1px solid var(--line)}#seeC dd{font-weight:600}
+#pp{left:1168px;top:500px;width:664px;height:262px;padding:18px 24px;gap:24px;background:rgba(127,227,208,.09);border-color:rgba(127,227,208,.5);z-index:3}
+body.photo-on.see-on #pp{opacity:0!important}body.photo-on #pp{opacity:1}
+#pp .q{flex-basis:226px}#pp .q svg{width:226px;height:226px}#pp small{font-size:24px;letter-spacing:0;display:none}#pp b{font-size:32px;margin:0 0 6px}#pp ul{font-size:25px;line-height:1.42}#pp i,#pp em{display:none}
+
+/* framed scenes that share the grid already */
+#news .nwF,#driftwood .dwF,#scope .scF,#iss .isF,#apps .apF,#windows .lwF{top:192px}
+#news .nwB,#driftwood .dwB,#scope .scB,#iss .isB,#apps .apB{top:192px;width:712px;background:var(--panel)}
+#class .ckL,#meet .mfF,#class .ckR,#meet .mfB{top:192px;height:594px}#class .ckL,#meet .mfF{width:1056px}#class .ckR,#meet .mfB{width:712px}
+#class .ckL,#class .ckR,#meet .mfB,#myst .myB,#stickers .stkB{background:var(--panel)}
+#myst .myF,#stickers>img{top:192px}#myst .myB,#stickers .stkB{top:192px;left:808px}#quiz .qz{top:192px;height:594px}
+#news h2{font-size:42px}#news p{font-size:28px;line-height:1.3}#news .nwQ span{font-size:27px}#news #nwP{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+#news .nwC{font-size:22px}#news .nwBug,#iss .isBug,#scope .scBug,#windows .lwBug{font-size:26px}
+#iss .isC,#scope .scC,#windows .lwAge{font-size:24px}
+#meet .mfB h2{font-size:46px;margin-bottom:8px}#meet .mfB b{font-size:29px}#meet .mfB p{font-size:25px;line-height:1.28;margin:2px 0 12px}#meet .mfB em{font-size:25px;line-height:1.28;padding-top:10px}
+#class .ckL h2{font-size:58px}#class .ckA span{font-size:32px}#class .ckF p{font-size:25px;line-height:1.22}#class .ckF p b,#class .ckF u{font-size:26px;line-height:1.2}
+.isT span,.scT span{font-size:24px;line-height:1.15;display:block}.isT b{font-size:40px}#isA h2{min-height:80px;margin:4px 0 12px}.isT div{min-height:0;padding:12px 18px}#iss .isP{bottom:20px}.isP span{font-size:28px}.isP b{font-size:24px}
+.isr{height:58px;margin-bottom:1px;grid-template-columns:20px 1fr auto}.isr b{font-size:26px;line-height:1.1}.isr em{font-size:22px;line-height:1.1}.isr u{font-size:25px;line-height:1.1}.isr u span{font-size:22px;line-height:1.1}#isL{padding:16px 30px}#isL h2{font-size:36px;margin:0 0 6px}
+#scope h2{font-size:42px;margin:4px 0 8px}#scope p{font-size:26px;line-height:1.26;margin-bottom:12px}.scT b{font-size:32px}.scP span{font-size:25px;line-height:1.22}.scP b{font-size:25px}#scope .scP{bottom:20px}
+body.duo #scope .scF,body.duo #scope .scM{top:192px}body.duo #scope .scD{top:701px;height:92px;padding:10px 26px}#scope .scD span{font-size:24px;line-height:1.15}
+#apps .apB{padding:20px 30px}#apps .apB h2{font-size:46px;margin:2px 0 8px}#apps .apB li{font-size:25px;line-height:1.2;margin-bottom:6px}#apps .apQ i{width:160px;height:160px;margin-bottom:2px}#apps .apQ b{font-size:26px;line-height:1.1}#apps .apQ u{display:none}
+#driftwood .dwB{padding:16px 28px}#driftwood .dwB h2{font-size:48px;line-height:1}#driftwood .dwB .t{font-size:26px;margin-bottom:6px}#driftwood .dwB li{font-size:24px;line-height:1.2;margin-bottom:5px}#driftwood .dwQ i{width:138px;height:138px;margin-bottom:2px}#driftwood .dwQ b{font-size:24px;line-height:1.1}#driftwood .dwQ u{display:none}#driftwood .dwB em{font-size:24px;line-height:1.1;margin-top:10px}
+#myst li{font-size:31px;line-height:1.2}#myst p{font-size:29px;line-height:1.3}#myst em{font-size:28px}
+#stickers .stkQ p{font-size:25px;line-height:1.28}
+#app .aw{top:192px;height:594px;grid-template-columns:480px 1fr;padding:0 56px;border-radius:26px;background:var(--panel);border:1px solid rgba(127,227,208,.5)}#app .aq{width:480px;height:480px}#app h2{font-size:64px}#app p{font-size:32px;line-height:1.36}#app .k,#app .u{font-size:29px}
+#prayer .pw{top:200px}#prayer .pl{margin-top:30px}#prayer .pl div{font-size:29px;line-height:1.25}
+#quiz .qzR{padding:22px 16px}#qzH,#qzN{line-height:1.2}
+
+/* live windows */
+#windows .lwG{top:192px;gap:18px 16px}#windows .lwT span{font-size:23px;line-height:1.25;padding:4px 10px 6px}#windows .lwS{padding:14px 28px 14px}#windows .lwS b{font-size:38px}#windows .lwS p{font-size:28px;line-height:1.22;margin-top:4px}#windows .lwS small{position:absolute;right:26px;top:18px;margin:0;font-size:22px}#windows .lwL{display:none!important}
+
+/* the rail along the bottom: the same on every screen */
+#cam{left:50px;bottom:72px}#camN{max-width:206px;overflow:hidden;text-overflow:ellipsis;font-size:24px;line-height:1.2;bottom:-18px;padding:3px 16px}#camN i{width:11px;height:11px}
+.lthird{left:258px!important;width:348px;max-width:348px!important;bottom:64px;height:192px;box-sizing:border-box;padding:16px 22px;border:1px solid var(--edge);border-radius:18px;background:var(--panel);font:500 25px/1.24 Outfit;overflow:hidden}
+.lthird small{font-size:24px;line-height:1.2;letter-spacing:1px;margin-bottom:6px}
+body:not(.photo-on) .lthird{display:block}
+#camB{left:258px;bottom:64px;width:348px;box-sizing:border-box;max-height:216px;overflow:hidden;padding:12px 20px 14px;font-size:25px;line-height:1.2}#camB small{font-size:22px;line-height:1.2;letter-spacing:.5px;margin-bottom:2px}
+.qr,body.mw-on .qr{left:622px!important;transform:none;width:466px;height:192px;bottom:64px;box-sizing:border-box;padding:14px 18px 14px 14px;gap:18px;background:var(--panel);border-color:var(--edge)}
+.qr svg,body.mw-on .qr svg{width:162px;height:162px}.qr b{font-size:28px;line-height:1.12}.qr span{font-size:24px;line-height:1.15;margin-top:6px;color:#dfe7f3}.qr em{font-size:24px;line-height:1.15;overflow-wrap:anywhere}.qr>span{margin:0}
+.verse,body.mw-on .verse{right:421px!important;width:395px;height:192px;bottom:64px;box-sizing:border-box;padding:10px 20px;border-radius:18px;background:var(--panel);border:1px solid var(--edge);display:flex;flex-direction:column;justify-content:center;text-align:center}
+body:not(.mw-on) .verse{right:64px!important;width:752px}
+.verse q,body.mw-on .verse q{font-size:27px!important;line-height:1.26!important;text-shadow:none}.verse cite{font-size:24px;line-height:1.2;margin-top:6px}
+#mwP .pb,#scPip .pb{font-size:22px;line-height:1.2}#mwP .pc,#scPip .pc{font-size:24px;padding:24px 8px 8px}
+body.mw-on #scPip{right:421px}
+#game,body:not(.photo-on) #game,body.mw-on:not(.photo-on) #game,body.photo-on #game{left:622px;right:auto;top:auto;bottom:64px;width:466px;height:192px;box-sizing:border-box;padding:9px 14px;border-radius:18px;background:var(--panel);transform:translateY(16px)}
+body.game-on #game,body:not(.photo-on).game-on #game{transform:none}
+body.photo-on.game-on .qr{opacity:0!important}
+#game small,body.photo-on #game small{display:none}#game.nq small{display:block;font-size:24px;line-height:1.2;margin-bottom:4px}
+#game>b,body.photo-on #game>b{font-size:24px;line-height:1.1;margin:0 0 5px;-webkit-line-clamp:3}
+#gmR,body.photo-on #gmR{gap:4px}.gr,body.photo-on .gr{font-size:22px;line-height:1.2;padding:1px 10px;border-radius:8px}
+#gmQr,body.photo-on #gmQr{margin:0 0 0 12px}#gmQr svg,body.photo-on #gmQr svg{width:126px;height:126px}#gmQr:after,body.photo-on #gmQr:after{font-size:22px;line-height:1.1;margin-top:3px;content:"Scan to play"}
+#game em,body.photo-on #game em{font:600 22px/1.15 Outfit;margin-top:5px}#game>span,body.photo-on #game>span{font-size:22px;line-height:1.15}#game>span:not(#gmQr){display:none}body:not(.game-qr) #game>#gmH{display:-webkit-box}
+/* messages from viewers take the two middle places for a few seconds */
+#chat{left:258px!important;width:830px!important;height:192px;bottom:64px;box-sizing:border-box;padding:18px 28px;background:#101b3d;overflow:hidden}
+#chat small{font-size:24px;line-height:1.2}#chat b{font-size:36px;line-height:1.15;margin:4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#chat span{font-size:26px;line-height:1.24;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+body.chat-on .qr,body.chat-on #game{opacity:0!important}
+/* screens with their own QR codes: LIVE SKY takes the QR card's place too */
+body.dw-on .lthird,body.class-on .lthird,body.myst-on .lthird,body.meet-on .lthird{display:block!important}
+body.dw-on:not(.game-on) .lthird,body.class-on:not(.game-on) .lthird,body.apps-on:not(.game-on) .lthird,body.app-on:not(.game-on) .lthird,body.wideL:not(.game-on) .lthird{width:830px;max-width:830px!important;font-size:31px}
+body.dw-on .qr,body.class-on .qr,body.apps-on .qr,body.app-on .qr{display:none!important}
+body.lw-on .lthird,body.lw-on .qr{display:block!important}body.lw-on .qr,body.meet-on .qr,body.myst-on .qr{display:flex!important}
+body.lw-on #game,body.dw-on #game,body.class-on #game,body.myst-on #game,body.meet-on #game{display:block!important}
+body.lw-on .verse,body.dw-on .verse,body.class-on .verse,body.myst-on .verse,body.meet-on .verse{opacity:1!important}
+body.scope-live:not(.scope-on) .verse{opacity:0!important}
+/* trivia answer: only the right one stays, with the fact under it */
+body:not(.game-qr) #gmQr{display:none!important}body.game-on:not(.game-qr) #game:not(.nq):has(.gr.hl) .gr:not(.hl){display:none}
+.cw .ct{position:relative}#comets .cta,#cand .cta,#deep .cta{left:34px}#cand .cv{width:594px;height:594px}.cst span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.why .n li:nth-child(n+3){display:none}
+#seeC b#seeT{display:none!important}
+.qr>span{flex:0 0 162px}.qr>div{flex:1;min-width:0}.cw,#voyager .vg{gap:24px!important}
+#comets figure,#comets figure img{width:176px}#comets figcaption{line-height:1.08}
+#game.nq em,#game.nq .gr:nth-child(n+4),#game.nq #gmQr{display:none!important}#game.nq>#gmH{display:-webkit-box!important;margin-top:5px}
+#chat{z-index:6;transition:opacity .4s .3s,transform .4s .3s}.qr,#game{transition:opacity .3s!important}
+body.duo #scope .scC{display:none}body.duo .verse{right:64px!important;width:752px}body.santa-on .verse{opacity:1}#santa .sw{top:236px}
+body.quiz-on .lthird{display:block!important;width:830px;max-width:830px!important;font-size:33px}body.quiz-on .verse{opacity:1!important}.qo{font-size:36px}#qzQ{font-size:50px}
+.qr em{overflow-wrap:normal}
+/* news desk: Greg and Sam are at the desk, so the strip starts at the left */
+body.news-on .lthird{display:block!important;left:64px!important;width:1024px!important;max-width:1024px!important;font-size:33px}body.news-on .verse{opacity:1}
+
+body.brk-on .lthird{display:block!important;left:64px!important;width:1024px!important;max-width:1024px!important;font-size:33px}body.brk-on .verse{opacity:1!important;right:64px!important;width:752px}
+body.brk-on.camtalk .lthird,body.news-on.camtalk .lthird{opacity:1!important}
+
+/* footer */
+.foot{bottom:18px;height:32px;align-items:center;font:500 24px/1 Outfit;color:var(--dim);white-space:nowrap}
+.foot .fs b{color:var(--warm)}.foot .fn{font-size:22px}
+.clock .spon{display:none!important}
+#santa .sw{top:200px}#santa .big{margin:8px 0 10px}#santa .wx{margin-top:22px}#santa .vv{margin-top:20px}
+}

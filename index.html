@@ -8,15 +8,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;600&family=Inter:wght@400;500&family=Lora:ital@1&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#04060c;--ink:#e8eef8;--dim:#8a97ad;--star:#9fc3ff;--acc:#7fe3d0;--line:rgba(159,195,255,.16);--warm:#ffd27f;color-scheme:dark}
+:root{--bg:#04060c;--ink:#e8eef8;--dim:#b9c5d8;--star:#9fc3ff;--acc:#7fe3d0;--line:rgba(159,195,255,.3);--warm:#ffd27f;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:24px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
 #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;background:radial-gradient(ellipse at 50% 45%,#0b1530 0%,#060a16 55%,#03050a 100%);overflow:hidden}
 body.short #stage{width:1080px;height:1920px}
 h1,h2{font-family:Outfit,sans-serif;font-weight:500;margin:0}
 .card{background:rgba(10,18,38,.6);border:1px solid var(--line);border-radius:18px;padding:22px 26px;backdrop-filter:blur(6px)}
-.card h2{font-size:22px;font-weight:600;margin-bottom:12px;color:var(--star)}
-.row{display:flex;justify-content:space-between;gap:16px;padding:5px 0;font-size:18px;border-bottom:1px solid rgba(159,195,255,.07)}
+.card h2{font-size:26px;font-weight:600;margin-bottom:12px;color:var(--star)}
+.row{display:flex;justify-content:space-between;gap:16px;padding:5px 0;font-size:24px;border-bottom:1px solid rgba(159,195,255,.07)}
 .row:last-child{border:0}.row span:first-child{color:var(--dim)}.row b{font-weight:500;text-align:right}
 .hl{color:var(--acc)}
 .scene{position:absolute;inset:0;opacity:0;transition:opacity 2.5s;pointer-events:none}
@@ -26,8 +26,8 @@ h1,h2{font-family:Outfit,sans-serif;font-weight:500;margin:0}
 #samA{position:absolute;width:210px;height:247px;z-index:60;pointer-events:none;display:none}
 #samA.on{display:block}#samA svg,#gregA svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 6px 18px rgba(0,0,0,.55))}
 #gregA{position:absolute;width:300px;height:368px;z-index:59;pointer-events:none;display:none;left:-10px;bottom:-30px}
-#samB{position:absolute;z-index:61;display:none;max-width:400px;background:#fff;color:#141a2b;border-radius:22px;padding:14px 20px 12px;font:600 23px/1.25 Outfit;box-shadow:0 8px 30px rgba(0,0,0,.45);pointer-events:none}
-#samB.on{display:block;animation:samPop .35s ease-out}#samB small{display:block;margin-top:6px;font:600 16px Outfit;color:#1f7a6c}
+#samB{position:absolute;z-index:61;display:none;max-width:400px;background:#fff;color:#141a2b;border-radius:22px;padding:14px 20px 12px;font:600 27px/1.25 Outfit;box-shadow:0 8px 30px rgba(0,0,0,.45);pointer-events:none}
+#samB.on{display:block;animation:samPop .35s ease-out}#samB small{display:block;margin-top:6px;font:600 24px Outfit;color:#1f7a6c}
 @keyframes samPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 .sam-tail{transform-origin:280px 392px;animation:samWag .35s ease-in-out infinite alternate}
 @keyframes samWag{from{transform:rotate(-10deg)}to{transform:rotate(14deg)}}
@@ -72,7 +72,7 @@ body.short #samA,body.short #gregA,body.short #samB,body.sleep #samA,body.sleep 
 /* caught! the celebration when someone spots Sam first (samParty) */
 #samC{position:absolute;left:460px;top:330px;width:1000px;height:330px;z-index:59;display:none;pointer-events:none;box-sizing:border-box;padding:68px 48px 0 300px;border-radius:36px;background:linear-gradient(135deg,#14224a,#0a1030);border:4px solid #ffd27f;box-shadow:0 16px 60px rgba(0,0,0,.6);font-family:Outfit;color:#fff}
 #samC.on{display:block;animation:samPop .4s ease-out}
-#samC small{display:block;font:700 28px Outfit;letter-spacing:.12em;color:#ffd27f}
+#samC small{display:block;font:700 30px Outfit;letter-spacing:.12em;color:#ffd27f}
 #samC b{display:block;margin:6px 0 4px;font:800 76px/1.1 Outfit;white-space:nowrap}
 #samC p{margin:0;font:600 32px/1.3 Outfit;color:#bff5ea}
 #samA.caught{left:510px;top:352px;animation:none}#samA.caught svg{animation:samHop .32s ease-in-out infinite alternate}
@@ -84,7 +84,7 @@ body.quiz-on #samC{transform:scale(.55);transform-origin:50% 0;top:800px;animati
 /* --- the Greg & Sam "streamer cam" bubble, bottom-left; chat cards and the live-sky line sit to its right --- */
 #cam{position:absolute;left:52px;bottom:84px;width:184px;height:184px;z-index:5;border-radius:50%;box-shadow:0 0 0 4px rgba(6,10,22,.6),0 10px 34px rgba(0,0,0,.6),0 0 30px rgba(127,227,208,.25)}
 #cam svg{width:100%;height:100%;display:block}
-#camN{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);white-space:nowrap;background:#0d1630;border:1px solid rgba(127,227,208,.6);border-radius:999px;padding:4px 14px;font:600 15px Outfit;color:#e8eef8}
+#camN{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);white-space:nowrap;background:#0d1630;border:1px solid rgba(127,227,208,.6);border-radius:999px;padding:4px 14px;font:600 24px Outfit;color:#e8eef8}
 #camN i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff4d4d;margin-right:7px;vertical-align:1px;animation:camLive 1.6s infinite}
 @keyframes camLive{50%{opacity:.25}}
 #chat{left:258px!important;width:332px!important}
@@ -94,8 +94,8 @@ body.short #cam{left:44px;top:206px;bottom:auto;width:212px;height:212px}body.sh
 body.short #camB{display:block!important;left:274px;top:214px;bottom:auto;width:520px;font-size:27px;border-radius:24px 24px 24px 6px;padding:16px 22px}body.short #camB small{font-size:16px}
 
 body:not(.hats) .xhat{display:none}.shat{display:none}body.hat-ny #samA .shat-ny{display:inline}body.hat-val #samA .shat-val{display:inline}body.hat-pat #samA .shat-pat{display:inline}body.hat-jul4 #samA .shat-jul4{display:inline}body.hat-fall #samA .shat-fall{display:inline}body.hat-thx #samA .shat-thx{display:inline}body.hat-easter #samA .shat-easter{display:inline}body.hat-bday #samA .shat-bday{display:inline}
-#camB{position:absolute;left:258px;bottom:96px;width:332px;z-index:5;background:#fff;color:#141a2b;border-radius:20px 20px 20px 6px;padding:14px 18px;font:600 19px/1.32 Outfit;box-shadow:0 8px 28px rgba(0,0,0,.5);opacity:0;transform:translateY(10px) scale(.96);transform-origin:0 100%;transition:opacity .45s,transform .45s;pointer-events:none}
-#camB.on{opacity:1;transform:none}#camB small{display:block;font:700 13px Outfit;letter-spacing:1.5px;color:#1f7a6c;margin-bottom:4px;text-transform:uppercase}
+#camB{position:absolute;left:258px;bottom:96px;width:332px;z-index:5;background:#fff;color:#141a2b;border-radius:20px 20px 20px 6px;padding:14px 18px;font:600 24px/1.32 Outfit;box-shadow:0 8px 28px rgba(0,0,0,.5);opacity:0;transform:translateY(10px) scale(.96);transform-origin:0 100%;transition:opacity .45s,transform .45s;pointer-events:none}
+#camB.on{opacity:1;transform:none}#camB small{display:block;font:700 24px Outfit;letter-spacing:1.5px;color:#1f7a6c;margin-bottom:4px;text-transform:uppercase}
 body.camtalk .lthird{opacity:0!important}
 #cam .c-root.wiggle .c-sam{animation:camWig .22s ease-in-out 12 alternate}@keyframes camWig{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateY(-4px)}}
 body.sleep #camB{display:none!important}
@@ -135,13 +135,13 @@ body:not(.photo-on).game-on #game{transform:translateX(-50%)}
 #gallery .ph.on{opacity:1}
 @keyframes kb{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.14) translate(-1.5%,-1%)}}
 #gallery .shade{display:none}
-#gallery .gcap{position:absolute;left:64px;bottom:270px;max-width:680px;font:500 22px Outfit;color:#fff;text-shadow:0 2px 12px #000}
-#gallery .gcap span{display:block;color:var(--warm);font-size:18px;margin-bottom:4px}#gallery .gcap b{display:block;font:600 28px/1.2 Outfit}#gallery .gcap em{display:block;font-style:normal;color:var(--acc);font-size:18px;margin-top:8px}#gallery .gcap em:empty{display:none}
+#gallery .gcap{position:absolute;left:64px;bottom:270px;max-width:680px;font:500 26px Outfit;color:#fff;text-shadow:0 2px 12px #000}
+#gallery .gcap span{display:block;color:var(--warm);font-size:24px;margin-bottom:4px}#gallery .gcap b{display:block;font:600 30px/1.2 Outfit}#gallery .gcap em{display:block;font-style:normal;color:var(--acc);font-size:24px;margin-top:8px}#gallery .gcap em:empty{display:none}
 
 #seeC{position:absolute;right:64px;top:200px;width:440px;z-index:3;background:rgba(10,18,38,.88);border:1px solid rgba(255,210,127,.45);border-radius:20px;padding:20px 24px;opacity:0;transition:opacity .8s}
-body.see-on #seeC{opacity:1}#seeC small{display:block;color:var(--warm);font:600 17px Outfit;letter-spacing:.5px}#seeC b{display:block;font:700 26px/1.2 Outfit;margin:6px 0 12px}
-#seeC dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font:500 18px Outfit}#seeC dt{color:var(--dim)}#seeC dd{margin:0;text-align:right}
-#seeC p{margin:14px 0 0;color:var(--acc);font:500 17px/1.35 Outfit}
+body.see-on #seeC{opacity:1}#seeC small{display:block;color:var(--warm);font:600 24px Outfit;letter-spacing:.5px}#seeC b{display:block;font:700 29px/1.2 Outfit;margin:6px 0 12px}
+#seeC dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font:500 24px Outfit}#seeC dt{color:var(--dim)}#seeC dd{margin:0;text-align:right}
+#seeC p{margin:14px 0 0;color:var(--acc);font:500 24px/1.35 Outfit}
 </style>
 <section class="scene" id="gallery"><div class="ph" id="g1"></div><div class="ph" id="g2"></div><div class="shade"></div>
   <aside id="seeC"><small>🔭 SEESTAR S50 · HOW IT WAS MADE</small><b id="seT"></b><dl id="seD"></dl><p>Seestar owners: tag your captures #OurNightSky. We love seeing your sky.</p></aside><div class="gcap"><span id="gcK">From the Our Night Sky gallery</span><b id="gcT">Captured under the same sky you're watching. More at ournightsky.us</b><em id="gcS"></em></div></section>
@@ -149,16 +149,16 @@ body.see-on #seeC{opacity:1}#seeC small{display:block;color:var(--warm);font:600
 <style>
 .top{position:absolute;left:64px;right:64px;top:44px;display:flex;justify-content:space-between;align-items:flex-start;z-index:3}
 .brand h1{font-size:40px;line-height:1.05}
-.brand p{margin:6px 0 0;color:var(--dim);font-size:20px}
-.live{display:inline-flex;align-items:center;gap:8px;margin-left:14px;font:600 15px Outfit;color:#ff6b6b;vertical-align:middle}
+.brand p{margin:6px 0 0;color:var(--dim);font-size:25px}
+.live{display:inline-flex;align-items:center;gap:8px;margin-left:14px;font:600 24px Outfit;color:#ff6b6b;vertical-align:middle}
 .live i{width:10px;height:10px;border-radius:50%;background:#ff4d4d;animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.25}}
-.vw{display:none;margin-left:12px;font:500 15px Outfit;color:#dfe7f3;background:rgba(10,18,38,.7);border:1px solid var(--line);border-radius:999px;padding:3px 12px;vertical-align:middle}.vw.on{display:inline-block}
-.spon{display:none;margin:10px 0 0 auto;width:max-content;max-width:520px;white-space:nowrap;background:rgba(255,210,127,.1);border:1px solid rgba(255,210,127,.4);border-radius:99px;padding:5px 16px;transition:opacity .6s}.spon small{font:500 15px Outfit;color:var(--dim);margin-right:8px}.spon b{font:600 18px Outfit;color:#ffd27f}body.spon-on .spon{display:block}body.short .spon,body.sleep .spon,body.prayer-on .spon{display:none!important}
+.vw{display:none;margin-left:12px;font:500 24px Outfit;color:#dfe7f3;background:rgba(10,18,38,.7);border:1px solid var(--line);border-radius:999px;padding:3px 12px;vertical-align:middle}.vw.on{display:inline-block}
+.spon{display:none;margin:10px 0 0 auto;width:max-content;max-width:520px;white-space:nowrap;background:rgba(255,210,127,.1);border:1px solid rgba(255,210,127,.4);border-radius:99px;padding:5px 16px;transition:opacity .6s}.spon small{font:500 24px Outfit;color:var(--dim);margin-right:8px}.spon b{font:600 24px Outfit;color:#ffd27f}body.spon-on .spon{display:block}body.short .spon,body.sleep .spon,body.prayer-on .spon{display:none!important}
 body.chat-on .lthird{opacity:0!important;transition:opacity .3s!important}
-.clock{text-align:right}.clock .big{font:300 64px/1 Outfit}.clock p{margin:6px 0 0;color:var(--dim);font-size:18px}
+.clock{text-align:right}.clock .big{font:300 64px/1 Outfit}.clock p{margin:6px 0 0;color:var(--dim);font-size:24px}
 #ribbon{position:absolute;left:50%;top:46px;transform:translateX(-50%);max-width:820px;display:none;z-index:3;background:linear-gradient(90deg,rgba(127,227,208,.18),rgba(255,210,127,.18));border:1px solid rgba(255,210,127,.45);border-radius:999px;padding:10px 26px;text-align:center}
-#ribbon b{display:block;font:600 22px Outfit;color:var(--warm)}#ribbon span{font-size:16px;color:#dfe7f3}
+#ribbon b{display:block;font:600 26px Outfit;color:var(--warm)}#ribbon span{font-size:24px;color:#dfe7f3}
 body.event #ribbon{display:block}
 </style>
 <header class="top">
@@ -166,18 +166,18 @@ body.event #ribbon{display:block}
   <div class="clock"><div class="big" id="clk"></div><p id="clk2"></p><div class="spon" id="spon"><small>☕ This page sponsored by</small><b id="sponN"></b></div></div>
 </header>
 <style>
-.goal{display:none;margin-top:10px;white-space:nowrap;font:500 16px Outfit;color:#dfe7f3}.goal.on{display:block}
+.goal{display:none;margin-top:10px;white-space:nowrap;font:500 24px Outfit;color:#dfe7f3}.goal.on{display:block}
 .goal i{display:block;width:230px;height:8px;margin-top:6px;border-radius:99px;background:rgba(159,195,255,.15);overflow:hidden}.goal b{display:block;height:100%;width:3%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--warm));transition:width 1.5s}
 #ded{display:none;margin:10px 0 0;max-width:560px;background:linear-gradient(90deg,rgba(255,210,127,.16),rgba(127,227,208,.08));border:1px solid rgba(255,210,127,.4);border-radius:14px;padding:8px 16px;transition:opacity 1s}
-#ded b{display:block;font:600 15px Outfit;color:var(--warm)}#ded span{display:block;font:italic 400 20px/1.35 Lora,serif;color:#f1f4fa}
+#ded b{display:block;font:600 24px Outfit;color:var(--warm)}#ded span{display:block;font:italic 400 25px/1.35 Lora,serif;color:#f1f4fa}
 body.sky-on.ded-on #ded{display:block}body.sky-on.ded-on .panel.l{transform:translateY(64px)}.panel.l{transition:transform .8s}body.sleep #ded,body.short #ded{display:none!important}
 #chat.coffee{border-color:rgba(255,210,127,.6)}#chat.coffee small{color:var(--warm)}
 #chat{position:absolute;left:64px;bottom:78px;width:470px;z-index:4;background:rgba(10,18,38,.88);border:1px solid rgba(127,227,208,.45);border-radius:18px;padding:16px 22px;opacity:0;transform:translateY(16px);transition:opacity .8s,transform .8s}
-#chat.on{opacity:1;transform:none}#chat small{display:block;color:var(--acc);font:600 15px Outfit}#chat b{display:block;font:600 24px Outfit;margin:2px 0}#chat span{display:block;color:#dfe7f3;font-size:17px;line-height:1.4}
+#chat.on{opacity:1;transform:none}#chat small{display:block;color:var(--acc);font:600 24px Outfit}#chat b{display:block;font:600 28px Outfit;margin:2px 0}#chat span{display:block;color:#dfe7f3;font-size:24px;line-height:1.4}
 #lc{position:absolute;left:50%;top:40px;transform:translateX(-50%);z-index:5;display:none;text-align:center;background:rgba(20,10,10,.82);border:1px solid rgba(255,140,100,.6);border-radius:20px;padding:12px 34px}
-#lc.on{display:block}#lc b{display:block;font:600 40px/1.1 Outfit;color:#ffb38a}#lc span{display:block;font:500 20px Outfit}#lc small{color:var(--dim);font-size:15px}
+#lc.on{display:block}#lc b{display:block;font:600 40px/1.1 Outfit;color:#ffb38a}#lc span{display:block;font:500 25px Outfit}#lc small{color:var(--dim);font-size:24px}
 body.lcon #ribbon{display:none!important}
-#upN{position:absolute;left:50%;top:128px;transform:translateX(-50%);z-index:4;max-width:640px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(10,18,38,.9);border:1px solid rgba(127,227,208,.5);border-radius:99px;padding:6px 20px;font:500 20px/1.3 Outfit;color:#e8eef8;opacity:0;transition:opacity .6s}
+#upN{position:absolute;left:50%;top:128px;transform:translateX(-50%);z-index:4;max-width:640px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(10,18,38,.9);border:1px solid rgba(127,227,208,.5);border-radius:99px;padding:6px 20px;font:500 25px/1.3 Outfit;color:#e8eef8;opacity:0;transition:opacity .6s}
 /* corner window: Greg's Seestar, shown on every screen while it is sending (never stretched) */
 #scPip{right:64px;border:1px solid rgba(255,77,77,.7);align-items:center;justify-content:center}body.scope-live:not(.scope-on):not(.mw-on) .verse{opacity:0}
 body.scope-live #scPip{display:flex}body.scope-live.scope-on #scPip,body.sleep #scPip,body.short #scPip,body.quiz-on #scPip{display:none}
@@ -190,8 +190,8 @@ body.scope-live #scPip{display:flex}body.scope-live.scope-on #scPip,body.sleep #
 #mwP{right:64px;border:1px solid rgba(127,227,208,.6)}
 body.mw-on #mwP{display:block}body.sleep #mwP,body.short #mwP,body.brk-on #mwP{display:none}
 #mwP img{display:block;width:100%;height:100%;object-fit:cover}
-#mwP .pb,#scPip .pb{position:absolute;left:10px;top:10px;font:700 15px Outfit;letter-spacing:.6px;background:rgba(4,8,20,.82);padding:4px 11px;border-radius:99px}#mwP .pb i,#scPip .pb i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4d4d;margin-right:7px;animation:scBl 2s infinite}
-#mwP .pc,#scPip .pc{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 9px;font:600 17px/1.2 Outfit;text-align:center;background:linear-gradient(transparent,rgba(2,4,10,.92))}
+#mwP .pb,#scPip .pb{position:absolute;left:10px;top:10px;font:700 24px Outfit;letter-spacing:.6px;background:rgba(4,8,20,.82);padding:4px 11px;border-radius:99px}#mwP .pb i,#scPip .pb i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4d4d;margin-right:7px;animation:scBl 2s infinite}
+#mwP .pc,#scPip .pc{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 9px;font:600 24px/1.2 Outfit;text-align:center;background:linear-gradient(transparent,rgba(2,4,10,.92))}
 body.mw-on .verse{right:429px!important;width:352px}body.mw-on .verse q{font-size:20px!important;line-height:1.36!important}
 body.mw-on:not(.photo-on) #game,body.mw-on .qr{left:861px}
 body.mw-on .qr{bottom:64px}body.mw-on .qr svg{width:162px;height:162px}body.mw-on .verse{bottom:80px}
@@ -607,27 +607,27 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
 <style>
 .panel{position:absolute;top:190px;width:430px;display:grid;gap:22px;transition:opacity 2.5s}
 .panel.l{left:64px}.panel.r{right:64px}
-.note{color:var(--dim);font-size:14px;margin-top:8px}
+.note{color:var(--dim);font-size:24px;margin-top:8px}
 #dome{position:absolute;left:50%;top:150px;margin-left:-370px;width:740px;height:740px;transition:opacity 2.5s}
 </style>
 <section class="panel l sky"><div class="card"><h2>Tonight</h2><div id="tonight"></div></div><div class="card"><h2>The Moon</h2><div id="moon"></div></div></section>
-<section class="panel r sky"><div class="card"><h2>Planets</h2><div id="planets"></div></div><div class="card"><h2>Space station and the Sun</h2><div id="space"></div><div class="note" id="spnote"></div></div></section>
+<section class="panel r sky"><div class="card"><h2>Planets</h2><div id="planets"></div></div><div class="card"><h2>Station and Sun</h2><div id="space"></div><div class="note" id="spnote"></div></div></section>
 <canvas class="sky" id="dome" width="1640" height="1640"></canvas>
 
 <!-- SPACE WEATHER -->
 <style>
 .imgs{position:absolute;left:64px;right:64px;top:195px;display:grid;grid-template-columns:repeat(3,1fr);gap:48px}
 .imgs figure{margin:0}.imgs .ph{height:425px;border-radius:18px;background:#000 center/contain no-repeat;border:1px solid var(--line)}
-.imgs figcaption{margin-top:12px;font-size:18px;color:var(--dim)}.imgs figcaption b{display:block;font:600 22px Outfit;color:var(--star)}
+.imgs figcaption{margin-top:12px;font-size:24px;color:var(--dim)}.imgs figcaption b{display:block;font:600 26px Outfit;color:var(--star)}
 .tiles{position:absolute;left:64px;right:64px;top:728px;display:grid;grid-template-columns:repeat(6,1fr);gap:20px}
 .tile{background:rgba(10,18,38,.55);border:1px solid var(--line);border-radius:16px;padding:12px 18px}
-.tile span{display:block;color:var(--dim);font-size:15px}.tile b{font:500 30px Outfit}.tile i{font-style:normal;color:var(--dim);font-size:15px;margin-left:6px}
+.tile span{display:block;color:var(--dim);font-size:24px}.tile b{font:500 30px Outfit}.tile i{font-style:normal;color:var(--dim);font-size:24px;margin-left:6px}
 </style>
 <section class="scene" id="sun">
   <div class="imgs">
-    <figure><div class="ph" id="im1"></div><figcaption><b>The Sun right now</b>GOES SUVI, 304 Å: the Sun's glowing outer layers</figcaption></figure>
-    <figure><div class="ph" id="im2"></div><figcaption><b>Solar wind leaving the Sun</b>SOHO LASCO C3 coronagraph: the Sun is blocked so we can see what it throws out</figcaption></figure>
-    <figure><div class="ph" id="im3"></div><figcaption><b>Northern lights forecast</b>NOAA OVATION aurora oval for the next half hour</figcaption></figure>
+    <figure><div class="ph" id="im1"></div><figcaption><b>The Sun right now</b>GOES satellite: the Sun's glowing outer layers</figcaption></figure>
+    <figure><div class="ph" id="im2"></div><figcaption><b>Solar wind leaving the Sun</b>SOHO spacecraft: the Sun is hidden behind the disk</figcaption></figure>
+    <figure><div class="ph" id="im3"></div><figcaption><b>Northern lights forecast</b>NOAA forecast for the next half hour</figcaption></figure>
   </div>
   <div class="tiles" id="tiles"></div>
 </section>
@@ -637,19 +637,19 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
 .cw{position:absolute;left:64px;right:64px;top:195px;display:grid;grid-template-columns:600px 1fr;gap:56px;align-items:start}
 .cv{position:relative;width:600px;height:600px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#000}
 .cv canvas,.cv img{width:100%;height:100%;display:block;object-fit:cover}
-.cv span{position:absolute;left:14px;top:12px;font:500 16px Outfit;color:#fff;background:rgba(0,0,0,.55);padding:4px 10px;border-radius:8px}
-.ct .k{color:var(--star);font:600 22px Outfit}
+.cv span{position:absolute;left:14px;top:12px;font:500 24px Outfit;color:#fff;background:rgba(0,0,0,.55);padding:4px 10px;border-radius:8px}
+.ct .k{color:var(--star);font:600 26px Outfit}
 .ct h2{font:600 44px/1.1 Outfit;margin:10px 0 18px}
-.ct p{font-size:21px;line-height:1.5;color:#c9d3e3;margin:0 0 18px;max-width:780px}
+.ct p{font-size:25px;line-height:1.5;color:#c9d3e3;margin:0 0 18px;max-width:780px}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:26px 0}
 .facts div{background:rgba(10,18,38,.55);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
-.facts b{display:block;font:500 34px Outfit;color:var(--acc)}.facts span{color:var(--dim);font-size:16px}
-.cta{font:500 24px Outfit}.cta b{color:var(--acc)}
-#comets h2{margin:8px 0 8px}#comets .cmH{font:600 25px/1.3 Outfit;color:var(--warm);margin:0 0 4px}
+.facts b{display:block;font:500 34px Outfit;color:var(--acc)}.facts span{color:var(--dim);font-size:24px}
+.cta{font:500 28px Outfit}.cta b{color:var(--acc)}
+#comets h2{margin:8px 0 8px}#comets .cmH{font:600 28px/1.3 Outfit;color:var(--warm);margin:0 0 4px}
 #comets .facts{margin:18px 0}#comets .facts b{font-size:30px}
 #comets #cmW{color:#fff}#comets #cmW b{color:var(--acc);font-weight:600}
 #comets .cmR{display:grid;grid-template-columns:1fr auto;gap:30px;align-items:start}#comets .cmR p{margin:0 0 16px}
-#comets figure{margin:0;width:230px}#comets figure img{display:block;width:230px;height:auto;border-radius:12px;border:1px solid var(--line)}#comets figcaption{font:500 13px/1.3 Outfit;color:var(--dim);margin-top:6px}
+#comets figure{margin:0;width:230px}#comets figure img{display:block;width:230px;height:auto;border-radius:12px;border:1px solid var(--line)}#comets figcaption{font:500 24px/1.3 Outfit;color:var(--dim);margin-top:6px}
 #comets .cta{margin-top:4px}
 </style>
 <section class="scene" id="comet"><div class="cw">
@@ -673,22 +673,22 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
 #cand .cv{width:620px;height:620px}
 #cand .cv .b{top:auto;bottom:12px}
 #cand h2{font-size:40px;margin:8px 0 6px}
-#cand .sub2{font-size:19px;color:var(--dim);margin-bottom:18px}
-#cand .tier{display:inline-block;font:600 16px Outfit;padding:3px 12px;border-radius:999px;margin-left:12px;vertical-align:middle;background:rgba(127,227,208,.16);color:var(--acc);border:1px solid rgba(127,227,208,.4)}
+#cand .sub2{font-size:24px;color:var(--dim);margin-bottom:18px}
+#cand .tier{display:inline-block;font:600 24px Outfit;padding:3px 12px;border-radius:999px;margin-left:12px;vertical-align:middle;background:rgba(127,227,208,.16);color:var(--acc);border:1px solid rgba(127,227,208,.4)}
 #cand .tier.strong{background:rgba(255,210,127,.18);color:var(--warm);border-color:rgba(255,210,127,.5)}
 #cand .tier.weak{background:rgba(138,151,173,.15);color:var(--dim);border-color:rgba(138,151,173,.35)}
 .crow{display:grid;grid-template-columns:180px 180px 1fr;gap:18px;align-items:start}
 .tl{position:relative;width:180px;height:180px;border-radius:12px;border:1px solid var(--line);background:#000 no-repeat;image-rendering:pixelated}
-.tl+small,.tlc small{display:block;margin-top:6px;color:var(--dim);font-size:14px;line-height:1.3}
+.tl+small,.tlc small{display:block;margin-top:6px;color:var(--dim);font-size:24px;line-height:1.3}
 .tl::after{content:'';position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border:2px solid rgba(255,210,127,.7);border-radius:50%}
 .cst{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .cst div{background:rgba(10,18,38,.55);border:1px solid var(--line);border-radius:14px;padding:9px 14px}
-.cst b{display:block;font:500 25px Outfit;color:var(--acc)}.cst span{color:var(--dim);font-size:14px}
+.cst b{display:block;font:500 28px Outfit;color:var(--acc)}.cst span{color:var(--dim);font-size:24px}
 .why{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:22px}
-.why h3{font:600 19px Outfit;margin:0 0 8px;color:var(--star)}
-.why li{list-style:none;font-size:17px;line-height:1.35;margin:0 0 7px;padding-left:26px;position:relative;color:#d5deeb}
+.why h3{font:600 24px Outfit;margin:0 0 8px;color:var(--star)}
+.why li{list-style:none;font-size:24px;line-height:1.35;margin:0 0 7px;padding-left:26px;position:relative;color:#d5deeb}
 .why ul{margin:0;padding:0}.why .y li::before{content:'✓';position:absolute;left:0;color:var(--acc)}.why .n li::before{content:'!';position:absolute;left:6px;color:var(--warm);font-weight:600}
-#cand .cta{font-size:19px;margin-top:10px;color:var(--dim)}#cand .cta b{font-weight:500}
+#cand .cta{font-size:24px;margin-top:10px;color:var(--dim)}#cand .cta b{font-weight:500}
 </style>
 <section class="scene" id="cand"><div class="cw">
   <div class="cv"><canvas id="cfr" width="620" height="620"></canvas><span id="cfT">Loading the latest scan…</span><span class="b" id="cfB"></span></div>
@@ -707,20 +707,20 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
 #deep .cv canvas{image-rendering:pixelated}
 #deep .tl::after{display:none}
 #deep .cv .b{top:auto;bottom:12px}
-#deep .cv .c{top:auto;bottom:12px;left:auto;right:14px;font-size:13px;color:#c9d3e3}
+#deep .cv .c{top:auto;bottom:12px;left:auto;right:14px;font-size:24px;color:#c9d3e3}
 #deep h2{font-size:40px;margin:8px 0 6px}
-#deep .sub2{font-size:19px;color:var(--dim);margin-bottom:18px}
-#deep .tier{display:inline-block;font:600 16px Outfit;padding:3px 12px;border-radius:999px;margin-left:12px;vertical-align:middle;background:rgba(127,227,208,.16);color:var(--acc);border:1px solid rgba(127,227,208,.4)}
+#deep .sub2{font-size:24px;color:var(--dim);margin-bottom:18px}
+#deep .tier{display:inline-block;font:600 24px Outfit;padding:3px 12px;border-radius:999px;margin-left:12px;vertical-align:middle;background:rgba(127,227,208,.16);color:var(--acc);border:1px solid rgba(127,227,208,.4)}
 #deep .tier.new{background:rgba(255,210,127,.18);color:var(--warm);border-color:rgba(255,210,127,.5)}
 #deep .crow{grid-template-columns:180px 1fr}
-#deep .cst b{font-size:23px}
-#deep .cta{font-size:19px;margin-top:10px;color:var(--dim)}#deep .cta b{font-weight:500}
+#deep .cst b{font-size:27px}
+#deep .cta{font-size:24px;margin-top:10px;color:var(--dim)}#deep .cta b{font-weight:500}
 #deep .dpan{display:none}#deep.intro #dI,#deep.lead #dL{display:block}
-#deep #dI p{font-size:20px;margin:0 0 16px;max-width:none}
+#deep #dI p{font-size:25px;margin:0 0 16px;max-width:none}
 .dstep{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 18px}
-.dstep div{background:rgba(10,18,38,.55);border:1px solid var(--line);border-radius:16px;padding:12px 16px 12px 62px;position:relative;font-size:18px;line-height:1.35;color:#d5deeb;min-height:74px}
-.dstep i{position:absolute;left:14px;top:14px;width:36px;height:36px;border-radius:50%;background:rgba(127,227,208,.16);border:1px solid rgba(127,227,208,.4);color:var(--acc);font:600 20px/36px Outfit;text-align:center;font-style:normal}
-#deep .planet{background:rgba(255,210,127,.08);border:1px solid rgba(255,210,127,.35);border-radius:16px;padding:12px 18px;font-size:19px;line-height:1.4;color:#e9e2d0}
+.dstep div{background:rgba(10,18,38,.55);border:1px solid var(--line);border-radius:16px;padding:12px 16px 12px 62px;position:relative;font-size:24px;line-height:1.35;color:#d5deeb;min-height:74px}
+.dstep i{position:absolute;left:14px;top:14px;width:36px;height:36px;border-radius:50%;background:rgba(127,227,208,.16);border:1px solid rgba(127,227,208,.4);color:var(--acc);font:600 25px/36px Outfit;text-align:center;font-style:normal}
+#deep .planet{background:rgba(255,210,127,.08);border:1px solid rgba(255,210,127,.35);border-radius:16px;padding:12px 18px;font-size:24px;line-height:1.4;color:#e9e2d0}
 #deep .planet b{color:var(--warm)}
 </style>
 <section class="scene intro" id="deep"><div class="cw">
@@ -747,22 +747,22 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
 #roman .rbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 2s}
 #roman .rbox img.on{opacity:1;animation:kb 34s linear forwards}
 #roman .rf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
-#roman .rf div{background:rgba(10,18,38,.55);border:1px solid var(--line);border-radius:14px;padding:10px 14px}#roman .rf b{display:block;font:500 22px Outfit;color:var(--acc)}#roman .rf span{color:var(--dim);font-size:15px}
+#roman .rf div{background:rgba(10,18,38,.55);border:1px solid var(--line);border-radius:14px;padding:10px 14px}#roman .rf b{display:block;font:500 26px Outfit;color:var(--acc)}#roman .rf span{color:var(--dim);font-size:24px}
 </style>
 <section class="scene" id="roman"><div class="cw" style="grid-template-columns:1060px 1fr;gap:48px">
   <div class="rbox"><img id="rA" alt=""><img id="rB" alt=""></div>
-  <div class="ct"><div class="k">NASA's Roman Space Telescope · first images</div><h2 id="rT" style="font-size:38px"></h2><p id="rD" style="font-size:20px"></p>
+  <div class="ct"><div class="k">NASA's Roman Space Telescope · first images</div><h2 id="rT" style="font-size:38px"></h2><p id="rD" style="font-size:25px"></p>
     <div class="rf"><div><b>Aug 30, 2026</b><span>launched on a Falcon Heavy</span></div><div><b>~1 million mi</b><span>from Earth, past the Moon</span></div><div><b>Dec 7, 2026</b><span>first images released</span></div><div><b>Early 2027</b><span>full science begins</span></div></div>
-    <p id="rC" style="color:var(--dim);font-size:15px;margin-top:14px"></p></div></div></section>
+    <p id="rC" style="color:var(--dim);font-size:24px;margin-top:14px"></p></div></div></section>
 
 <!-- VOYAGER -->
 <style>
 #voyager .vg{position:absolute;left:64px;right:64px;top:195px;display:grid;grid-template-columns:640px 1fr;gap:44px}
 #vmap{width:640px;height:640px;border-radius:18px;border:1px solid var(--line);background:#02040a}
 .vc{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-.vc .card{padding:18px 22px}.vc h2{font-size:26px}.vc .row{font-size:17px;padding:4px 0}
+.vc .card{padding:18px 22px}.vc h2{font-size:29px}.vc .row{font-size:24px;padding:4px 0}
 .vbig{font:300 34px/1.1 Outfit;color:var(--acc);font-variant-numeric:tabular-nums;margin:2px 0 8px}
-#vFind{margin-top:20px;font-size:20px;line-height:1.45;color:#dfe7f3;min-height:62px;transition:opacity 1s}#vFind b{color:var(--warm);font-weight:500}
+#vFind{margin-top:20px;font-size:25px;line-height:1.45;color:#dfe7f3;min-height:62px;transition:opacity 1s}#vFind b{color:var(--warm);font-weight:500}
 </style>
 <section class="scene" id="voyager"><div class="vg"><canvas id="vmap" width="640" height="640"></canvas>
   <div><div class="ct"><div class="k">Voyager right now</div><h2 style="font-size:38px;margin:6px 0 16px">Humanity's farthest travelers, still talking to us</h2></div>
@@ -773,8 +773,8 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
 <style>
 #app .aw{position:absolute;left:64px;right:64px;top:230px;display:grid;grid-template-columns:420px 1fr;gap:72px;align-items:center}
 #app .aq{background:#fff;border-radius:28px;padding:22px;width:420px;height:420px}#app .aq svg{width:100%;height:100%;display:block}
-#app h2{font:600 54px/1.1 Outfit;margin:12px 0 18px}#app p{font-size:24px;line-height:1.5;color:#c9d3e3;margin:0 0 16px;max-width:900px}
-#app .k{color:var(--star);font:600 24px Outfit}#app .u{font:500 24px Outfit;color:var(--acc)}
+#app h2{font:600 54px/1.1 Outfit;margin:12px 0 18px}#app p{font-size:28px;line-height:1.5;color:#c9d3e3;margin:0 0 16px;max-width:900px}
+#app .k{color:var(--star);font:600 28px Outfit}#app .u{font:500 28px Outfit;color:var(--acc)}
 body.app-on .qr{opacity:0!important}
 </style>
 <section class="scene" id="app"><div class="aw"><div class="aq" id="appQr"></div>
@@ -789,10 +789,10 @@ body.app-on .qr{opacity:0!important}
 #apps .apF div{position:relative;width:334px;height:594px;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.55);background:#0b1326}
 #apps .apF img{position:absolute;inset:0;width:334px;height:594px;opacity:0;transition:opacity .9s}#apps .apF img.on{opacity:1}
 #apps .apB{position:absolute;right:64px;top:188px;width:700px;height:594px;background:rgba(10,18,38,.86);border:1px solid rgba(127,227,208,.5);border-radius:26px;padding:22px 30px;overflow:hidden}
-#apps .apB small{display:block;font:700 19px Outfit;letter-spacing:1.2px;text-transform:uppercase;color:var(--acc)}#apps .apB h2{font:700 50px/1.05 Outfit;margin:6px 0 12px}
-#apps .apB ol{margin:0 0 14px;padding-left:30px}#apps .apB li{font:400 21px/1.3 Outfit;margin-bottom:7px}#apps .apB li b{color:var(--star);font-weight:600}
+#apps .apB small{display:block;font:700 24px Outfit;letter-spacing:1.2px;text-transform:uppercase;color:var(--acc)}#apps .apB h2{font:700 50px/1.05 Outfit;margin:6px 0 12px}
+#apps .apB ol{margin:0 0 14px;padding-left:30px}#apps .apB li{font:400 25px/1.3 Outfit;margin-bottom:7px}#apps .apB li b{color:var(--star);font-weight:600}
 #apps .apQ{display:grid;grid-template-columns:1fr 1fr;gap:20px;text-align:center}#apps .apQ i{display:block;background:#fff;border-radius:14px;padding:8px;width:168px;height:168px;margin:0 auto 6px}#apps .apQ svg{display:block;width:100%;height:100%}
-#apps .apQ b{display:block;font:700 22px Outfit}#apps .apQ u{display:block;text-decoration:none;font:500 16px Outfit;color:var(--dim)}
+#apps .apQ b{display:block;font:700 26px Outfit}#apps .apQ u{display:block;text-decoration:none;font:500 24px Outfit;color:var(--dim)}
 body.apps-on .qr{opacity:0!important}
 </style>
 <section class="scene" id="apps"><div class="apF" id="apF"><div></div><div></div><div></div></div>
@@ -806,7 +806,7 @@ body.apps-on .qr{opacity:0!important}
 <!-- NASA PICTURE -->
 <section class="scene" id="nasa"><div class="cw" style="grid-template-columns:760px 1fr">
   <div class="cv" style="width:760px;height:620px"><img id="nImg" alt="" style="object-fit:contain"><span id="nTag">From NASA</span></div>
-  <div class="ct"><div class="k" id="nKick">NASA picture</div><h2 id="nTitle">Loading…</h2><p id="nDesc"></p><p id="nCred" style="color:var(--dim);font-size:17px"></p></div></div></section>
+  <div class="ct"><div class="k" id="nKick">NASA picture</div><h2 id="nTitle">Loading…</h2><p id="nDesc"></p><p id="nCred" style="color:var(--dim);font-size:24px"></p></div></div></section>
 
 <!-- EARTH (EPIC) -->
 <section class="scene" id="earth"><div class="cw" style="grid-template-columns:660px 1fr">
@@ -814,15 +814,15 @@ body.apps-on .qr{opacity:0!important}
   <div class="ct"><div class="k">Earth from a million miles</div><h2>Our whole planet, in one picture</h2>
     <p>NASA's EPIC camera rides on the DSCOVR spacecraft, about a million miles away where Earth's and the Sun's gravity balance. It photographs the sunlit side of Earth many times a day.</p>
     <p id="eWhen" style="color:var(--acc)"></p>
-    <p style="font-family:Lora,serif;font-style:italic;color:#dfe7f3">"The earth is the LORD's and the fullness thereof, the world and those who dwell therein." <span style="font:500 16px Outfit;color:var(--acc);font-style:normal">Psalm 24:1 · ESV</span></p></div></div></section>
+    <p style="font-family:Lora,serif;font-style:italic;color:#dfe7f3">"The earth is the LORD's and the fullness thereof, the world and those who dwell therein." <span style="font:500 24px Outfit;color:var(--acc);font-style:normal">Psalm 24:1 · ESV</span></p></div></div></section>
 
 <!-- EVENTS -->
 <style>
 .ev{position:absolute;left:64px;right:64px;top:195px;display:grid;grid-template-columns:1.25fr 1fr;gap:40px}
 .ev h2{font:600 32px Outfit;margin:0 0 16px}
 .ei{display:grid;grid-template-columns:120px 1fr auto;gap:18px;align-items:center;padding:13px 18px;border-radius:14px;background:rgba(10,18,38,.55);border:1px solid var(--line);margin-bottom:12px}
-.ei .d{font:600 20px Outfit;color:var(--warm)}.ei b{font:500 21px Outfit;display:block}.ei small{color:var(--dim);font-size:15px}
-.ei.see{border-color:rgba(255,209,127,.6);background:rgba(44,34,14,.6)}.ei .c{font:500 18px Outfit;color:var(--acc);text-align:right;white-space:nowrap}
+.ei .d{font:600 25px Outfit;color:var(--warm)}.ei b{font:500 25px Outfit;display:block}.ei small{color:var(--dim);font-size:24px}
+.ei.see{border-color:rgba(255,209,127,.6);background:rgba(44,34,14,.6)}.ei .c{font:500 24px Outfit;color:var(--acc);text-align:right;white-space:nowrap}
 </style>
 <section class="scene" id="events"><div class="ev"><div><h2>Coming up in the sky</h2><div id="evSky"></div></div><div><h2>Next rocket launches</h2><div id="evLaunch"></div></div></div></section>
 
@@ -831,7 +831,7 @@ body.apps-on .qr{opacity:0!important}
 #garland{position:absolute;left:0;right:0;top:0;height:46px;z-index:6;pointer-events:none;display:none}
 body.xmas #garland{display:block}body.short #garland,body.sleep #garland{display:none!important}
 #garland .bulb{animation:tw 2.4s ease-in-out infinite}@keyframes tw{0%,100%{opacity:1}50%{opacity:.35}}
-.hrow{display:flex;gap:16px;align-items:center;margin-top:10px;flex-wrap:nowrap}.hrow .goal{margin-top:0}.snpill{display:inline-block;margin-top:0;white-space:nowrap;font:600 18px Outfit;color:#ffd27f;background:rgba(120,20,30,.45);border:1px solid rgba(255,210,127,.4);border-radius:99px;padding:5px 14px}
+.hrow{display:flex;gap:16px;align-items:center;margin-top:10px;flex-wrap:nowrap}.hrow .goal{margin-top:0}.snpill{display:inline-block;margin-top:0;white-space:nowrap;font:600 24px Outfit;color:#ffd27f;background:rgba(120,20,30,.45);border:1px solid rgba(255,210,127,.4);border-radius:99px;padding:5px 14px}
 #band{position:absolute;left:0;right:0;top:4px;height:34px;z-index:6;pointer-events:none;display:none;overflow:hidden;white-space:nowrap;font-size:22px;letter-spacing:10px;opacity:.85;text-align:center}
 body.hol #band{display:block}body.short #band,body.sleep #band{display:none!important}
 body.hol-easter .snpill{background:rgba(110,70,150,.5);color:#f4e8ff;border-color:rgba(230,200,255,.45)}
@@ -839,12 +839,12 @@ body.hol-july4 .snpill{background:rgba(30,50,130,.55);color:#fff;border-color:rg
 body.hol-thanks .snpill{background:rgba(130,65,20,.5);color:#ffdcae;border-color:rgba(255,190,120,.45)}
 body.ny .snpill{background:rgba(40,40,90,.5);color:#e8e0ff}
 #santa .sw{position:absolute;left:200px;right:200px;top:210px;text-align:center}
-#santa .k{font:600 22px Outfit;letter-spacing:3px;text-transform:uppercase;color:#ff9a8a}
+#santa .k{font:600 26px Outfit;letter-spacing:3px;text-transform:uppercase;color:#ff9a8a}
 #santa .big{font:700 92px/1.05 Outfit;margin:16px 0 18px;text-shadow:0 4px 30px rgba(255,80,80,.35)}
 #santa .ln{font:500 32px/1.35 Outfit;color:#e8eef8;max-width:1200px;margin:0 auto}
 #santa .wx{display:inline-flex;gap:26px;align-items:center;margin-top:36px;background:rgba(10,18,38,.7);border:1px solid var(--line);border-radius:20px;padding:18px 30px}
-#santa .wx b{font:600 54px Outfit;color:#bfe6ff}#santa .wx span{display:block;text-align:left;font:500 22px Outfit}#santa .wx small{display:block;text-align:left;color:var(--dim);font-size:18px}
-#santa .vv{margin-top:34px;font:italic 28px/1.4 Lora,serif;color:#f3eadf;max-width:1250px;margin-left:auto;margin-right:auto}#santa .vv cite{display:block;font:500 19px Outfit;color:var(--acc);font-style:normal;margin-top:8px}
+#santa .wx b{font:600 54px Outfit;color:#bfe6ff}#santa .wx span{display:block;text-align:left;font:500 26px Outfit}#santa .wx small{display:block;text-align:left;color:var(--dim);font-size:24px}
+#santa .vv{margin-top:34px;font:italic 30px/1.4 Lora,serif;color:#f3eadf;max-width:1250px;margin-left:auto;margin-right:auto}#santa .vv cite{display:block;font:500 24px Outfit;color:var(--acc);font-style:normal;margin-top:8px}
 #snow{position:absolute;inset:0;pointer-events:none;z-index:1}
 body.santa-on .verse{opacity:0}
 </style>
@@ -894,21 +894,21 @@ body.santa-on .verse{opacity:0}
 <style>
 #map .mw{position:absolute;left:64px;right:64px;top:190px;bottom:200px;display:grid;grid-template-columns:1fr 420px;gap:40px;align-items:center}
 #map canvas{width:100%;height:auto;display:block}
-#map h2{font:600 40px Outfit;color:var(--ink);margin-bottom:8px}#map .mn{font:500 22px Outfit;color:var(--acc);margin-bottom:22px}
-#map .ml div{font:400 20px Outfit;padding:9px 0;border-bottom:1px solid rgba(159,195,255,.1)}#map .ml span{color:var(--dim)}
-#map .mh{margin-top:24px;font:500 21px Outfit;color:var(--warm)}
-#map .mt{margin-top:14px;font:500 17px Outfit;color:var(--warm)}#map .mt:empty{display:none}
-#map .mq{display:flex;gap:16px;align-items:center;margin-top:18px;background:rgba(10,18,38,.7);border:1px solid rgba(255,210,127,.45);border-radius:16px;padding:12px}#mapQr{flex:0 0 110px}#map .mq svg{width:110px;height:110px;border-radius:6px;display:block}#map .mq b{display:block;font:600 22px Outfit;color:var(--warm)}#map .mq div{font:400 16px/1.35 Inter;color:var(--dim)}
+#map h2{font:600 40px Outfit;color:var(--ink);margin-bottom:8px}#map .mn{font:500 26px Outfit;color:var(--acc);margin-bottom:22px}
+#map .ml div{font:400 25px Outfit;padding:9px 0;border-bottom:1px solid rgba(159,195,255,.1)}#map .ml span{color:var(--dim)}
+#map .mh{margin-top:24px;font:500 25px Outfit;color:var(--warm)}
+#map .mt{margin-top:14px;font:500 24px Outfit;color:var(--warm)}#map .mt:empty{display:none}
+#map .mq{display:flex;gap:16px;align-items:center;margin-top:18px;background:rgba(10,18,38,.7);border:1px solid rgba(255,210,127,.45);border-radius:16px;padding:12px}#mapQr{flex:0 0 110px}#map .mq svg{width:110px;height:110px;border-radius:6px;display:block}#map .mq b{display:block;font:600 26px Outfit;color:var(--warm)}#map .mq div{font:400 24px/1.35 Inter;color:var(--dim)}
 #meteor video{position:absolute;right:110px;top:185px;width:1040px;height:585px;object-fit:contain;background:#000;border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 #meteor .shade{display:none}
-#meteor .mc{position:absolute;left:64px;bottom:270px;max-width:520px;text-shadow:0 2px 12px #000}#meteor .mc b{display:block;font:600 34px Outfit}#meteor .mc span{display:block;font:500 19px Outfit;color:var(--warm);margin-top:6px}
+#meteor .mc{position:absolute;left:64px;bottom:270px;max-width:520px;text-shadow:0 2px 12px #000}#meteor .mc b{display:block;font:600 34px Outfit}#meteor .mc span{display:block;font:500 24px Outfit;color:var(--warm);margin-top:6px}
 #prayer .pw{position:absolute;left:260px;right:260px;top:230px;text-align:center}
-#prayer h2{font:600 46px Outfit;margin-bottom:20px}#prayer .pv{font:italic 32px/1.45 Lora,serif}#prayer .pv cite{display:block;font:500 20px Outfit;color:var(--acc);font-style:normal;margin-top:10px}
-#prayer .pl{margin:44px auto 0;max-width:1100px;display:grid;gap:12px}#prayer .pl div{font:400 24px Outfit;background:rgba(10,18,38,.6);border:1px solid var(--line);border-radius:16px;padding:14px 22px}#prayer .pl span{color:var(--dim)}
-#prayer .ph2{margin-top:30px;font:500 22px Outfit;color:var(--warm)}
+#prayer h2{font:600 46px Outfit;margin-bottom:20px}#prayer .pv{font:italic 32px/1.45 Lora,serif}#prayer .pv cite{display:block;font:500 25px Outfit;color:var(--acc);font-style:normal;margin-top:10px}
+#prayer .pl{margin:44px auto 0;max-width:1100px;display:grid;gap:12px}#prayer .pl div{font:400 28px Outfit;background:rgba(10,18,38,.6);border:1px solid var(--line);border-radius:16px;padding:14px 22px}#prayer .pl span{color:var(--dim)}
+#prayer .ph2{margin-top:30px;font:500 26px Outfit;color:var(--warm)}
 body.prayer-on .verse{opacity:0}
-.lthird{position:absolute;left:64px;bottom:150px;max-width:420px;z-index:3;background:rgba(10,18,38,.78);border:1px solid var(--line);border-left:0;border-radius:14px;padding:14px 22px;font:500 21px/1.35 Outfit;opacity:0;transform:translateX(-14px);transition:opacity .7s,transform .7s}
-.lthird.on{opacity:1;transform:none}.lthird small{display:block;font:600 14px Outfit;letter-spacing:2px;color:var(--acc);margin-bottom:4px}
+.lthird{position:absolute;left:64px;bottom:150px;max-width:420px;z-index:3;background:rgba(10,18,38,.78);border:1px solid var(--line);border-left:0;border-radius:14px;padding:14px 22px;font:500 25px/1.35 Outfit;opacity:0;transform:translateX(-14px);transition:opacity .7s,transform .7s}
+.lthird.on{opacity:1;transform:none}.lthird small{display:block;font:600 24px Outfit;letter-spacing:2px;color:var(--acc);margin-bottom:4px}
 body:not(.photo-on) .lthird{display:none}body.sleep .lthird,body.short .lthird{display:none!important}
 </style>
 <section class="scene" id="santamap"><div class="stw"><div class="stm"><canvas id="stCv" width="1500" height="780"></canvas>
@@ -993,17 +993,17 @@ body:not(.photo-on) .lthird{display:none}body.sleep .lthird,body.short .lthird{d
 <div class="ckR"><small>Roll call</small><b id="ckN"></b><ul id="ckLs"></ul><div class="ckF"><div class="ckq" id="ckQr"></div><p><b>Teachers and homeschool families</b>Put your class on our map. It is free.<u>live.ournightsky.us/classroom</u></p></div></div></section>
 <style>
 #class .ckL{position:absolute;left:64px;top:188px;width:1100px;height:587px;background:rgba(10,18,38,.86);border:1px solid rgba(127,227,208,.5);border-radius:26px;padding:26px 36px;overflow:hidden}
-#class small{display:block;font:700 20px Outfit;letter-spacing:1.5px;text-transform:uppercase;color:var(--warm)}
+#class small{display:block;font:700 25px Outfit;letter-spacing:1.5px;text-transform:uppercase;color:var(--warm)}
 #class .ckL h2{font:700 50px/1.14 Outfit;margin:14px 0 20px}
 #class .ckA{opacity:0;transform:translateY(14px);transition:opacity 1.2s,transform 1.2s;border-left:5px solid var(--acc);padding:4px 0 4px 22px}#class .ckA.on{opacity:1;transform:none}
-#class .ckA b{display:block;font:700 20px Outfit;letter-spacing:1.5px;text-transform:uppercase;color:var(--acc)}#class .ckA span{display:block;font:500 30px/1.32 Outfit;margin-top:4px}
-#class .ckL em{position:absolute;left:36px;right:36px;bottom:22px;font:500 24px/1.3 Outfit;font-style:normal;color:var(--warm);border-top:1px solid var(--line);padding-top:12px}
+#class .ckA b{display:block;font:700 25px Outfit;letter-spacing:1.5px;text-transform:uppercase;color:var(--acc)}#class .ckA span{display:block;font:500 30px/1.32 Outfit;margin-top:4px}
+#class .ckL em{position:absolute;left:36px;right:36px;bottom:22px;font:500 28px/1.3 Outfit;font-style:normal;color:var(--warm);border-top:1px solid var(--line);padding-top:12px}
 #class .ckR{position:absolute;right:64px;top:188px;width:656px;height:587px;background:rgba(10,18,38,.86);border:1px solid rgba(255,210,127,.5);border-radius:26px;padding:22px 30px;overflow:hidden}
 #class .ckR>b{display:block;font:700 30px/1.15 Outfit;margin:4px 0 8px}
-#class ul{list-style:none;margin:0;padding:0}#class li{font:500 22px/1.25 Outfit;padding:7px 0;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#class li i{font-style:normal;color:var(--dim,#8a97ad)}
+#class ul{list-style:none;margin:0;padding:0}#class li{font:500 26px/1.25 Outfit;padding:7px 0;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#class li i{font-style:normal;color:var(--dim)}
 #class .ckF{position:absolute;left:30px;right:30px;bottom:22px;display:flex;gap:20px;align-items:center}
 #class .ckq{flex:0 0 150px;height:150px;background:#fff;border-radius:16px;padding:9px}#class .ckq svg{display:block;width:100%;height:100%}
-#class .ckF p{margin:0;font:400 21px/1.3 Outfit}#class .ckF p b{display:block;font:700 23px Outfit;color:var(--acc)}#class .ckF u{display:block;text-decoration:none;font:700 23px Outfit;color:var(--warm);margin-top:4px}
+#class .ckF p{margin:0;font:400 25px/1.3 Outfit}#class .ckF p b{display:block;font:700 27px Outfit;color:var(--acc)}#class .ckF u{display:block;text-decoration:none;font:700 27px Outfit;color:var(--warm);margin-top:4px}
 body.class-on #game,body.class-on #pp,body.class-on .qr,body.class-on .lthird{display:none!important}body.class-on .verse{opacity:0}
 </style>
 <section class="scene" id="meet"><div class="mfF"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" class="fld" role="img" aria-label="Greg and his puppy Sam stargazing in an open field with a telescope while meteors cross the sky">
@@ -1195,8 +1195,8 @@ body.class-on #game,body.class-on #pp,body.class-on .qr,body.class-on .lthird{di
 /* Meet Greg & Sam: the field animation (chars/field.svg from gen_field.py) in a framed window, bio panel beside it */
 #meet .mfF{position:absolute;left:64px;top:188px;width:1100px;height:587px;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.55)}#meet .mfF svg{display:block;width:100%;height:100%}
 #meet .mfB{position:absolute;right:64px;top:188px;width:656px;height:587px;background:rgba(10,18,38,.86);border:1px solid rgba(255,210,127,.5);border-radius:26px;padding:22px 30px;overflow:hidden}
-#meet .mfB small{display:block;font:700 20px Outfit;letter-spacing:1.5px;text-transform:uppercase;color:var(--warm)}#meet .mfB h2{font:700 50px/1.1 Outfit;margin:4px 0 14px}
-#meet .mfB b{display:block;font:600 27px Outfit;color:var(--acc)}#meet .mfB p{font:400 22px/1.38 Outfit;margin:4px 0 16px}#meet .mfB em{display:block;font:500 22px/1.35 Outfit;font-style:normal;color:var(--warm);border-top:1px solid var(--line);padding-top:12px}
+#meet .mfB small{display:block;font:700 25px Outfit;letter-spacing:1.5px;text-transform:uppercase;color:var(--warm)}#meet .mfB h2{font:700 50px/1.1 Outfit;margin:4px 0 14px}
+#meet .mfB b{display:block;font:600 30px Outfit;color:var(--acc)}#meet .mfB p{font:400 26px/1.38 Outfit;margin:4px 0 16px}#meet .mfB em{display:block;font:500 26px/1.35 Outfit;font-style:normal;color:var(--warm);border-top:1px solid var(--line);padding-top:12px}
 body:not(.meet-on) #meet .mfF *{animation-play-state:paused!important}
 body.meet-on #game,body.meet-on #pp,body.meet-on .qr,body.meet-on .lthird{display:none!important}body.meet-on .verse{opacity:0}
 </style>
@@ -1337,8 +1337,8 @@ body.meet-on #game,body.meet-on #pp,body.meet-on .qr,body.meet-on .lthird{displa
 /* Space News with Greg & Sam: three stories from news/news.js (made by news/make_news.py), 21 s each. Hidden when the file is over 48 h old. */
 #news .nwF{position:absolute;left:64px;top:188px;width:1056px;height:594px;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.55);background:#0b1326}
 #news .nwF>img{position:absolute;inset:0;width:1056px;height:594px;object-fit:cover;transition:opacity .6s}
-#news .nwBug{position:absolute;left:18px;top:14px;font:700 19px Outfit;letter-spacing:.6px;background:rgba(4,8,20,.78);padding:7px 14px;border-radius:999px}#news .nwBug i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--acc);margin-right:9px}
-#news .nwC{position:absolute;right:18px;top:14px;font:500 15px Outfit;background:rgba(4,8,20,.78);color:#c9d3e6;padding:7px 13px;border-radius:999px}
+#news .nwBug{position:absolute;left:18px;top:14px;font:700 24px Outfit;letter-spacing:.6px;background:rgba(4,8,20,.78);padding:7px 14px;border-radius:999px}#news .nwBug i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--acc);margin-right:9px}
+#news .nwC{position:absolute;right:18px;top:14px;font:500 24px Outfit;background:rgba(4,8,20,.78);color:#c9d3e6;padding:7px 13px;border-radius:999px}
 #news .nwG,#news .nwS{position:absolute;filter:drop-shadow(0 6px 16px rgba(0,0,0,.6))}#news .nwG svg,#news .nwS svg{display:block;width:100%;height:100%;overflow:visible}
 /* at the news desk Greg wears the Our Night Sky merch tee */
 #news .nwG .g-tee-p{display:none}#news .nwG .g-tee-m{display:inline}#nwg_st rect{fill:#17191f}
@@ -1349,12 +1349,12 @@ body.meet-on #game,body.meet-on #pp,body.meet-on .qr,body.meet-on .lthird{displa
 #news .nwG{transform-origin:50% 100%;animation:nwNod 2.6s ease-in-out infinite}@keyframes nwNod{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.4deg) translateY(-3px)}}
 #news.sam .nwS{animation:nwHop .42s ease-out 4}@keyframes nwHop{50%{transform:translateY(-20px)}}
 body:has(#samA.on) #news .nwS{opacity:0}
-#news .nwD{position:absolute;left:0;right:0;bottom:0;height:84px;background:linear-gradient(#1b3a6b,#0c1c3a);border-top:5px solid var(--warm);display:flex;align-items:center;justify-content:center;gap:16px;font:500 26px Outfit;color:#c9d3e6}#news .nwD b{font:700 36px Outfit;letter-spacing:4px;color:#fff}
+#news .nwD{position:absolute;left:0;right:0;bottom:0;height:84px;background:linear-gradient(#1b3a6b,#0c1c3a);border-top:5px solid var(--warm);display:flex;align-items:center;justify-content:center;gap:16px;font:500 29px Outfit;color:#c9d3e6}#news .nwD b{font:700 36px Outfit;letter-spacing:4px;color:#fff}
 #news .nwB{position:absolute;right:64px;top:188px;width:700px;height:594px;background:rgba(10,18,38,.86);border:1px solid rgba(127,227,208,.5);border-radius:26px;padding:26px 32px;overflow:hidden}
-#news .nwB small{display:block;font:700 20px Outfit;letter-spacing:1.2px;text-transform:uppercase;color:var(--warm)}#news #nwT{transition:opacity .5s}#news h2{font:700 41px/1.12 Outfit;margin:10px 0 12px}
-#news p{font:400 27px/1.34 Outfit;margin:0 0 10px}#news u{display:block;text-decoration:none;font:500 19px Outfit;color:var(--dim)}
+#news .nwB small{display:block;font:700 25px Outfit;letter-spacing:1.2px;text-transform:uppercase;color:var(--warm)}#news #nwT{transition:opacity .5s}#news h2{font:700 41px/1.12 Outfit;margin:10px 0 12px}
+#news p{font:400 30px/1.34 Outfit;margin:0 0 10px}#news u{display:block;text-decoration:none;font:500 24px Outfit;color:var(--dim)}
 #news .nwQ{position:absolute;left:32px;right:32px;bottom:58px;background:rgba(255,210,127,.13);border:1px solid rgba(255,210,127,.5);border-radius:18px;padding:13px 20px;opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}#news.sam .nwQ{opacity:1;transform:none}
-#news .nwQ b{display:block;font:700 19px Outfit;color:var(--warm)}#news .nwQ span{font:500 25px/1.28 Outfit}
+#news .nwQ b{display:block;font:700 24px Outfit;color:var(--warm)}#news .nwQ span{font:500 28px/1.28 Outfit}
 #news .nwN{position:absolute;left:32px;bottom:26px;display:flex;gap:10px}#news .nwN i{width:54px;height:7px;border-radius:4px;background:rgba(159,195,255,.22)}#news .nwN i.on{background:var(--acc)}
 body:not(.news-on) #news *{animation-play-state:paused!important}
 body.news-on #game,body.news-on #pp,body.news-on .qr,body.news-on .lthird,body.news-on #cam,body.news-on #camB{display:none!important}body.news-on .verse{opacity:0}
@@ -1497,16 +1497,16 @@ body.news-on #game,body.news-on #pp,body.news-on .qr,body.news-on .lthird,body.n
 /* Breaking Sky News: Greg's own photo, just taken, from breaking/breaking.js (made by breaking/make_breaking.py) */
 #breaking{transition-duration:.5s}
 #breaking .bkF{position:absolute;left:64px;top:188px;width:1056px;height:594px;border-radius:26px;overflow:hidden;border:2px solid rgba(255,77,77,.8);box-sizing:border-box;background:#0b1326}#breaking .bkF.vid .bkC{right:auto;left:18px}#breaking .bkF img,#breaking .bkF video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s}#breaking .bkF img.on,#breaking .bkF video.on{opacity:1}
-#breaking .bkBug{position:absolute;left:18px;top:14px;font:700 21px Outfit;letter-spacing:1px;background:#d92b2b;color:#fff;padding:8px 16px;border-radius:999px}#breaking .bkBug i{display:inline-block;width:11px;height:11px;border-radius:50%;background:#fff;margin-right:10px;animation:bkBl 1.2s steps(2,jump-none) infinite}@keyframes bkBl{to{opacity:.15}}
-#breaking .bkC{position:absolute;right:18px;bottom:14px;font:500 19px Outfit;background:rgba(4,8,20,.8);padding:7px 14px;border-radius:999px}
+#breaking .bkBug{position:absolute;left:18px;top:14px;font:700 25px Outfit;letter-spacing:1px;background:#d92b2b;color:#fff;padding:8px 16px;border-radius:999px}#breaking .bkBug i{display:inline-block;width:11px;height:11px;border-radius:50%;background:#fff;margin-right:10px;animation:bkBl 1.2s steps(2,jump-none) infinite}@keyframes bkBl{to{opacity:.15}}
+#breaking .bkC{position:absolute;right:18px;bottom:14px;font:500 24px Outfit;background:rgba(4,8,20,.8);padding:7px 14px;border-radius:999px}
 #breaking .bkB{position:absolute;left:1156px;top:188px;width:700px;height:594px;box-sizing:border-box;background:rgba(10,18,38,.92);border:2px solid rgba(255,77,77,.8);border-radius:26px;padding:22px 30px}
-#breaking small{display:block;font:700 21px Outfit;letter-spacing:1.2px;text-transform:uppercase;color:#ff8f8f}#breaking h2{font:700 45px/1.1 Outfit;margin:8px 0 10px}#breaking p{font:400 26px/1.32 Outfit;margin:0}
+#breaking small{display:block;font:700 25px Outfit;letter-spacing:1.2px;text-transform:uppercase;color:#ff8f8f}#breaking h2{font:700 45px/1.1 Outfit;margin:8px 0 10px}#breaking p{font:400 29px/1.32 Outfit;margin:0}
 #breaking .bkQ{position:absolute;left:200px;width:318px;bottom:58px;min-height:90px;background:#fff;color:#101a33;border-radius:22px;padding:12px 18px;box-sizing:border-box;opacity:0;transform:scale(.9);transition:opacity .3s,transform .3s}#breaking .bkQ.on{opacity:1;transform:none}
-#breaking .bkQ b{display:block;font:700 18px Outfit;color:#b3261e}#breaking .bkQ span{font:600 23px/1.24 Outfit}
+#breaking .bkQ b{display:block;font:700 24px Outfit;color:#b3261e}#breaking .bkQ span{font:600 27px/1.24 Outfit}
 #breaking .bkQ:after{content:'';position:absolute;bottom:34px;left:-15px;border:9px solid transparent;border-right-color:#fff}#breaking .bkQ.s:after{left:auto;right:-15px;border-right-color:transparent;border-left-color:#fff}
 #breaking .bkG,#breaking .bkS{position:absolute;z-index:3;transform-origin:50% 100%;transition:transform .7s}#breaking .bkG{left:1172px;top:556px;width:168px;height:206px}#breaking .bkS{left:1688px;top:582px;width:153px;height:180px}
 #breaking .bkG svg,#breaking .bkS svg{display:block;width:100%;height:100%;overflow:visible}
-#breaking .bkD{position:absolute;left:1158px;top:738px;width:696px;height:42px;z-index:4;background:#b3261e;border-radius:0 0 24px 24px;font:700 21px/42px Outfit;letter-spacing:3px;text-align:center;transition:opacity .4s}
+#breaking .bkD{position:absolute;left:1158px;top:738px;width:696px;height:42px;z-index:4;background:#b3261e;border-radius:0 0 24px 24px;font:700 25px/42px Outfit;letter-spacing:3px;text-align:center;transition:opacity .4s}
 #breaking.sayg .bkG svg,#breaking.says .bkS svg{animation:bkHop .45s ease-out 3}@keyframes bkHop{50%{transform:translateY(-14px)}}
 #breaking .bkX{position:absolute;left:64px;top:188px;width:1792px;height:594px;z-index:2;border-radius:26px;background:linear-gradient(120deg,#7d1212,#d92b2b 55%,#7d1212);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .5s}#breaking .bkX b{font:700 132px/1.02 Outfit;letter-spacing:5px;color:#fff}#breaking .bkX span{font:600 36px Outfit;margin-top:18px;color:#ffe3a8}
 #breaking.intro .bkX{opacity:1}#breaking.intro .bkD{opacity:0}#breaking.intro .bkG{transform:translate(-1010px,18px) scale(2)}#breaking.intro .bkS{transform:translate(-90px,18px) scale(2)}
@@ -1523,31 +1523,31 @@ body.brk-on #game,body.brk-on #pp,body.brk-on .qr,body.brk-on .lthird,body.brk-o
 #myst .myF{position:absolute;left:150px;top:182px;width:594px;height:594px;border-radius:50%;overflow:hidden;border:8px solid #2a3657;box-shadow:0 0 0 3px var(--warm),0 20px 60px rgba(0,0,0,.6);background:#04060c}#myst .myF canvas{display:block;width:100%;height:100%}
 #myst.ans .myF{border-radius:26px}
 #myst .myB,#stickers .stkB{position:absolute;left:840px;right:64px;top:188px;height:594px;background:rgba(10,18,38,.86);border:1px solid rgba(127,227,208,.5);border-radius:26px;padding:30px 40px;overflow:hidden}
-#myst small,#stickers small{display:block;font:700 22px Outfit;letter-spacing:1.4px;text-transform:uppercase;color:var(--warm)}#myst h2,#stickers h2{font:700 52px/1.1 Outfit;margin:10px 0 18px}
-#myst ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}#myst li{font:500 28px/1.3 Outfit;background:rgba(127,160,220,.1);border-radius:16px;padding:13px 20px}#myst li b{color:var(--acc);margin-right:12px;font-weight:600}#myst li.off{color:var(--dim)}
-#myst p{font:400 27px/1.38 Outfit;margin:20px 0 0}#myst p b{color:var(--acc)}#myst em{position:absolute;left:40px;right:40px;bottom:26px;font:500 24px/1.35 Outfit;font-style:normal;color:var(--warm)}
+#myst small,#stickers small{display:block;font:700 26px Outfit;letter-spacing:1.4px;text-transform:uppercase;color:var(--warm)}#myst h2,#stickers h2{font:700 52px/1.1 Outfit;margin:10px 0 18px}
+#myst ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}#myst li{font:500 30px/1.3 Outfit;background:rgba(127,160,220,.1);border-radius:16px;padding:13px 20px}#myst li b{color:var(--acc);margin-right:12px;font-weight:600}#myst li.off{color:var(--dim)}
+#myst p{font:400 30px/1.38 Outfit;margin:20px 0 0}#myst p b{color:var(--acc)}#myst em{position:absolute;left:40px;right:40px;bottom:26px;font:500 28px/1.35 Outfit;font-style:normal;color:var(--warm)}
 #stickers>img{position:absolute;left:150px;top:182px;width:594px;height:594px;filter:drop-shadow(0 20px 40px rgba(0,0,0,.6))}#stickers ol{margin:0;padding-left:34px;display:grid;gap:14px;font:500 30px/1.3 Outfit}#stickers ol b{color:var(--acc)}
-#stickers .stkQ{position:absolute;left:40px;right:40px;bottom:28px;display:flex;gap:24px;align-items:center}#stickers .stkQ i{flex:none;width:150px;height:150px;background:#fff;border-radius:14px;padding:8px}#stickers .stkQ svg{width:100%;height:100%;display:block}#stickers .stkQ p{font:400 22px/1.4 Outfit;margin:0;color:#c9d3e6}
+#stickers .stkQ{position:absolute;left:40px;right:40px;bottom:28px;display:flex;gap:24px;align-items:center}#stickers .stkQ i{flex:none;width:150px;height:150px;background:#fff;border-radius:14px;padding:8px}#stickers .stkQ svg{width:100%;height:100%;display:block}#stickers .stkQ p{font:400 26px/1.4 Outfit;margin:0;color:#c9d3e6}
 body.myst-on #game,body.myst-on #pp,body.myst-on .qr,body.myst-on .lthird{display:none!important}body.myst-on .verse{opacity:0}
 </style>
 <section class="scene" id="driftwood"><div class="dwF"><img src="driftwood/1.jpg" alt=""><img src="driftwood/2.jpg" alt=""><img src="driftwood/3.jpg" alt=""><video id="dwV" muted playsinline preload="none" poster="driftwood/1.jpg"></video><span>Driftwood · gameplay trailer</span></div>
 <div class="dwB"><small>A game by Greg · for stargazers of all ages</small><h2>Driftwood</h2><p class="t">A gentle sailing adventure under the real night sky</p>
   <ul><li>The sky in the game matches tonight's: 94 named stars, with the planets where they really are</li><li>Raise a telescope and log 53 stars, planets, constellations and nebulae</li><li>No enemies and no timers. Sail, sketch wildlife, dive the reefs</li></ul>
   <div class="dwQ"><div><i id="dwQ1"></i><b>iPhone &amp; iPad</b><u>App Store</u></div><div><i id="dwQ2"></i><b>Android</b><u>Google Play</u></div><div><i id="dwQ3"></i><b>Website</b><u>driftwood.nagohcreative.com</u></div></div>
-  <em>Free to start · Rated 4+ / Everyone · Scan with your phone camera</em></div></section>
+  <em>Free to start · Rated 4+ / Everyone</em></div></section>
 <style>
 /* Driftwood: Greg's sailing game. Gameplay pictures in a framed window at their own size (three, cross-fading), facts and three QR codes beside it */
 #driftwood .dwF{position:absolute;left:64px;top:188px;width:1056px;height:594px;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.55);background:#0b1326}
 #driftwood .dwF img{position:absolute;inset:0;width:1056px;height:594px;opacity:0;animation:dwFade 54s linear infinite}#driftwood .dwF img:nth-child(2){animation-delay:-36s}#driftwood .dwF img:nth-child(3){animation-delay:-18s}
 @keyframes dwFade{0%{opacity:0}3%{opacity:1}33%{opacity:1}37%{opacity:0}100%{opacity:0}}
 #driftwood .dwF video{position:absolute;inset:0;width:1056px;height:594px;display:block;background:#0b1326;opacity:0;transition:opacity .6s}#driftwood .dwF video.on{opacity:1}
-#driftwood .dwF span{position:absolute;left:18px;top:14px;z-index:2;font:600 17px Outfit;background:rgba(4,8,20,.7);padding:6px 12px;border-radius:999px;color:var(--dim)}
+#driftwood .dwF span{position:absolute;left:18px;top:14px;z-index:2;font:600 24px Outfit;background:rgba(4,8,20,.7);padding:6px 12px;border-radius:999px;color:var(--dim)}
 #driftwood .dwB{position:absolute;right:64px;top:188px;width:700px;height:594px;background:rgba(10,18,38,.86);border:1px solid rgba(255,210,127,.5);border-radius:26px;padding:20px 28px;overflow:hidden}
-#driftwood .dwB small{display:block;font:700 19px Outfit;letter-spacing:1.2px;text-transform:uppercase;color:var(--warm)}#driftwood .dwB h2{font:700 54px/1.05 Outfit;margin:4px 0 2px}#driftwood .dwB .t{font:500 24px/1.25 Outfit;color:var(--acc);margin:0 0 10px}
-#driftwood .dwB ul{margin:0 0 12px;padding-left:24px}#driftwood .dwB li{font:400 21px/1.32 Outfit;margin-bottom:6px}
+#driftwood .dwB small{display:block;font:700 24px Outfit;letter-spacing:1.2px;text-transform:uppercase;color:var(--warm)}#driftwood .dwB h2{font:700 54px/1.05 Outfit;margin:4px 0 2px}#driftwood .dwB .t{font:500 28px/1.25 Outfit;color:var(--acc);margin:0 0 10px}
+#driftwood .dwB ul{margin:0 0 12px;padding-left:24px}#driftwood .dwB li{font:400 25px/1.32 Outfit;margin-bottom:6px}
 #driftwood .dwQ{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:center}#driftwood .dwQ i{display:block;background:#fff;border-radius:14px;padding:8px;width:176px;height:176px;margin:0 auto 6px}#driftwood .dwQ svg{display:block;width:100%;height:100%}
-#driftwood .dwQ b{display:block;font:700 22px Outfit}#driftwood .dwQ u{display:block;text-decoration:none;font:500 15px Outfit;color:var(--dim)}
-#driftwood .dwB em{display:block;font:500 19px Outfit;font-style:normal;color:var(--warm);text-align:center;margin-top:10px}
+#driftwood .dwQ b{display:block;font:700 26px Outfit}#driftwood .dwQ u{display:block;text-decoration:none;font:500 24px Outfit;color:var(--dim)}
+#driftwood .dwB em{display:block;font:500 24px Outfit;font-style:normal;color:var(--warm);text-align:center;margin-top:10px}
 body:not(.dw-on) #driftwood .dwF img{animation-play-state:paused}
 body.dw-on #game,body.dw-on #pp,body.dw-on .qr,body.dw-on .lthird{display:none!important}body.dw-on .verse{opacity:0}
 </style>
@@ -1555,16 +1555,16 @@ body.dw-on #game,body.dw-on #pp,body.dw-on .qr,body.dw-on .lthird{display:none!i
 /* Live Windows Around the World (scene `windows`): public-domain USGS / NOAA camera pictures, one large and the rest as tiles. Never stretched or enlarged */
 #windows .lwF{position:absolute;left:64px;top:200px;width:1056px;height:594px;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.55);background:#02040a}
 #windows .lwF canvas{display:block;width:1056px;height:594px;transition:opacity .5s}
-#windows .lwBug{position:absolute;left:18px;top:16px;font:700 21px Outfit;background:rgba(4,8,20,.86);padding:8px 16px;border-radius:999px}
-#windows .lwAge{position:absolute;right:18px;top:16px;font:600 18px Outfit;background:rgba(4,8,20,.86);color:#dfe7f3;padding:9px 15px;border-radius:999px}
+#windows .lwBug{position:absolute;left:18px;top:16px;font:700 25px Outfit;background:rgba(4,8,20,.86);padding:8px 16px;border-radius:999px}
+#windows .lwAge{position:absolute;right:18px;top:16px;font:600 24px Outfit;background:rgba(4,8,20,.86);color:#dfe7f3;padding:9px 15px;border-radius:999px}
 #windows .lwS{position:absolute;left:0;right:0;bottom:0;padding:16px 26px 18px;background:rgba(6,11,28,.88);border-top:1px solid rgba(127,227,208,.45)}
-#windows .lwS b{display:block;font:700 34px/1.1 Outfit}#windows .lwS p{margin:7px 0 0;font:500 23px/1.3 Outfit;color:#e8eef8}#windows .lwS small{display:block;margin-top:6px;font:500 16px Outfit;color:var(--dim)}
+#windows .lwS b{display:block;font:700 34px/1.1 Outfit}#windows .lwS p{margin:7px 0 0;font:500 27px/1.3 Outfit;color:#e8eef8}#windows .lwS small{display:block;margin-top:6px;font:500 24px Outfit;color:var(--dim)}
 #windows .lwG{position:absolute;left:1144px;top:200px;width:712px;display:grid;grid-template-columns:348px 348px;gap:18px 16px}
 #windows .lwT{position:relative;height:186px;border-radius:18px;overflow:hidden;background:#02040a;border:3px solid rgba(255,255,255,.14);box-sizing:border-box}
-#windows .lwT canvas{display:block;width:342px;height:180px}#windows .lwT span{position:absolute;left:0;right:0;bottom:0;padding:5px 12px 6px;font:600 18px Outfit;background:rgba(6,11,28,.84);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#windows .lwT canvas{display:block;width:342px;height:180px}#windows .lwT span{position:absolute;left:0;right:0;bottom:0;padding:5px 12px 6px;font:600 24px Outfit;background:rgba(6,11,28,.84);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #windows .lwT.on{border-color:var(--warm)}#windows .lwT.on span{color:var(--warm)}
 #windows .lwL{position:absolute;left:1144px;top:814px;width:712px;height:84px;box-sizing:border-box;padding:12px 22px;border-radius:18px;background:rgba(10,18,38,.86);border:1px solid var(--line);overflow:hidden}
-#windows .lwL small{display:block;font:700 16px Outfit;letter-spacing:1px;color:var(--warm)}#windows .lwL b{display:block;margin-top:4px;font:600 24px Outfit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#windows .lwL small{display:block;font:700 24px Outfit;letter-spacing:1px;color:var(--warm)}#windows .lwL b{display:block;margin-top:4px;font:600 28px Outfit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.lw-on #game,body.lw-on #pp,body.lw-on .qr,body.lw-on .lthird{display:none!important}body.lw-on .verse{opacity:0!important}
 </style>
 <section class="scene" id="windows"><div class="lwF"><canvas id="lwC" width="1056" height="594"></canvas><span class="lwBug" id="lwK"></span><span class="lwAge" id="lwA"></span><div class="lwS"><b id="lwN"></b><p id="lwP"></p><small id="lwCr"></small></div></div>
@@ -1579,12 +1579,12 @@ body.lw-on #game,body.lw-on #pp,body.lw-on .qr,body.lw-on .lthird{display:none!i
 #moon .mnF{position:absolute;top:200px;margin:0;width:594px;height:594px;box-sizing:border-box;border-radius:26px;overflow:hidden;border:1px solid var(--line);background:#000;box-shadow:0 20px 60px rgba(0,0,0,.55)}
 #moon .mnF img{position:absolute;left:46px;top:6px;width:500px;height:500px;object-fit:contain}
 #moon figcaption{position:absolute;left:0;right:0;bottom:0;height:82px;box-sizing:border-box;padding:11px 24px;background:rgba(10,18,38,.95);border-top:1px solid rgba(127,227,208,.45)}
-#moon figcaption b{display:block;font:700 27px/1.15 Outfit;color:#fff}#moon figcaption span{display:block;margin-top:4px;font:500 20px/1.2 Outfit;color:#dfe7f3}
+#moon figcaption b{display:block;font:700 30px/1.15 Outfit;color:#fff}#moon figcaption span{display:block;margin-top:4px;font:500 25px/1.2 Outfit;color:#dfe7f3}
 #moon .mnP{position:absolute;left:1300px;top:200px;width:556px;height:594px;box-sizing:border-box;padding:22px 28px;border-radius:26px;background:rgba(10,18,38,.9);border:1px solid rgba(127,227,208,.5)}
-#moon small{display:block;font:700 20px Outfit;letter-spacing:1.2px;text-transform:uppercase;color:var(--warm)}#moon h2{font:700 42px/1.1 Outfit;margin:6px 0 12px;white-space:nowrap}
-#moon .mnD b{font:700 46px/1 Outfit;color:var(--warm)}#moon .mnD span{display:block;margin-top:4px;font:500 21px Outfit;color:#dfe7f3}
-#moon .mnT{margin-top:20px;min-height:180px}#moon .mnT b{display:block;font:700 27px/1.2 Outfit}#moon .mnT span{display:block;margin-top:6px;font:400 24px/1.32 Outfit;color:#e6ecf7}
-#moon .mnQ{position:absolute;left:24px;right:24px;bottom:22px;padding:14px 20px;border-radius:18px;background:rgba(255,210,127,.13);border:1px solid rgba(255,210,127,.5);font:500 22px/1.3 Outfit}#moon .mnQ>b{display:block;font:700 25px Outfit;color:var(--warm)}
+#moon small{display:block;font:700 25px Outfit;letter-spacing:1.2px;text-transform:uppercase;color:var(--warm)}#moon h2{font:700 42px/1.1 Outfit;margin:6px 0 12px;white-space:nowrap}
+#moon .mnD b{font:700 46px/1 Outfit;color:var(--warm)}#moon .mnD span{display:block;margin-top:4px;font:500 25px Outfit;color:#dfe7f3}
+#moon .mnT{margin-top:20px;min-height:180px}#moon .mnT b{display:block;font:700 30px/1.2 Outfit}#moon .mnT span{display:block;margin-top:6px;font:400 28px/1.32 Outfit;color:#e6ecf7}
+#moon .mnQ{position:absolute;left:24px;right:24px;bottom:22px;padding:14px 20px;border-radius:18px;background:rgba(255,210,127,.13);border:1px solid rgba(255,210,127,.5);font:500 26px/1.3 Outfit}#moon .mnQ>b{display:block;font:700 28px Outfit;color:var(--warm)}
 </style>
 <section class="scene" id="eve"><div class="evF"><svg class="evA" viewBox="0 0 1792 600" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="evS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070d2a"/><stop offset=".6" stop-color="#1b2a5e"/><stop offset="1" stop-color="#4a3d6b"/></linearGradient><radialGradient id="evG"><stop offset="0" stop-color="#fff6d8" stop-opacity=".95"/><stop offset=".25" stop-color="#ffd27f" stop-opacity=".45"/><stop offset="1" stop-color="#ffd27f" stop-opacity="0"/></radialGradient><linearGradient id="evB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9b8" stop-opacity=".5"/><stop offset="1" stop-color="#ffe9b8" stop-opacity="0"/></linearGradient></defs>
 <rect width="1792" height="600" fill="url(#evS)"/><g fill="#fff"><circle cx="0" cy="20" r="1.0" opacity="0.35"/><circle cx="138" cy="82" r="1.9" opacity="0.65"/><circle cx="275" cy="144" r="2.8" opacity="0.35"/><circle cx="412" cy="205" r="1.4" opacity="0.65"/><circle cx="550" cy="267" r="2.4" opacity="0.35"/><circle cx="688" cy="329" r="1.0" opacity="0.65"/><circle cx="825" cy="61" r="1.9" opacity="0.35"/><circle cx="962" cy="123" r="2.8" opacity="0.65"/><circle cx="1100" cy="184" r="1.4" opacity="0.35"/><circle cx="1238" cy="246" r="2.4" opacity="0.65"/><circle cx="1375" cy="308" r="1.0" opacity="0.35"/><circle cx="1512" cy="40" r="1.9" opacity="0.65"/><circle cx="1650" cy="102" r="2.8" opacity="0.35"/><circle cx="1788" cy="163" r="1.4" opacity="0.65"/><circle cx="133" cy="225" r="2.4" opacity="0.35"/><circle cx="270" cy="287" r="1.0" opacity="0.65"/><circle cx="408" cy="19" r="1.9" opacity="0.35"/><circle cx="546" cy="81" r="2.8" opacity="0.65"/><circle cx="683" cy="142" r="1.4" opacity="0.35"/><circle cx="820" cy="204" r="2.4" opacity="0.65"/><circle cx="958" cy="266" r="1.0" opacity="0.35"/><circle cx="1096" cy="328" r="1.9" opacity="0.65"/><circle cx="1233" cy="60" r="2.8" opacity="0.35"/><circle cx="1370" cy="121" r="1.4" opacity="0.65"/><circle cx="1508" cy="183" r="2.4" opacity="0.35"/><circle cx="1646" cy="245" r="1.0" opacity="0.65"/><circle cx="1783" cy="307" r="1.9" opacity="0.35"/><circle cx="128" cy="39" r="2.8" opacity="0.65"/><circle cx="266" cy="100" r="1.4" opacity="0.35"/><circle cx="404" cy="162" r="2.4" opacity="0.65"/><circle cx="541" cy="224" r="1.0" opacity="0.35"/><circle cx="678" cy="286" r="1.9" opacity="0.65"/><circle cx="816" cy="18" r="2.8" opacity="0.35"/><circle cx="954" cy="79" r="1.4" opacity="0.65"/><circle cx="1091" cy="141" r="2.4" opacity="0.35"/><circle cx="1228" cy="203" r="1.0" opacity="0.65"/><circle cx="1366" cy="265" r="1.9" opacity="0.35"/><circle cx="1504" cy="327" r="2.8" opacity="0.65"/><circle cx="1641" cy="58" r="1.4" opacity="0.35"/><circle cx="1778" cy="120" r="2.4" opacity="0.65"/><circle cx="124" cy="182" r="1.0" opacity="0.35"/><circle cx="262" cy="244" r="1.9" opacity="0.65"/><circle cx="399" cy="306" r="2.8" opacity="0.35"/><circle cx="536" cy="37" r="1.4" opacity="0.65"/><circle cx="674" cy="99" r="2.4" opacity="0.35"/><circle cx="812" cy="161" r="1.0" opacity="0.65"/><circle cx="949" cy="223" r="1.9" opacity="0.35"/><circle cx="1086" cy="285" r="2.8" opacity="0.65"/><circle cx="1224" cy="16" r="1.4" opacity="0.35"/><circle cx="1362" cy="78" r="2.4" opacity="0.65"/><circle cx="1499" cy="140" r="1.0" opacity="0.35"/><circle cx="1636" cy="202" r="1.9" opacity="0.65"/><circle cx="1774" cy="264" r="2.8" opacity="0.35"/><circle cx="120" cy="325" r="1.4" opacity="0.65"/><circle cx="257" cy="57" r="2.4" opacity="0.35"/><circle cx="394" cy="119" r="1.0" opacity="0.65"/><circle cx="532" cy="181" r="1.9" opacity="0.35"/><circle cx="670" cy="243" r="2.8" opacity="0.65"/><circle cx="807" cy="304" r="1.4" opacity="0.35"/><circle cx="944" cy="36" r="2.4" opacity="0.65"/><circle cx="1082" cy="98" r="1.0" opacity="0.35"/><circle cx="1220" cy="160" r="1.9" opacity="0.65"/><circle cx="1357" cy="222" r="2.8" opacity="0.35"/><circle cx="1494" cy="283" r="1.4" opacity="0.65"/><circle cx="1632" cy="15" r="2.4" opacity="0.35"/><circle cx="1770" cy="77" r="1.0" opacity="0.65"/><circle cx="115" cy="139" r="1.9" opacity="0.35"/><circle cx="252" cy="201" r="2.8" opacity="0.65"/><circle cx="390" cy="262" r="1.4" opacity="0.35"/><circle cx="528" cy="324" r="2.4" opacity="0.65"/><circle cx="665" cy="56" r="1.0" opacity="0.35"/><circle cx="802" cy="118" r="1.9" opacity="0.65"/><circle cx="940" cy="180" r="2.8" opacity="0.35"/><circle cx="1078" cy="241" r="1.4" opacity="0.65"/><circle cx="1215" cy="303" r="2.4" opacity="0.35"/><circle cx="1352" cy="35" r="1.0" opacity="0.65"/><circle cx="1490" cy="97" r="1.9" opacity="0.35"/><circle cx="1628" cy="159" r="2.8" opacity="0.65"/><circle cx="1765" cy="220" r="1.4" opacity="0.35"/><circle cx="110" cy="282" r="2.4" opacity="0.65"/><circle cx="248" cy="14" r="1.0" opacity="0.35"/><circle cx="386" cy="76" r="1.9" opacity="0.65"/><circle cx="523" cy="138" r="2.8" opacity="0.35"/><circle cx="660" cy="199" r="1.4" opacity="0.65"/><circle cx="798" cy="261" r="2.4" opacity="0.35"/><circle cx="936" cy="323" r="1.0" opacity="0.65"/><circle cx="1073" cy="55" r="1.9" opacity="0.35"/><circle cx="1210" cy="117" r="2.8" opacity="0.65"/><circle cx="1348" cy="178" r="1.4" opacity="0.35"/><circle cx="1486" cy="240" r="2.4" opacity="0.65"/></g><path d="M1400 120 L1330 470 H1470z" fill="url(#evB)"/><circle cx="1400" cy="112" r="120" fill="url(#evG)"/><path d="M1400 20 L1408 100 L1470 112 L1408 124 L1400 260 L1392 124 L1330 112 L1392 100z" fill="#fffbe9"/>
@@ -1615,7 +1615,7 @@ body.eve .brand h1{color:#ffe3a3}
 #home .evT b,#gift .evT b{display:block;font:800 66px/1.06 Outfit;margin:8px 0 16px;color:#fff;text-shadow:0 3px 24px rgba(0,0,0,.5)}#home .evT p,#gift .evT p{margin:0;font:500 33px/1.36 Outfit;color:#f1f4fb;text-shadow:0 2px 12px rgba(0,0,0,.6)}#gift .evT cite{display:block;margin-top:14px;font:600 24px Outfit;color:var(--acc)}
 #home .rg{position:absolute;left:1118px;top:172px;width:378px;height:151px;display:none}body.home-on #home .rg{display:block;animation:hmLand 11s cubic-bezier(.3,.1,.3,1) both}@keyframes hmLand{0%{transform:translate(820px,-190px) rotate(-9deg)}80%{transform:translate(20px,-46px) rotate(-3deg)}100%{transform:none}}
 #home .rg .rig{position:absolute;inset:0}#home .rg svg.rb,#home .rg svg.rf{position:absolute;left:0;top:0;width:378px;height:151px;overflow:visible}#home .rg .sm{position:absolute;left:255px;top:-22px;width:79px;height:93px}#home .rg .sm svg{width:100%;height:100%}
-.ckW{position:absolute;color:#ffe9b8;font:600 22px Outfit;text-align:center}.ckW svg{display:block;width:270px;height:96px;margin:0 auto 2px}#eve .ckW{right:56px;bottom:14px;width:400px}#home .ckW{left:56px;bottom:22px;text-align:left}#home .ckW svg{margin:0 0 4px}
+.ckW{position:absolute;color:#ffe9b8;font:600 26px Outfit;text-align:center}.ckW svg{display:block;width:270px;height:96px;margin:0 auto 2px}#eve .ckW{right:56px;bottom:14px;width:400px}#home .ckW{left:56px;bottom:22px;text-align:left}#home .ckW svg{margin:0 0 4px}
 #gift .gfS,#gift .gfG,#gift .gfB{display:none}body.gift-on #gift .gfS,body.gift-on #gift .gfG,body.gift-on #gift .gfB{display:block}
 #gift .gfS{position:absolute;left:940px;bottom:30px;width:205px;height:241px;animation:samHop .32s ease-in-out infinite alternate}#gift .gfG{position:absolute;left:1370px;bottom:-34px;width:270px;height:331px}#gift .gfS svg,#gift .gfG svg{width:100%;height:100%;overflow:visible}
 #gift .gfB{position:absolute;left:1150px;bottom:34px;width:220px;height:180px}#gift .gfB svg{position:absolute;left:0;width:220px;overflow:visible}#gift .box{bottom:0;height:140px}#gift .lid{bottom:122px;height:70px;transform-origin:50% 100%;animation:gfLid 16s ease-in both}#gift .gfB{animation:gfSh .5s ease-in-out 5s 18}
@@ -1634,23 +1634,23 @@ body.eve .brand h1{color:#ffe3a3}
 /* Live through Greg's telescope (scene `scope`): frames from the Seestar, never stretched or blown up */
 #scope .scF{position:absolute;left:64px;top:188px;width:1056px;height:594px;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.55);background:#02040a;display:flex;align-items:center;justify-content:center}
 #scope .scF img{max-width:1056px;max-height:594px;opacity:0;transition:opacity .8s}#scope .scF img.on{opacity:1}#scCv{position:absolute;inset:0;display:none}#scope.crop #scCv{display:block}#scope.crop .scF img{visibility:hidden}#scope.lost #scCv{opacity:.35}#scope.lost .scF img{opacity:.35}
-#scope .scBug{position:absolute;left:18px;top:14px;font:700 19px Outfit;letter-spacing:.6px;background:rgba(4,8,20,.78);padding:7px 14px;border-radius:999px}#scope .scBug i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff4d4d;margin-right:9px}
-#scope .scC{position:absolute;right:18px;top:14px;font:500 16px Outfit;background:rgba(4,8,20,.78);color:#c9d3e6;padding:7px 13px;border-radius:999px}
+#scope .scBug{position:absolute;left:18px;top:14px;font:700 24px Outfit;letter-spacing:.6px;background:rgba(4,8,20,.78);padding:7px 14px;border-radius:999px}#scope .scBug i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff4d4d;margin-right:9px}
+#scope .scC{position:absolute;right:18px;top:14px;font:500 24px Outfit;background:rgba(4,8,20,.78);color:#c9d3e6;padding:7px 13px;border-radius:999px}
 #scope .scB{position:absolute;right:64px;top:188px;width:700px;height:594px;background:rgba(10,18,38,.86);border:1px solid rgba(127,227,208,.5);border-radius:26px;padding:24px 30px;box-sizing:border-box}
-#scope small{display:block;font:700 20px Outfit;letter-spacing:1.2px;text-transform:uppercase;color:var(--warm)}#scope h2{font:700 43px/1.1 Outfit;margin:8px 0 14px}
-#scope p{font:400 24px/1.32 Outfit;margin:0 0 16px;color:#e6ecf7}
+#scope small{display:block;font:700 25px Outfit;letter-spacing:1.2px;text-transform:uppercase;color:var(--warm)}#scope h2{font:700 43px/1.1 Outfit;margin:8px 0 14px}
+#scope p{font:400 28px/1.32 Outfit;margin:0 0 16px;color:#e6ecf7}
 .scT{display:grid;grid-template-columns:1fr 1fr;gap:14px}.scT div{background:rgba(159,195,255,.08);border:1px solid var(--line);border-radius:18px;padding:14px 18px}
-.scT b{display:block;font:700 30px/1.15 Outfit;color:#fff}.scT span{font:500 18px/1.25 Outfit;color:var(--dim)}
+.scT b{display:block;font:700 30px/1.15 Outfit;color:#fff}.scT span{font:500 24px/1.25 Outfit;color:var(--dim)}
 /* Seestar and the meteor camera side by side, same size (Greg, 2026-12-22): body.duo */
 #scope .scM,#scope .scD{display:none}
 body.duo #scope .scF,body.duo #scope .scM{display:flex;position:absolute;top:200px;width:884px;height:497px;box-sizing:border-box;border-radius:26px;overflow:hidden;border:1px solid var(--line);background:#02040a;align-items:center;justify-content:center}
 body.duo #scope .scF{left:64px}body.duo #scope .scM{left:972px}body.duo #scope .scF img{max-width:884px;max-height:497px}body.duo #scCv{width:884px;height:497px}
 #scope .scM img{display:block;width:884px;height:497px;object-fit:contain}body.duo #scope .scB{display:none}
 body.duo #scope .scD{display:block;position:absolute;top:709px;width:884px;height:92px;box-sizing:border-box;padding:12px 26px;border-radius:20px;background:rgba(10,18,38,.86);border:1px solid rgba(127,227,208,.45)}
-#scope .scD b{display:block;font:700 28px/1.15 Outfit;color:#fff}#scope .scD span{display:block;margin-top:5px;font:500 21px/1.2 Outfit;color:#dfe7f3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scope .scD b{display:block;font:700 30px/1.15 Outfit;color:#fff}#scope .scD span{display:block;margin-top:5px;font:500 25px/1.2 Outfit;color:#dfe7f3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.duo #mwP{display:none!important}
 #scope .scP{position:absolute;left:32px;right:32px;bottom:24px;background:rgba(255,210,127,.13);border:1px solid rgba(255,210,127,.5);border-radius:18px;padding:14px 20px}
-.scP b{display:block;font:700 20px Outfit;color:var(--warm)}.scP span{font:500 21px/1.3 Outfit}
+.scP b{display:block;font:700 25px Outfit;color:var(--warm)}.scP span{font:500 25px/1.3 Outfit}
 </style>
 <section class="scene" id="iss"><div class="isF"><canvas id="isCv" width="1056" height="594"></canvas><span class="isBug"><i></i>Live tracking</span><span class="isC" id="isC"></span></div>
   <div class="isB"><div id="isA"><small>Where is the space station?</small><h2 id="isW"></h2>
@@ -1661,16 +1661,16 @@ body.duo #mwP{display:none!important}
 /* Live space station and satellite tracker (scene `iss`): globe first, then the world map with eight satellites */
 #iss .isF{position:absolute;left:64px;top:188px;width:1056px;height:594px;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.55);background:#050a18}
 #iss canvas{display:block;width:1056px;height:594px;transition:opacity .6s}
-#iss .isBug{position:absolute;left:18px;top:14px;font:700 19px Outfit;letter-spacing:.6px;background:rgba(4,8,20,.78);padding:7px 14px;border-radius:999px}#iss .isBug i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff4d4d;margin-right:9px}
-#iss .isC{position:absolute;right:18px;top:14px;font:500 16px Outfit;background:rgba(4,8,20,.78);color:#c9d3e6;padding:7px 13px;border-radius:999px}
+#iss .isBug{position:absolute;left:18px;top:14px;font:700 24px Outfit;letter-spacing:.6px;background:rgba(4,8,20,.78);padding:7px 14px;border-radius:999px}#iss .isBug i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff4d4d;margin-right:9px}
+#iss .isC{position:absolute;right:18px;top:14px;font:500 24px Outfit;background:rgba(4,8,20,.78);color:#c9d3e6;padding:7px 13px;border-radius:999px}
 #iss .isB{position:absolute;right:64px;top:188px;width:700px;height:594px;background:rgba(10,18,38,.86);border:1px solid rgba(127,227,208,.5);border-radius:26px;overflow:hidden}
 #isA,#isL{position:absolute;inset:0;padding:24px 30px;transition:opacity .6s}#isL{opacity:0}#iss.fleet #isA{opacity:0}#iss.fleet #isL{opacity:1}
-#iss small{display:block;font:700 20px Outfit;letter-spacing:1.2px;text-transform:uppercase;color:var(--warm)}#iss h2{font:700 43px/1.1 Outfit;margin:8px 0 18px}
+#iss small{display:block;font:700 25px Outfit;letter-spacing:1.2px;text-transform:uppercase;color:var(--warm)}#iss h2{font:700 43px/1.1 Outfit;margin:8px 0 18px}
 #isA h2{min-height:95px;display:flex;align-items:center}
 .isT{display:grid;grid-template-columns:1fr 1fr;gap:14px}.isT div{background:rgba(159,195,255,.08);border:1px solid var(--line);border-radius:18px;padding:12px 18px;min-height:104px}
-.isT b{display:block;font:700 36px/1.15 Outfit;font-variant-numeric:tabular-nums;color:#fff}.isT span{font:500 17px/1.25 Outfit;color:var(--dim)}
+.isT b{display:block;font:700 36px/1.15 Outfit;font-variant-numeric:tabular-nums;color:#fff}.isT span{font:500 24px/1.25 Outfit;color:var(--dim)}
 #iss .isP{position:absolute;left:30px;right:30px;bottom:24px;background:rgba(255,210,127,.13);border:1px solid rgba(255,210,127,.5);border-radius:18px;padding:13px 20px}
-.isP b{display:block;font:700 19px Outfit;color:var(--warm)}.isP span{font:500 23px/1.3 Outfit}
+.isP b{display:block;font:700 24px Outfit;color:var(--warm)}.isP span{font:500 27px/1.3 Outfit}
 #isL h2{margin:4px 0 10px;font-size:38px}
 .isr{display:grid;grid-template-columns:20px 1fr auto;gap:12px;align-items:center;height:55px;margin-bottom:3px;padding:0 10px;border-radius:12px}
 .isr i{width:16px;height:16px;border-radius:50%}.isr b{display:block;font:600 22px/1.15 Outfit}.isr em{display:block;font:400 16px/1.2 Outfit;font-style:normal;color:var(--dim);white-space:nowrap}
@@ -1681,18 +1681,18 @@ body.duo #mwP{display:none!important}
 /* Cosmic Quiz Show (Saturday family trivia block): one framed question panel and a play-along panel; the bottom strip stays free for the cam and chat cards */
 #quiz .qz{position:absolute;left:64px;right:64px;top:188px;height:600px;display:grid;grid-template-columns:1fr 360px;gap:40px}
 #quiz .qzL{min-width:0;background:rgba(10,18,38,.86);border:1px solid rgba(255,210,127,.5);border-radius:26px;padding:20px 36px;overflow:hidden}
-#qzK{display:block;font:700 21px Outfit;letter-spacing:1px;color:var(--warm);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#qzK{display:block;font:700 25px Outfit;letter-spacing:1px;color:var(--warm);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #qzQ{font:700 44px/1.16 Outfit;margin:8px 0 14px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-#qzC{font:500 28px/1.32 Outfit;color:var(--acc)}#qzC:empty{display:none}#qzC div{margin-bottom:8px}#quiz.lines #qzC{color:var(--ink);font-size:31px}#quiz.lines #qzC div{margin-bottom:16px}
+#qzC{font:500 30px/1.32 Outfit;color:var(--acc)}#qzC:empty{display:none}#qzC div{margin-bottom:8px}#quiz.lines #qzC{color:var(--ink);font-size:31px}#quiz.lines #qzC div{margin-bottom:16px}
 #qzO{display:grid;gap:10px;margin-top:6px}#qzO:empty{display:none}
 .qo{display:flex;align-items:center;gap:18px;padding:9px 16px;border-radius:16px;background:rgba(159,195,255,.09);border:2px solid transparent;font:600 30px Outfit;transition:background .5s,border-color .5s,opacity .5s}
-.qo u{flex:0 0 52px;height:52px;border-radius:50%;background:rgba(255,210,127,.18);color:var(--warm);text-decoration:none;display:grid;place-items:center;font:700 28px Outfit}
+.qo u{flex:0 0 52px;height:52px;border-radius:50%;background:rgba(255,210,127,.18);color:var(--warm);text-decoration:none;display:grid;place-items:center;font:700 30px Outfit}
 .qo.ok{background:rgba(127,227,208,.28);border-color:var(--acc)}.qo.no{opacity:.4}
-#qzF{margin-top:14px;font:500 27px/1.35 Outfit;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#qzF b{color:var(--warm)}#qzF:empty{display:none}
+#qzF{margin-top:14px;font:500 30px/1.35 Outfit;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#qzF b{color:var(--warm)}#qzF:empty{display:none}
 #quiz .qzR{background:rgba(10,18,38,.86);border:1px solid rgba(127,227,208,.45);border-radius:26px;padding:22px 20px;text-align:center}
 #qzQr svg{width:230px;height:230px;border-radius:12px;display:block;margin:0 auto}
 #qzT{display:block;font:700 62px/1.1 Outfit;color:var(--warm);margin-top:14px;font-variant-numeric:tabular-nums}
-#qzN{display:block;font:500 22px/1.3 Outfit;font-style:normal;color:var(--acc);margin-top:4px}#qzH{display:block;font:500 19px/1.35 Outfit;font-style:normal;color:var(--dim);margin-top:10px}
+#qzN{display:block;font:500 26px/1.3 Outfit;font-style:normal;color:var(--acc);margin-top:4px}#qzH{display:block;font:500 24px/1.35 Outfit;font-style:normal;color:var(--dim);margin-top:10px}
 body.quiz-on #game,body.quiz-on #pp,body.quiz-on .qr,body.quiz-on .lthird{display:none!important}body.quiz-on .verse{opacity:0}
 </style>
 <div class="lthird" id="lthird"><small>LIVE SKY</small><span id="lthirdT"></span></div>
@@ -1738,7 +1738,7 @@ body.photo-on:not(.game-on) #pp{opacity:1}
 </style>
 <aside id="pp"><span class="q" id="ppQr"></span><div><small>PLAY ALONG ON YOUR PHONE</small><b>Scan to join the sky</b><ul><li>📍 Light up the viewer map</li><li>🔭 Vote what plays next</li><li>✨ Answer sky trivia</li><li>☄️ Report meteors you see</li></ul><em id="ppS"></em><i>live.ournightsky.us/play</i></div></aside>
 <aside class="qr" id="qr"><span id="qrSvg"></span><div><b id="qrT"></b><span id="qrS"></span><em id="qrU"></em></div></aside>
-<footer class="foot"><span><b>ournightsky.us</b> · Full dashboard: <b>live.ournightsky.us</b> · Keep looking up!</span><span>Data: Astronomy Engine · NOAA SWPC · NASA · SOHO · Open-Meteo · JPL Horizons · CelesTrak · The Space Devs · Comet Hunter · Design and support by Nagoh Creative</span></footer>
+<footer class="foot"><span><b>live.ournightsky.us</b> · Keep looking up!</span><span class="fs" id="ftS"></span><span class="fn"><span id="ftD">Data: NOAA SWPC · NASA · SOHO</span> · Design and support by Nagoh Creative</span></footer>
 
 <!-- SHORT (vertical) layout -->
 <style>
@@ -1760,6 +1760,190 @@ body.short #dome{top:330px;left:40px;margin:0;width:1000px;height:1000px}
   <div class="sh" id="shList"></div><div class="sv" id="shVerse"></div><div class="sf">🔴 Live 24/7 · Our Night Sky</div></section>
 </div>
 
+<!--TV--><style>/* ===== The TV layout (Greg, 2026-12-25: boxes were hard to read, even on the TV) =====
+   The page is drawn at 1920x1080 but goes out at 1280x720, so every letter shrinks by a third.
+   RULE: nothing on the stream under 24px here (16px on air). Photo credits may be 22px.
+   ONE GRID for every screen:
+     header   y 40-170     name, what is on now (left), clock (right)
+     content  y 192-786    main window 1056x594 at x 64, side panel 712x594 at x 1144
+     rail     y 824-1016   Greg & Sam | LIVE SKY or speech (258-606) | QR or game (622-1088) | verse (1104-1499) | sky camera (1515-1856)
+     footer   y 1032-1060  links, thanks to a supporter, data credits
+   Vertical Shorts keep their own layout: everything here is for wide screens only. */
+@media (min-aspect-ratio:1/1){
+:root{--panel:rgba(12,20,44,.94);--edge:rgba(159,195,255,.34)}
+.card,.tile,.facts div,.cst div,#roman .rf div,.dstep div,.ei,.scT div,.isT div{background:rgba(18,29,60,.92);border-color:var(--edge);backdrop-filter:none}
+
+/* header */
+.top{top:36px}.brand h1{font-size:46px;font-weight:600;white-space:nowrap}
+.brand p#sub{margin-top:8px;color:#fff;font:500 30px/1.2 Outfit;white-space:nowrap}
+.live{font-size:24px;font-weight:700;margin-left:20px;color:#fff;background:#c92a2a;padding:3px 14px 4px 12px;border-radius:8px;vertical-align:6px;letter-spacing:.5px;line-height:1.25}.live i{background:#fff}
+.vw{font-size:24px;line-height:1.3;padding:3px 16px;margin-left:12px;vertical-align:6px;background:rgba(18,29,60,.92)}
+.hrow{margin-top:10px;gap:20px}.snpill{font-size:24px;line-height:1.25;padding:4px 16px 5px}
+.hrow .goal.on{display:flex;align-items:center;gap:14px;font-size:24px;line-height:1.25}.goal i{width:190px;height:10px;margin:0}
+.clock .big{font:400 66px/1 Outfit;font-variant-numeric:tabular-nums}.clock p{font:500 24px/1.3 Outfit;color:#dfe7f3;margin-top:8px}
+#upN{top:112px;font-size:25px;padding:7px 24px;max-width:760px;background:#13204a}
+#ribbon{max-width:760px}#ribbon b{font-size:27px;line-height:1.2}#ribbon span{font-size:24px;line-height:1.25}
+
+/* sky map */
+.panel{top:192px;width:470px;gap:22px}
+.panel .card{padding:18px 26px 16px}.panel .card h2{font-size:28px;margin-bottom:6px;color:var(--warm)}
+.row{font:500 24px/1.3 Outfit;padding:7px 0;gap:12px;white-space:nowrap}.row b{font-weight:600}
+#spnote:empty{display:none}
+#dome{top:180px;width:630px;height:630px;margin-left:-315px}
+body.sky-on.ded-on .panel.l{transform:none}
+
+/* side panels that used to be loose text beside a picture */
+.cw,#voyager .vg{top:192px;gap:24px;grid-template-columns:594px 1fr!important}
+#roman .cw,#nasa .cw{grid-template-columns:1056px 712px!important}
+.cv,#deep .cv{width:594px;height:594px;border-radius:26px}
+#roman .rbox{width:1056px;height:594px;border-radius:26px}
+#nasa .cv{width:1056px!important;height:594px!important}
+#earth .cv{width:594px!important;height:594px!important}
+.cw .ct,#voyager .vg>div{height:594px;overflow:hidden;box-sizing:border-box;padding:24px 34px;border-radius:26px;background:var(--panel);border:1px solid rgba(127,227,208,.5)}
+.ct .k{font:700 24px/1.25 Outfit;color:var(--warm)}
+.ct h2{font-size:46px;margin:6px 0 14px}.ct p{font:400 28px/1.36 Outfit;max-width:none;color:#e6ecf7}
+.cv span{font-size:24px;padding:5px 14px;background:rgba(4,8,20,.86);border-radius:999px}
+.facts{margin:20px 0;gap:14px}.facts b{font-size:36px}.facts span{font:500 24px/1.2 Outfit;display:block}
+#comet .ct p{margin-bottom:12px;font-size:27px}#comet .ct h2{font-size:42px}.cta{font-size:28px}
+#roman .ct h2,#nasa .ct h2{font-size:42px!important}#roman .rf{gap:14px;margin-top:16px}#roman .rf b{font-size:30px}#roman .rf span{font:500 24px/1.2 Outfit;display:block}
+#rC,#nCred{font-size:22px!important;color:var(--dim)!important}
+#nDesc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:8;overflow:hidden}#nasa h2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#earth .ct p{font-size:31px;margin-bottom:22px}#earth .ct h2{font-size:52px}#earth .ct p span{display:block;margin-top:6px}
+/* comets */
+#comets .ct{padding-top:20px}#comets h2{font-size:46px;margin:2px 0 4px}#comets .cmH{font-size:28px}
+#comets .facts{margin:14px 0;gap:14px}#comets .facts b{font-size:31px}#comets .facts div{padding:10px 16px}#comets .facts span{line-height:1.15}
+#comets .cmR p{margin-bottom:10px;font-size:26px;line-height:1.3}#comets figure,#comets figure img{width:210px}#comets figcaption{font-size:22px;line-height:1.15}
+#comets .cta{position:absolute;right:34px;bottom:18px;left:652px;margin:0;font-size:26px;padding:0}#comets .cw{height:594px}
+/* comet and deep-sky leads: fewer, bigger facts */
+#cand .cv,#deep .cv{align-self:start}
+#cand h2,#deep h2{font-size:38px;margin:2px 0 4px}#cand .sub2,#deep .sub2{font:500 24px/1.25 Outfit;margin-bottom:12px}
+#cand .tier,#deep .tier{font-size:24px;padding:3px 16px}
+.crow{grid-template-columns:164px 164px 1fr;gap:16px}#deep .crow{grid-template-columns:164px 1fr}.tl{width:164px;height:164px;background-size:cover}
+.tl+small,.tlc small{display:none}
+.cst{gap:10px}.cst div{padding:7px 16px}.cst b,#deep .cst b{font-size:28px;line-height:1.2}.cst span{font:500 24px/1.15 Outfit;display:block}
+.why{gap:26px;margin-top:14px}.why h3{font-size:26px;margin-bottom:4px;color:var(--star)}.why li{font:500 24px/1.22 Outfit;margin-bottom:5px}
+.why .y li:nth-child(n+4),.why .n li:nth-child(n+4){display:none}
+#cand .cta,#deep .cta{position:absolute;right:34px;left:652px;bottom:16px;margin:0;font:500 24px/1.2 Outfit;color:#dfe7f3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cand .cw,#deep .cw{height:594px}
+#deep #dI p{font-size:25px;line-height:1.3;margin-bottom:14px}.dstep{gap:12px;margin-bottom:14px}.dstep div{font:500 24px/1.2 Outfit;padding:10px 14px 10px 60px;min-height:0}
+#deep .planet{font:500 24px/1.28 Outfit;padding:12px 20px}
+/* voyager */
+#vmap{width:594px;height:594px;border-radius:26px}
+#voyager .vc{gap:18px}#voyager .vc .card{padding:14px 22px}#voyager .vc h2{font-size:30px;margin-bottom:2px}.vbig{font:600 36px/1.15 Outfit;margin:0 0 4px}
+#voyager .vg .ct{height:auto;background:none;border:0;padding:0}#voyager .ct h2{font-size:42px!important;margin:4px 0 16px!important}#voyager .vc .row{font-size:24px;padding:6px 0}
+#vFind{font:500 27px/1.35 Outfit;margin-top:20px}
+
+/* space weather */
+.imgs{top:192px;gap:24px}.imgs .ph{height:366px;border-radius:22px}.imgs figcaption{margin-top:10px;font:500 24px/1.25 Outfit;color:#dfe7f3}.imgs figcaption b{font-size:29px;line-height:1.2;color:#fff}
+.tiles{top:666px;gap:16px}.tile{padding:10px 18px;height:120px;overflow:hidden}.tile span,.tile i{font:500 24px/1.2 Outfit;margin:0;display:block;white-space:nowrap}.tile b{font-size:34px;line-height:1.2;white-space:nowrap}
+
+/* calendar */
+.ev{top:192px;grid-template-columns:1056px 712px;gap:24px}.ev h2{font-size:34px;margin-bottom:12px;line-height:1.1}
+.ei{grid-template-columns:130px 1fr auto;padding:11px 24px;margin-bottom:12px;border-radius:18px}.ei .d{font-size:28px}.ei b{font-size:29px;line-height:1.2;font-weight:600}.ei small{display:block;font:500 24px/1.25 Outfit}.ei .c{font-size:26px}
+#evLaunch .ei{height:122px}#evLaunch b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:27px}#evLaunch small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* viewer map */
+#map .mw{top:192px;bottom:auto;height:594px;grid-template-columns:1056px 712px;gap:24px;align-items:stretch}
+#map canvas{height:auto;align-self:center}
+#map .mw>div{background:var(--panel);border:1px solid rgba(127,227,208,.5);border-radius:26px;padding:26px 34px;position:relative;overflow:hidden;box-sizing:border-box}
+#map h2{font-size:48px;line-height:1.1}#map .mn{font-size:28px;margin:4px 0 12px}#map .ml div{font:500 27px/1.2 Outfit;padding:8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#map .mt{font-size:24px;margin-top:8px}#map .mq{position:absolute;left:34px;right:34px;bottom:26px;margin:0;padding:14px;background:rgba(255,210,127,.1)}#map .mq div{font:500 25px/1.25 Outfit;color:#e6ecf7}#map .mq b{font-size:29px}#mapQr{flex-basis:140px}#map .mq svg{width:140px;height:140px}
+
+/* photos and camera clips: framed window + caption panel */
+#gallery::before,#meteor::before{content:'';position:absolute;left:64px;top:192px;width:1056px;height:594px;border-radius:26px;background:#03050b;border:1px solid var(--edge);box-sizing:border-box}
+#gallery::after,#meteor::after{content:'';position:absolute;left:1144px;top:192px;width:712px;height:594px;border-radius:26px;background:var(--panel);border:1px solid rgba(127,227,208,.5);box-sizing:border-box}
+#gallery .ph,#meteor video{border:0;border-radius:24px;box-shadow:none}
+body.photo-on #gallery .gcap,body.photo-on #meteor .mc{left:1178px;top:216px;bottom:auto;width:644px;max-width:none;z-index:2;text-shadow:none}
+#gallery .gcap span{font:700 24px/1.25 Outfit;margin-bottom:8px}#gallery .gcap b{font-size:42px;line-height:1.12;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#gallery .gcap em{font-size:25px;line-height:1.25;margin-top:10px}
+#meteor .mc b{font-size:42px;line-height:1.12}#meteor .mc span{font-size:26px;line-height:1.28;margin-top:10px}
+#seeC{left:1178px;right:auto;top:auto;bottom:320px;width:644px;padding:0;background:none;border:0;z-index:2}#seeC small,#seeT,#seeC p{display:none!important}
+#seeC{top:470px;bottom:auto}#seeC dl{gap:0;font:500 27px/1.2 Outfit}#seeC dt,#seeC dd{padding:8px 0;border-top:1px solid var(--line)}#seeC dd{font-weight:600}
+#pp{left:1168px;top:500px;width:664px;height:262px;padding:18px 24px;gap:24px;background:rgba(127,227,208,.09);border-color:rgba(127,227,208,.5);z-index:3}
+body.photo-on.see-on #pp{opacity:0!important}body.photo-on #pp{opacity:1}
+#pp .q{flex-basis:226px}#pp .q svg{width:226px;height:226px}#pp small{font-size:24px;letter-spacing:0;display:none}#pp b{font-size:32px;margin:0 0 6px}#pp ul{font-size:25px;line-height:1.42}#pp i,#pp em{display:none}
+
+/* framed scenes that share the grid already */
+#news .nwF,#driftwood .dwF,#scope .scF,#iss .isF,#apps .apF,#windows .lwF{top:192px}
+#news .nwB,#driftwood .dwB,#scope .scB,#iss .isB,#apps .apB{top:192px;width:712px;background:var(--panel)}
+#class .ckL,#meet .mfF,#class .ckR,#meet .mfB{top:192px;height:594px}#class .ckL,#meet .mfF{width:1056px}#class .ckR,#meet .mfB{width:712px}
+#class .ckL,#class .ckR,#meet .mfB,#myst .myB,#stickers .stkB{background:var(--panel)}
+#myst .myF,#stickers>img{top:192px}#myst .myB,#stickers .stkB{top:192px;left:808px}#quiz .qz{top:192px;height:594px}
+#news h2{font-size:42px}#news p{font-size:28px;line-height:1.3}#news .nwQ span{font-size:27px}#news #nwP{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+#news .nwC{font-size:22px}#news .nwBug,#iss .isBug,#scope .scBug,#windows .lwBug{font-size:26px}
+#iss .isC,#scope .scC,#windows .lwAge{font-size:24px}
+#meet .mfB h2{font-size:46px;margin-bottom:8px}#meet .mfB b{font-size:29px}#meet .mfB p{font-size:25px;line-height:1.28;margin:2px 0 12px}#meet .mfB em{font-size:25px;line-height:1.28;padding-top:10px}
+#class .ckL h2{font-size:58px}#class .ckA span{font-size:32px}#class .ckF p{font-size:25px;line-height:1.22}#class .ckF p b,#class .ckF u{font-size:26px;line-height:1.2}
+.isT span,.scT span{font-size:24px;line-height:1.15;display:block}.isT b{font-size:40px}#isA h2{min-height:80px;margin:4px 0 12px}.isT div{min-height:0;padding:12px 18px}#iss .isP{bottom:20px}.isP span{font-size:28px}.isP b{font-size:24px}
+.isr{height:58px;margin-bottom:1px;grid-template-columns:20px 1fr auto}.isr b{font-size:26px;line-height:1.1}.isr em{font-size:22px;line-height:1.1}.isr u{font-size:25px;line-height:1.1}.isr u span{font-size:22px;line-height:1.1}#isL{padding:16px 30px}#isL h2{font-size:36px;margin:0 0 6px}
+#scope h2{font-size:42px;margin:4px 0 8px}#scope p{font-size:26px;line-height:1.26;margin-bottom:12px}.scT b{font-size:32px}.scP span{font-size:25px;line-height:1.22}.scP b{font-size:25px}#scope .scP{bottom:20px}
+body.duo #scope .scF,body.duo #scope .scM{top:192px}body.duo #scope .scD{top:701px;height:92px;padding:10px 26px}#scope .scD span{font-size:24px;line-height:1.15}
+#apps .apB{padding:20px 30px}#apps .apB h2{font-size:46px;margin:2px 0 8px}#apps .apB li{font-size:25px;line-height:1.2;margin-bottom:6px}#apps .apQ i{width:160px;height:160px;margin-bottom:2px}#apps .apQ b{font-size:26px;line-height:1.1}#apps .apQ u{display:none}
+#driftwood .dwB{padding:16px 28px}#driftwood .dwB h2{font-size:48px;line-height:1}#driftwood .dwB .t{font-size:26px;margin-bottom:6px}#driftwood .dwB li{font-size:24px;line-height:1.2;margin-bottom:5px}#driftwood .dwQ i{width:138px;height:138px;margin-bottom:2px}#driftwood .dwQ b{font-size:24px;line-height:1.1}#driftwood .dwQ u{display:none}#driftwood .dwB em{font-size:24px;line-height:1.1;margin-top:10px}
+#myst li{font-size:31px;line-height:1.2}#myst p{font-size:29px;line-height:1.3}#myst em{font-size:28px}
+#stickers .stkQ p{font-size:25px;line-height:1.28}
+#app .aw{top:192px;height:594px;grid-template-columns:480px 1fr;padding:0 56px;border-radius:26px;background:var(--panel);border:1px solid rgba(127,227,208,.5)}#app .aq{width:480px;height:480px}#app h2{font-size:64px}#app p{font-size:32px;line-height:1.36}#app .k,#app .u{font-size:29px}
+#prayer .pw{top:200px}#prayer .pl{margin-top:30px}#prayer .pl div{font-size:29px;line-height:1.25}
+#quiz .qzR{padding:22px 16px}#qzH,#qzN{line-height:1.2}
+
+/* live windows */
+#windows .lwG{top:192px;gap:18px 16px}#windows .lwT span{font-size:23px;line-height:1.25;padding:4px 10px 6px}#windows .lwS{padding:14px 28px 14px}#windows .lwS b{font-size:38px}#windows .lwS p{font-size:28px;line-height:1.22;margin-top:4px}#windows .lwS small{position:absolute;right:26px;top:18px;margin:0;font-size:22px}#windows .lwL{display:none!important}
+
+/* the rail along the bottom: the same on every screen */
+#cam{left:50px;bottom:72px}#camN{max-width:206px;overflow:hidden;text-overflow:ellipsis;font-size:24px;line-height:1.2;bottom:-18px;padding:3px 16px}#camN i{width:11px;height:11px}
+.lthird{left:258px!important;width:348px;max-width:348px!important;bottom:64px;height:192px;box-sizing:border-box;padding:16px 22px;border:1px solid var(--edge);border-radius:18px;background:var(--panel);font:500 25px/1.24 Outfit;overflow:hidden}
+.lthird small{font-size:24px;line-height:1.2;letter-spacing:1px;margin-bottom:6px}
+body:not(.photo-on) .lthird{display:block}
+#camB{left:258px;bottom:64px;width:348px;box-sizing:border-box;max-height:216px;overflow:hidden;padding:12px 20px 14px;font-size:25px;line-height:1.2}#camB small{font-size:22px;line-height:1.2;letter-spacing:.5px;margin-bottom:2px}
+.qr,body.mw-on .qr{left:622px!important;transform:none;width:466px;height:192px;bottom:64px;box-sizing:border-box;padding:14px 18px 14px 14px;gap:18px;background:var(--panel);border-color:var(--edge)}
+.qr svg,body.mw-on .qr svg{width:162px;height:162px}.qr b{font-size:28px;line-height:1.12}.qr span{font-size:24px;line-height:1.15;margin-top:6px;color:#dfe7f3}.qr em{font-size:24px;line-height:1.15;overflow-wrap:anywhere}.qr>span{margin:0}
+.verse,body.mw-on .verse{right:421px!important;width:395px;height:192px;bottom:64px;box-sizing:border-box;padding:10px 20px;border-radius:18px;background:var(--panel);border:1px solid var(--edge);display:flex;flex-direction:column;justify-content:center;text-align:center}
+body:not(.mw-on) .verse{right:64px!important;width:752px}
+.verse q,body.mw-on .verse q{font-size:27px!important;line-height:1.26!important;text-shadow:none}.verse cite{font-size:24px;line-height:1.2;margin-top:6px}
+#mwP .pb,#scPip .pb{font-size:22px;line-height:1.2}#mwP .pc,#scPip .pc{font-size:24px;padding:24px 8px 8px}
+body.mw-on #scPip{right:421px}
+#game,body:not(.photo-on) #game,body.mw-on:not(.photo-on) #game,body.photo-on #game{left:622px;right:auto;top:auto;bottom:64px;width:466px;height:192px;box-sizing:border-box;padding:9px 14px;border-radius:18px;background:var(--panel);transform:translateY(16px)}
+body.game-on #game,body:not(.photo-on).game-on #game{transform:none}
+body.photo-on.game-on .qr{opacity:0!important}
+#game small,body.photo-on #game small{display:none}#game.nq small{display:block;font-size:24px;line-height:1.2;margin-bottom:4px}
+#game>b,body.photo-on #game>b{font-size:24px;line-height:1.1;margin:0 0 5px;-webkit-line-clamp:3}
+#gmR,body.photo-on #gmR{gap:4px}.gr,body.photo-on .gr{font-size:22px;line-height:1.2;padding:1px 10px;border-radius:8px}
+#gmQr,body.photo-on #gmQr{margin:0 0 0 12px}#gmQr svg,body.photo-on #gmQr svg{width:126px;height:126px}#gmQr:after,body.photo-on #gmQr:after{font-size:22px;line-height:1.1;margin-top:3px;content:"Scan to play"}
+#game em,body.photo-on #game em{font:600 22px/1.15 Outfit;margin-top:5px}#game>span,body.photo-on #game>span{font-size:22px;line-height:1.15}#game>span:not(#gmQr){display:none}body:not(.game-qr) #game>#gmH{display:-webkit-box}
+/* messages from viewers take the two middle places for a few seconds */
+#chat{left:258px!important;width:830px!important;height:192px;bottom:64px;box-sizing:border-box;padding:18px 28px;background:#101b3d;overflow:hidden}
+#chat small{font-size:24px;line-height:1.2}#chat b{font-size:36px;line-height:1.15;margin:4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#chat span{font-size:26px;line-height:1.24;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+body.chat-on .qr,body.chat-on #game{opacity:0!important}
+/* screens with their own QR codes: LIVE SKY takes the QR card's place too */
+body.dw-on .lthird,body.class-on .lthird,body.myst-on .lthird,body.meet-on .lthird{display:block!important}
+body.dw-on:not(.game-on) .lthird,body.class-on:not(.game-on) .lthird,body.apps-on:not(.game-on) .lthird,body.app-on:not(.game-on) .lthird,body.wideL:not(.game-on) .lthird{width:830px;max-width:830px!important;font-size:31px}
+body.dw-on .qr,body.class-on .qr,body.apps-on .qr,body.app-on .qr{display:none!important}
+body.lw-on .lthird,body.lw-on .qr{display:block!important}body.lw-on .qr,body.meet-on .qr,body.myst-on .qr{display:flex!important}
+body.lw-on #game,body.dw-on #game,body.class-on #game,body.myst-on #game,body.meet-on #game{display:block!important}
+body.lw-on .verse,body.dw-on .verse,body.class-on .verse,body.myst-on .verse,body.meet-on .verse{opacity:1!important}
+body.scope-live:not(.scope-on) .verse{opacity:0!important}
+/* trivia answer: only the right one stays, with the fact under it */
+body:not(.game-qr) #gmQr{display:none!important}body.game-on:not(.game-qr) #game:not(.nq):has(.gr.hl) .gr:not(.hl){display:none}
+.cw .ct{position:relative}#comets .cta,#cand .cta,#deep .cta{left:34px}#cand .cv{width:594px;height:594px}.cst span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.why .n li:nth-child(n+3){display:none}
+#seeC b#seeT{display:none!important}
+.qr>span{flex:0 0 162px}.qr>div{flex:1;min-width:0}.cw,#voyager .vg{gap:24px!important}
+#comets figure,#comets figure img{width:176px}#comets figcaption{line-height:1.08}
+#game.nq em,#game.nq .gr:nth-child(n+4),#game.nq #gmQr{display:none!important}#game.nq>#gmH{display:-webkit-box!important;margin-top:5px}
+#chat{z-index:6;transition:opacity .4s .3s,transform .4s .3s}.qr,#game{transition:opacity .3s!important}
+body.duo #scope .scC{display:none}body.duo .verse{right:64px!important;width:752px}body.santa-on .verse{opacity:1}#santa .sw{top:236px}
+body.quiz-on .lthird{display:block!important;width:830px;max-width:830px!important;font-size:33px}body.quiz-on .verse{opacity:1!important}.qo{font-size:36px}#qzQ{font-size:50px}
+.qr em{overflow-wrap:normal}
+/* news desk: Greg and Sam are at the desk, so the strip starts at the left */
+body.news-on .lthird{display:block!important;left:64px!important;width:1024px!important;max-width:1024px!important;font-size:33px}body.news-on .verse{opacity:1}
+
+body.brk-on .lthird{display:block!important;left:64px!important;width:1024px!important;max-width:1024px!important;font-size:33px}body.brk-on .verse{opacity:1!important;right:64px!important;width:752px}
+body.brk-on.camtalk .lthird,body.news-on.camtalk .lthird{opacity:1!important}
+
+/* footer */
+.foot{bottom:18px;height:32px;align-items:center;font:500 24px/1 Outfit;color:var(--dim);white-space:nowrap}
+.foot .fs b{color:var(--warm)}.foot .fn{font-size:22px}
+.clock .spon{display:none!important}
+#santa .sw{top:200px}#santa .big{margin:8px 0 10px}#santa .wx{margin-top:22px}#santa .vv{margin-top:20px}
+}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3-array@3"></script>
@@ -1830,7 +2014,12 @@ const V=[['The heavens declare the glory of God, and the sky above proclaims his
 let vi=Math.floor(Date.now()/90000)%V.length;
 function eveOn(t){t=t||Date.now();return t>=Date.UTC(2026,11,24,11)&&t<Date.UTC(2026,11,25,12)}
 const V_EVE=[['And in the same region there were shepherds out in the field, keeping watch over their flock by night.','Luke 2:8'],['For unto you is born this day in the city of David a Savior, who is Christ the Lord.','Luke 2:11'],['Glory to God in the highest, and on earth peace among those with whom he is pleased!','Luke 2:14'],['The light shines in the darkness, and the darkness has not overcome it.','John 1:5']];
-function verse(){const L=eveOn()?V_EVE:V,[q,r]=L[vi%L.length];$('vq').textContent=q;$('vr').textContent=r+' · ESV';vi++}
+// footer data credits take turns so they can be big enough to read; every source is named within a minute
+const FT_D=['NOAA SWPC · NASA · SOHO','Astronomy Engine · JPL Horizons','CelesTrak · Open-Meteo','The Space Devs · Comet Hunter'];let ftI=0;setInterval(()=>{$('ftD').textContent='Data: '+FT_D[++ftI%FT_D.length]},15000);
+function verse(){const L=eveOn()?V_EVE:V,[q,r]=L[vi%L.length];$('vq').textContent=q;$('vr').textContent=r+' · ESV';vi++;vFit()}
+// long verses shrink a little so they always fit their card, never below 22px
+function vFit(){if(MODE==='short')return;const q=$('vq'),b=$('verse');for(let z=29;z>=21;z--){q.style.setProperty('font-size',z+'px','important');if(q.offsetHeight+$('vr').offsetHeight+8<=b.clientHeight-16)break}}
+{let was='';setInterval(()=>{const k=document.body.classList.contains('mw-on')+'';if(k!==was){was=k;vFit()}},3000)}
 verse();setInterval(()=>{$('verse').style.opacity=0;setTimeout(()=>{verse();$('verse').style.opacity=1},2600)},60000);
 
 // rotating support card
@@ -1845,7 +2034,7 @@ let qi=0;function qcard(){let [k,t,s,u]=QC[qi++%QC.length];
   if(document.body.classList.contains('scope-on'))[k,t,s,u]=['coffee','Support Our Night Sky','Keep the telescope live!','buymeacoffee.com/ournightsky'];  // Greg's Seestar is on air: the coffee card stays up
   else if(k==='app'&&appsOn())[k,t,s,u]=['appx','Get the Our Night Sky app','Free on iPhone and Android','live.ournightsky.us/app'];  // both stores: the page sends each phone to its own store
   else if(k==='play'&&document.body.classList.contains('photo-on'))[k,t,s,u]=QC[qi++%QC.length];  // the big play-along panel is already up on photo scenes
-  $('qr').dataset.k=k;$('qr').style.opacity=0;setTimeout(()=>{$('qrSvg').innerHTML=QR[k];$('qrT').textContent=t;$('qrS').textContent=s;$('qrU').textContent=u;$('qr').style.opacity=''},800)}
+  $('qr').dataset.k=k;$('qr').style.opacity=0;setTimeout(()=>{$('qrSvg').innerHTML=QR[k];$('qrT').textContent=t;$('qrS').textContent=s;$('qrU').textContent=u.replace('/','/\u200b');$('qr').style.opacity=''},800)}
 qcard();setInterval(qcard,30000);$('appQr').innerHTML=QR.app;$('apQi').innerHTML=QR.app;$('apQa').innerHTML=QR.onsand;if(QR.cls)$('ckQr').innerHTML=QR.cls;$('gmQr').innerHTML=QR.play;$('ppQr').innerHTML=QR.play;$('mapQr').innerHTML=QR.play;
 
 // stars (J2000 RA h, Dec °, mag)
@@ -1902,8 +2091,8 @@ function compute(){
   const ph=sky.moon.ph,pn=ph<10||ph>=350?'New moon':ph<80?'Waxing crescent':ph<100?'First quarter':ph<170?'Waxing gibbous':ph<190?'Full moon':ph<260?'Waning gibbous':ph<280?'Last quarter':'Waning crescent';
   sky.moon.name=pn;
   const mr=A.SearchRiseSet('Moon',obs,+1,d,2),ms=A.SearchRiseSet('Moon',obs,-1,d,2),fm=A.SearchMoonPhase(180,d,40),nm=A.SearchMoonPhase(0,d,40);
-  rows($('moon'),[['Phase',pn,'hl'],['Lit',Math.round(sky.moon.ill*100)+'%'],['Moonrise',tDay(mr&&mr.date)],['Moonset',tDay(ms&&ms.date)],['Next full moon',dFmt(fm.date)],['Next new moon',dFmt(nm.date)]]);
-  rows($('planets'),sky.pl.map(p=>[p.n,p.alt>0?`Up now · ${dir(p.az)}, ${Math.round(p.alt)}° high`:(p.rise?`Rises ${tFmt(p.rise)}`:'Below horizon'),p.alt>0?'hl':'']));
+  rows($('moon'),[[pn,Math.round(sky.moon.ill*100)+'% lit','hl'],['Moonrise',tDay(mr&&mr.date)],['Moonset',tDay(ms&&ms.date)],['Next full moon',dFmt(fm.date)]]);
+  rows($('planets'),sky.pl.map(p=>[p.n,p.alt>0?`Up · ${dir(p.az)}, ${Math.round(p.alt)}° high`:(p.rise?`Rises ${tFmt(p.rise)}`:'Below horizon'),p.alt>0?'hl':'']));
   ribbon(d);events(d);
 }
 
@@ -1923,7 +2112,7 @@ function ribbon(d){
 
 // Greg's telescope evenings (Greg, 2026-12-18): he turns the Seestar on every clear evening, so tell viewers to tune in. Weather permitting, never a promise.
 const seeNext=()=>{const h=+new Date(NOW()).toLocaleString('en-US',{timeZone:'America/New_York',hour:'numeric',hour12:false})%24;return h>=5&&h<23?'Tonight':'Next'};
-function seeRow(){const l=scopeLive(),t=seeNext();return `<div class="ei see"><div class="d">${l?'Now':t}</div><div><b>Live through Greg's telescope</b><small>Clear evenings around 6:30 PM Eastern · Seestar S50, weather permitting</small></div><div class="c">${l?'on air':t==='Tonight'?'if it is clear':'clear evening'}</div></div>`}
+function seeRow(){const l=scopeLive(),t=seeNext();return `<div class="ei see"><div class="d">${l?'Now':t}</div><div><b>Live through Greg's telescope</b><small>Clear evenings around 6:30 PM Eastern, weather permitting</small></div><div class="c">${l?'on air':t==='Tonight'?'if it is clear':'clear evening'}</div></div>`}
 // events calendar
 let launches=[];
 function events(d){
@@ -1938,7 +2127,7 @@ function events(d){
   try{const ge=A.SearchGlobalSolarEclipse(d),up=usObs.some(o=>{try{const l=A.SearchLocalSolarEclipse(d,o);return Math.abs(l.peak.time.date-ge.peak.date)<864e5}catch(e){return false}});
     ev.push({t:ge.peak.date,b:`${ge.kind[0].toUpperCase()+ge.kind.slice(1)} solar eclipse`,s:up?'Visible from parts of the US':'Not visible from the US'})}catch(e){}
   ev.sort((a,b)=>a.t-b.t);
-  const seen=new Set(),top=ev.filter(e=>{const k=e.b+dShort(e.t);if(seen.has(k))return false;seen.add(k);return true}).slice(0,5);
+  const seen=new Set(),top=ev.filter(e=>{const k=e.b+dShort(e.t);if(seen.has(k))return false;seen.add(k);return true}).slice(0,4);
   $('evSky').innerHTML=seeRow()+top.map(e=>`<div class="ei"><div class="d">${esc(dShort(e.t))}</div><div><b>${esc(e.b)}</b><small>${esc(e.s)}</small></div><div class="c">${esc(until(e.t-d))}</div></div>`).join('');
   $('evLaunch').innerHTML=launches.length?launches.slice(0,4).map(l=>`<div class="ei" style="grid-template-columns:1fr auto"><div><b>${esc(l.name)}</b><small>${esc(l.loc)}${/Florida/i.test(l.loc)?' · often visible across the Southeast':/California/i.test(l.loc)?' · often visible across the Southwest':''}</small></div><div class="c">${esc(until(new Date(l.net)-d))}</div></div>`).join(''):'<div class="ei" style="grid-template-columns:1fr"><small>Launch schedule loads when this runs on the stream.</small></div>';
 }
@@ -1962,8 +2151,8 @@ async function feeds(){
   const aur=kp==null||isNaN(kp)?'—':need>9?'Too far from the poles':kp>=need?'Possible tonight!':kp>=need-1?`Low, watch ${pole}`:'Very low';
   const where=iss?(iss.alt>0?`Above us · ${dir(iss.az)}, ${Math.round(iss.alt)}° high`:`Over ${Math.abs(iss.lat).toFixed(0)}°${iss.lat>=0?'N':'S'}, ${Math.abs(iss.lon).toFixed(0)}°${iss.lon>=0?'E':'W'}`):'—';
   if(passFor!==CK||Date.now()-passAt>30*6e4)issPasses();
-  rows($('space'),[['Space station',where,iss&&iss.alt>0?'hl':''],['Next visible pass',passText(),issPass&&passFor===CK?'hl':''],['Geomagnetic Kp',kp==null||isNaN(kp)?'—':kp.toFixed(1)],['Solar wind',sw.wind?sw.wind+' km/s':'—'],[`Aurora over ${CNAME}`,aur,kp>=need?'hl':'']]);
-  $('tiles').innerHTML=[['Geomagnetic Kp',kp==null||isNaN(kp)?'—':kp.toFixed(1),sw.kpMax>=0?'24h max '+sw.kpMax.toFixed(1):''],['Solar wind',sw.wind||'—','km/s'],['Magnetic field Bz',sw.bz!=null?sw.bz.toFixed(1):'—',sw.bz<-5?'south, aurora-friendly':'nT'],['Solar flares',sw.xr||'—','X-ray class'],[`Aurora over ${CNAME}`,aur,''],[`Clouds over ${CNAME}`,sw.cloud!=null?sw.cloud+'%':'—',sw.temp!=null?sw.temp+'°'+unit:'']].map(([a,b,c])=>`<div class="tile"><span>${esc(a)}</span><b>${esc(b)}</b><i>${esc(c)}</i></div>`).join('');
+  rows($('space'),[['Space station',where,iss&&iss.alt>0?'hl':''],['Next pass',passText(),issPass&&passFor===CK?'hl':''],['Solar wind',sw.wind?sw.wind+' km/s':'—'],['Aurora here',aur,kp>=need?'hl':'']]);
+  $('tiles').innerHTML=[['Geomagnetic Kp',kp==null||isNaN(kp)?'—':kp.toFixed(1),sw.kpMax>=0?'day high '+sw.kpMax.toFixed(1):''],['Solar wind',sw.wind||'—','km/s'],['Magnetic field',sw.bz!=null?sw.bz.toFixed(1):'—',sw.bz<-5?'south, aurora-friendly':'nT'],['Solar flares',sw.xr||'—','X-ray class'],['Aurora here',aur,CNAME],['Clouds here',sw.cloud!=null?sw.cloud+'%':'—',sw.temp!=null?sw.temp+'°'+unit:'']].map(([a,b,c])=>`<div class="tile"><span>${esc(a)}</span><b>${esc(b)}</b><i>${esc(c)}</i></div>`).join('');
   $('spnote').textContent=ok?'':'Live feeds connect when this runs on the stream.';
 }
 async function launchFeed(){try{const r=await j('https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=6&mode=list');launches=r.results.filter(l=>new Date(l.net)>Date.now()-36e5).map(l=>({name:l.name,net:l.net,loc:l.location||''}));store.set('ons_launch',launches)}catch(e){launches=store.get('ons_launch')||launches}}
@@ -2026,7 +2215,7 @@ async function candFeed(){
 const hrs=m=>m>=90?(m/60).toFixed(1)+' hours':Math.round(m)+' min';
 function candShow(){
   const it=CD.list[ci++%Math.max(1,CD.list.length)];clearInterval(cAnim);
-  const st=CD.stats;$('cF').innerHTML=st?`Latest scan: <b>${st.cams} cameras</b> · ${st.frames} images · ${st.cands} moving dots scored · <b>${st.possible+st.strong}</b> worth a closer look. Check them yourself at <b>comets.ournightsky.us</b>`:'Hunt with us at <b>comets.ournightsky.us</b>';
+  const st=CD.stats;$('cF').innerHTML=st?`Latest scan: <b>${st.cams} cameras</b> · ${st.frames} images · <b>${st.possible+st.strong}</b> worth a closer look · <b>comets.ournightsky.us</b>`:'Hunt with us at <b>comets.ournightsky.us</b>';
   if(!it){$('cH').textContent='No new leads in the latest images';$('cS').textContent='The pipeline scans every few hours. Most nights, nothing turns up, and that is normal.';$('cY').innerHTML=$('cN').innerHTML=$('cSt').innerHTML='';$('cfT').textContent='Waiting for the next scan';return}
   const {c,r}=it,m=c.motion||{},ev=c.evidence||{},tier=c.tier||'weak';
   $('cK').textContent=`Comet Hunter · lead ${((ci-1)%CD.list.length)+1} of ${CD.list.length} from the latest scan`;
@@ -2034,8 +2223,8 @@ function candShow(){
   $('cH').innerHTML=`${esc(head)}<span class="tier ${esc(tier)}">${esc(tier)} · ${Math.round(c.score)}/100</span>`;
   $('cS').textContent=`${CAM[c.instrument]||c.instrument} · seen in ${c.n} of ${c.opportunities||c.n} images over ${hrs(c.span_min||0)} · ${tFmtU(c.first)}–${tFmtU(c.last)} UTC`;
   const rr=m.r_rsun||[];
-  $('cSt').innerHTML=[[m.speed_km_s_sky!=null?m.speed_km_s_sky+' km/s':'—','speed across the sky'],[rr.length?`${rr[0]}→${rr[1]}`:'—','distance from the Sun, in Sun radii'],
-    [m.sunward?'Toward':'Away','from the Sun'],[c.fit?c.fit.rms_px+' px':'—','wobble from a smooth path']].map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  $('cSt').innerHTML=[[m.speed_km_s_sky!=null?m.speed_km_s_sky+' km/s':'—','across the sky'],[rr.length?`${rr[0]}→${rr[1]}`:'—','Sun radii from the Sun'],
+    [m.sunward?'Toward':'Away','from the Sun'],[c.fit?c.fit.rms_px+' px':'—','off a smooth path']].map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
   const y=[],n0=[];if(m.sunward&&rr[1]<rr[0])y.push('Heading in toward the Sun, the way sungrazing comets travel');
   if(c.fit&&c.fit.rms_px<1.2)y.push(`Follows a smooth, steady path (within ${c.fit.rms_px} pixel)`);
   if(c.n>=4)y.push(`Spotted again and again: ${c.n} separate images`);
@@ -2065,7 +2254,7 @@ function candShow(){
       const tx=x=>(x-mx+half)*s,ty=y=>(y-my+half)*s;
       cvx.strokeStyle='rgba(127,227,208,.45)';cvx.setLineDash([4,7]);cvx.lineWidth=2;cvx.beginPath();ps.forEach((p,i)=>{i?cvx.lineTo(tx(p.x),ty(p.y)):cvx.moveTo(tx(p.x),ty(p.y))});cvx.stroke();cvx.setLineDash([]);
       cvx.strokeStyle='#ffd27f';cvx.lineWidth=3;cvx.beginPath();cvx.arc(tx(px),ty(py),22,0,7);cvx.stroke();
-      if(sc){const a=Math.atan2(sc[1]-my,sc[0]-mx);cvx.fillStyle='rgba(255,210,127,.9)';cvx.font='600 18px Outfit';cvx.save();const lx=Math.min(W-150,Math.max(14,W/2+Math.cos(a)*(W/2-90)-60)),ly=Math.min(W-60,Math.max(70,W/2+Math.sin(a)*(W/2-50)));cvx.translate(lx,ly);cvx.fillText('☉ Sun this way',0,0);cvx.restore()}
+      if(sc){const a=Math.atan2(sc[1]-my,sc[0]-mx);cvx.fillStyle='rgba(255,210,127,.9)';cvx.font='600 27px Outfit';cvx.save();const lx=Math.min(W-200,Math.max(14,W/2+Math.cos(a)*(W/2-90)-60)),ly=Math.min(W-60,Math.max(70,W/2+Math.sin(a)*(W/2-50)));cvx.translate(lx,ly);cvx.fillText('☉ Sun this way',0,0);cvx.restore()}
       const d=c.strip?c.strip.frames.indexOf(f.i):-1;$('cfB').textContent=`${tFmtU(f.t)} UTC · ${ps.some(p=>p.frame===f.i)?'detected here':'predicted spot'}`;
       if(sUrl){const j2=Math.max(0,d);$('cTile').style.backgroundPosition=`-${j2*180}px 0`;$('cTc').textContent=d>=0?(c.strip.detected[d]?'Detected in this image':'Predicted position'):'Following the track'}
     },450)});
@@ -2095,7 +2284,7 @@ function cmFeed(){if(!window.ONS_CHART||Date.now()-CM.at<36e5)return;CM.at=Date.
 const cmOK=()=>{cmFeed();return !!(window.ONS_CHART&&window.ONS_SKY&&CM.list.length&&Date.now()-Date.parse(CM.up)<4*864e5)};
 const cmHigh=a=>a>=65?'high overhead':a>=40?'about halfway up the sky':a>=22?'about a third of the way up':'low in the sky';
 function cmShow(){const L=CM.list;if(!L.length)return;let i=(store.get('ons_cmi')||0)%L.length;store.set('ons_cmi',i+1);const c=L[i],t=ONS_CHART.today(c),esc=s=>String(s).replace(/[&<>]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]));
-  ONS_CHART.draw($('cmC'),c,{w:600,h:600,dpr:1,fov:50});
+  ONS_CHART.draw($('cmC'),c,{w:600,h:600,dpr:1,fov:50,text:1.45});
   $('cmK').textContent=`Comets in the sky right now · ${i+1} of ${L.length}`;$('cmN').textContent=c.nick||c.name;$('cmH').textContent=c.hook||('Official name: '+c.name);
   const need={eye:'Just your eyes',bino:'Binoculars',scope:'A telescope',smart:'A smart telescope'}[c.how]||'A telescope';
   $('cmF').innerHTML=`<div><b>Magnitude ${t[3].toFixed(1)}</b><span>${c.trend==='brighter'?'and getting brighter':c.trend==='fainter'?'and fading':'holding steady'} · smaller number = brighter</span></div><div><b>${Math.round(c.earth_mi)} million mi</b><span>from Earth, ${c.closer?'getting closer':'moving away'}</span></div><div><b>${need}</b><span>is what you need to see it</span></div>`;
@@ -2125,10 +2314,10 @@ function deepLead(){const L=DS.list,c=L[di++%Math.max(1,L.length)],sec=$('deep')
   $('dS').textContent=`${A[0]} archive · photographed ${dsDay(E[0].iso)} · ${E.length>1?`caught in ${E.length} pictures over ${span>=36?Math.round(span/24)+' days':span>=1.5?span.toFixed(1)+' hours':Math.round(span*60)+' minutes'}`:'caught in one picture'}`;
   let mag=null;E.forEach(e=>Object.entries(e.mags||{}).forEach(([b,v])=>{if(!/_limit$/.test(b)&&(mag==null||v<mag))mag=v}));const snr=Math.max(...E.map(e=>e.snr||0)),moon=moving?1800/m.rate:0;
   const faint=mag!=null?Math.pow(10,(mag-6)/2.5):0,rnd=x=>{const p=Math.pow(10,Math.floor(Math.log10(x))-1);return (Math.round(x/p)*p).toLocaleString()};
-  $('dSt').innerHTML=[moving?[`${m.rate>=10?Math.round(m.rate):m.rate.toFixed(1)}″ per hour`,'speed across the sky (arcseconds)']:['Not moving','it showed up in one picture only'],
-    moving?[moon>=72?`${Math.round(moon/24)} days`:`${Math.round(moon)} hours`,"to cross the width of a full Moon"]:[E.length+' of '+c.strip.n,'pictures set off the alarm'],
-    mag!=null?[`${rnd(faint)}× too faint`,`for your eyes alone (magnitude ${mag.toFixed(1)})`]:[`${Math.round(snr)}× the noise`,'how clearly it stands out'],
-    [c.ecliptic_lat!=null?`${Math.abs(c.ecliptic_lat).toFixed(1)}° off`:'—',"the planets' path across the sky"]].map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  $('dSt').innerHTML=[moving?[`${m.rate>=10?Math.round(m.rate):m.rate.toFixed(1)}″ per hour`,'arcseconds, across the sky']:['Not moving','in one picture only'],
+    moving?[moon>=72?`${Math.round(moon/24)} days`:`${Math.round(moon)} hours`,"to cross a Moon's width"]:[E.length+' of '+c.strip.n,'pictures flagged it'],
+    mag!=null?[`${rnd(faint)}× too faint`,`for your eyes alone`]:[`${Math.round(snr)}× the noise`,'how clearly it stands out'],
+    [c.ecliptic_lat!=null?`${Math.abs(c.ecliptic_lat).toFixed(1)}° off`:'—',"the planets' path"]].map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
   const y=[],n=[];
   if(known){$('dYh').textContent='Why this one matters';
     y.push('Our software spotted it by itself, without being told it was there');
@@ -2187,20 +2376,20 @@ let fi=0,vT=null,vF=null;
 const fmtB=km=>(km/MI/1e9).toFixed(6)+' billion mi';
 const fmtLT=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=Math.floor(s%60);return `${h}h ${String(m).padStart(2,'0')}m ${String(x).padStart(2,'0')}s`};
 function voyTick(){const d=NOW();['v1','v2'].forEach(k=>{const g=vgeo(k,d),v=vvel(VY[k]),sp=Math.hypot(...v),v0=VY[k];
-  $(k+'d').textContent=fmtB(g.r);rows($(k),[['From Earth',(g.r/1e9).toFixed(3)+' billion km'],['From the Sun',(g.sun/AUKM).toFixed(2)+' AU'],['Radio signal takes',fmtLT(g.r/CKM)],['Speed',`${sp.toFixed(1)} km/s · ${Math.round(sp*3600/MI).toLocaleString()} mph`],['Launched',v0.launch],['Interstellar since',v0.out],['Instruments still on',v0.on]])})}
+  $(k+'d').textContent=fmtB(g.r);rows($(k),[['Signal takes',fmtLT(g.r/CKM)],['Speed',Math.round(sp*3600/MI).toLocaleString()+' mph'],['Launched',v0.launch],['Left the bubble',v0.out]])})}
 function voyFind(){const [t,x]=FIND[fi++%FIND.length];$('vFind').style.opacity=0;setTimeout(()=>{$('vFind').innerHTML=`<b>${esc(t)}.</b> ${esc(x)}`;$('vFind').style.opacity=1},900)}
 function voyMap(){const A=window.Astronomy,c=$('vmap').getContext('2d'),W=640,M=W/2,d=NOW(),ob=23.4393*Math.PI/180,RMAX=200,sc=r=>255*Math.log(1+r)/Math.log(1+RMAX);
   const ecl=([x,y,z])=>[x,y*Math.cos(ob)+z*Math.sin(ob)],xy=(v,au)=>{const [x,y]=ecl(v),r=Math.hypot(x,y)||1,R=sc(au);return [M+x/r*R,M-y/r*R]};
   c.fillStyle='#02040a';c.fillRect(0,0,W,W);
   const hg=c.createRadialGradient(M,M,sc(90),M,M,sc(122));hg.addColorStop(0,'rgba(127,227,208,0)');hg.addColorStop(1,'rgba(127,227,208,.13)');c.fillStyle=hg;c.beginPath();c.arc(M,M,sc(122),0,7);c.fill();
   c.strokeStyle='rgba(127,227,208,.45)';c.setLineDash([5,7]);c.beginPath();c.arc(M,M,sc(122),0,7);c.stroke();c.setLineDash([]);
-  c.fillStyle='rgba(127,227,208,.8)';c.font='15px Inter';c.fillText('Edge of the Sun\'s bubble (heliopause)',M-128,M-sc(122)-10);
+  c.fillStyle='rgba(127,227,208,.8)';c.font='500 25px Outfit';c.textAlign='center';c.fillText('Edge of the Sun\'s bubble',M,M-sc(122)-10);
   [['Jupiter',5.2],['Saturn',9.58],['Uranus',19.2],['Neptune',30.07],['Earth',1]].forEach(([n,a])=>{c.strokeStyle='rgba(159,195,255,.18)';c.beginPath();c.arc(M,M,sc(a),0,7);c.stroke();
-    const h=A.HelioVector(n,d),[x,y]=xy([h.x,h.y,h.z],a);c.fillStyle=n==='Earth'?'#7fb8ff':PC[n]||'#cfd8e6';c.beginPath();c.arc(x,y,n==='Earth'?5:6,0,7);c.fill();c.font='13px Inter';c.fillStyle='rgba(220,228,240,.8)';c.fillText(n,x+8,y-6)});
+    const h=A.HelioVector(n,d),[x,y]=xy([h.x,h.y,h.z],a);c.fillStyle=n==='Earth'?'#7fb8ff':PC[n]||'#cfd8e6';c.beginPath();c.arc(x,y,n==='Earth'?5:6,0,7);c.fill();c.font='500 24px Outfit';c.fillStyle='rgba(220,228,240,.8)';c.fillText(n,x+8,y-6)});
   c.fillStyle='#fff4c2';c.shadowColor='#ffe08a';c.shadowBlur=18;c.beginPath();c.arc(M,M,7,0,7);c.fill();c.shadowBlur=0;
   ['v1','v2'].forEach(k=>{const g=vgeo(k,d),au=g.sun/AUKM,[x,y]=xy(g.p,au);c.strokeStyle='rgba(255,210,127,.55)';c.lineWidth=2;c.beginPath();c.moveTo(M,M);c.lineTo(x,y);c.stroke();
-    c.fillStyle='#ffd27f';c.beginPath();c.arc(x,y,7,0,7);c.fill();c.font='600 18px Outfit';const ux=(x-M)/Math.hypot(x-M,y-M),uy=(y-M)/Math.hypot(x-M,y-M);c.textAlign='center';c.fillText(k==='v1'?'Voyager 1':'Voyager 2',x+ux*24,y+uy*24+6);c.textAlign='start';c.lineWidth=1});
-  c.fillStyle='rgba(138,151,173,.9)';c.font='14px Inter';c.fillText('Top-down view of the solar system · distances shrunk to fit (log scale)',22,W-18)}
+    c.fillStyle='#ffd27f';c.beginPath();c.arc(x,y,7,0,7);c.fill();c.font='600 27px Outfit';const ux=(x-M)/Math.hypot(x-M,y-M),uy=(y-M)/Math.hypot(x-M,y-M);c.textAlign='center';c.fillText(k==='v1'?'Voyager 1':'Voyager 2',x+ux*24,y+uy*24+6);c.textAlign='start';c.lineWidth=1});
+  c.fillStyle='#b9c5d8';c.font='500 24px Outfit';c.fillText('Seen from above, distances shrunk to fit',22,W-16)}
 
 // live viewer count (YouTube Data API): ?ytkey=KEY plus ?vid=VIDEO_ID, or ?ytchan=CHANNEL_ID to find the live video automatically
 const YTK=qs.get('ytkey'),YTC=qs.get('ytchan');let YTV=qs.get('vid')||store.get('ons_vid'),ytSearchAt=0;
@@ -2849,10 +3038,10 @@ function gallery(){const el=$(gflip?'g1':'g2'),old=$(gflip?'g2':'g1');gflip^=1;e
   {const on=see&&it.by==='seestar';document.body.classList.toggle('see-on',on);if(on){$('seT').textContent=it.title.split(' · ')[0];const R=[];
     if(it.frames){const m=Math.round(it.frames*it.exp/60);R.push(['Frames stacked',it.frames.toLocaleString()],['Each exposure',it.exp+' seconds'],['Total light',m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`])}
     if(it.filter)R.push(['Filter',it.filter]);if(it.date)R.push(['Captured',it.date]);R.push(['Telescope','50 mm, f/5 smart scope']);
-    $('seD').innerHTML='';R.forEach(([a,b])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;$('seD').append(t,d)})}}
+    document.body.classList.toggle('see-on',R.length>2);$('seD').innerHTML='';R.forEach(([a,b])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;$('seD').append(t,d)})}}
   // framed, never enlarged past the photo's own size; tall Seestar frames get a taller 4:5 window so the target fills it
   im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight;let W,H,R,T;
-    if(h>w*1.2){H=Math.min(600,h);W=Math.round(H*0.8);R=1920-1360;T=185}else if(see&&it.by==='seestar'){const k=Math.min(1,600/w,600/h);W=Math.round(w*k);H=Math.round(h*k);R=Math.round(1920-1100-W/2);T=185+(600-H)/2}else{const k=Math.min(1,1040/w,585/h);W=Math.round(w*k);H=Math.round(h*k);R=110+(1040-W)/2;T=185+(585-H)/2}
+    if(h>w*1.2){H=Math.min(590,h);W=Math.round(H*0.8)}else{const k=Math.min(1,1052/w,590/h);W=Math.round(w*k);H=Math.round(h*k)}R=1328-W/2;T=489-H/2;   // window centre 592, 489
     Object.assign(el.style,{width:W+'px',height:H+'px',right:R+'px',top:T+'px',backgroundSize:'cover'})};im.src=u;
   el.style.backgroundImage=`url("${u}")`;el.style.backgroundSize='contain';el.classList.add('on');old.classList.remove('on')}
 
@@ -2867,28 +3056,28 @@ function drawDome(t){
   const g=cx.createRadialGradient(C,C,0,C,C,R);g.addColorStop(0,`rgb(${8+day*40},${14+day*80},${34+day*140})`);g.addColorStop(1,`rgb(${14+day*70},${22+day*90},${48+day*130})`);
   cx.fillStyle=g;cx.beginPath();cx.arc(C,C,R,0,7);cx.fill();cx.save();cx.beginPath();cx.arc(C,C,R,0,7);cx.clip();
   cx.strokeStyle='rgba(159,195,255,.08)';cx.lineWidth=2;[30,60].forEach(a=>{cx.beginPath();cx.arc(C,C,(90-a)/90*R,0,7);cx.stroke()});
-  const vis=1-day*.9,map={};pts.forEach(p=>map[p.n]=p);
+  const vis=1-day*.9,map={},LB=[],nm=(pr,n,x,y,f,c)=>LB.push([pr,n,x,y,f,c]);pts.forEach(p=>map[p.n]=p);
   (sky.mc||[]).forEach(c=>{if(c.alt<3||vis<.4)return;const [x,y]=proj(c.alt,c.az),gr=cx.createRadialGradient(x,y,0,x,y,c.r);gr.addColorStop(0,`rgba(200,215,240,${.28*vis})`);gr.addColorStop(1,'rgba(200,215,240,0)');
-    cx.fillStyle=gr;cx.beginPath();cx.arc(x,y,c.r,0,7);cx.fill();cx.fillStyle=`rgba(200,214,235,${.6*vis})`;cx.font='22px Inter';cx.fillText(c.n.replace(' Magellanic Cloud',' Mag. Cloud'),x+c.r*.7,y+c.r+18)});
+    cx.fillStyle=gr;cx.beginPath();cx.arc(x,y,c.r,0,7);cx.fill();nm(4.5,c.n.replace(' Magellanic Cloud',' Mag. Cloud'),x+c.r*.7,y+c.r+30,'500 50px Outfit',`rgba(200,214,235,${.8*vis})`)});
   cx.strokeStyle=`rgba(127,227,208,${.22*vis})`;cx.lineWidth=2.2;
   L.forEach(([a,b])=>{const A=map[a],B=map[b];if(!A||!B||A.alt<-2||B.alt<-2)return;cx.beginPath();cx.moveTo(...proj(A.alt,A.az));cx.lineTo(...proj(B.alt,B.az));cx.stroke()});
   pts.forEach(p=>{if(p.alt<0)return;const [x,y]=proj(p.alt,p.az),r=Math.max(2,9-p.m*2.4),tw=.75+.25*Math.sin(t/900+p.tw*3);
     cx.fillStyle=`rgba(235,242,255,${vis*tw})`;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
-    if(p.m<1.2&&vis>.4){cx.fillStyle=`rgba(200,214,235,${.75*vis})`;cx.font='24px Inter';cx.fillText(p.n,x+r+8,y+8)}});
-  cx.font='500 28px Outfit';cx.fillStyle=`rgba(127,227,208,${.7*vis})`;
-  CN.forEach(([n,st])=>{const p=map[st];if(!p||p.alt<5)return;const [x,y]=proj(p.alt,p.az);n==='Southern Cross'?cx.fillText(n,x-200,y+10):cx.fillText(n,x-40,n==='Pleiades'?y-24:y+44)});
+    if(p.m<1.2&&vis>.4){nm(4,p.n,x+r+12,y+18,'500 56px Outfit',`rgba(215,226,243,${.85*vis})`)}});
+    CN.forEach(([n,st])=>{const p=map[st];if(!p||p.alt<5)return;const [x,y]=proj(p.alt,p.az);nm(3,n,n==='Southern Cross'?x-430:x-60,n==='Pleiades'?y-30:n==='Southern Cross'?y+20:y+72,'600 60px Outfit',`rgba(127,227,208,${.95*vis})`)});
   if(shower&&shower.alt>0&&vis>.3){const [x,y]=proj(shower.alt,shower.az);cx.strokeStyle='rgba(255,210,127,.55)';cx.lineWidth=2;cx.setLineDash([6,8]);cx.beginPath();cx.arc(x,y,26,0,7);cx.stroke();cx.setLineDash([]);
-    cx.fillStyle='rgba(255,210,127,.85)';cx.font='600 24px Outfit';cx.fillText(shower.n+' radiant',x+34,y-22)}
+    nm(2,shower.n,x+36,y-22,'600 56px Outfit','rgba(255,210,127,.95)')}
   spawn(t);meteors=meteors.filter(m=>t-m.t0<m.life);
   meteors.forEach(m=>{const k=(t-m.t0)/m.life,head=m.len*Math.min(1,k*1.6),hx=m.x+m.dx*head*1.4,hy=m.y+m.dy*head*1.4,tx=hx-m.dx*m.len*.8,ty=hy-m.dy*m.len*.8,a=Math.sin(Math.PI*k);
     const lg=cx.createLinearGradient(tx,ty,hx,hy);lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(1,`rgba(255,250,235,${.95*a})`);cx.strokeStyle=lg;cx.lineWidth=3;cx.beginPath();cx.moveTo(tx,ty);cx.lineTo(hx,hy);cx.stroke()});
-  (sky.pl||[]).forEach(p=>{if(p.alt<0)return;const [x,y]=proj(p.alt,p.az);cx.fillStyle=PC[p.n];cx.shadowColor=PC[p.n];cx.shadowBlur=24;cx.beginPath();cx.arc(x,y,11,0,7);cx.fill();cx.shadowBlur=0;cx.font='600 28px Outfit';cx.fillText(p.n,x+18,y-12)});
-  if(MODE!=='short'&&vis>.3)(sky.vy||[]).forEach(v=>{if(v.alt<3)return;const [x,y]=proj(v.alt,v.az);cx.strokeStyle='rgba(255,210,127,.8)';cx.lineWidth=2;cx.beginPath();cx.moveTo(x,y-9);cx.lineTo(x+9,y);cx.lineTo(x,y+9);cx.lineTo(x-9,y);cx.closePath();cx.stroke();cx.fillStyle='rgba(255,210,127,.85)';cx.font='500 22px Outfit';cx.fillText(v.n,x+14,y+7)});
-  const m=sky.moon;if(m&&m.alt>-1){const [x,y]=proj(Math.max(m.alt,0),m.az);moonDisc(x,y,34,m.ph,m.ill);cx.fillStyle='#f3efe2';cx.font='600 28px Outfit';cx.fillText('Moon',x+44,y+10)}
+  (sky.pl||[]).forEach(p=>{if(p.alt<0)return;const [x,y]=proj(p.alt,p.az);cx.fillStyle=PC[p.n];cx.shadowColor=PC[p.n];cx.shadowBlur=24;cx.beginPath();cx.arc(x,y,11,0,7);cx.fill();cx.shadowBlur=0;nm(1,p.n,x+24,y-14,'600 62px Outfit',PC[p.n])});
+  if(MODE!=='short'&&vis>.3)(sky.vy||[]).forEach(v=>{if(v.alt<3)return;const [x,y]=proj(v.alt,v.az);cx.strokeStyle='rgba(255,210,127,.8)';cx.lineWidth=2;cx.beginPath();cx.moveTo(x,y-9);cx.lineTo(x+9,y);cx.lineTo(x,y+9);cx.lineTo(x-9,y);cx.closePath();cx.stroke();nm(5,v.n,x+20,y+18,'500 52px Outfit','rgba(255,210,127,.95)')});
+  const m=sky.moon;if(m&&m.alt>-1){const [x,y]=proj(Math.max(m.alt,0),m.az);moonDisc(x,y,34,m.ph,m.ill);nm(0,'Moon',x+46,y+22,'600 62px Outfit','#f3efe2')}
   if(s>-1){const [x,y]=proj(Math.max(s,0),sky.sunAz);cx.fillStyle='#fff4c2';cx.shadowColor='#ffe08a';cx.shadowBlur=60;cx.beginPath();cx.arc(x,y,30,0,7);cx.fill();cx.shadowBlur=0}
-  if(iss&&iss.alt>0&&MODE!=='short'){const [x,y]=proj(iss.alt,iss.az);cx.strokeStyle='#7fe3d0';cx.lineWidth=4;cx.strokeRect(x-10,y-10,20,20);cx.fillStyle='#7fe3d0';cx.font='600 26px Outfit';cx.fillText('Space station',x+18,y+8)}
+  if(iss&&iss.alt>0&&MODE!=='short'){const [x,y]=proj(iss.alt,iss.az);cx.strokeStyle='#7fe3d0';cx.lineWidth=4;cx.strokeRect(x-10,y-10,20,20);nm(0,'Space station',x+24,y+20,'600 58px Outfit','#7fe3d0')}
+  {const B=[];LB.sort((a,b)=>a[0]-b[0]).forEach(([,n,x,y,f,c])=>{cx.font=f;const w=cx.measureText(n).width;const hw=Math.sqrt(Math.max(0,(R-14)**2-(y-18-C)**2));if(x+w>C+hw)x=Math.min(x-w-60,C+hw-w);x=Math.max(x,C-hw);const hit=(x,y)=>B.some(b=>x<b[0]+b[2]+8&&x+w+8>b[0]&&y-48<b[1]+16&&y+16>b[1]-48);if(hit(x,y)){const o=[[x,y+76],[x-w-50,y],[x,y-66]].find(q=>q[0]>C-hw&&!hit(q[0],q[1]));if(!o)return;[x,y]=o}B.push([x,y,w]);cx.fillStyle=c;cx.fillText(n,x,y)})}
   cx.restore();cx.strokeStyle='rgba(159,195,255,.35)';cx.lineWidth=3;cx.beginPath();cx.arc(C,C,R,0,7);cx.stroke();
-  cx.fillStyle='#9fc3ff';cx.font='600 34px Outfit';cx.textAlign='center';[['N',C,C-R-22],['S',C,C+R+48],['E',C-R-34,C+12],['W',C+R+34,C+12]].forEach(([l,x,y])=>cx.fillText(l,x,y));cx.textAlign='start';
+  cx.fillStyle='#9fc3ff';cx.font='700 68px Outfit';cx.textAlign='center';[['N',C,C-R-22],['S',C,C+R+48],['E',C-R-34,C+12],['W',C+R+34,C+12]].forEach(([l,x,y])=>cx.fillText(l,x,y));cx.textAlign='start';
 }
 // The sky map only draws while it can be seen (2026-12-22: it used to draw 30 times a second behind every other screen). 3 s extra for the fade
 let lastF=0,domeAt=0;function loop(t){if(t-lastF>=32){lastF=t;if(MODE!=='stream'||curScene==='sky'||curScene==='south')domeAt=t;if(t-domeAt<3000)drawDome(t)}requestAnimationFrame(loop)}
@@ -2947,7 +3136,7 @@ function show(n){if(n==='driftwood')store.set('ons_dw',dwSlot());if(n==='breakin
   $('sub').textContent=(n==='south'?`Southern skies: right now over ${cityLabel()}`:n==='sky'?`The sky right now over ${cityLabel()}`:SUB[n])+(isSky&&REQBY?` · requested by ${REQBY}`:'');logScene(n);clearInterval(gT);clearInterval(cT);clearInterval(cAnim);clearInterval(rT);clearInterval(vT);clearInterval(vF);
   document.body.classList.toggle('app-on',n==='app');document.body.classList.toggle('apps-on',n==='apps');if(n==='apps')apStart();else apStop();document.body.classList.toggle('prayer-on',n==='prayer');document.body.classList.toggle('quiz-on',n==='quiz');document.body.classList.toggle('meet-on',n==='meet');document.body.classList.toggle('class-on',n==='class');if(n==='class')classScene();document.body.classList.toggle('dw-on',n==='driftwood');dwPlay(n==='driftwood');document.body.classList.toggle('santa-on',n==='santa');snow(n==='santa'&&season()==='christmas');if(n==='santa')santaScene();if(n==='santamap')stStart();else stStop();if(n==='iss')isStart();else isStop();if(n==='deep')deepStart();else deepStop();if(n==='comets')cmStart();else cmStop();if(n==='windows')lwStart();else lwStop();document.body.classList.toggle('eve-on',n==='eve');if(n==='eve')evStart();else if(n!=='home'&&n!=='gift')clearInterval(evTm);document.body.classList.toggle('home-on',n==='home');document.body.classList.toggle('gift-on',n==='gift');if(n==='home')hmStart();if(n==='gift')gfStart();if(n==='moon')mnStart();else clearInterval(mnTm);{const was=document.body.classList.contains('scope-on');document.body.classList.toggle('scope-on',n==='scope');if(was!==(n==='scope'))qcard()}if(n==='scope'){scopeStart();mwPic(true)}else{scopeStop();document.body.classList.remove('duo')}
   if(typeof sponNext==='function')sponNext(n);
-  if(n!=='gallery')document.body.classList.remove('see-on');const photo=n==='gallery'||n==='meteor';document.body.classList.toggle('photo-on',photo);if(photo&&$('qr').dataset.k==='play')qcard();clearInterval(ltT);if(photo){ltTick();ltT=setInterval(ltTick,11000)}
+  if(n!=='gallery')document.body.classList.remove('see-on');const photo=n==='gallery'||n==='meteor';document.body.classList.toggle('photo-on',photo);if(photo&&$('qr').dataset.k==='play')qcard();clearInterval(ltT);if(n!=='prayer'){ltTick();ltT=setInterval(ltTick,14000)}
   clearInterval(mT);if(n==='map'){mapScene();mT=setInterval(drawMap,120)}if(n==='meteor')meteorScene();if(n==='prayer')prayerScene();else{const v=$('mvid');if(n!=='meteor'&&v)v.pause()}
   if(n==='gallery'){gallery();gT=setInterval(gallery,17000)}if(n==='comet')lasco();if(n==='nasa')nasa();if(n==='earth')epic();if(n==='sun')swImgs();if(n==='events')events(NOW());
   document.body.classList.toggle('myst-on',n==='myst'||n==='stickers');if(n==='myst')mystScene();if(n==='stickers'&&!$('stkQr').innerHTML)$('stkQr').innerHTML=QR.stk;
@@ -3523,19 +3712,20 @@ function gameTick(){if(MODE==='short'||MODE==='sleep')return;const now=Date.now(
   if(!game||game.n!==r.n){gameHide();if(!document.body.classList.contains('prayer-on'))gameStart(r);else game={k:'skip',n:r.n};return}
   if(game.done||game.k==='skip')return;
   if(game.k==='board'){if(now>game.close)gameHide();return}
-  if(!game.result){if(now>game.close)gameEnd();else $('gmT').textContent=`Closes in ${mmss((game.close-now)/1000)}`;return}
+  if(!game.result){if(now>game.close)gameEnd();else $('gmT').textContent=gmHow(game);return}
   if(now>game.shownUntil)gameHide()}
 setInterval(gameTick,1000);
-function gameDraw(){const g=game,rows=$('gmR');rows.innerHTML='';const row=(a,b,pct,hl)=>{const d=document.createElement('div');d.className='gr'+(hl?' hl':'');d.innerHTML='<i></i><b></b><span></span>';d.querySelector('b').textContent=a;d.querySelector('span').textContent=b;d.querySelector('i').style.width=(pct||0)+'%';rows.appendChild(d)};
+const gmHow=g=>!g.close||g.sam?'':`Type ${g.k==='trivia'?'A, B or C':'1, 2 or 3'} · ${mmss((g.close-Date.now())/1000)}`;
+function gameDraw(){$('game').classList.toggle('nq',!!game&&game.k!=='trivia'&&game.k!=='vote');const g=game,rows=$('gmR');rows.innerHTML='';const row=(a,b,pct,hl)=>{const d=document.createElement('div');d.className='gr'+(hl?' hl':'');d.innerHTML='<i></i><b></b><span></span>';d.querySelector('b').textContent=a;d.querySelector('span').textContent=b;d.querySelector('i').style.width=(pct||0)+'%';rows.appendChild(d)};
   document.body.classList.toggle('game-qr',!g.result);
   if(g.k==='vote'){const t=[0,0,0];Object.values(g.votes).forEach(v=>t[v]++);const n=t[0]+t[1]+t[2];
     $('gmK').textContent=g.result?'🔭 You have spoken':'🔭 You pick what\'s next';$('gmQ').textContent=g.result?`Up next: ${g.opts[g.result.w][1]}`:'What should we show next?';
     g.opts.forEach((o,i)=>row(`${i+1}  ${o[1]}`,n?`${t[i]}`:'',n?t[i]/n*100:0,g.result&&i===g.result.w));
-    $('gmT').textContent=g.result?`${g.result.n} vote${g.result.n>1?'s':''} · thanks, stargazers!`:`Closes in ${mmss((g.close-Date.now())/1000)}`;$('gmH').textContent=g.result?'':'Type 1, 2 or 3 in chat, or scan to vote'}
+    $('gmT').textContent=g.result?`${g.result.n} vote${g.result.n>1?'s':''} · thanks, stargazers!`:gmHow(g);$('gmH').textContent=g.result?'':'Type 1, 2 or 3 in chat, or scan to vote'}
   else if(g.k==='trivia'){$('gmK').textContent='✨ Sky trivia';$('gmQ').textContent=g.q;
     g.opts.forEach((o,i)=>row(`${'ABC'[i]}  ${o}`,'',g.result&&i===g.a?100:0,g.result&&i===g.a));
     if(g.result){$('gmT').textContent=g.result.first?`First right: ${g.result.first} ⭐ · ${g.result.right} of ${g.result.n} got it`:g.result.right?`${g.result.right} of ${g.result.n} got it!`:g.result.n?`${g.result.n} answered · next one is yours!`:'Answer next time for stars ⭐';$('gmH').textContent=g.fact}
-    else{$('gmT').textContent=`Closes in ${mmss((g.close-Date.now())/1000)}`;$('gmH').textContent='Type A, B or C in chat, or scan to answer'}}
+    else{$('gmT').textContent=gmHow(g);$('gmH').textContent='Type A, B or C in chat, or scan to answer'}}
   else if(g.sam){$('gmK').textContent='🐾 Top Sam Spotters this week';$('gmQ').textContent='';const T=['🏆','🥈','🥉'];const L=samBoardData.week.slice(0,5),mx=L[0]?L[0].pts:1;
     L.forEach((x,i)=>row(`${T[i]||(i+1)}  ${x.name}`,`${x.pts} ⭐`,x.pts/mx*100,i===0));$('gmT').textContent=L[0]?`Top Dog: ${L[0].name}`:'';$('gmH').textContent='Type SAM in chat when you see him, or scan to spot him from your phone'}
   else{$('gmK').textContent='⭐ Top stargazers this week';$('gmQ').textContent='';const L=ranked().slice(0,5),mx=L[0]?L[0].p:1;
@@ -4002,7 +4192,7 @@ let samTeased={};setInterval(()=>{if(MODE==='short'||MODE==='sleep')return;const
   for(const k of[n,n+1]){const a=samAt(k);if(a&&!samTeased[k]&&a.start-now<65e3&&a.start-now>40e3){samTeased[k]=1;camPose('wiggle',3000);const c=camRoot();
     setTimeout(()=>{camBusy=false;camSay('s',a.act==='sleigh'?'Do you hear sleigh bells? Watch the sky… double stars if you catch me! 🛷👀':c&&c.classList.contains('sleep')?'Zzz… *twitch* …Sam is about to sleepwalk off. Watch for him! 👀':['I\'m getting wiggly… I might sneak off soon. Watch for me! 👀','Psst… I\'m about to go exploring. Type SAM when you spot me! 🐾','Greg isn\'t looking… time to sneak onto the stream! 😈🐾','Ready… set… don\'t blink! I\'m about to hide somewhere! 👀'][k%4],9000)},400)}}},5000);
 // name tag rotates: who we are, the game, this week's Top Dog
-let tagI=0;setInterval(()=>{const L=['<i></i>Greg &amp; Sam','🐾 Spot Sam = stars!'];const top=samBoardData&&samBoardData.week&&samBoardData.week[0];if(top)L.push('🏆 Top Dog: '+esc(top.name));$('camN').innerHTML=L[tagI++%L.length]},8000);
+let tagI=0;setInterval(()=>{const L=['<i></i>Greg &amp; Sam','🐾 Spot Sam!'];const top=samBoardData&&samBoardData.week&&samBoardData.week[0];if(top)L.push('🏆 '+esc(top.name));$('camN').innerHTML=L[tagI++%L.length]},8000);
 // --- Sam Spotter leaderboard: kept by the play Worker (chat spotters by YouTube name, phone spotters by the name they type) ---
 let samBoardData=store.get('ons_samboard')||null,samTop=samBoardData&&samBoardData.week&&samBoardData.week[0]?samBoardData.week[0].name:'',samOut=[];
 async function samBoardFeed(){if(!PLAY)return;try{const d=await j(PLAY+'/api/samboard');samBoardData=d;store.set('ons_samboard',d);const t=d.week&&d.week[0];
@@ -4031,7 +4221,7 @@ function supLocal(){(window.SUPPORTERS||[]).filter(x=>x&&x.name&&!isBad(x.name))
 function supAgain(){const L=supList();if(!L.length||chatQ.length>2)return;const x=L[supI++%L.length];chatQ.push({k:'coffee',again:true,name:cleanName(x.name),kind:x.kind||'member',level:x.level&&!isBad(x.level)?x.level:'',count:1})}
 function supReload(){const sc=document.createElement('script');sc.src='supporters.js?t='+Date.now();sc.onload=()=>{sc.remove();supLocal()};sc.onerror=()=>sc.remove();document.head.appendChild(sc)}
 let sponI=Math.floor(Math.random()*50);
-function sponNext(n){const L=supList();if(!L.length||n==='prayer'){document.body.classList.remove('spon-on');return}const x=L[sponI++%L.length];$('sponN').textContent=cleanName(x.name);document.body.classList.add('spon-on')}
+function sponNext(n){const L=supList();if(!L.length||n==='prayer'){document.body.classList.remove('spon-on');$('ftS').textContent='';return}const x=L[sponI++%L.length];$('sponN').textContent=cleanName(x.name);$('ftS').innerHTML='☕ This page sponsored by <b></b>';$('ftS').lastChild.textContent=cleanName(x.name);document.body.classList.add('spon-on')}
 if(MODE!=='short'){setTimeout(supLocal,8000);setInterval(supReload,3*6e4);setInterval(supAgain,30*6e4)}
 window.supFeed=supFeed;if(SUP){supFeed();setInterval(supFeed,30000);setInterval(dedShow,20000)}
 
@@ -4233,8 +4423,8 @@ const mwSun=()=>{if(qs.get('mw'))return true;const A=window.Astronomy;if(!A)retu
 const mwLive=()=>!!mwSt&&Math.abs(Date.now()/1000-mwSt.t)<(mwSt.f?40:120);
 // both at once: whenever the telescope has the main screen, it is dark and the sky camera is sending
 const mwDuo=()=>curScene==='scope'&&scopeLive()&&mwLive()&&mwSun();
-const MW_D=["Greg's sky camera, right now",'Meteor Watch starts at dark ☄️','What shapes do you see in the clouds?','The real sky over our house'];
-const MW_T=["Greg's sky camera, right now",'See a streak? Tell us in chat! ☄️','Meteors zip by in about a second','Slow and steady? Likely a satellite'];
+const MW_D=["Greg's camera, right now",'Meteor Watch starts at dark','See shapes in the clouds?','The real sky over our house'];
+const MW_T=["Greg's camera, right now",'See a streak? Tell us! ☄️','Meteors last a second','Slow? Likely a satellite'];
 function mwPoll(){const x=new XMLHttpRequest();x.open('GET',MWD+'live.json?'+Date.now());x.timeout=5000;const end=v=>{mwSt=v&&v.t?v:null;const on=mwLive();$('mwK').textContent=mwDark()?'METEOR WATCH':'SKY CAMERA';if(!on)document.body.classList.remove('mw-on');if(on||mwDuo())mwPic(true);else document.body.classList.remove('duo')};
   x.onload=()=>{try{end(JSON.parse(x.responseText))}catch(e){end(null)}};x.onerror=x.ontimeout=()=>end(null);x.send()}
 function mwPic(first){const B=document.body.classList,duo=mwDuo();if(!duo)B.remove('duo');if(!first&&!duo&&!B.contains('mw-on'))return;if(document.body.classList.contains('brk-on'))return;
@@ -4286,7 +4476,7 @@ function isGlobe(){const cv=$('isCv'),c=cv.getContext('2d'),W=cv.width,H=cv.heig
   for(const[r,al]of[[90,.24],[84,.2],[78,.18]]){c.beginPath();pa(d3.geoCircle().center([s.lon+180,-s.lat]).radius(r)());c.fillStyle=`rgba(2,5,18,${al})`;c.fill()}
   const ft=Math.acos(6371/(6371+o.km))*180/Math.PI;c.beginPath();pa(d3.geoCircle().center([o.lon,o.lat]).radius(ft)());c.fillStyle='rgba(255,210,127,.1)';c.fill();c.strokeStyle='rgba(255,210,127,.65)';c.lineWidth=1.5;c.stroke();
   c.lineWidth=4;c.strokeStyle='#ffd27f';c.beginPath();pa(isTrack(ISS,d,-30,0,1));c.stroke();c.setLineDash([4,9]);c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.8)';c.beginPath();pa(isTrack(ISS,d,0,30,1));c.stroke();c.setLineDash([]);
-  const q=pr([o.lon,o.lat]);isIcon(c,q[0],q[1],1.15);c.font='500 17px Outfit';c.textAlign='left';c.fillStyle='#ffd27f';c.fillText('━  where it has been',24,H-74);c.fillStyle='#e8eef8';c.fillText('╌  where it goes next',24,H-48);c.fillStyle='rgba(255,210,127,.85)';c.fillText('◯  can be above the horizon here',24,H-22)}
+  const q=pr([o.lon,o.lat]);isIcon(c,q[0],q[1],1.15);c.font='500 24px Outfit';c.textAlign='left';c.fillStyle='#ffd27f';c.fillText('━  where it has been',24,H-90);c.fillStyle='#e8eef8';c.fillText('╌  where it goes next',24,H-56);c.fillStyle='rgba(255,210,127,.85)';c.fillText('◯  can see it now',24,H-22)}
 // the world map: land, night side and tracks are drawn once, then only the dots move (once a second)
 let isPr=null;
 function isMapBase(){const W=1056,H=594,b=document.createElement('canvas');b.width=W;b.height=H;const c=b.getContext('2d'),d=NOW(),s=isSun(d);isPr=d3.geoNaturalEarth1().fitExtent([[14,52],[W-14,H-14]],{type:'Sphere'});const pa=d3.geoPath(isPr,c);
@@ -4296,7 +4486,7 @@ function isMapBase(){const W=1056,H=594,b=document.createElement('canvas');b.wid
 function isMap(){const cv=$('isCv'),c=cv.getContext('2d'),W=cv.width,H=cv.height,d=NOW();if(!isBase)isBase=isMapBase();c.clearRect(0,0,W,H);c.drawImage(isBase,0,0);const hit=[];
   const P=SATS.map(x=>({x,o:isPos(x[0],d)})).filter(e=>e.o).map(e=>({...e,q:isPr([e.o.lon,e.o.lat])}));P.forEach(({q})=>hit.push([q[0]-12,q[1]-12,24,24]));
   P.forEach(({x,q})=>{const i=x[0]===ISS;if(i)isIcon(c,q[0],q[1],.8);else{c.beginPath();c.arc(q[0],q[1],8,0,7);c.fillStyle=x[3];c.shadowColor=x[3];c.shadowBlur=14;c.fill();c.shadowBlur=0;c.lineWidth=2;c.strokeStyle='#050a18';c.stroke()}
-    c.font='600 19px Outfit';c.textAlign='left';const w=c.measureText(x[1]).width+14,g=i?30:14;
+    c.font='600 24px Outfit';c.textAlign='left';const w=c.measureText(x[1]).width+14,g=i?30:14;
     const o=[[q[0]+g,q[1]-13],[q[0]-g-w,q[1]-13],[q[0]-w/2,q[1]-g-27],[q[0]-w/2,q[1]+g],[q[0]+g,q[1]+12],[q[0]-g-w,q[1]-40]].filter(b=>b[0]>6&&b[0]+w<W-6&&b[1]>50&&b[1]+26<H-6);
     const b=o.find(b=>!hit.some(h=>b[0]<h[0]+h[2]&&b[0]+w>h[0]&&b[1]<h[1]+h[3]&&b[1]+26>h[1]))||o[0];if(!b)return;hit.push([b[0],b[1],w,26]);
     c.fillStyle='rgba(4,8,20,.78)';c.fillRect(b[0],b[1],w,26);c.fillStyle=x[3];c.fillText(x[1],b[0]+7,b[1]+19)})}
@@ -4346,18 +4536,18 @@ function drawMap(){const cv=$('vmapW'),c=cv.getContext('2d'),W=cv.width,H=cv.hei
     const g=c.createRadialGradient(xy[0],xy[1],0,xy[0],xy[1],r*5*pul);g.addColorStop(0,fresh?'rgba(255,210,127,.85)':'rgba(127,227,208,.6)');g.addColorStop(1,'rgba(0,0,0,0)');
     c.fillStyle=g;c.beginPath();c.arc(xy[0],xy[1],r*5*pul,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(xy[0],xy[1],r*.55,0,7);c.fill()});
   mapLabels(c,pr,W,H).forEach(l=>{if(l.lead){c.strokeStyle='rgba(232,238,248,.55)';c.lineWidth=1.5;c.beginPath();c.moveTo(l.x,l.y);c.lineTo(l.ex,l.ey);c.stroke()}
-    c.font='500 22px Outfit';c.fillStyle='#e8eef8';c.shadowColor='#000';c.shadowBlur=8;c.fillText(l.name,l.bx+4,l.by+21);c.shadowBlur=0})}
+    c.font='600 34px Outfit';c.fillStyle='#fff';c.shadowColor='#000';c.shadowBlur=8;c.fillText(l.name,l.bx+4,l.by+32);c.shadowBlur=0})}
 // city names on the viewer map never overlap: each takes the nearest free spot around its dot, with a thin line when it has to move away.
 // Worked out only when the pins change (drawMap runs 8 times a second), newest pin first; a name with no free spot is left off (its dot stays).
 let mlKey='',mlOut=[];
-function mapLabels(c,pr,W,H){const ps=pins.slice(0,10),key=ps.map(p=>p.k).join()+pins.length+(document.fonts&&document.fonts.check('500 22px Outfit'));if(key===mlKey)return mlOut;mlKey=key;mlOut=[];
-  c.font='500 22px Outfit';const h=28,hit=pins.map(p=>pr([p.lon,p.lat])).filter(Boolean).map(q=>[q[0]-7,q[1]-7,14,14]),lines=[];
+function mapLabels(c,pr,W,H){const ps=pins.slice(0,10),key=ps.map(p=>p.k).join()+pins.length+(document.fonts&&document.fonts.check('500 34px Outfit'));if(key===mlKey)return mlOut;mlKey=key;mlOut=[];
+  c.font='500 34px Outfit';const h=42,hit=pins.map(p=>pr([p.lon,p.lat])).filter(Boolean).map(q=>[q[0]-7,q[1]-7,14,14]),lines=[];
   const over=(a,b)=>a[0]<b[0]+b[2]&&a[0]+a[2]>b[0]&&a[1]<b[1]+b[3]&&a[1]+a[3]>b[1];
   const cut=(l,b)=>{for(let i=0;i<=24;i++){const x=l[0]+(l[2]-l[0])*i/24,y=l[1]+(l[3]-l[1])*i/24;if(x>b[0]&&x<b[0]+b[2]&&y>b[1]&&y<b[1]+b[3])return true}return false};
   const side=(p,q,r,s)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])>0;
   const cross=(a,b)=>{const A=[a[0],a[1]],B=[a[2],a[3]],C=[b[0],b[1]],D=[b[2],b[3]];return side(A,B,C)!==side(A,B,D)&&side(C,D,A)!==side(C,D,B)};
   ps.forEach(p=>{const q=pr([p.lon,p.lat]);if(!q)return;const [x,y]=q,w=c.measureText(p.name).width+8;
-    for(const d of [10,34,60,90,125,165])for(const g of [-20,20,-160,160,-50,50,-130,130,-90,90,0,180]){const t=g*Math.PI/180,ex=x+Math.cos(t)*d,ey=y+Math.sin(t)*d,cs=Math.cos(t);
+    for(const d of [12,46,80,120,165,210])for(const g of [-20,20,-160,160,-50,50,-130,130,-90,90,0,180]){const t=g*Math.PI/180,ex=x+Math.cos(t)*d,ey=y+Math.sin(t)*d,cs=Math.cos(t);
       const b=[cs>.3?ex:cs<-.3?ex-w:ex-w/2,Math.abs(cs)>.3?ey-h/2:g<0?ey-h:ey,w,h],lead=d>10,l=[x,y,ex,ey];
       if(b[0]<6||b[0]+w>W-6||b[1]<6||b[1]+h>H-6||hit.some(o=>over(b,o))||lines.some(o=>cut(o,b)))continue;
       if(lead&&(mlOut.some(o=>cut(l,[o.bx,o.by,o.w,h]))||lines.some(o=>cross(l,o))))continue;
@@ -4370,35 +4560,36 @@ function mapScene(){loadLand().then(drawMap);drawMap();
 
 // lower third on the photo scenes: live facts for the city we just showed
 let ltI=0,mT=null;
+const DW=a=>['north','northeast','east','southeast','south','southwest','west','northwest'][Math.round(((a%360)+360)%360/45)%8];
 function ltFacts(){const f=[],d=NOW();try{computeSky(d)}catch(e){return f}
   const up=sky.pl.filter(p=>p.alt>5).sort((a,b)=>b.alt-a.alt);
-  if(sky.sunAlt<-6&&up.length)f.push(`Right now over ${CNAME}: ${up.map(p=>`${p.n} in the ${dir(p.az)}`).slice(0,2).join(' and ')}`);
-  f.push(`The Moon is ${Math.round(sky.moon.ill*100)}% lit${sky.moon.alt>0?` and up in the ${dir(sky.moon.az)}`:''}`);
+  if(sky.sunAlt<-6&&up.length)f.push(`Up now over ${CNAME}: ${up.map(p=>`${p.n}, ${DW(p.az)}`).slice(0,2).join(' · ')}`);
+  f.push(`The Moon is ${Math.round(sky.moon.ill*100)}% lit${sky.moon.alt>0?` and up in the ${DW(sky.moon.az)}`:''}`);
   if(bkOK())f.push(`🚨 Breaking Sky News: ${window.ONS_BREAK.headline}`);
-  if(shower)f.push(`${shower.n} meteor shower: up to ${shower.rate} an hour under dark skies`);
+  if(shower)f.push(`${shower.n} meteor shower: up to ${shower.rate} an hour in a dark sky`);
   if(issPass&&passFor===CK)f.push(`Next space station pass over ${CNAME}: ${passText()}`);
   if(sw&&sw.kp!=null)f.push(sw.kp>=5?`Geomagnetic storm: Kp ${sw.kp.toFixed(1)}. Watch for aurora`:`Space weather is calm: Kp ${sw.kp.toFixed(1)}`);
-  {const L=(typeof supList==='function'?supList():[]).map(x=>cleanName(x.name));if(L.length)f.push(`Thank you to our supporters: ${L.slice(0,4).join(', ')}${L.length>4?' and more':''}`)}
-  if(appsOn())f.push('New: the Our Night Sky app is free on iPhone and Android. Search "Our Night Sky" in your app store');
+  {const L=(typeof supList==='function'?supList():[]).map(x=>cleanName(x.name));if(L.length)f.push(`Thank you to our supporters: ${L.slice(0,3).join(', ')}${L.length>3?' and more':''}`);const l=launches.find(l=>new Date(l.net)>Date.now());if(l)f.push(`🚀 Next launch ${until(new Date(l.net)-Date.now())}: ${l.name.replace(/ \| Unknown Payload/,'').replace(' | ',', ')}`)}
+  if(appsOn())f.push('New: our free app for iPhone and Android. Search "Our Night Sky"');
   if(newsOK()){const L=window.ONS_NEWS.stories,x=L[Math.floor(Date.now()/6e4)%L.length];f.push(`Space news: ${x.headline} (${x.src})`)}
-  if(cmOK()){const c=CM.list[0],u=CM.list.find(x=>x.trend==='brighter');f.push(u?`Comet watch: ${u.nick||u.name} is getting brighter every night. It is magnitude ${ONS_CHART.today(u)[3].toFixed(1)} now, in ${u.con}.`:`Comet watch: ${CM.list.length} ${CM.list.length===1?'comet is':'comets are'} in reach of a telescope tonight. Brightest: ${c.nick||c.name}, in ${c.con}.`)}
-  if(DS.stats&&DS.stats.tiles)f.push(`Greg & Sam's Deep Sky Hunter is searching old telescope photos for undiscovered objects: ${DS.stats.unc} ${DS.stats.unc===1?'lead':'leads'} to check so far. See them at comets.ournightsky.us`);
-  if(!scopeLive())f.push(seeNext()==='Tonight'?"Clear sky tonight? Greg's telescope goes live right here around 6:30 PM Eastern":"Greg's telescope goes live right here every clear evening around 6:30 PM Eastern");
-  {const m=myNow();f.push(m.ans?`Today's Mystery Object was ${m.o.a}. A new one starts at midnight Eastern`:`Mystery Object of the Day: type !guess and your answer in chat. The answer is out at ${m.atT} Eastern`)}
-  f.push('Say hi in the chat and tell us where you are watching from');
-  f.push('Enjoying the sky? Tap Like and subscribe. It helps other stargazers find us');
-  f.push(typeof clsList!=='undefined'&&clsList.length>1?`${clsList.length} classrooms are on our Sky Crew map. Teachers, add yours: live.ournightsky.us/classroom`:'Teachers and homeschool families: put your class on our map at live.ournightsky.us/classroom');
+  if(cmOK()){const c=CM.list[0],u=CM.list.find(x=>x.trend==='brighter');f.push(u?`Comet watch: ${u.nick||u.name} is getting brighter, in ${u.con}`:`Comet watch: the brightest tonight is ${c.nick||c.name}, in ${c.con}`)}
+  if(DS.stats&&DS.stats.tiles)f.push(`Deep Sky Hunter: ${DS.stats.unc} ${DS.stats.unc===1?'lead':'leads'} to check so far. See comets.ournightsky.us`);
+  if(!scopeLive())f.push(seeNext()==='Tonight'?"Clear sky tonight? Greg's telescope goes live around 6:30 PM Eastern":"Greg's telescope goes live every clear evening, around 6:30 PM Eastern");
+  {const m=myNow();f.push(m.ans?`Today's Mystery Object was ${m.o.a}. A new one starts at midnight`:`Mystery Object: type !guess and your answer. It is revealed at ${m.atT} Eastern`)}
+  f.push('Say hi in chat! Where are you watching from?');
+  f.push('Enjoying the sky? Tap Like and subscribe');
+  f.push(typeof clsList!=='undefined'&&clsList.length>1?`${clsList.length} classrooms are on our map. Teachers, add yours: live.ournightsky.us/classroom`:'Teachers, put your class on our map: live.ournightsky.us/classroom');
   return f}
-function ltTick(){const f=ltFacts();if(!f.length)return;const el=$('lthird');el.classList.remove('on');setTimeout(()=>{$('lthirdT').textContent=f[ltI++%f.length];el.classList.add('on')},700)}
+function ltTick(){const f=ltFacts();if(!f.length)return;const el=$('lthird');el.classList.remove('on');setTimeout(()=>{const t=$('lthirdT');t.textContent=f[ltI++%f.length];t.style.fontSize='';let z=parseFloat(getComputedStyle(t).fontSize);while(z>22&&el.scrollHeight>el.clientHeight+1)t.style.fontSize=(--z)+'px';el.classList.add('on')},700)}
 let ltT=null;
 
 // meteor clips Greg caught on camera: meteors/meteors.js sets window.METEORS=[{file,date,place,title}]
 let mi=0;
 function meteorScene(){const L=window.METEORS||[];if(!L.length)return;const m=L[mi++%L.length],v=$('mvid');
   v.onended=()=>{if(document.body.classList.contains('photo-on')&&$('meteor').style.opacity==='1')meteorScene()};
-  v.onloadedmetadata=()=>{const w=v.videoWidth,h=v.videoHeight;if(!w)return;const k=Math.min(1,1040/w,585/h),W=Math.round(w*k),H=Math.round(h*k);
+  v.onloadedmetadata=()=>{const w=v.videoWidth,h=v.videoHeight;if(!w)return;const k=Math.min(1,1052/w,590/h),W=Math.round(w*k),H=Math.round(h*k);
     // framed at no more than the clip's own size, centred in the window area
-    Object.assign(v.style,{width:W+'px',height:H+'px',right:(110+(1040-W)/2)+'px',top:(185+(585-H)/2)+'px'})};v.src='meteors/'+m.file;v.currentTime=0;v.play().catch(()=>{});$('sub').textContent=m.subtitle||(m.file.startsWith('meteor')?SUB.meteor:'Caught on our sky camera');
+    Object.assign(v.style,{width:W+'px',height:H+'px',right:(1328-W/2)+'px',top:(489-H/2)+'px'})};v.src='meteors/'+m.file;v.currentTime=0;v.play().catch(()=>{});$('sub').textContent=m.subtitle||(m.file.startsWith('meteor')?SUB.meteor:'Caught on our sky camera');
   $('mcT').textContent=m.title||'Caught on camera';$('mcS').textContent=m.sub?[m.date,m.sub].filter(Boolean).join(' · '):[m.date,m.place].filter(Boolean).join(' · ')+(m.date||m.place?' · ':'')+'Our Night Sky meteor camera · shown again in slow motion'}
 const hasMeteors=()=>(window.METEORS||[]).length>0;
 
@@ -4459,7 +4650,7 @@ function santaFill(){const s=season(),now=NOW();
     $('snL').textContent=ms>0?'Until midnight in New York. Join us for the countdown!':'Thank you for watching the sky with us. Keep looking up in 2027!';
     $('snV').innerHTML='“Behold, I am making all things new.”<cite>Revelation 21:5 · ESV</cite>';$('snWx').style.display='none';return}
   const ms=xmasAt()-now,days=Math.max(0,Math.ceil(ms/864e5)),sn=santaNow();
-  $('snK').textContent=sn?'Christmas Eve Sam-ta Tracker (just for fun)':'Countdown to Christmas';
+  $('snK').textContent=sn?'Christmas Eve Sam-ta Tracker (just for fun)':days<=0?'Joy to the world':'Countdown to Christmas';
   $('snBig').textContent=sn?`Sam-ta is near ${sn.place}`:days>1?`${days} days until Christmas`:days===1?'Christmas is tomorrow!':'Merry Christmas!';
   $('snL').textContent=sn?'Following midnight around the world. For the official NORAD tracker, visit noradsanta.org':`From the North Pole: ${santaLine(days)}`;
   $('snV').innerHTML=days<=1?'“For unto you is born this day in the city of David a Savior, who is Christ the Lord.”<cite>Luke 2:11 · ESV</cite>':'“For to us a child is born, to us a son is given… and his name shall be called Wonderful Counselor, Mighty God, Everlasting Father, Prince of Peace.”<cite>Isaiah 9:6 · ESV</cite>';
@@ -4531,7 +4722,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1798238502';
+const BUILD='1798240114';
 setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 

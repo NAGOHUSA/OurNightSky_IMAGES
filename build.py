@@ -36,6 +36,7 @@ CHAT=open('chatfilter.json').read()
 import time as _t
 BUILD=str(int(_t.time()))
 open('version.js','w').write("window.ONS_BUILD='"+BUILD+"';\n")
+src=src.replace('__TV_CSS__',open('tv.css').read())   # the TV layout: one grid for every screen
 import re as _re
 def _svg(f,pre):
     t=open(f).read();t=_re.sub(r'id="([^"]+)"',lambda m:f'id="{pre}{m.group(1)}"',t);t=_re.sub(r'url\(#([^)]+)\)',lambda m:f'url(#{pre}{m.group(1)})',t)

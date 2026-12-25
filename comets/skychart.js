@@ -65,9 +65,9 @@
 
     // names
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = `800 ${Math.round(13 * u + 3)}px Outfit,system-ui,sans-serif`; g.fillStyle = 'rgba(127,227,208,.62)';
+    g.font = `800 ${Math.round((13 * u + 3) * (o.text || 1))}px Outfit,system-ui,sans-serif`; g.fillStyle = 'rgba(127,227,208,.62)';
     for (const [n, ra, de] of SKY.c) { const p = pr(ra, de), w = p ? g.measureText(n.toUpperCase()).width / 2 + 6 : 0; if (inside(p, -30 * u) && p[0] - w > 0 && p[0] + w < W) g.fillText(n.toUpperCase(), p[0], p[1]); }
-    g.font = `600 ${Math.round(11 * u + 3)}px Outfit,system-ui,sans-serif`; g.fillStyle = 'rgba(238,243,251,.85)'; g.textAlign = 'left';
+    g.font = `600 ${Math.round((11 * u + 3) * (o.text || 1))}px Outfit,system-ui,sans-serif`; g.fillStyle = 'rgba(238,243,251,.85)'; g.textAlign = 'left';
     for (const [n, ra, de] of SKY.n) { const p = pr(ra, de); if (inside(p, -24 * u) && p[0] + 9 * u + g.measureText(n).width + 4 < W) g.fillText(n, p[0] + 9 * u, p[1] - 8 * u); }
 
     // where it is heading: a gold dotted path with a date every week
@@ -75,7 +75,7 @@
     if (P.length > 2) {
       g.strokeStyle = 'rgba(255,210,127,.9)'; g.lineWidth = 2 * u; g.setLineDash([2 * u, 6 * u]); g.lineCap = 'round'; g.beginPath();
       P.forEach((r, i) => i ? g.lineTo(r[1][0], r[1][1]) : g.moveTo(r[1][0], r[1][1])); g.stroke(); g.setLineDash([]);
-      g.font = `800 ${Math.round(12 * u + 3)}px Outfit,system-ui,sans-serif`; g.fillStyle = '#ffd27f'; g.textAlign = 'left';
+      g.font = `800 ${Math.round((12 * u + 3) * (o.text || 1))}px Outfit,system-ui,sans-serif`; g.fillStyle = '#ffd27f'; g.textAlign = 'left';
       const end = P[P.length - 1][1], far = Math.hypot(end[0] - W / 2, end[1] - H / 2);
       P.forEach((r, i) => {
         if (!i || i % 7 || !inside(r[1], -20 * u) || Math.hypot(r[1][0] - W / 2, r[1][1] - H / 2) < 34 * u) return;
@@ -98,14 +98,14 @@
     g.fillStyle = hg; g.beginPath(); g.arc(cx, cy, 15 * u, 0, 7); g.fill();
     g.strokeStyle = '#ffd27f'; g.lineWidth = 2.2 * u; g.beginPath(); g.arc(cx, cy, 26 * u, 0, 7); g.stroke();
     if (o.label !== false) {
-      g.font = `800 ${Math.round(15 * u + 3)}px Outfit,system-ui,sans-serif`; g.textAlign = 'center';
+      g.font = `800 ${Math.round((15 * u + 3) * (o.text || 1))}px Outfit,system-ui,sans-serif`; g.textAlign = 'center';
       const txt = o.label || 'Comet is here', y = cy - 42 * u, w = g.measureText(txt).width + 18 * u;
       g.fillStyle = 'rgba(4,8,20,.78)'; g.beginPath(); g.roundRect ? g.roundRect(cx - w / 2, y - 13 * u - 2, w, 26 * u + 4, 8 * u) : g.rect(cx - w / 2, y - 13 * u - 2, w, 26 * u + 4); g.fill();
       g.fillStyle = '#ffd27f'; g.fillText(txt, cx, y);
     }
 
     // compass and scale
-    g.font = `800 ${Math.round(12 * u + 3)}px Outfit,system-ui,sans-serif`; g.fillStyle = 'rgba(238,243,251,.8)'; g.textAlign = 'center';
+    g.font = `800 ${Math.round((12 * u + 3) * (o.text || 1))}px Outfit,system-ui,sans-serif`; g.fillStyle = 'rgba(238,243,251,.8)'; g.textAlign = 'center';
     g.fillText('NORTH', W / 2, 14 * u + 4); g.textAlign = 'left'; g.fillText('EAST', 10 * u, H / 2); g.textAlign = 'right'; g.fillText('WEST', W - 10 * u, H / 2);
     if (o.scale !== false) {
       const ten = 2 * Math.tan(10 * R / 2) * sc, x = 14 * u, y = H - 18 * u;
