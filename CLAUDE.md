@@ -326,6 +326,13 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Not real video on purpose: the server CPU is nearly full. Aircraft, satellites and bugs streak too, so never call every streak a meteor.
 - Test: `?mw=1&skydir=/path/to/folder/`.
 
+## Meteor Watch full time after dark (Greg, 2026-12-26: "When it's dark I want the meteor cam up full time on the feed")
+- From dark (Sun 8 degrees down) to 5 AM ET the full-size scene `metcam` is the main screen and the rotation waits (`mtOn()`, in `scene()` and `nextUp()`), **clouds or not**. This replaces "twice per cycle" and "skipped on clouds" below, and "cameras half of the time" at night.
+- Only these come first: the 9 PM prayer, the quiz show, the Mystery Object answer, breaking news, the New Year fireworks and midnight sky, the first star countdown, and the live telescope (side by side with the sky camera, as before).
+- No next-screen votes meanwhile (phones may still show them), and `!here` gives a welcome card and a map light instead of a sky screen. Night-only screens (`find`, `story`, `jup`) no longer get a turn while the camera is sending.
+- Camera pictures missing for over 2 minutes: the normal rotation fills in until they are back.
+- If the astronomy library fails to load, `mwSun()` goes by the clock (7 PM to 5 AM), so it can never run in the afternoon.
+
 ## Star names on the sky camera (Greg, 2026-12-25)
 - `skycam/overlay.js` draws constellation lines and star, planet and Moon names over Greg's sky camera: scene `metcam` (full size, 60 s, twice per cycle, night only), the camera's turn in `windows`, the telescope side-by-side (names) and the small corner window (lines only).
 - **Nobody sets the aim.** Every 5 minutes in the dark the page finds the stars in the picture, matches them with `comets/stars.js` and works out where the camera points (about 0.1 s of work). Kept in localStorage `ons_skyaim2`; a moved camera is found again by itself. Names show only if the stars were really recognised in the last 20 minutes (`ovOn()`), so never on clouds, and `metcam` is skipped then.
