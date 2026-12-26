@@ -27,7 +27,7 @@ A1, 2 OCPU/12 GB) pulls this branch into /home/ubuntu/ons-live every 2 minutes (
   Avoid leaving the stream off for more than a few seconds: a 45 s gap ended the broadcast.
 - `server/ons-live.py` (`ons-live.timer`, every minute) runs the broadcasts through the YouTube API: goes live again if YouTube is dark while
   the server is sending, and at 11 h starts the next broadcast without touching the video feed. It does nothing until Greg signs in once with
-  `server/ons-signin.py client.json`, which writes `/etc/ons/yt-live-oauth.json`. Log: `journalctl -u ons-live`. State: `~/.ons-live.json`.
+  `sudo python3 server/ons-signin.py client.json` (sudo, because /etc/ons belongs to root; use a separate Google Cloud project so it does not share the page's 10,000 daily units), which writes `/etc/ons/yt-live-oauth.json`. Log: `journalctl -u ons-live`. State: `~/.ons-live.json`.
   Not yet run against the real YouTube API (tested against a fake one, 2026-12-15).
 - `server/ons-watch.py` is the first attempt, **disabled on the server; do not enable it**: its 3-minute gap ends the broadcast and nothing replaces it.
 - The old `stream.sh`/`setup.sh`/`ons-stream.service` at the branch root are the earlier kit, not what runs now.
