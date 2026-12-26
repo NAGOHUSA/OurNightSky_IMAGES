@@ -1,0 +1,26 @@
+{
+ "pill": "SAM'S SKY QUESTION 🐶",
+ "date": "2027-01-08",
+ "set": "camp",
+ "scene": "moon",
+ "lines": [
+  [
+   "g",
+   "Lost in the stars? Just find THREE in a row."
+  ],
+  [
+   "s",
+   "Like three treats on a plate?"
+  ],
+  [
+   "g",
+   "That's Orion's Belt. It points the way to the rest!"
+  ],
+  [
+   "s",
+   "Found them! Wait... who ate the middle treat?"
+  ]
+ ],
+ "factTitle": "START WITH ORION ⭐",
+ "fact": "Follow the Belt one way to Sirius, the brightest star at night. Go the other way to Aldebaran, the Bull's eye."
+}

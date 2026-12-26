@@ -1,0 +1,26 @@
+{
+ "pill": "SAM'S SKY QUESTION 🐶",
+ "date": "2027-01-13",
+ "set": "saturn",
+ "scene": "moon",
+ "lines": [
+  [
+   "g",
+   "Are Saturn's rings visible tonight? YES, but..."
+  ],
+  [
+   "s",
+   "Who SQUISHED them?"
+  ],
+  [
+   "g",
+   "Nobody! In 2025 they turned edge-on to us."
+  ],
+  [
+   "s",
+   "So they're just skinny? I'll share my kibble."
+  ]
+ ],
+ "factTitle": "HERE'S THE CATCH 🪐",
+ "fact": "Saturn's rings look thin now and open wider over the next few years. You need a small telescope to see them."
+}

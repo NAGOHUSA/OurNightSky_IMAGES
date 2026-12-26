@@ -1,0 +1,26 @@
+{
+ "pill": "SAM'S SKY QUESTION 🐶",
+ "date": "2027-01-06",
+ "set": "dome",
+ "scene": "moon",
+ "lines": [
+  [
+   "g",
+   "4 planets are out tonight. No telescope needed!"
+  ],
+  [
+   "s",
+   "I'll catch them ALL!"
+  ],
+  [
+   "g",
+   "The last one is Venus. It rises before dawn."
+  ],
+  [
+   "s",
+   "I'll catch THREE."
+  ]
+ ],
+ "factTitle": "TONIGHT'S PLANETS 🪐",
+ "fact": "Saturn after dark, Jupiter by 9:30 PM, Mars by 11 PM, and Venus before sunrise. All with just your eyes!"
+}
