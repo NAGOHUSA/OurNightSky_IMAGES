@@ -325,6 +325,13 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Tested on real frames from four nights (17 to 22 of 22 stars matched) and refused on two cloudy ones. The relay needs no change.
 - Test: `?scene=metcam&mw=1&skydir=<folder with live.jpg, live.json f:1>/&mwt=<ms when it was taken>`. The console prints "sky camera aim".
 
+## Satellites and planes on the sky camera, sharper picture (Greg, 2026-12-25)
+- Scene `metcam` only (`skDraw()` in fun/fun.js, redrawn every 2 s): blue rings = satellites from CelesTrak's `visual` list (about 150, one request twice a day, kept in `ons_vis`), only while sunlit and 17 degrees up; orange diamonds = planes. At most 5 and 4.
+- Planes come from the Mac relay: `../skycam/planes.json` every 95 s at night from adsb.lol (open data, ODbL, credit in the footer; 500 requests a day, no CORS, so the page cannot ask itself). Never show flight numbers, and military and private-listed planes are left out: together with the picture they would help someone work out where the camera is.
+- The camera's exact place stays in `skycam.conf` on the Mac. The server gets it rounded to 0.01 degree (`p` in live.json). Never put it in this public repo.
+- The blur was the relay: `lagfun` plus two `dilation`s over the whole picture smeared the clock and turned grain to mush. Now: sky averaged over 1.5 s, glow only for streaks, clock straight from the video. Needs `skycam_setup.sh` run again on the Mac mini. The star finder gave the same matches on both kinds of picture.
+- Positions checked against Skyfield: within 0.004 degrees. Test: `?scene=metcam&mw=1&skydir=<folder with live.jpg, live.json, planes.json>/`.
+
 ## Eight fun things (Greg, 2026-12-25: "I want to add all 8")
 - Code in `fun/`: `fun.js`, `fun.html`, `fun.css`, `data.js` (86 star distances from the HYG catalog, 18 constellation figures from d3-celestial), `us-states.json` (us-atlas). build.py puts the first four in the page, inside the main script block. `canShow()` asks `funCan()`; `show()` calls `funShow()`; chat goes through `funChat()`.
 - **Meteor counter:** chat `METEOR` (once per person in 3 minutes, 2 stars) and the phone button. A night runs noon to noon ET (`ons_mc`). Always "reported by viewers": nobody checks them.
