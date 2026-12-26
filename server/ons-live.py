@@ -133,25 +133,39 @@ def prepare(yt, s, stream):
     return b['id']
 
 
+def bounce(s):
+    """Stop and start the feed. YouTube can sit on "Preparing stream" for ever when a broadcast is attached to a feed that is
+    already running (seen Dec 15 and Dec 26, 2026); a fresh connection clears it. Only ever called while nothing is live."""
+    if time.time() - s.get('bounced', 0) < 240:
+        return False
+    s['bounced'] = time.time()
+    save(s)
+    print('YouTube is stuck on "Preparing stream": restarting the feed')
+    subprocess.run(['sudo', '-n', 'systemctl', 'stop', 'ons-stream'], timeout=90, check=False)
+    time.sleep(3 * PAUSE)
+    subprocess.run(['sudo', '-n', 'systemctl', 'start', 'ons-stream'], timeout=60, check=True)
+    return True
+
+
 def go_live(yt, s, new):
-    for n in range(8):
-        try:
-            yt.call('POST', 'liveBroadcasts/transition', id=new, part='id,status', broadcastStatus='live')
-            break
-        except ApiError as e:
-            if e.reason.startswith('redundantTransition'):
-                break
-            print(f'going live, try {n + 1}:', e)
-            time.sleep(PAUSE)
-    for _ in range(12):
+    begun = time.time()
+    for n in range(36):
         b = yt.broadcasts(id=new)
-        if b and b[0]['status']['lifeCycleStatus'] == 'live':
+        state = b[0]['status']['lifeCycleStatus'] if b else 'missing'
+        if state == 'live':
             s.pop('next', None)
             remember(yt, b[0], s)
-            print('LIVE: https://youtu.be/' + new)
+            print(f'LIVE after {time.time() - begun:.0f} s: https://youtu.be/{new}')
             return
+        if state in ('ready', 'testing') and n % 3 == 0:
+            try:
+                yt.call('POST', 'liveBroadcasts/transition', id=new, part='id,status', broadcastStatus='live')
+            except ApiError as e:
+                print(f'going live, {state}:', e)
+        if n == 5:
+            bounce(s)
         time.sleep(PAUSE)
-    raise RuntimeError(f'{new} did not go live; trying again next minute')
+    raise RuntimeError(f'{new} did not go live (last state: {state}); trying again next minute')
 
 
 def save(s):
@@ -168,7 +182,10 @@ def step(yt, s):
         b = max(mine, key=lambda x: x['snippet'].get('actualStartTime', ''))
         s['dark'] = 0
         if b['status']['lifeCycleStatus'] != 'live':
-            return 'starting'
+            if DRY:
+                return 'starting'
+            go_live(yt, s, b['id'])
+            return 'back live'
         remember(yt, b, s)
         age = time.time() - s['since']
         if age < MAX_AGE:
