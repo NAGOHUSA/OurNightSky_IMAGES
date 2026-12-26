@@ -78,7 +78,7 @@ def plan(j):
     flip = bool(j.get('flip', d.toordinal() % 2)) and j.get('scene') != 'party' and place != 'northpole'      # the sign must stay readable
     assert fit in ROT + list(SPECIAL.values()), f'unknown outfit: {fit}'
     return {'set': place, 'flip': flip, 'pill': j.get('pill', 'SPACE JOKE TIME 🚀'), 'scene': j.get('scene', 'moon'), 'lines': L, 'fact': j['fact'], 'punch': punch, 'tf': tf, 'te': te,
-            'end': te + 3.6, 'endTitle': j.get('endTitle', ''), 'endText': j.get('endText', ''), 'factTitle': j.get('factTitle', ''), 'photo': ph, 'credit': j.get('credit', ''), 'hats': (11, 28) <= md <= (12, 25), 'ny': md in ((12, 31), (1, 1)), 'outfit': fit}
+            'end': te + 3.6, 'endTitle': j.get('endTitle', ''), 'endText': j.get('endText', ''), 'factTitle': j.get('factTitle', ''), 'photo': ph, 'credit': j.get('credit', ''), 'hats': (11, 28) <= md <= (12, 25), 'ny': md >= (12, 26) or md == (1, 1), 'outfit': fit}
 
 
 def sound(sp, out):

@@ -27,7 +27,7 @@ def sam_hat(d):
     import datetime as D
     md = (d.month, d.day)
     if md == (11, 15): return 'bday'  # Sam's birthday
-    if md in ((12, 31), (1, 1)): return 'ny'
+    if (d.month == 12 and d.day > 25) or md == (1, 1): return 'ny'  # party hats Dec 26-Jan 1 (Greg, 2026-12-25)
     if d.month == 2 and 10 <= d.day <= 14: return 'val'
     if d.month == 3 and 14 <= d.day <= 17: return 'pat'
     y = d.year; a = y % 19; b = y // 100; c = y % 100; e = (19*a + b - b//4 - (b - (b+8)//25 + 1)//3 + 15) % 30; f = (32 + 2*(b % 4) + 2*(c//4) - e - c % 4) % 7; m = (a + 11*e + 22*f) // 451
@@ -40,7 +40,7 @@ def sam_hat(d):
         if -3 <= (d - th).days <= 1: return 'thx'
     return ''
 HAT = sam_hat(_d)
-XMAS = (_d.month == 12 or (_d.month == 1 and _d.day <= 6)) and HAT != 'ny'
+XMAS = _d.month == 12 and _d.day <= 25
 if o.kicker.upper().startswith('LIVE') and not o.old_look:   # the live stream: bold look since 2026-12-22 (thumbs/make_bold.py)
     import sys; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent)); import make_bold
     _b = o.bg if (not o.bg or o.bg.startswith('http')) else 'data:image/jpeg;base64,' + base64.b64encode(open(o.bg, 'rb').read()).decode()

@@ -106,7 +106,7 @@ if(fit&&fit.pat){const p=gq('pattern');p.setAttribute('width',fit.pat[0]);p.setA
  if(fit.hat)gq('.xhat').insertAdjacentHTML('beforebegin','<g>'+fit.hat+'</g>');}
 document.querySelectorAll('.shat').forEach(e=>e.style.display='none');document.querySelectorAll('.xhat').forEach(e=>e.style.display=SP.hats?'':'none');
 if(fit&&fit.hat)gq('.xhat').style.display='none';if(fit&&fit.santa)gq('.xhat').style.display='';
-if(SP.ny){const n=document.querySelector('#sam .shat-ny');if(n)n.style.display='inline';}
+if(SP.ny){const n=document.querySelector('#sam .shat-ny');if(n)n.style.display='inline';const m=gq('.shat-ny');if(m&&!(fit&&(fit.hat||fit.santa)))m.style.display='inline';}
 const T=(e,tr)=>e.setAttribute('transform',tr),C=(x,a,b)=>Math.max(a,Math.min(b,x)),ease=x=>{x=C(x,0,1);return 1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2)};
 const rot=(e,d,x,y)=>T(e,`rotate(${d} ${x} ${y})`),blink=(t,o)=>{const p=(t+o)%3.1;return p<.14?Math.max(.08,Math.abs(p-.07)/.07):1};
 const al=c=>[...document.querySelectorAll('#s .'+c)].map((e,i)=>(e._i=i,e)),TW=al('tw'),WV=al('wv'),DR=al('dr'),SPN=al('sp'),FL=al('fl'),HID=al('hid');

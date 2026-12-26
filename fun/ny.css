@@ -1,0 +1,9 @@
+/* New Year (Greg, 2026-12-25) */
+.yrC{position:absolute;right:16px;bottom:12px;font:500 22px/1.2 Outfit;background:rgba(4,8,20,.8);padding:4px 14px;border-radius:999px;color:#dfe7f3}
+.cdG{display:grid;grid-template-columns:600px 1060px;gap:44px}.cdD{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0 18px}.cdD div{background:rgba(255,210,127,.13);border:1px solid rgba(255,210,127,.5);border-radius:18px;text-align:center;padding:12px 0 10px;font:500 24px/1.1 Outfit}.cdD b{display:block;font:700 72px/1 Outfit;font-variant-numeric:tabular-nums;color:var(--warm)}
+.cdV{margin-top:18px;font:italic 29px/1.3 Lora,serif;color:#f3eadf}.cdV cite{display:block;font:500 24px Outfit;font-style:normal;color:var(--acc);margin-top:6px}#cdC{display:block;width:1060px;height:470px}#cdP{text-align:center;margin:12px 0 0;font-size:29px}
+.fwF{position:absolute;left:64px;top:192px;width:1792px;height:594px;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-sizing:border-box;background:linear-gradient(#050818,#101a45 75%,#2a2a5c)}.fwF canvas{position:absolute;left:0;top:0;width:1792px;height:594px}
+.fwT{position:absolute;left:0;right:0;top:60px;text-align:center;text-shadow:0 3px 22px #000,0 0 6px #000}.fwT small{font-size:34px}.fwT b{display:block;font:800 190px/1.05 Outfit;font-variant-numeric:tabular-nums;color:#fff}.fwT b:empty{display:none}.fwT h2{font-size:92px;line-height:1.08;margin:8px 0}.fwT p{font-size:42px;font-weight:600;color:var(--warm);margin:0}
+.fwB{position:absolute;left:24px;right:24px;bottom:18px;display:flex;justify-content:space-between;gap:24px;font:600 28px/1.25 Outfit;white-space:nowrap}.fwB span{background:rgba(4,8,20,.82);border-radius:999px;padding:7px 22px;overflow:hidden;text-overflow:ellipsis}
+body.ny #band{display:block}
+#cdX{margin:20px 0 0;font-size:28px}#cdP{white-space:nowrap}

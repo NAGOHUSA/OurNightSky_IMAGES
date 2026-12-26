@@ -340,6 +340,16 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Planes by day need `skycam_setup.sh` of this date on the Mac (every 2 minutes in the dark, 5 by day, under adsb.lol's 500 a day).
 - Test: `?scene=daycam&mw=day&skydir=<folder, live.json f:0>/&funt=<ISO daytime>`, `?scene=scope&mw=1&skydir=..&scopedir=<folder with a Moon live.jpg>/`.
 
+## New Year 2027 (Greg, 2026-12-25: Christmas down on the 26th, New Year hats, the best of 2026, fireworks for every timezone)
+- **Christmas ends by itself at midnight ET on Dec 26:** garland, Santa hats (now Dec 1 to 25, not Jan 6) and every Christmas line. `camSay()` swaps any line that matches `XM_RE` outside the season. Party hats Dec 26 to Jan 1: Sam's cone, Greg's purple "2027" top hat (`shat-ny` in `chars/greg.svg`; **the year is drawn in it: change it each December**). Same dates in make_thumb.py and cartoon.py.
+- Code: `fun/ny.js`, `ny.html`, `ny.css`, joined by build.py. All of it runs Dec 26 to Jan 1 (`nyOn()`).
+- **Fireworks** (`fw`): 30 s before each of the 38 midnights on Earth until about a minute after, from Dec 31, 5:00 AM ET (Kiritimati) to Jan 1, 7:00 AM ET (Baker Island). New York gets 1 minute before and 3 after. It cuts in on any screen, the telescope too, but not on the prayer, quiz or breaking news; missed ones play right after, up to 10 minutes late. On Jan 1 it returns every 20 minutes until midnight ET, not while the telescope is live. List: `NZ` (minutes from UTC on Jan 1, checked against the time zone database).
+- **Best of 2026** (`y26`, 60 s, twice per cycle, three facts a visit): `YR` in ny.js, pictures in `year2026/`. Facts were checked at the agencies. For 2027 write a new list and change the year in `yrOK()`.
+- **Countdown and map of midnights** (`cd27`, 40 s, twice per cycle) replaces the old New Year screen. `!cheers <city>`: 2 stars a day, names on the countdown and the fireworks.
+- **Greg's sky camera after midnight ET** (`nycam`, 90 s, every 5 minutes until 12:30 AM).
+- **No fireworks cams from other people on the stream:** YouTube scans for other broadcasts. Times Square lets websites embed its webcast and offers media a pool feed by satellite and fiber; that is for the website, not here.
+- Test: `?scene=y26|cd27`, `?season=newyear&funt=2026-12-31T14:59:30Z` (fireworks at the next screen change).
+
 ## Six more camera ideas (Greg, 2026-12-25, late: "Do them all")
 - Code: `fun/fun2.js`, `fun2.html`, `fun2.css`, joined to fun.js by build.py. All names share one scope with the page: check that a new name is not taken.
 - **First star countdown** (`dusk`, 60 s, every 7 minutes from 25 minutes before sunset until the Sun is 9 degrees down, `dkDue()` in `scene()` and `nextUp()`): `!first`, 5 stars for the first, 2 for the others. The times are estimates from the Sun's height.
