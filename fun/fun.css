@@ -1,3 +1,6 @@
+#dcD{position:absolute;inset:0;background:#040a20;opacity:0;transition:opacity 3s}#dcO{opacity:0;transition:opacity 3s}#daycam.dark #dcD{opacity:.86}#daycam.dark #dcO{opacity:1}
+#luO{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s;pointer-events:none}#luO.on{opacity:1}#scope:not(.crop) #luO,#scope.lost #luO{opacity:0}
+body.duo #scope .scD.mn span{white-space:normal;line-height:1.12;margin-top:2px}
 /* Eight fun things (Greg, 2026-12-25). Same boxes and sizes as tv.css: nothing under 24px */
 .fx .fxF{position:absolute;left:64px;top:192px;width:1056px;height:594px;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-sizing:border-box;background:#040817}
 .fx .fxF>img,.fx .fxF>canvas{position:absolute;left:0;top:0;width:1056px;height:594px}

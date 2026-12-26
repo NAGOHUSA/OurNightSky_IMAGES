@@ -45,7 +45,7 @@ cat > "$SC/skycam_relay.sh" <<'RELAY'
 # Night (from dark to 5 AM Eastern, METEOR WATCH): every video frame is used, one picture every 2 s, made of three layers:
 #   the sky averaged over 1.5 s (no grain, sharp stars); streaks, which lagfun keeps glowing about 8 s so a half-second meteor is not missed;
 #   and the camera's clock straight from the video. (Until 2026-12-25 everything went through lagfun and dilation: grey mush and a smeared clock.)
-# Planes near the camera: planes.json every 95 s at night, from adsb.lol (open data, ODbL, 500 requests a day). Reconnects by itself.
+# Planes near the camera: planes.json every 2 minutes in the dark and every 5 by day, from adsb.lol (open data, ODbL, 500 requests a day). Reconnects by itself.
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 SC="$(cd "$(dirname "$0")" && pwd)"; . "$SC/skycam.conf"; OUT="$SC/live.jpg"; LOG="$SC/skycam.log"; ST="$SC/../skycam.status"
 enc(){ perl -pe 'chomp; s/([^A-Za-z0-9._~-])/sprintf("%%%02X",ord($1))/ge'; }
@@ -93,7 +93,7 @@ while :; do
     if [ "$t" != "$last" ] && $SSH "$SERVER" "cat > skycam/new.jpg && mv skycam/new.jpg skycam/live.jpg && echo '{\"t\":$t,\"f\":$N$RP}' > skycam/new.json && mv skycam/new.json skycam/live.json" < "$OUT" 2>>"$LOG"; then last=$t; echo "$(date) OK, picture sent" > "$ST"
     else echo "$(date) could not reach the stream server" > "$ST"; fi
   else echo "$(date) waiting for the camera" > "$ST"; fi
-  if [ -n "$POS" ] && [ $N = 1 ] && [ $(( $(date +%s)-PT )) -ge 95 ]; then PT=$(date +%s)
+  if [ -n "$POS" ] && [ $(( $(date +%s)-PT )) -ge $([ $N = 1 ] && echo 120 || echo 300) ]; then PT=$(date +%s)
     ( j=$(planes) && [ -n "$j" ] && printf %s "$j" | $SSH "$SERVER" 'cat > skycam/p.new && mv skycam/p.new skycam/planes.json' 2>>"$LOG" ) & fi
   [ "$(wc -c < "$LOG" 2>/dev/null || echo 0)" -gt 500000 ] && tail -n 200 "$LOG" > "$LOG.t" && mv "$LOG.t" "$LOG"
 done
