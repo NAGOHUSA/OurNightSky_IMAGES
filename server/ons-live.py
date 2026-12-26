@@ -5,6 +5,7 @@
 - At the quiet times in SWITCH_AT, or after 11 hours at the latest: create the next broadcast first, then end the old one and go live on the new one, so each
   replay stays under YouTube's 12-hour archive limit. The video feed itself never stops.
 - Title, description, tags, category, settings and thumbnail are copied from the broadcast before.
+- Once per new broadcast: post the welcome message (live.ournightsky.us and the app) in its live chat. The API cannot pin it.
 If anything fails before the next broadcast is ready, the current one is left alone.
 Needs /etc/ons/yt-live-oauth.json, written by ons-signin.py. (Not yt-oauth.json: that name switches on the weekly uploader.)
 State: ~/.ons-live.json   Log: journalctl -u ons-live   Try without changes: ons-live.py --dry"""
@@ -31,6 +32,7 @@ MAX_AGE = 11 * 3600   # safety net; normally the times below come first
 # 12 hours. Twenty minutes off the hour and half hour on purpose: the New Year fireworks play on those.
 SWITCH_AT = ((1, 20), (5, 40), (14, 40))
 ET = ZoneInfo('America/New_York')
+APPS = os.environ.get('ONS_APPS', 'https://raw.githubusercontent.com/NAGOHUSA/ONSLIVE/main/data/apps.json')
 DRY = '--dry' in sys.argv
 COPY = ('enableDvr', 'enableEmbed', 'recordFromStart', 'latencyPreference', 'closedCaptionsType', 'projection')
 
@@ -173,6 +175,40 @@ def go_live(yt, s, new):
     raise RuntimeError(f'{new} did not go live (last state: {state}); trying again next minute')
 
 
+def welcome():
+    """Chat text, 200 characters at most. The app wording follows the same flag as the website (on once Google Play has the app)."""
+    try:
+        app = 'free iPhone and Android app there' if json.loads(http('GET', APPS)).get('android') is True else 'free iPhone app there (Android coming soon!)'
+    except Exception:
+        app = 'free app there'
+    return ('\U0001F52D More night sky fun with Greg & Sam: live.ournightsky.us \U0001F4F1 Get our ' + app
+            + ', play along and track comets. \U0001F3EB Teachers, put your class on the map!')
+
+
+def greet(yt, b, s):
+    """Post the welcome message once per broadcast. A failure here must never disturb the stream."""
+    if 'greeted' not in s:   # first run of this version: this broadcast already has its message, pinned by hand
+        s['greeted'] = b['id']
+    chat = b['snippet'].get('liveChatId')
+    if DRY or s['greeted'] == b['id'] or not chat:
+        return
+    if s.get('greet_for') != b['id']:
+        s['greet_for'], s['greet_tries'] = b['id'], 0
+    s['greet_tries'] += 1
+    try:
+        yt.call('POST', 'liveChat/messages', part='snippet', body={'snippet': {
+            'liveChatId': chat, 'type': 'textMessageEvent', 'textMessageDetails': {'messageText': welcome()}}})
+        s['greeted'] = b['id']
+        print('posted the welcome message in live chat')
+    except ApiError as e:    # YouTube said no: try again next minute, three times in all
+        print('welcome message:', e)
+        if s['greet_tries'] >= 3:
+            s['greeted'] = b['id']
+    except Exception as e:   # no clear answer, so it may have been posted: never risk posting it twice
+        print('welcome message, no clear answer:', e)
+        s['greeted'] = b['id']
+
+
 def quiet_time(since, now):
     """True in the 45 minutes after one of the switch times, unless this broadcast is under 2 hours old."""
     if now - since < 2 * 3600:
@@ -202,6 +238,7 @@ def step(yt, s):
         remember(yt, b, s)
         age = time.time() - s['since']
         if age < MAX_AGE and not quiet_time(s['since'], time.time()):
+            greet(yt, b, s)
             return f"live {b['id']}, {age / 3600:.1f} h"
         if DRY:
             return 'would start the next broadcast now'

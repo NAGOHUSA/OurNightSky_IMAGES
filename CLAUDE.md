@@ -32,6 +32,8 @@ A1, 2 OCPU/12 GB) pulls this branch into /home/ubuntu/ons-live every 2 minutes (
   **On since 2026-12-26, 10:25 AM ET.** First real switch: the next broadcast stuck on "Preparing stream" (feed healthy) and the channel was dark about 6 minutes.
   Now it restarts `ons-stream` by itself after about 25 s of that (`bounce()`, at most every 4 minutes); that brought it back at 10:31 AM ET. So expect a gap of a minute or two at each switch.
   **The broadcast id changes three times a day:** never store one in a task or a page. Find the current one through youtube.com/@ournightskyus/live.
+- **Welcome message in live chat (Greg, 2026-12-26):** `ons-live.py` posts it once at the start of every new broadcast (`welcome()`, `greet()`): live.ournightsky.us, the app, teachers. The Android wording
+  follows `android` in ONSLIVE `data/apps.json` by itself. Keep it under 200 characters. The YouTube API cannot pin it, so a pin is by hand and is lost at each switch.
 - `server/ons-watch.py` is the first attempt, **disabled on the server; do not enable it**: its 3-minute gap ends the broadcast and nothing replaces it.
 - The old `stream.sh`/`setup.sh`/`ons-stream.service` at the branch root are the earlier kit, not what runs now.
 
