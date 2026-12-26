@@ -36,7 +36,7 @@ CHAT=open('chatfilter.json').read()
 import time as _t
 BUILD=str(int(_t.time()))
 open('version.js','w').write("window.ONS_BUILD='"+BUILD+"';\n")
-_fj=open('fun/data.js').read()+open('fun/fun.js').read();src=src.replace('__FUN_HTML__',open('fun/fun.html').read()).replace('__FUN_JS__',_fj).replace('__FUN_CSS__',open('fun/fun.css').read())   # eight fun things (fun/)
+_fj=open('fun/data.js').read()+open('fun/fun.js').read()+open('fun/fun2.js').read();src=src.replace('__FUN_HTML__',open('fun/fun.html').read()+open('fun/fun2.html').read()).replace('__FUN_JS__',_fj).replace('__FUN_CSS__',open('fun/fun.css').read()+open('fun/fun2.css').read())   # eight fun things (fun/)
 src=src.replace('__TV_CSS__',open('tv.css').read())   # the TV layout: one grid for every screen
 import re as _re
 def _svg(f,pre):

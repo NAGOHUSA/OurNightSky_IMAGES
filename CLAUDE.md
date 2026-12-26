@@ -339,6 +339,16 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Planes by day need `skycam_setup.sh` of this date on the Mac (every 2 minutes in the dark, 5 by day, under adsb.lol's 500 a day).
 - Test: `?scene=daycam&mw=day&skydir=<folder, live.json f:0>/&funt=<ISO daytime>`, `?scene=scope&mw=1&skydir=..&scopedir=<folder with a Moon live.jpg>/`.
 
+## Six more camera ideas (Greg, 2026-12-25, late: "Do them all")
+- Code: `fun/fun2.js`, `fun2.html`, `fun2.css`, joined to fun.js by build.py. All names share one scope with the page: check that a new name is not taken.
+- **First star countdown** (`dusk`, 60 s, every 7 minutes from 25 minutes before sunset until the Sun is 9 degrees down, `dkDue()` in `scene()` and `nextUp()`): `!first`, 5 stars for the first, 2 for the others. The times are estimates from the Sun's height.
+- **Cloud Detective Sam** (`clouds`, 45 s, by day): cloud heights from the nearest airport (National Weather Service, no key). The cloud type is worked out from the height, not from the picture; airports only see up to 12,000 feet.
+- **Moon, one day apart** (`moon2`, 45 s): the telescope saves a Moon picture every 10 minutes (IndexedDB `ons_night`, store `m`). A night without one uses NASA's Moon map with the right shadow. The label under each says which it is.
+- **Jupiter's moons**: chart (`jup`, 40 s, when Jupiter is up in the dark) and name tags on the live telescope (`juTick()`), shown only when at least two moons are found where they should be. Positions checked within 1 arcsecond against a separate calculation. Tags tested on made-up pictures only: look at them the first time Greg points at Jupiter. A zoomed-in Seestar view would show no tags.
+- **Sky camera visitors** (`visit`, 45 s, once something is caught): `vsLook()` keeps what is in one picture and gone from the next. Known planes and satellites are named, the rest is a question: `!what bug|bird|plane|meteor|bat|satellite|balloon|leaf`. Never say what it was for sure. Kept in store `v`.
+- **Lightning**: the same detector keeps a flash that lights the whole picture, only while the airport reports thunder. Not yet seen in a real storm.
+- Test: `?scene=dusk|clouds|moon2|jup|visit&mw=1&skydir=<folder>/&funt=<ISO time>`.
+
 ## Eight fun things (Greg, 2026-12-25: "I want to add all 8")
 - Code in `fun/`: `fun.js`, `fun.html`, `fun.css`, `data.js` (86 star distances from the HYG catalog, 18 constellation figures from d3-celestial), `us-states.json` (us-atlas). build.py puts the first four in the page, inside the main script block. `canShow()` asks `funCan()`; `show()` calls `funShow()`; chat goes through `funChat()`.
 - **Meteor counter:** chat `METEOR` (once per person in 3 minutes, 2 stars) and the phone button. A night runs noon to noon ET (`ons_mc`). Always "reported by viewers": nobody checks them.
