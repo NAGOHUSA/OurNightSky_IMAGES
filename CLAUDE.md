@@ -23,12 +23,15 @@ A1, 2 OCPU/12 GB) pulls this branch into /home/ubuntu/ons-live every 2 minutes (
   it stayed dark after a 45 s gap and again after a 3-minute gap, with the server sending normally. Both times it went live only after
   Studio's Live Control Room was opened (a new broadcast appeared, stuck on "Preparing stream") and `ons-stream` was then stopped and started
   (60 s and 15 s gaps both worked). Why YouTube needs the Control Room is not confirmed.
-- So the service has no time limit (Greg, 2026-12-15), and a crash restarts in 2 s so YouTube continues the same broadcast. Replays longer than 12 h keep only the first 12 h.
+- So the service itself has no time limit (Greg, 2026-12-15), and a crash restarts in 2 s so YouTube continues the same broadcast. Broadcasts must stay under 12 h:
+  the 21 h one of Dec 15 still said "Processing will begin shortly" 11 days later, and only saved replays count toward the 4,000 hours.
   Avoid leaving the stream off for more than a few seconds: a 45 s gap ended the broadcast.
 - `server/ons-live.py` (`ons-live.timer`, every minute) runs the broadcasts through the YouTube API: goes live again if YouTube is dark while
   the server is sending, and at 11 h starts the next broadcast without touching the video feed. It does nothing until Greg signs in once with
   `sudo python3 server/ons-signin.py client.json` (sudo, because /etc/ons belongs to root; use a separate Google Cloud project so it does not share the page's 10,000 daily units), which writes `/etc/ons/yt-live-oauth.json`. Log: `journalctl -u ons-live`. State: `~/.ons-live.json`.
-  Not yet run against the real YouTube API (tested against a fake one, 2026-12-15).
+  **On since 2026-12-26, 10:25 AM ET.** First real switch: the next broadcast stuck on "Preparing stream" (feed healthy) and the channel was dark about 6 minutes.
+  Now it restarts `ons-stream` by itself after about 25 s of that (`bounce()`, at most every 4 minutes); that brought it back at 10:31 AM ET. So expect a gap of a minute or two at each switch.
+  **The broadcast id changes every 11 hours:** never store one in a task or a page. Find the current one through youtube.com/@ournightskyus/live.
 - `server/ons-watch.py` is the first attempt, **disabled on the server; do not enable it**: its 3-minute gap ends the broadcast and nothing replaces it.
 - The old `stream.sh`/`setup.sh`/`ons-stream.service` at the branch root are the earlier kit, not what runs now.
 
