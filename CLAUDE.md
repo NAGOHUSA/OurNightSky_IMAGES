@@ -27,11 +27,11 @@ A1, 2 OCPU/12 GB) pulls this branch into /home/ubuntu/ons-live every 2 minutes (
   the 21 h one of Dec 15 still said "Processing will begin shortly" 11 days later, and only saved replays count toward the 4,000 hours.
   Avoid leaving the stream off for more than a few seconds: a 45 s gap ended the broadcast.
 - `server/ons-live.py` (`ons-live.timer`, every minute) runs the broadcasts through the YouTube API: goes live again if YouTube is dark while
-  the server is sending, and at 11 h starts the next broadcast without touching the video feed. It does nothing until Greg signs in once with
+  the server is sending, and starts the next broadcast at 1:20 AM, 5:40 AM and 2:40 PM ET (`SWITCH_AT`; Greg, 2026-12-26: quiet times, not the 9 AM to 1 PM and 6 to 10 PM peaks), or after 11 h at the latest. It does nothing until Greg signs in once with
   `sudo python3 server/ons-signin.py client.json` (sudo, because /etc/ons belongs to root; use a separate Google Cloud project so it does not share the page's 10,000 daily units), which writes `/etc/ons/yt-live-oauth.json`. Log: `journalctl -u ons-live`. State: `~/.ons-live.json`.
   **On since 2026-12-26, 10:25 AM ET.** First real switch: the next broadcast stuck on "Preparing stream" (feed healthy) and the channel was dark about 6 minutes.
   Now it restarts `ons-stream` by itself after about 25 s of that (`bounce()`, at most every 4 minutes); that brought it back at 10:31 AM ET. So expect a gap of a minute or two at each switch.
-  **The broadcast id changes every 11 hours:** never store one in a task or a page. Find the current one through youtube.com/@ournightskyus/live.
+  **The broadcast id changes three times a day:** never store one in a task or a page. Find the current one through youtube.com/@ournightskyus/live.
 - `server/ons-watch.py` is the first attempt, **disabled on the server; do not enable it**: its 3-minute gap ends the broadcast and nothing replaces it.
 - The old `stream.sh`/`setup.sh`/`ons-stream.service` at the branch root are the earlier kit, not what runs now.
 
@@ -187,7 +187,7 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Cost: 7 to 26 ms per globe frame in testing, 1 to 3 ms for the map, each once a second (keep it at that: the server CPU is nearly full). Test: `?scene=iss`.
 
 ## Shorts plan (Greg, 2026-12-16: push the likely winners out sooner, build on the Greg & Sam jokes)
-- **RELATED VIDEO (Greg, 2026-12-26; beats every task's own wording and every "the live broadcast" further down): never pick a live broadcast.** Broadcasts now end every 11 hours, so that link dies the same day. Use the channel trailer **MP7SDSOf1oc** ("My Dog Runs a LIVE Space Show") for jokes, cartoon questions, news and announcements. Shorts with a matching long video still use that one. The first line of the description stays the live link.
+- **RELATED VIDEO (Greg, 2026-12-26; beats every task's own wording and every "the live broadcast" further down): never pick a live broadcast.** Broadcasts now end three times a day, so that link dies the same day. Use the channel trailer **MP7SDSOf1oc** ("My Dog Runs a LIVE Space Show") for jokes, cartoon questions, news and announcements. Shorts with a matching long video still use that one. The first line of the description stays the live link.
 - What the numbers said on Dec 16: the first three Greg & Sam jokes got 1,086, 835 and 806 views in 11 to 14 hours. The 18 other Shorts published since Nov 30 have a median of about 255. Best of those: sky cam cat (1.2K), "Why does the Moon seem to turn overnight?" (800). Weakest: "look here tonight" guides (47 to 234).
 - Status: running. Greg approved it on 2026-12-16 and the four scheduled tasks (jokes x3, one sky Short, weekly video with A/B thumbnails, Monday report) have the new instructions; first runs Dec 17.
 - **Sam is in every Short (Greg, 2026-12-19).** Real Sam (Greg's own photos and clips) or cartoon Sam. No new Short without him. The daily sky Short is now a cartoon Greg & Sam "why/how" question made with `shorts/cartoon.py` (template: `shorts/examples/sky-question.json`), not `render_short.py`.

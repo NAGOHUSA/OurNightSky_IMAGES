@@ -2,7 +2,7 @@
 """Runs the channel's broadcasts through the YouTube API. Every minute, from ons-live.timer.
 
 - Not live although the server is sending (two checks in a row): create a broadcast, attach the stream, go live.
-- Live for 11 hours: create the next broadcast first, then end the old one and go live on the new one, so each
+- At the quiet times in SWITCH_AT, or after 11 hours at the latest: create the next broadcast first, then end the old one and go live on the new one, so each
   replay stays under YouTube's 12-hour archive limit. The video feed itself never stops.
 - Title, description, tags, category, settings and thumbnail are copied from the broadcast before.
 If anything fails before the next broadcast is ready, the current one is left alone.
@@ -18,6 +18,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from zoneinfo import ZoneInfo
 
 AUTH = pathlib.Path(os.environ.get('ONS_AUTH', '/etc/ons/yt-live-oauth.json'))
 STATE = pathlib.Path(os.environ.get('ONS_STATE', '/home/ubuntu/.ons-live.json'))
@@ -25,7 +26,11 @@ API = os.environ.get('ONS_API', 'https://www.googleapis.com')
 TOKEN = os.environ.get('ONS_TOKEN_URL', 'https://oauth2.googleapis.com/token')
 THUMB = os.environ.get('ONS_THUMB', 'https://i.ytimg.com')
 PAUSE = float(os.environ.get('ONS_PAUSE', '5'))
-MAX_AGE = 11 * 3600
+MAX_AGE = 11 * 3600   # safety net; normally the times below come first
+# Quiet times, Eastern (Greg, 2026-12-26). Viewers peak 9 AM to 1 PM and 6 to 10 PM. Three a day, because no gap may reach
+# 12 hours. Twenty minutes off the hour and half hour on purpose: the New Year fireworks play on those.
+SWITCH_AT = ((1, 20), (5, 40), (14, 40))
+ET = ZoneInfo('America/New_York')
 DRY = '--dry' in sys.argv
 COPY = ('enableDvr', 'enableEmbed', 'recordFromStart', 'latencyPreference', 'closedCaptionsType', 'projection')
 
@@ -168,6 +173,14 @@ def go_live(yt, s, new):
     raise RuntimeError(f'{new} did not go live (last state: {state}); trying again next minute')
 
 
+def quiet_time(since, now):
+    """True in the 45 minutes after one of the switch times, unless this broadcast is under 2 hours old."""
+    if now - since < 2 * 3600:
+        return False
+    d = dt.datetime.fromtimestamp(now, ET)
+    return any(0 <= now - d.replace(hour=h, minute=m, second=0, microsecond=0).timestamp() < 45 * 60 for h, m in SWITCH_AT)
+
+
 def save(s):
     tmp = STATE.with_suffix('.tmp')
     tmp.write_text(json.dumps(s))
@@ -188,7 +201,7 @@ def step(yt, s):
             return 'back live'
         remember(yt, b, s)
         age = time.time() - s['since']
-        if age < MAX_AGE:
+        if age < MAX_AGE and not quiet_time(s['since'], time.time()):
             return f"live {b['id']}, {age / 3600:.1f} h"
         if DRY:
             return 'would start the next broadcast now'
