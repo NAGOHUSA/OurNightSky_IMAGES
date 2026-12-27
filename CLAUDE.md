@@ -417,3 +417,16 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Data: `comets.ournightsky.us/submitted/reports.json` (repo ONS_SOHOHUNTER, `web/submitted/`), the same file as "Submitted and watching" there, read every 15 to 30 minutes. The daily task "Sungrazer report check" updates it, so submitted / endorsed / confirmed changes the screen by itself: no build. An empty list brings the old screen back.
 - Wording: "possible comet" until status is `confirmed`. An endorsement is another hunter's opinion, never a confirmation or a discovery.
 - `RPX` holds his reported positions for the close-up of the track picture; without them only the whole picture shows. Test: `?scene=cand`.
+
+## Earth Watch (Greg, 2026-12-27: public monitoring data for daytime viewers, "the more visual the better", light, educational, fun, as much of our own content as possible)
+- The daytime show, in the light only (`ewOn()`: not `mwDark()`, 5 AM ET or later). Code: `fun/earth.js`, `earth.html`, `earth.css`, `earth-map.js` (plate edges, tsunami buoys), pictures in `fun/earth/`. build.py joins them.
+- One Earth Watch screen after every two others (`ewDue()`, `ewPeek()`, `ewGo()`; `scene()` and `nextUp()` both ask them). Order: `EW_Q`. So in daylight cameras, Earth Watch and everything else each get about a third of the turns; this replaces "cameras half of the time" by day.
+- Screens: `ewmap` world map, `ewquake` globe turned to each quake, `ewstorm` US radar and warnings then lightning from space or a tropical storm, `ewfire` satellite heat then a volcano camera, `ewocean` sea temperature and tsunami buoys then tide gauges, `ewair` water vapor and air masses, `ewschool` 13 animated lessons drawn by us (`EL`: three steps, a question, the answer, Sam's joke; five end with a Faith Moment, ESV).
+- **Data is drawn by this page, never a copy of someone's stream or website.** USGS (quakes, volcano alerts), NWS alerts, NOAA radar (MRMS), GOES-19, tide gauges, NASA EONET and GIBS. No keys. Open-Meteo is not used here (its free plan is non-commercial). Lightning maps such as Blitzortung and most fire cameras have their own terms: ask first. Plate edges need their credit (in `FT_D`).
+- A feed that fails keeps its last answer until it is too old, then that screen is skipped (`ewCan`). Never show old data as new.
+- **Tone:** quakes of 6.9 or more, or a USGS orange or red alert, are told calmly: no jokes, `camSay()` is silent (`ewCalm()`), safety line instead. Never make a game of a disaster. Storm Watch always says "Not for emergencies". EONET's prescribed fires are left out; satellite dots are "heat", not "wildfires".
+- **Big event** (`ewalert`, once per event, `ewTick()`): a quake of 6.5 or more (7 or more at night), or a US tsunami warning or advisory. Not over the prayer, quiz, breaking news, fireworks or the live telescope.
+- Chat: `!quake`, `!storm`. Lines on LIVE SKY: `ewFacts()`.
+- Load, measured in one test browser: gallery 94, space station 93, sky map 116, Earth Watch 99 to 107 (% of one core). Lessons draw 6 times a second, rings 4 times: keep it at that.
+- Test: `?scene=ewmap&mw=day` (any screen), `&ewl=5` picks a lesson, `&ewtest=big|tsunami` makes a pretend event marked TEST, `&ew=0` switches it all off. Off for good: `ewOn=()=>false`.
+- Thumbnail: `python3 thumbs/make_bold.py earth-watch`.
