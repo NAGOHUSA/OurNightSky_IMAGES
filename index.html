@@ -4926,7 +4926,9 @@ if(MODE==='stream'){setTimeout(skLoad,qs.get('scene')?300:60000);let i=0;setInte
 // --- Daytime sky camera (Greg, 2026-12-25): the real sky with planes, then "switch off the Sun": the stars that are really up there, drawn from the aim the camera found last night.
 // Chat: !cloud <what it looks like>. Test: ?scene=daycam&mw=1&skydir=<folder, live.json f:0>/
 const sunAlt=(t=funNow())=>{const A=Astronomy,o=new A.Observer(MW_AT[0],MW_AT[1],0),e=A.Equator('Sun',new Date(t),o,true,true);return A.Horizon(new Date(t),o,e.ra,e.dec,'normal').altitude};
-const dcOK=()=>!!window.Astronomy&&mwLive()&&!mwDark()&&!!mwSt&&!mwSt.f&&sunAlt()>-3,dcAim=()=>{const a=store.get('ons_skyaim2');return !!(window.ONS_OVL&&ONS_OVL.Q&&a&&Date.now()-a.at<10*864e5)};
+const dcOK=()=>!!window.Astronomy&&mwLive()&&!mwDark()&&!!mwSt&&!mwSt.f&&sunAlt()>-3,
+  // the last time Greg moved the sky camera (he tells us): an aim found before that is never drawn. The page finds the new one by itself on the first clear night
+  SKY_MOVED=Date.parse('2026-12-27T22:15:00Z'),dcAim=()=>{const a=store.get('ons_skyaim2');return !!(window.ONS_OVL&&ONS_OVL.Q&&a&&a.at>SKY_MOVED&&Date.now()-a.at<10*864e5)};
 const clGet=()=>{const c=store.get('ons_cloud'),d=funET().day;return c&&c.d===d?c:{d,L:[],p:{}}};
 function clChat(id,name,text){const w=text.replace(/^!clouds?/i,'').replace(/[^\p{L} '-]/gu,'').replace(/\s+/g,' ').trim().replace(/^(an?|the) /i,'').slice(0,22);if(w.length<3||isBad(w))return;const c=clGet();c.L=[[w,name],...c.L.filter(x=>x[1]!==name)].slice(0,6);if(!c.p[id]){c.p[id]=1;addPts(id,name,2)}store.set('ons_cloud',c);funSay('☁️ Cloud spotters',`${name} sees: ${w}!`,'What do you see in the clouds? Type !cloud and tell us.');if(curScene==='daycam')dcTip()}
 let dcN=0;function dcTip(){const c=clGet().L;if(c.length&&dcN%2===0){$('dcX').textContent='☁️ Viewers see in the clouds';$('dcY').textContent=c.slice(0,3).map(x=>`${x[0]} (${x[1]})`).join(' · ')}else{const x=pickOf([['☁️ Play along','What shapes do you see in the clouds? Type !cloud dragon, or whatever you see!'],['🐶 Sam says','The stars never leave. The Sun is just very, very loud.'],['Why is the sky blue?','Air scatters blue sunlight all over the sky. That blue glow hides the stars.'],['Please remember','Never look at the Sun, not even for a second.']],Math.floor(dcN/2)+Math.floor(Date.now()/36e5));$('dcX').textContent=x[0];$('dcY').textContent=x[1]}dcN++}
@@ -5702,7 +5704,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1798408264';
+const BUILD='1798409747';
 setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
