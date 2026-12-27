@@ -783,7 +783,7 @@ body.duo #mwP{display:none!important}
 __FUN_HTML__
 <style>__FUN_CSS__</style>
 <section class="scene" id="metcam"><div class="mtF"><img id="mtI" alt=""><canvas id="mtO" width="1056" height="594"></canvas><span class="mtBug"><i></i>METEOR WATCH · LIVE</span></div>
-  <div class="mtB"><small>Greg's sky camera, right now</small><h2 id="mtH"></h2><div class="mtR"><b>Constellations</b><p id="mtC"></p></div><div class="mtR"><b>Brightest stars</b><p id="mtS"></p></div><div class="mtR" id="mtPw"><b>Planets and Moon</b><p id="mtP"></p></div>
+  <div class="mtB"><small id="mtN">Greg's sky camera, right now</small><h2 id="mtH"></h2><div class="mtR"><b>Constellations</b><p id="mtC"></p></div><div class="mtR"><b>Brightest stars</b><p id="mtS"></p></div><div class="mtR" id="mtPw"><b>Planets and Moon</b><p id="mtP"></p></div>
   <div class="mtT"><b id="mtK"></b><span id="mtX"></span></div></div></section>
 <style>
 /* Meteor Watch, full size, with star and constellation names (Greg, 2026-12-25): skycam/overlay.js */
@@ -2210,19 +2210,21 @@ function mwPic(first){const B=document.body.classList,duo=mwDuo();if(!duo)B.remo
 // One look at the picture every 5 minutes in the dark finds or confirms the aim. Names only show when the stars were really seen in the last 20 minutes, so never over clouds.
 // Test: ?scene=metcam&mw=1&skydir=<folder>/&mwt=<ms since 1970 when the picture was taken>
 const mwNow=()=>+(qs.get('mwt')||0)||Date.now(),ovOn=()=>MODE==='stream'&&!!window.ONS_OVL&&mwLive()&&mwDark()&&ONS_OVL.fresh(mwNow());let ovAt=0,mtT=[];
+// The map (names, lines, satellites, planes) stays on behind clouds too (Greg, 2026-12-26), drawn from the aim of the last clear night (10 days at most). ovOn() = the stars are really seen.
+const ovAim=()=>MODE==='stream'&&!!window.ONS_OVL&&!!window.Astronomy&&mwLive()&&mwDark()&&(ONS_OVL.fresh(mwNow())||dcAim());
 const ovNew=c=>{const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);return g};
-function ovDraw(){const on=ovOn(),t=mwNow();for(const id of['mwO','mtO','scO'])$(id).style.opacity=on?1:0;if(!on)return null;
+function ovDraw(){const on=ovAim(),t=mwNow();for(const id of['mwO','mtO','scO'])$(id).style.opacity=on?1:0;if(!on)return null;
   try{ONS_OVL.draw(ovNew($('mwO')),341,192,t,MW_AT,{names:false});if(document.body.classList.contains('duo'))ONS_OVL.draw(ovNew($('scO')),884,497,t,MW_AT,{size:24,keep:[[0,0,470,56]]});
-    if(curScene==='metcam')return ONS_OVL.draw(ovNew($('mtO')),1056,594,t,MW_AT,{size:26,keep:[[0,0,400,62]]})}catch(e){}return null}
+    if(curScene==='metcam')return ONS_OVL.draw(ovNew($('mtO')),1056,594,t,MW_AT,{size:26,keep:[[0,0,400,62],[720,0,336,66],[0,540,270,54]]})}catch(e){}return null}
 function ovLook(im){if(!window.ONS_OVL||!window.Astronomy||!window.ONS_SKY||!mwSt||!mwSt.f||!mwDark()||Date.now()-ovAt<(qs.get('mwt')?5000:3e5))return;ovAt=Date.now();setTimeout(()=>{try{const x=ONS_OVL.check(im,mwNow(),MW_AT);console.log('sky camera aim',JSON.stringify(x));if(curScene==='metcam')mtPanel();else ovDraw()}catch(e){}},50)}
 const MT_L=[['See a streak?','Type METEOR in chat and we add it to tonight\'s count!'],['Meteor or satellite?','A meteor is gone in a second. A satellite glides along for minutes.'],['Blinking lights?','That is an airplane. Stars and planets never blink red and green.'],['Why do the names move?','Earth is turning! The whole sky slides west, all night long.',1],['Try it at home','Find one of these patterns outside tonight. No telescope needed!',1],
  ['How big is a meteor?','Most are no bigger than a grain of sand or a pebble. Speed makes them shine!'],['How high up?','Most meteors glow about 50 to 75 miles above the ground.'],['What makes the light?','The space rock hits air so fast that it heats up and glows.'],
  ['When is the best time?','After midnight. Our side of Earth is then facing forward, into the space dust.'],['Meteor or meteorite?','A meteor is the streak of light. A piece that lands is a meteorite!'],['Next big shower','The Quadrantids peak on the night of January 3. Watch it here with us!',2],
  ['Get your eyes ready','Outside tonight? Give your eyes 20 minutes in the dark, with no phone.'],['Sam is on duty','He has promised to chase every single streak. 🐾']];
 function mtStop(){mtT.forEach(clearInterval);mtT=[]}
-function mtPanel(){const v=ovDraw();if(!v){$('mtH').textContent='Watching the real sky';$('mtC').textContent='Names appear when the camera can see enough stars';$('mtS').textContent='Clouds or haze may be hiding them right now';$('mtPw').style.display='none';return}const a=ONS_OVL.alt,d=DW(ONS_OVL.az);$('mtH').textContent=a>72?'Looking almost straight up':`Looking ${d}, ${a>50?'high up':a>28?'halfway up':'low'}`;
+function mtPanel(){const v=ovDraw();if(!v){$('mtH').textContent='Watching the real sky';$('mtC').textContent='Names appear when the camera can see enough stars';$('mtS').textContent='Clouds or haze may be hiding them right now';$('mtPw').style.display='none';return}$('mtN').textContent=ovOn()?"Greg's sky camera, right now":'Clouds? The map shows where they are';const a=ONS_OVL.alt,d=DW(ONS_OVL.az);$('mtH').textContent=a>72?'Looking almost straight up':`Looking ${d}, ${a>50?'high up':a>28?'halfway up':'low'}`;
   $('mtC').textContent=v.con.slice(0,7).join(', ')||'Between the big ones';$('mtS').textContent=v.stars.slice(0,6).join(', ')||'Only faint ones here';$('mtPw').style.display=v.pl.length?'':'none';$('mtP').textContent=v.pl.join(', ').replace(/^t/,'T')}
-function mtStart(){mtStop();if($('mwI').src)$('mtI').src=$('mwI').src;let i=Math.floor(Math.random()*MT_L.length);const tip=()=>{const ok=ovOn(),L=MT_L.filter(x=>!x[2]||(x[2]===1?ok:Date.now()<Date.UTC(2027,0,4,10))),x=L[i++%L.length];if(i%6===0&&typeof sponNext==='function')sponNext('metcam');$('mtK').textContent=x[0];$('mtX').textContent=x[1]};tip();mtPanel();mcShow();mtT=[setInterval(tip,15000),setInterval(mtPanel,30000)]}
+function mtStart(){mtStop();if($('mwI').src)$('mtI').src=$('mwI').src;let i=Math.floor(Math.random()*MT_L.length);const tip=()=>{const ok=ovAim(),L=MT_L.filter(x=>!x[2]||(x[2]===1?ok:Date.now()<Date.UTC(2027,0,4,10))),x=L[i++%L.length];if(i%6===0&&typeof sponNext==='function')sponNext('metcam');$('mtK').textContent=x[0];$('mtX').textContent=x[1]};tip();mtPanel();mcShow();mtT=[setInterval(tip,15000),setInterval(mtPanel,30000)]}
 if(MODE==='stream')setInterval(()=>{if(curScene!=='metcam')ovDraw()},6e4);
 if(MODE==='stream'){$('mwC').textContent=MW_T[0];mwPoll();setInterval(mwPoll,15000);setInterval(()=>{if(mwSt&&mwSt.f)mwPic()},2500);setInterval(()=>{mwN++;$('mwC').textContent=(mwDark()?MW_T:MW_D)[mwN%4];$('scD2').textContent=MW_T[mwN%MW_T.length]},12000)}
 __FUN_JS__

@@ -56,14 +56,15 @@
 
   const key = 'ons_skyaim2', load = () => { try { return JSON.parse(localStorage.getItem(key)) } catch (e) { return null } };
   const O = window.ONS_OVL = { Q: null, ok: 0, last: null, blobs, toPix, fresh: (t = Date.now()) => !!O.Q && t - O.ok < 20 * 6e4 };
-  { const s = load(); if (s && s.Q) O.Q = s.Q }
+  const face = () => { const z = [-O.Q[2][0], -O.Q[2][1], -O.Q[2][2]]; O.az = (Math.atan2(-z[1], z[0]) / R + 360) % 360; O.alt = Math.asin(z[2]) / R };
+  { const s = load(); if (s && s.Q) { O.Q = s.Q; face() } }
   // one look at a night picture (about a tenth of a second); every few minutes is plenty
   O.check = function (img, t, at) {
     const W = 1056, H = 594, B = blobs(img, W, H).map(b => ({ x: b[0], y: b[1], f: b[2], v: toVec(b[0], b[1], W) })); if (B.length < 7) return O.last = { stars: B.length, ok: false };
     const S = sky(t, at, 4.3); let J = O.Q && judge(O.Q, S, B, W, H, 1.2), how = 'kept';
     if (J && good(J)) O.Q = refine(O.Q, J.m); else { const b = solve(B, S, W, H); if (b && good(b.J)) { O.Q = b.Q; J = b.J; how = 'found' } else return O.last = { stars: B.length, ok: false, n: b ? b.J.n : 0, of: b ? b.J.of : 0 } }
     O.ok = t; try { localStorage.setItem(key, JSON.stringify({ Q: O.Q, at: t })) } catch (e) { }
-    const z = [-O.Q[2][0], -O.Q[2][1], -O.Q[2][2]]; O.az = (Math.atan2(-z[1], z[0]) / R + 360) % 360; O.alt = Math.asin(z[2]) / R;
+    face();
     return O.last = { stars: B.length, ok: true, how, n: J.n, of: J.of, az: Math.round(O.az), alt: Math.round(O.alt) } };
 
   // where a direction (north, west, up) lands in the picture, or null; and which of the places in L ([name, ra, dec], default the constellations) are in it
