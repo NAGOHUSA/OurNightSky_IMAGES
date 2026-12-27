@@ -2203,7 +2203,7 @@ let vi=Math.floor(Date.now()/90000)%V.length;
 function eveOn(t){t=t||Date.now();return t>=Date.UTC(2026,11,24,11)&&t<Date.UTC(2026,11,25,12)}
 const V_EVE=[['And in the same region there were shepherds out in the field, keeping watch over their flock by night.','Luke 2:8'],['For unto you is born this day in the city of David a Savior, who is Christ the Lord.','Luke 2:11'],['Glory to God in the highest, and on earth peace among those with whom he is pleased!','Luke 2:14'],['The light shines in the darkness, and the darkness has not overcome it.','John 1:5']];
 // footer data credits take turns so they can be big enough to read; every source is named within a minute
-const FT_D=['NOAA SWPC · NASA · SOHO','Astronomy Engine · JPL Horizons','CelesTrak · Open-Meteo','The Space Devs · Comet Hunter','National Weather Service · HYG stars','Satellites: CelesTrak · Planes: adsb.lol (ODbL)','USGS · NOAA · NASA EONET and GIBS','Plate edges: Bird 2003, H. Ahlenius (ODC-BY)'];let ftI=0;setInterval(()=>{$('ftD').textContent='Data: '+FT_D[++ftI%FT_D.length]},15000);
+const FT_D=['NOAA SWPC · NASA · SOHO','Astronomy Engine · JPL Horizons','CelesTrak · Open-Meteo','The Space Devs · Comet Hunter','National Weather Service · HYG stars','Satellites: CelesTrak · Planes: adsb.lol (ODbL)','USGS · NOAA · NASA EONET and GIBS','Plate edges: Bird 2003, H. Ahlenius (ODC-BY)','GeoNet NZ (CC BY 3.0) · Fintraffic (CC BY 4.0)'];let ftI=0;setInterval(()=>{$('ftD').textContent='Data: '+FT_D[++ftI%FT_D.length]},15000);
 function verse(){const L=eveOn()?V_EVE:V,[q,r]=L[vi%L.length];$('vq').textContent=q;$('vr').textContent=r+' · ESV';vi++;vFit()}
 // long verses shrink a little so they always fit their card, never below 22px
 function vFit(){if(MODE==='short')return;const q=$('vq'),b=$('verse');for(let z=29;z>=21;z--){q.style.setProperty('font-size',z+'px','important');if(q.offsetHeight+$('vr').offsetHeight+8<=b.clientHeight-16)break}}
@@ -4565,51 +4565,104 @@ async function issPasses(){if(!window.satellite)return;
 const passText=()=>issPass&&passFor===CK?`${tDay(issPass.start)} · ${dir(issPass.az0)} → ${dir(issPass.az1)} · ${Math.max(1,Math.round((issPass.end-issPass.start)/6e4))} min`:'—';
 
 // ===== Live Windows Around the World (scene `windows`) =====
-// Still pictures only, from US government cameras and satellites that are public domain (USGS, NOAA). Never add a frame taken from somebody's YouTube stream.
+// Still pictures only: US government cameras and satellites (public domain: USGS, NOAA, NASA) and open-licence cameras that allow any use with credit (GeoNet New Zealand, Fintraffic Finland). Never add a frame taken from somebody's YouTube stream.
 // The next set is read right after each visit, one picture at a time. `age` = the file time is the picture's own time, so it is shown and old ones are dropped;
 // SWPC re-saves its files even when the picture is old, so those say "Latest picture" (they carry their own time stamp).
 // day: only while it is light there. glow: at night only if something in the picture shines. The first six that pass are shown.
 const LW_U='https://volcview.wr.usgs.gov/ashcam-api/images/webcams/',LW_S='https://cdn.star.nesdis.noaa.gov/',LW_P='https://services.swpc.noaa.gov/images/animations/';
+const LW_Z='https://images.geonet.org.nz/volcano/cameras/latest/',LW_F='https://weathercam.digitraffic.fi/';
+// g = group. Each visit takes one far-away camera, one place from space, one US camera, another place from space, one satellite or Sun picture, so no visit looks like the last.
+// img: no permission to read the pixels, only to show them. nims: USGS river and glacier cameras (time from their API). geo: [lon, lat, width in degrees], NASA daily picture, clearest of the last five days.
 const LW=[
  {k:'sky',i:'🔭',n:"Greg's sky camera",u:(qs.get('skydir')||'../skycam/')+'live.jpg',own:1,t:"This one is ours! It watches the sky over Greg's house, and at night it looks for meteors.",c:'Our Night Sky'},
- {k:'volcano',i:'🌋',n:'Kīlauea volcano, Hawaii',u:LW_U+'kilauea-v1-cam/current.jpg',ll:[19.41,-155.29],glow:1,max:45,t:'Looking into the crater at the top of Kīlauea.',tn:"See that glow in the dark? Sam says it's too hot for marshmallows.",c:'USGS Hawaiian Volcano Observatory'},
- {k:'earth',i:'🌎',n:'Earth from 22,000 miles up',u:LW_S+'GOES19/ABI/FD/GEOCOLOR/678x678.jpg',max:75,t:'The GOES-19 weather satellite keeps pace with our turning planet, so it always sees this same side.',c:'NOAA GOES-19'},
- {k:'lake',i:'❄️',n:'Yellowstone Lake, Wyoming',u:LW_U+'ys-lake/current.jpg',ll:[44.54,-110.4],day:1,max:45,t:'High in the Rocky Mountains, the lake sits partly inside a giant, ancient volcano crater.',c:'USGS Yellowstone Volcano Observatory'},
- {k:'sun',i:'☀️',n:'The Sun',u:LW_P+'suvi/primary/171/latest.png',t:'Our star in ultraviolet light, which our eyes cannot see. The bright loops are hot gas held up by magnetism.',c:'NOAA GOES SUVI'},
- {k:'alaska',i:'🌀',n:'Alaska from space',u:LW_S+'GOES18/ABI/SECTOR/ak/GEOCOLOR/1000x1000.jpg',max:75,t:'Big storms swirl here after crossing the North Pacific. Can you spot one spinning?',c:'NOAA GOES-18'},
- {k:'pool',i:'♨️',n:'Hot spring, Yellowstone',u:LW_U+'ys-bbsn/current.jpg',ll:[44.485,-110.856],day:1,max:45,t:'Steam from a hot pool in Biscuit Basin. The heat comes from deep underground.',c:'USGS Yellowstone Volcano Observatory'},
- {k:'aurora',i:'🌌',n:'Northern lights forecast',u:LW_P+'ovation/north/latest.jpg',t:'Where the northern lights are most likely in about the next hour. Green is good, red is wow!',c:'NOAA Space Weather Prediction Center'},
- {k:'rainier',i:'🏔️',n:'Mount Rainier, Washington',u:LW_U+'rainier-puyallup-PR04/current.jpeg',ll:[46.9,-121.95],day:1,max:60,t:'This camera helps scientists keep watch on a sleeping volcano wrapped in ice.',c:'USGS Cascades Volcano Observatory'},
- {k:'heat',i:'🌡️',n:'Kīlauea in heat vision',u:LW_U+'kilauea-f1-cam/current.jpg',max:45,t:'This camera sees heat, not light. Brighter colors are hotter ground, even in total darkness.',c:'USGS Hawaiian Volcano Observatory'},
- {k:'usa',i:'🛰️',n:'The United States from space',u:LW_S+'GOES19/ABI/CONUS/GEOCOLOR/1250x750.jpg',max:45,t:'Can you find your state? At night the city lights are drawn in from a map.',c:'NOAA GOES-19'},
- {k:'adams',i:'⛰️',n:'Mount Adams, Washington',u:LW_U+'adams-lucky/current.jpeg',ll:[46.2,-121.6],day:1,max:60,t:'A quiet volcano in the Cascades. Sometimes ice on the lens paints its own picture!',c:'USGS Cascades Volcano Observatory'},
- {k:'corona',i:'😎',n:'Around the Sun',u:LW_P+'lasco-c3/latest.jpg',t:'A small disk hides the bright Sun so we can see the wind it blows. The dots are stars, planets, and now and then a comet!',c:'SOHO (ESA and NASA)'},
- {k:'carib',i:'🏝️',n:'The Caribbean from space',u:LW_S+'GOES19/ABI/SECTOR/car/GEOCOLOR/1000x1000.jpg',max:75,t:'Warm water and islands, watched all day for storms. Cuba is the long, thin one.',c:'NOAA GOES-19'},
- {k:'volcano3',i:'🌋',n:'Kīlauea, from the south rim',u:LW_U+'kilauea-v3-cam/current.jpg',ll:[19.39,-155.28],glow:1,max:45,t:'The same crater from the other side.',tn:'The same crater from the other side, glowing in the dark.',c:'USGS Hawaiian Volcano Observatory'},
- {k:'sun3',i:'🔥',n:'The Sun, one layer down',u:LW_P+'suvi/primary/304/latest.png',t:'A cooler layer of the Sun, about 90,000 degrees Fahrenheit. That is the cool part!',c:'NOAA GOES SUVI'},
- {k:'south',i:'🐧',n:'South America from space',u:LW_S+'GOES19/ABI/SECTOR/ssa/GEOCOLOR/900x540.jpg',max:75,t:'Seasons flip on the other half of the world. When it is winter up here, it is summer down there!',c:'NOAA GOES-19'},
- {k:'mauna',i:'🏔️',n:'Mauna Loa, Hawaii',u:LW_U+'mauna-loa-mk2-cam/current.jpg',ll:[19.6,-155.5],day:1,max:45,t:'One of the biggest volcanoes on Earth, watched day and night by scientists.',c:'USGS Hawaiian Volcano Observatory'},
- {k:'west',i:'🌉',n:'The West Coast from space',u:LW_S+'GOES18/ABI/SECTOR/psw/GEOCOLOR/1200x1200.jpg',max:75,t:'California, Nevada and Arizona from 22,000 miles away.',c:'NOAA GOES-18'},
- {k:'pacific',i:'🌏',n:'The Pacific from space',u:LW_S+'GOES18/ABI/FD/GEOCOLOR/678x678.jpg',max:75,t:'The biggest ocean on Earth, seen by the GOES-18 weather satellite.',c:'NOAA GOES-18'}];
+ {k:'raoul',g:'far',i:'🏝️',n:"Raoul Island, New Zealand",img:1,u:LW_Z+'raoulisland.jpg',ll:[-29.27,-177.92],tz:'Pacific/Auckland',day:1,up:1,t:"A lonely volcano island in the South Pacific, about 700 miles from the New Zealand mainland.",c:"GeoNet, New Zealand (CC BY 3.0 NZ)"},
+ {k:'wolverine',g:'far',i:'🧊',n:"Wolverine Glacier, Alaska",nims:'AK_Wolverine_Glacier_24_MI_NE_of_Seward',ll:[60.39,-148.94],tz:'America/Anchorage',day:1,max:200,t:"Scientists have measured this river of ice since the 1960s.",c:"U.S. Geological Survey"},
+ {k:'nuorgam',g:'far',i:'🦌',n:"Nuorgam, Finland",u:LW_F+'C1453301.jpg',ll:[70.08,27.88],tz:'Europe/Helsinki',glow:1,max:60,t:"The northernmost village in Finland. In summer the Sun stays up here for weeks!",tn:"The northernmost village in Finland. In midwinter the Sun stays down here for weeks!",c:"Fintraffic / Digitraffic (CC BY 4.0)"},
+ {k:'kahiltna',g:'far',i:'🏔️',n:"Kahiltna Glacier, Alaska",nims:'AK_Kahiltna_Glacier_from_the_southeast_ridge_of_Mount_Foraker',ll:[62.94,-151.29],tz:'America/Anchorage',day:1,max:200,t:"The longest glacier in the Alaska Range. Climbers land on it by ski plane to climb Denali!",c:"U.S. Geological Survey"},
+ {k:'kilpis',g:'far',i:'❄️',n:"Kilpisjärvi, Finland",u:LW_F+'C1453501.jpg',ll:[69.05,20.79],tz:'Europe/Helsinki',glow:1,max:60,t:"A tiny village where Finland, Sweden and Norway meet. Watch for reindeer on the road!",tn:"It is night in a tiny village where Finland, Sweden and Norway meet. Watch for reindeer!",c:"Fintraffic / Digitraffic (CC BY 4.0)"},
+ {k:'alsek',g:'far',i:'🌊',n:"Alsek River, Alaska",nims:'AK_Alsek_River_at_Dry_Bay_near_Yakutat',ll:[59.19,-138.33],tz:'America/Anchorage',day:1,max:200,t:"Wild water from melting glaciers, almost at the ocean.",c:"U.S. Geological Survey"},
+ {k:'taku',g:'far',i:'🌲',n:"Taku River, Alaska",nims:'AK_Taku_River_near_Juneau',ll:[58.54,-133.70],tz:'America/Anchorage',day:1,max:200,t:"No road reaches this river near Juneau. Visitors come by boat or by plane.",c:"U.S. Geological Survey"},
+ {k:'nile',g:'day',i:'🐪',n:"The Nile River, Egypt",geo:[31.5,29.0,9],t:"The green ribbon is farmland fed by the river. Most people in Egypt live near it!",c:"NASA (NOAA-20 satellite)"},
+ {k:'reef',g:'day',i:'🐠',n:"Great Barrier Reef",geo:[147.5,-19.5,7],t:"Tiny coral animals built all of this along Australia. It is so big you can see it from space!",c:"NASA (NOAA-20 satellite)"},
+ {k:'gibraltar',g:'day',i:'⛵',n:"Where Europe meets Africa",geo:[-5,36,9],t:"Spain on top, Morocco below. At the gap they are only about 9 miles apart!",c:"NASA (NOAA-20 satellite)"},
+ {k:'patagonia',g:'day',i:'🏔️',n:"Patagonia, South America",geo:[-72.5,-49.8,7],t:"The bright blue lakes get their color from rock dust ground up by glaciers.",c:"NASA (NOAA-20 satellite)"},
+ {k:'fuji',g:'day',i:'🗾',n:"Mount Fuji and Tokyo, Japan",geo:[138.9,35.2,5],t:"The gray patch by the bay is Tokyo, one of the biggest cities on Earth. Can you find Mount Fuji?",c:"NASA (NOAA-20 satellite)"},
+ {k:'antarctica',g:'day',i:'🐧',n:"Antarctica",geo:[0,0,0],t:"The coldest, windiest place on Earth. The ice is more than a mile thick on average!",c:"NASA (NOAA-20 satellite)"},
+ {k:'holy',g:'day',i:'🕊️',n:"The Holy Land",geo:[35.4,32.28,5.4],t:"The small lake up top is the Sea of Galilee. The long one is the Dead Sea, the lowest shore on Earth.",c:"NASA (NOAA-20 satellite)"},
+ {k:'namib',g:'day',i:'🏜️',n:"Namib Desert, Africa",geo:[15.2,-24.5,8],t:"Orange dunes roll right down to the ocean. Some are taller than a skyscraper!",c:"NASA (NOAA-20 satellite)"},
+ {k:'bahamas',g:'day',i:'🏝️',n:"The Bahamas",geo:[-77.3,24.3,7],t:"That bright turquoise is shallow water over white sand. The dark blue drops very, very deep.",c:"NASA (NOAA-20 satellite)"},
+ {k:'nzsouth',g:'day',i:'🐑',n:"New Zealand from space",geo:[170.5,-43.8,8],t:"The South Island. Snowy mountains run down the middle like a backbone.",c:"NASA (NOAA-20 satellite)"},
+ {k:'himalaya',g:'day',i:'🧗',n:"The Himalayas, Asia",geo:[86.9,28.3,7],t:"The tallest mountains on Earth, Mount Everest too. They are still growing a tiny bit every year!",c:"NASA (NOAA-20 satellite)"},
+ {k:'italy',g:'day',i:'🍕',n:"Italy",geo:[14.5,39.3,11],t:"The boot that looks ready to kick the island of Sicily!",c:"NASA (NOAA-20 satellite)"},
+ {k:'uyuni',g:'day',i:'🧂',n:"Salt flats, Bolivia",geo:[-67.6,-20.0,6],t:"The big white patch is not snow. It is Salar de Uyuni, the largest salt flat in the world!",c:"NASA (NOAA-20 satellite)"},
+ {k:'eye',g:'day',i:'👁️',n:"The Eye of the Sahara",geo:[-11.4,21.1,3.2],t:"Look for giant rings in the desert of Mauritania. They are about 25 miles across!",c:"NASA (NOAA-20 satellite)"},
+ {k:'australia',g:'day',i:'🦘',n:"Australia",geo:[134,-28,48],t:"A whole continent in one window. The middle is red because the iron in the soil has rusted.",c:"NASA (NOAA-20 satellite)"},
+ {k:'greece',g:'day',i:'🏛️',n:"Greece and its islands",geo:[24.5,37.6,8],t:"Greece has thousands of islands. How many can you count?",c:"NASA (NOAA-20 satellite)"},
+ {k:'baja',g:'day',i:'🐋',n:"Baja California, Mexico",geo:[-111.8,26.5,10],t:"A long, thin desert between two seas. Gray whales swim here every winter to have their babies.",c:"NASA (NOAA-20 satellite)"},
+ {k:'ganges',g:'day',i:'🐅',n:"Ganges Delta, Bangladesh",geo:[89.5,22.2,8],t:"The dark green patch is the Sundarbans, a giant mangrove forest where tigers live.",c:"NASA (NOAA-20 satellite)"},
+ {k:'amazon',g:'day',i:'🦜',n:"The Amazon, Brazil",geo:[-59.8,-3.1,4],t:"The biggest rainforest on Earth. Its trees help make their own clouds!",c:"NASA (NOAA-20 satellite)"},
+ {k:'kili',g:'day',i:'🦒',n:"Mount Kilimanjaro, Africa",geo:[37.4,-3.2,4],t:"The tallest mountain in Africa. Look for a little white cap of ice near the equator!",c:"NASA (NOAA-20 satellite)"},
+ {k:'madagascar',g:'day',i:'🐒',n:"Madagascar, Africa",geo:[46.8,-18.9,22],t:"The island of lemurs! Most of its animals live nowhere else on Earth.",c:"NASA (NOAA-20 satellite)"},
+ {k:'iceland',g:'day',i:'🌋',n:"Iceland",geo:[-18.8,64.8,12],t:"The land of fire and ice, with volcanoes and glaciers side by side.",c:"NASA (NOAA-20 satellite)"},
+ {k:'volcano',g:'us',i:'🌋',n:'Kīlauea volcano, Hawaii',u:LW_U+'kilauea-v1-cam/current.jpg',ll:[19.41,-155.29],glow:1,max:45,t:'Looking into the crater at the top of Kīlauea.',tn:"See that glow in the dark? Sam says it's too hot for marshmallows.",c:'USGS Hawaiian Volcano Observatory'},
+ {k:'lake',g:'us',i:'❄️',n:'Yellowstone Lake, Wyoming',u:LW_U+'ys-lake/current.jpg',ll:[44.54,-110.4],day:1,max:45,t:'High in the Rocky Mountains, the lake sits partly inside a giant, ancient volcano crater.',c:'USGS Yellowstone Volcano Observatory'},
+ {k:'pool',g:'us',i:'♨️',n:'Hot spring, Yellowstone',u:LW_U+'ys-bbsn/current.jpg',ll:[44.485,-110.856],day:1,max:45,t:'Steam from a hot pool in Biscuit Basin. The heat comes from deep underground.',c:'USGS Yellowstone Volcano Observatory'},
+ {k:'rainier',g:'us',up:1,i:'🏔️',n:'Mount Rainier, Washington',u:LW_U+'rainier-puyallup-PR04/current.jpeg',ll:[46.9,-121.95],day:1,max:60,t:'This camera helps scientists keep watch on a sleeping volcano wrapped in ice.',c:'USGS Cascades Volcano Observatory'},
+ {k:'heat',g:'us',i:'🌡️',n:'Kīlauea in heat vision',u:LW_U+'kilauea-f1-cam/current.jpg',max:45,t:'This camera sees heat, not light. Brighter colors are hotter ground, even in total darkness.',c:'USGS Hawaiian Volcano Observatory'},
+ {k:'adams',g:'us',up:1,i:'⛰️',n:'Mount Adams, Washington',u:LW_U+'adams-lucky/current.jpeg',ll:[46.2,-121.6],day:1,max:60,t:'A quiet volcano in the Cascades. Sometimes ice on the lens paints its own picture!',c:'USGS Cascades Volcano Observatory'},
+ {k:'mauna',g:'us',i:'🏔️',n:'Mauna Loa, Hawaii',u:LW_U+'mauna-loa-mk2-cam/current.jpg',ll:[19.6,-155.5],day:1,max:45,t:'One of the biggest volcanoes on Earth, watched day and night by scientists.',c:'USGS Hawaiian Volcano Observatory'},
+ {k:'earth',g:'sky',i:'🌎',n:'Earth from 22,000 miles up',u:LW_S+'GOES19/ABI/FD/GEOCOLOR/678x678.jpg',max:75,t:'The GOES-19 weather satellite keeps pace with our turning planet, so it always sees this same side.',c:'NOAA GOES-19'},
+ {k:'sun',g:'sky',i:'☀️',n:'The Sun',u:LW_P+'suvi/primary/171/latest.png',t:'Our star in ultraviolet light, which our eyes cannot see. The bright loops are hot gas held up by magnetism.',c:'NOAA GOES SUVI'},
+ {k:'epicaf',g:'sky',i:'🌍',n:'Earth, the Africa side',epic:20,t:'Seen from a spacecraft a million miles away, about four times farther than the Moon!',c:'NASA EPIC, DSCOVR spacecraft'},
+ {k:'alaska',g:'sky',i:'🌀',n:'Alaska from space',u:LW_S+'GOES18/ABI/SECTOR/ak/GEOCOLOR/1000x1000.jpg',max:75,t:'Big storms swirl here after crossing the North Pacific. Can you spot one spinning?',c:'NOAA GOES-18'},
+ {k:'aurora',g:'sky',i:'🌌',n:'Northern lights forecast',u:LW_P+'ovation/north/latest.jpg',t:'Where the northern lights are most likely in about the next hour. Green is good, red is wow!',c:'NOAA Space Weather Prediction Center'},
+ {k:'usa',g:'sky',i:'🛰️',n:'The United States from space',u:LW_S+'GOES19/ABI/CONUS/GEOCOLOR/1250x750.jpg',max:45,t:'Can you find your state? At night the city lights are drawn in from a map.',c:'NOAA GOES-19'},
+ {k:'corona',g:'sky',i:'😎',n:'Around the Sun',u:LW_P+'lasco-c3/latest.jpg',t:'A small disk hides the bright Sun so we can see the wind it blows. The dots are stars, planets, and now and then a comet!',c:'SOHO (ESA and NASA)'},
+ {k:'epicas',g:'sky',i:'🌏',n:'Earth, the Asia side',epic:115,t:'The other side of our planet, seen from a million miles away. We all share this one home.',c:'NASA EPIC, DSCOVR spacecraft'},
+ {k:'carib',g:'sky',i:'🏝️',n:'The Caribbean from space',u:LW_S+'GOES19/ABI/SECTOR/car/GEOCOLOR/1000x1000.jpg',max:75,t:'Warm water and islands, watched all day for storms. Cuba is the long, thin one.',c:'NOAA GOES-19'},
+ {k:'sun3',g:'sky',i:'🔥',n:'The Sun, one layer down',u:LW_P+'suvi/primary/304/latest.png',t:'A cooler layer of the Sun, about 90,000 degrees Fahrenheit. That is the cool part!',c:'NOAA GOES SUVI'},
+ {k:'south',g:'sky',i:'🐧',n:'South America from space',u:LW_S+'GOES19/ABI/SECTOR/ssa/GEOCOLOR/900x540.jpg',max:75,t:'Seasons flip on the other half of the world. When it is winter up here, it is summer down there!',c:'NOAA GOES-19'},
+ {k:'west',g:'sky',i:'🌉',n:'The West Coast from space',u:LW_S+'GOES18/ABI/SECTOR/psw/GEOCOLOR/1200x1200.jpg',max:75,t:'California, Nevada and Arizona from 22,000 miles away.',c:'NOAA GOES-18'},
+ {k:'pacific',g:'sky',i:'🌏',n:'The Pacific from space',u:LW_S+'GOES18/ABI/FD/GEOCOLOR/678x678.jpg',max:75,t:'The biggest ocean on Earth, seen by the GOES-18 weather satellite.',c:'NOAA GOES-18'}];
 let lwL=[],lwAt=0,lwBusy=false,lwT=[];
-const lwAlt=ll=>{const A=window.Astronomy;if(!A)return -90;const d=new Date(),o=new A.Observer(ll[0],ll[1],0),e=A.Equator('Sun',d,o,true,true);return A.Horizon(d,o,e.ra,e.dec,'normal').altitude};
+const lwAlt=(ll,at)=>{const A=window.Astronomy;if(!A)return -90;const d=new Date(at||Date.now()),o=new A.Observer(ll[0],ll[1],0),e=A.Equator('Sun',d,o,true,true);return A.Horizon(d,o,e.ra,e.dec,'normal').altitude};
 const lwOK=x=>!x.max||Date.now()-x.at<x.max*6e4,lwGood=()=>lwL.filter(lwOK);
-function lwFit(im,W,H,crop,CH){const c=document.createElement('canvas');c.width=W;c.height=CH||H;const g=c.getContext('2d');g.fillStyle='#02040a';g.fillRect(0,0,W,c.height);
-  const k=Math.min(1,(crop?Math.max:Math.min)(W/im.width,H/im.height)),w=im.width*k,h=im.height*k;g.imageSmoothingQuality='high';g.drawImage(im,(W-w)/2,(H-h)/2,w,h);return c}
+function lwFit(im,W,H,crop,CH,up){const c=document.createElement('canvas');c.width=W;c.height=CH||H;const g=c.getContext('2d');g.fillStyle='#02040a';g.fillRect(0,0,W,c.height);
+  const k=Math.min(up?1.7:1,(crop?Math.max:Math.min)(W/im.width,H/im.height)),w=im.width*k,h=im.height*k;g.imageSmoothingQuality='high';g.drawImage(im,(W-w)/2,(H-h)/2,w,h);return c}
 function lwShines(c){const H=c.height,W=c.width,y=Math.round(H*.08),h=Math.round(H*.84),d=c.getContext('2d').getImageData(0,y,W,h).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]+d[i+1]+d[i+2]>480)n++;return n>W*h*.0003}
-async function lwOne(o){const night=o.ll&&lwAlt(o.ll)<-3;if(o.day&&night)return null;let at=0;
+const lwImg=async u=>{const im=new Image();im.src=u;await Promise.race([im.decode(),new Promise((_,r)=>setTimeout(()=>r(1),20000))]);return im};
+const lwBmp=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(20000)});if(!r.ok)throw 1;return createImageBitmap(await r.blob())};
+const lwIso=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10),lwTook=d=>{const x=new Date(d+'T12:00:00Z');return 'Taken '+(d===lwIso(1)?'yesterday, ':'')+x.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})};
+// NASA's daily true-color picture. The subject sits a little above the middle, because the caption covers the bottom. Antarctica has its own map projection.
+function lwGibs(o,n,W,H){const p=o.k==='antarctica',[x,y,w]=o.geo,h=w*594/1056,c=y-h*.11,b=p?'-4150000,-2770000,4150000,1899000':[x-w/2,c-h/2,x+w/2,c+h/2].map(v=>v.toFixed(3)).join(',');
+  return `https://gibs.earthdata.nasa.gov/wms/epsg${p?3031:4326}/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.1.1&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor&STYLES=&SRS=EPSG:${p?3031:4326}&BBOX=${b}&WIDTH=${W}&HEIGHT=${H}&FORMAT=image/jpeg&TIME=${lwIso(n)}`}
+const lwDay={};
+// clearest of the last five days, from tiny copies; remembered until the next day. No picture when it is dark all day there (Iceland in winter, Antarctica in June).
+async function lwClear(o){const t=lwIso(0),m=lwDay[o.k];if(m&&m.t===t)return m.n;let best=0,bs=9;
+  for(let n=1;n<6;n++){try{const im=await lwBmp(lwGibs(o,n,132,74)),c=document.createElement('canvas');c.width=132;c.height=74;const g=c.getContext('2d');g.drawImage(im,0,0);im.close();const d=g.getImageData(0,0,132,74).data;let w=0,z=0;
+      for(let i=0;i<d.length;i+=4){const a=Math.min(d[i],d[i+1],d[i+2]),b=Math.max(d[i],d[i+1],d[i+2]);if(b<6)z++;else if(a>150&&b-a<45)w++}
+      if(o.k==='antarctica'){if(z<2500){best=n;bs=0;break}continue}
+      if(z>390)continue;const s=w/9768+n*.02;if(s<bs){bs=s;best=n}if(w/9768<.12)break}catch(e){}}
+  if(bs>.7)best=0;lwDay[o.k]={t,n:best};return best}
+async function lwOne(o){const night=o.ll&&lwAlt(o.ll)<-3;if(o.day&&night)return null;let at=0,when='';
   if(o.own){const m=await new Promise(r=>{const x=new XMLHttpRequest();x.open('GET',o.u.replace('.jpg','.json')+'?'+Date.now());x.timeout=5000;x.onload=()=>{try{r(JSON.parse(x.responseText))}catch(e){r(null)}};x.onerror=x.ontimeout=()=>r(null);x.send()});
     if(!m||!m.t||Math.abs(Date.now()/1000-m.t)>300)return null;at=m.t*1000}
   let im;if(o.own){im=new Image();im.src=o.u+'?'+Date.now();await im.decode()}
+  else if(o.geo){const n=await lwClear(o);if(!n)return null;im=await lwBmp(lwGibs(o,n,1056,594));when=lwTook(lwIso(n))}
+  else if(o.epic!==undefined){const L=await(await fetch('https://epic.gsfc.nasa.gov/api/natural',{signal:AbortSignal.timeout(20000)})).json(),df=e=>Math.abs(((e.centroid_coordinates.lon-o.epic+540)%360)-180),e=L.sort((a,b)=>df(a)-df(b))[0];if(!e||df(e)>40)return null;const d=e.date.slice(0,10);
+    im=await lwImg('https://epic.gsfc.nasa.gov/archive/natural/'+d.replace(/-/g,'/')+'/jpg/'+e.image+'.jpg');when=lwTook(d)}
+  else if(o.nims){const c=(await(await fetch('https://api.waterdata.usgs.gov/nims/v0/cameras?camId='+o.nims,{signal:AbortSignal.timeout(20000)})).json())[0];at=c&&!c.hideCam&&Date.parse(c.newestImageDT)||0;if(Date.now()-at>o.max*6e4||lwAlt(o.ll,at)<-2)return null;im=await lwImg('https://usgs-nims-images.s3.amazonaws.com/overlay/'+o.nims+'/'+o.nims+'_newest.jpg?'+at)}
+  else if(o.img)im=await lwImg(o.u+'?'+Math.floor(Date.now()/6e5));
   else{const r=await fetch(o.u+'?'+Math.floor(Date.now()/6e4),{signal:AbortSignal.timeout(20000)});if(!r.ok)return null;at=Date.parse(r.headers.get('last-modified')||'')||0;if(o.max&&(!at||Date.now()-at>o.max*6e4))return null;im=await createImageBitmap(await r.blob())}
   // the big picture sits above its caption bar; square ones (Earth, Sun, aurora) are shown whole
-  const sq=im.width<im.height*1.3,big=sq?lwFit(im,1056,452):lwFit(im,1056,594),small=lwFit(im,342,sq?146:180,!sq,180);if(o.own&&ovOn())try{ONS_OVL.draw(big.getContext('2d'),1056,594,mwNow(),MW_AT,{size:26,keep:[[0,0,470,66],[780,0,276,66],[0,470,1056,124]]});ONS_OVL.draw(small.getContext('2d'),342,192,mwNow(),MW_AT,{names:false})}catch(e){}if(im.close)im.close();
-  if(o.glow&&night&&!lwShines(big))return null;return {...o,max:o.own?15:o.max,at,night,big,small}}
-// each visit: our own camera first, then the next five that pass, carrying on where the last visit stopped (ons_lwp)
-async function lwLoad(){if(lwBusy)return;lwBusy=true;lwUsed=false;const L=[],R=LW.slice(1);let p=(store.get('ons_lwp')||0)%R.length;const wait=()=>new Promise(r=>setTimeout(r,qs.get('scene')?50:2500/F));
+  const sq=im.width<im.height*1.3,big=sq?lwFit(im,1056,452):lwFit(im,1056,594,!!(o.up||o.nims),0,o.up),small=lwFit(im,342,sq?146:180,!sq,180);if(o.own&&ovOn())try{ONS_OVL.draw(big.getContext('2d'),1056,594,mwNow(),MW_AT,{size:26,keep:[[0,0,470,66],[780,0,276,66],[0,470,1056,124]]});ONS_OVL.draw(small.getContext('2d'),342,192,mwNow(),MW_AT,{names:false})}catch(e){}if(im.close)im.close();
+  if(o.glow&&night&&!lwShines(big))return null;return {...o,max:o.own?15:o.max,at,when,night,big,small}}
+// each visit: our own camera first, then five from different groups; every group carries on where it stopped (ons_lwg), and a slot nobody can fill goes to a place from space
+async function lwLoad(){if(lwBusy)return;lwBusy=true;lwUsed=false;const L=[],P=store.get('ons_lwg')||{},wait=()=>new Promise(r=>setTimeout(r,qs.get('scene')?50:2500/F));
   try{const x=await lwOne(LW[0]);if(x)L.push(x)}catch(e){}
-  for(let i=0;i<R.length&&L.length<6;i++){const o=R[p];p=(p+1)%R.length;try{const x=await lwOne(o);if(x)L.push(x)}catch(e){}await wait()}
-  store.set('ons_lwp',p);
+  const pick=async(g,tries)=>{const R=LW.filter(x=>x.g===g);for(let i=0;i<Math.min(tries,R.length);i++){const o=R[(P[g]||0)%R.length];P[g]=((P[g]||0)+1)%R.length;if(L.some(x=>x.k===o.k))continue;try{const x=await lwOne(o);await wait();if(x){L.push(x);return true}}catch(e){await wait()}}return false};
+  for(const g of ['far','day','us','day','sky'])if(!await pick(g,9))await pick('day',4);
+  store.set('ons_lwg',P);
   lwAt=Date.now();lwBusy=false;if(curScene!=='windows')lwL=L;else lwNew=L;if(qs.get('scene')==='windows'&&L.length){lwL=L;lwStart()}}
 let lwNew=null,lwUsed=false;
 function lwStop(){lwT.forEach(clearTimeout);lwT=[];document.body.classList.remove('lw-on');if(lwNew){lwL=lwNew;lwNew=null}}
@@ -4618,8 +4671,8 @@ function lwStart(){lwStop();lwUsed=true;document.body.classList.add('lw-on');con
   const l=launches.find(l=>new Date(l.net)>Date.now());$('lwL').style.display=l?'':'none';if(l)$('lwLt').textContent=`${until(new Date(l.net)-Date.now())} · ${l.name}`;
   const len=(SCN.find(x=>x[0]==='windows')||[0,60])[1]*1000/L.length,cv=$('lwC');
   const go=i=>{const x=L[i];cv.style.opacity=0;lwT.push(setTimeout(()=>{const g=cv.getContext('2d');g.fillStyle='#02040a';g.fillRect(0,0,1056,594);g.drawImage(x.big,0,0);cv.style.opacity=1;
-      $('lwK').textContent=x.i+' Live windows around the world';$('lwN').textContent=x.n;$('lwP').textContent=x.night&&x.tn||x.t;$('lwCr').textContent='Picture: '+x.c;
-      const m=Math.round((Date.now()-x.at)/6e4);$('lwA').textContent=x.max?(m<1?'Updated just now':`Updated ${m} min ago`):'Latest picture';
+      $('lwK').textContent=x.i+(x.when?' Windows from space':' Live windows around the world');$('lwN').textContent=x.n;$('lwP').textContent=x.night&&x.tn||x.t;$('lwCr').textContent='Picture: '+x.c;
+      const m=Math.round((Date.now()-x.at)/6e4);$('lwA').textContent=(x.tz?new Date().toLocaleString('en-US',{weekday:'long',hour:'numeric',minute:'2-digit',timeZone:x.tz})+' there · ':'')+(x.when?x.when:x.max?(m<1?'Updated just now':m<100?`Updated ${m} min ago`:`Updated ${Math.round(m/60)} hours ago`):'Latest picture');
       [...G.children].forEach((e,j)=>e.classList.toggle('on',j===i))},i?500:0));if(i+1<L.length)lwT.push(setTimeout(()=>go(i+1),len))};go(0)}
 if(MODE==='stream'){setTimeout(lwLoad,qs.get('scene')?1500:45000/F);setInterval(()=>{if(curScene!=='windows'&&(lwUsed||Date.now()-lwAt>12*6e4))lwLoad()},15000/F)}
 
@@ -5574,7 +5627,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1798402438';
+const BUILD='1798403850';
 setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
