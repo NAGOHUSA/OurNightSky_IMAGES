@@ -1,13 +1,13 @@
 {
  "stories": [
   {
-   "headline": "Curiosity sets a new record for working on Mars",
-   "text": "NASA's Curiosity rover has now worked 5,112 Martian days, one more than Opportunity, making it the longest-running mission on Mars. It took a selfie to celebrate.",
-   "sam": "5,112 days of fetching rocks! What would you name a Mars rover? Tell us in chat!",
-   "url": "https://www.nasa.gov/missions/mars-science-laboratory/curiosity-rover/nasas-curiosity-mars-rover-becomes-longest-operating-surface-mission/",
-   "released": "2026-12-23",
-   "image": "https://www.nasa.gov/wp-content/uploads/2026/12/1-pia26844-curiosity-selfie-.jpg?w=1638",
-   "credit": "NASA/JPL-Caltech/MSSS"
+   "headline": "Astronauts take a spacewalk to fix a station cooler",
+   "text": "Two astronauts planned a second spacewalk on Dec. 27 to swap out a broken pump. It runs one of the space station's two cooling loops, which shut down Dec. 21.",
+   "sam": "Fixing things in space takes patience! What tool would you bring on a spacewalk?",
+   "url": "https://www.nasa.gov/blogs/spacestation/2026/12/27/astronauts-prep-for-spacewalk-to-continue-thermal-repairs/",
+   "released": "2026-12-27",
+   "image": "https://www.nasa.gov/wp-content/uploads/2026/12/blog-menon-useva-102-122426.jpg?w=1600",
+   "credit": "NASA+"
   },
   {
    "headline": "Hubble sees a star pulling air off its planet",
