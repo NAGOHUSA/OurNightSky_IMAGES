@@ -2,6 +2,7 @@
 """Make a catchy 1280x720 YouTube thumbnail (JPEG under 2 MB) from thumbs/thumb.html.
 usage: python3 thumbs/make_thumb.py --bg FRAME.jpg --t1 "GEMINIDS" --t2 "PEAK TONIGHT" [--kicker "LIVE NOW"] [--calm] --out thumb.jpg
 Themes: moon (crescent close-up; use for any Moon topic), blood-moon (ONLY lunar eclipses), eclipse (solar), meteor, comet, planets, christmas (star over a nativity silhouette), stars, nebula, galaxy.
+Since 2026-12-27 --kicker "LIVE NOW" always shows Greg AND Sam plus five small pictures of what we watch (meteors, volcanoes, storms, quakes, the Sun). The camera wall below is --old-look only.
 Camera wall (Greg, 2026-12-22): --kicker "LIVE NOW" (the live stream's own thumbnails) puts six fresh pictures from the stream's cameras on the right,
 so people see how much is on; keep t1/t2 to about 7 letters a word there. --no-wall turns it off. The red dot is only on pictures that are live this minute; the meteor and Moon tiles are Greg's own earlier captures. Pictures too dark, too old or missing are swapped for the next one.
 Every thumbnail carries the Greg & Sam cam bubble (chars/cam.svg) bottom-left, so viewers learn the faces.

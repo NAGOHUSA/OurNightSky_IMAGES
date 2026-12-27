@@ -25,6 +25,7 @@ def sleigh(css):
     h = s[i:j+6] + '</div></div>'; h = re.sub(r'<div class="sm"[^>]*>.*?</div>', '', h, flags=re.S)
     return f'<div class="sl" style="{css}">{h}<div class="sm">{art("sam", "position:static;width:100%", 0, "xmas", "no")}</div></div>'
 def tile(u, lab): return f'<div class="tl" style="background-image:url(\'{u}\')"><b>{lab}</b></div>'
+def WATCH(): return '<div style="position:absolute;left:0;right:0;bottom:0;height:178px;background:linear-gradient(0deg,#050814 70%,#05081400)"></div><div class="row" style="left:30px;bottom:18px;gap:12px">' + ''.join(tile(f('thumbs/earth/'+u+'.jpg'), l).replace('class="tl" style="', 'class="tl" style="width:234px;height:156px;') for u, l in (('meteor', 'METEORS'), ('volcano', 'VOLCANOES'), ('storm', 'STORMS'), ('quake', 'QUAKES'), ('sun', 'THE SUN'))) + '</div>'
 def tiles():
     import subprocess
     sys.argv = sys.argv[:1]; src = (R/'thumbs/make_thumb.py').read_text(); ns = {'__file__': str(R/'thumbs/make_thumb.py')}
@@ -39,7 +40,7 @@ S = {
  'chase-that-comet': lambda: img(n(35), 'left:-90px;top:-150px;width:1400px;height:931px;transform:scaleX(-1);filter:brightness(1.5) contrast(1.3) saturate(1.9)') + '<div class="fl"></div>' + art('sam', 'right:70px;bottom:20px;width:350px;transform:rotate(-16deg)', 1, '') + '<div class="he"></div>' + T('CHASE', 'THAT COMET!', 'left:44px;top:30px', '#7dff6b', (215, 150)),
  'look-up': lambda: img(f('gallery/instagram/BuFER0sBj_R.jpg'), 'left:0;top:-540px;width:1280px;height:1280px;filter:brightness(1.25) contrast(1.2) saturate(1.8)') + T('LOOK', 'UP!', 'left:44px;top:40px', '#ffd400', (270, 300)),
  'this-is-real': lambda: img(n(29), 'left:0;top:-330px;width:1280px;height:1280px;filter:brightness(1.35) contrast(1.15) saturate(1.45)') + art('greg', 'right:190px;bottom:-110px;width:430px', 1, '') + art('sam', 'right:-20px;bottom:-30px;width:260px', 1, '') + T('THIS IS', 'REAL?!', 'left:44px;bottom:36px', '#ff6bd6', (190, 240)),
- 'earth-watch': lambda: img(n(29), 'left:-40px;top:-300px;width:1360px;height:1360px;filter:brightness(1.45) contrast(1.15) saturate(1.5)') + '<div style="position:absolute;inset:0;background:linear-gradient(90deg,#050814b0,transparent 60%)"></div><div class="gl" style="left:700px;top:-95px;width:640px;height:640px;background:radial-gradient(circle,#ffe9b0cc 50%,#ffc85a55 60%,transparent 71%)"></div>' + f'<div class="moon" style="left:775px;top:-20px;width:490px;height:490px;background-image:url(\'{f(FULL)}\');filter:brightness(1.15) sepia(.25)"></div>' + art('greg', 'left:720px;bottom:135px;width:360px', 1, '') + art('sam', 'left:1030px;bottom:150px;width:235px', 1, '') + '<div class="pill">LIVE 24/7</div>' + T('NIGHT SKY', '+ EARTH!', 'left:44px;top:112px', '#ffd400', (176, 196)) + '<div style="position:absolute;left:0;right:0;bottom:0;height:178px;background:linear-gradient(0deg,#050814 70%,#05081400)"></div><div class="row" style="left:30px;bottom:18px;gap:12px">' + ''.join(tile(f('thumbs/earth/'+u+'.jpg'), l).replace('class="tl" style="', 'class="tl" style="width:234px;height:156px;') for u, l in (('meteor', 'METEORS'), ('volcano', 'VOLCANOES'), ('storm', 'STORMS'), ('quake', 'QUAKES'), ('sun', 'THE SUN'))) + '</div>',
+ 'earth-watch': lambda: img(n(29), 'left:-40px;top:-300px;width:1360px;height:1360px;filter:brightness(1.45) contrast(1.15) saturate(1.5)') + '<div style="position:absolute;inset:0;background:linear-gradient(90deg,#050814b0,transparent 60%)"></div><div class="gl" style="left:700px;top:-95px;width:640px;height:640px;background:radial-gradient(circle,#ffe9b0cc 50%,#ffc85a55 60%,transparent 71%)"></div>' + f'<div class="moon" style="left:775px;top:-20px;width:490px;height:490px;background-image:url(\'{f(FULL)}\');filter:brightness(1.15) sepia(.25)"></div>' + art('greg', 'left:720px;bottom:135px;width:360px', 1, '') + art('sam', 'left:1030px;bottom:150px;width:235px', 1, '') + '<div class="pill">LIVE 24/7</div>' + T('NIGHT SKY', '+ EARTH!', 'left:44px;top:112px', '#ffd400', (176, 196)) + WATCH(),
 }
 CSS = '''@font-face{font-family:A;src:url(data:font/ttf;base64,%s)}*{box-sizing:border-box;margin:0}body{width:1280px;height:720px;overflow:hidden;background:#050814;position:relative;font-family:A}
 .ph{position:absolute;inset:0;background-size:cover;background-position:center}.gl,.moon,.ch,.sl,.sh,.fl,.he{position:absolute}.gl{border-radius:50%%}.moon{border-radius:50%%;background-size:109%%;background-position:center}
@@ -88,12 +89,11 @@ async def live(theme, t1, t2, kicker, out, bg='', hat='', xmas=False, day=None):
     elif theme == 'moon': back = moon_bg(d)
     else: o = POOL.get(theme) or POOL['stars']; i, css = o[k % len(o)]; back = img(n(i), css)
     h = ('xmas ' if xmas else '') + (f'hat-{hat}' if hat else '')
-    who = [lambda: art('sam', 'left:745px;bottom:-95px;width:390px', 1, h), lambda: art('greg', 'left:700px;bottom:-130px;width:440px', 1, h),
-           lambda: art('greg', 'left:660px;bottom:-110px;width:380px', 1, h) + art('sam', 'left:985px;bottom:30px;width:235px', 1, h)][k % 3]()
-    try: row = [x for x in tiles() if x[0] in ('METEOR CAM', 'VOLCANO', 'HEAT CAM', 'THE SUN')][:3]
-    except Exception as e: print('no camera tiles:', type(e).__name__); row = []
+    # Greg, 2026-12-27: Greg and Sam are always a pair, and the picture shows everything we watch
+    who = art('greg', 'left:720px;bottom:135px;width:360px', 1, h) + art('sam', 'left:1030px;bottom:150px;width:235px', 1, h)
+    row = WATCH()
     t1, t2 = html.escape(t1), html.escape(t2)
-    body = back + '<div style="position:absolute;inset:0;background:linear-gradient(90deg,#050814a0,transparent 55%)"></div>' + who + f'<div class="pill">{html.escape(kicker)}</div>' + T(t1, t2, 'left:44px;top:112px', COL[k % 5], (205, 235)) + '<div class="row">' + ''.join(tile(u, l) for l, u in row) + '</div>'
+    body = back + '<div style="position:absolute;inset:0;background:linear-gradient(90deg,#050814a0,transparent 55%)"></div>' + who + f'<div class="pill">{html.escape(kicker)}</div>' + T(t1, t2, 'left:44px;top:112px', COL[k % 5], (205, 235)) + row
     async with async_playwright() as p:
         b = await p.chromium.launch(); g = await b.new_page(viewport={'width': 1280, 'height': 720})
         await g.set_content(f'<meta charset=utf-8><style>{CSS}</style>{body}', wait_until='networkidle'); await g.evaluate('document.fonts.ready')
