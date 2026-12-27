@@ -433,3 +433,9 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Load, measured in one test browser: gallery 94, space station 93, sky map 116, Earth Watch 99 to 107 (% of one core). Lessons draw 6 times a second, rings 4 times: keep it at that.
 - Test: `?scene=ewmap&mw=day` (any screen), `&ewl=5` picks a lesson, `&ewtest=big|tsunami` makes a pretend event marked TEST, `&ew=0` switches it all off. Off for good: `ewOn=()=>false`.
 - Thumbnail: `python3 thumbs/make_bold.py earth-watch`.
+
+## What's on: one schedule everywhere (Greg, 2026-12-27: "make sure the website and stream schedule are all up to date and correct")
+- `sched-data.js` holds the day's programs and one-time events; scene `sched` (45 s, once per cycle, before `events`) shows it. live.ournightsky.us shows the same (copied by `src/build.py --sync` there). The iPhone app reads `data/channel-schedule.json` in ONSLIVE. **Change a time in all three, plus the live description.**
+- Quiz nights come from `SHOW_SETS`: no question set, no promise on screen. **Write next Saturday's set by Wednesday**, then rebuild (`build.py`, `play-worker/build.py`), sync the website and redeploy the `ons-play` Worker, or phones cannot answer.
+- "Dark" is worked out for each day (Sun 8 degrees down, the same rule as Meteor Watch). Add new specials to `SCHED_SPECIAL` with UTC times; old ones drop off.
+- Test: `?scene=sched`.

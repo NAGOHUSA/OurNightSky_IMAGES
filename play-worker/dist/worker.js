@@ -113,7 +113,29 @@ var SHOW_SETS={'2026-12-19':{title:'Christmas Sky Edition',
  ['Mystery Object','Mystery object: I am a giant red star on Orion\'s shoulder. What am I?',['Rigel','Betelgeuse','Aldebaran'],1,'Betelgeuse is a red supergiant roughly 550 light-years away.',['I am so big that I would swallow the orbit of Mars.','My name sounds like "beetle juice."']]],
  sky:['Find Orion in the southeast and the three stars of his belt.','Follow the belt down and to the left to Sirius, the brightest star in the night sky.','Saturn is the steady light in the southwest.','The Moon rises in the east later this evening, three nights past full.','Come back and type SAW IT to tell us what you found!'],
  close:['Next Saturday: New Year, New Sky, one night before the first meteor shower of 2027.',
-  '"Lift up your eyes on high and see: who created these?" Isaiah 40:26']}};
+  '"Lift up your eyes on high and see: who created these?" Isaiah 40:26']},
+'2027-01-02':{title:'New Year, New Sky',
+ qs:[
+ ['Kids Round','How long does Earth take to go all the way around the Sun?',['One day','One month','One year'],2,'Happy New Year! You just finished another lap, about 584 million miles.'],
+ ['Kids Round','How many planets are in our solar system?',['8','9','12'],0,'Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune.'],
+ ['Kids Round','What makes the Moon shine?',['It is on fire','Sunlight bouncing off it','Tiny lamps'],1,'The Moon makes no light of its own. It is a big, dusty mirror.'],
+ ['Kids Round','Which planet is closest to the Sun?',['Mercury','Earth','Neptune'],0,'Mercury zips around the Sun in only 88 days.'],
+ ['Kids Round','What do we call a picture made by connecting the stars?',['A crater','A constellation','A comet'],1,'There are 88 official ones. Orion is up in the southeast right now.'],
+ ['Myth vs. Fact','Myth or fact? Earth is closest to the Sun tonight.',['Myth','Fact'],1,'It happens shortly after 9 PM Eastern, at about 91.4 million miles. Winter comes from our tilt, not distance.'],
+ ['Myth vs. Fact','Myth or fact? Stars twinkle because they blink on and off.',['Myth','Fact'],0,'Their light is steady. Our moving air makes it wiggle on the way down.'],
+ ['Myth vs. Fact','Myth or fact? The tallest volcano we know of is on Mars.',['Myth','Fact'],1,'Olympus Mons is more than twice as tall as Mount Everest.'],
+ ['Myth vs. Fact','Myth or fact? You can see the Great Wall of China from the Moon.',['Myth','Fact'],0,'It is far too thin. From the Moon, all of Earth looks like a blue and white marble.'],
+ ['Myth vs. Fact','Myth or fact? Footprints on the Moon can last for millions of years.',['Myth','Fact'],1,'There is no wind or rain to wipe them away.'],
+ ['Family Bonus','January is named after Janus, from old Roman stories. What was special about him?',['He had two faces','He rode a comet','He carried the Moon'],0,'One face looked back at the old year and one looked ahead to the new one.'],
+ ['Family Bonus','Tomorrow night\'s Quadrantid meteors come from an object called 2003 EH1. What might it be?',['A lost moon','A burned-out comet','A piece of Mars'],1,'It looks like an asteroid, but it may be a comet that ran out of ice.'],
+ ['Family Bonus','Mars reaches "opposition" on February 19. What does that mean?',['Earth is right between Mars and the Sun','Mars is hiding behind the Sun','Mars spins backward'],0,'That is when Mars is big, bright and up all night long.'],
+ ['Family Bonus','A total solar eclipse on August 2 will last over six minutes. Where is the best view?',['Brazil','Japan','Egypt'],2,'Near the city of Luxor, day will turn to night over the ancient temples.'],
+ ['Mystery Object','Mystery object: I am a glowing band across the whole sky. What am I?',['The Milky Way','A rainbow','The northern lights'],0,'It is our own galaxy, seen from the inside. You need a dark place to see it.',['I am made of billions of stars.','You live inside me.']],
+ ['Mystery Object','Mystery object: people call me a dirty snowball. What am I?',['An asteroid','A comet','A star'],1,'Ice and dust, left over from the beginning of the solar system.',['I grow a tail when I get close to the Sun.','My tail always points away from the Sun.']],
+ ['Mystery Object','Mystery object: I am the bright "morning star" this week. What am I?',['Jupiter','Sirius','Venus'],2,'Look southeast before sunrise. Venus is near the thin Moon these mornings.',['I am wrapped in thick clouds.','I am the hottest planet of all.']]],
+ sky:['Find Saturn, the steady light in the southwest.','Look southeast for Orion and the three stars of his belt.','Follow the belt down and to the left to Sirius, the brightest star.','Bright Jupiter rises in the east later tonight. The Moon waits until just before dawn.','Come back and type SAW IT to tell us what you found!'],
+ close:['Tomorrow night: the Quadrantid meteors, the first shower of 2027. Watch with us on the live sky camera.',
+  '"He determines the number of the stars; he gives to all of them their names." Psalm 147:4']}};
 function showEt(ms){try{SHOW_FMT=SHOW_FMT||new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
   const o={};SHOW_FMT.formatToParts(new Date(ms)).forEach(p=>o[p.type]=p.value);return{day:o.year+'-'+o.month+'-'+o.day,sec:(+o.hour%24)*3600+(+o.minute)*60+(+o.second)+(ms%1000)/1000}}catch(e){return null}}
 // the show round at time ms, or null. Question rounds look like trivia rounds, so chat and phones answer them the same way.
