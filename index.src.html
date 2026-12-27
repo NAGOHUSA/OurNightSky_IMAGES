@@ -305,6 +305,11 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
 #cRep .rS{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
 #cRep .rS div{border:1px solid var(--line);background:rgba(10,18,38,.55);border-radius:14px;padding:9px 6px;text-align:center;font:500 24px/1.2 Outfit;color:var(--dim)}
 #cRep .rS div.ok{border-color:rgba(127,227,208,.55);color:var(--acc)}#cRep .rS div.now{border-color:var(--warm);color:var(--warm)}
+#cRep2{display:none}#cand.rep.rpEv #cRep{display:none}#cand.rep.rpEv #cRep2{display:block}
+#cRep2 .rG{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 16px}
+#cRep2 .rG div{background:rgba(10,18,38,.55);border:1px solid var(--line);border-radius:14px;padding:9px 16px}
+#cRep2 .rG b{display:block;font:600 30px/1.2 Outfit;color:var(--acc)}#cRep2 .rG span{font:500 24px/1.2 Outfit;color:var(--dim)}
+#cRep2 p{margin:0 0 10px;font:500 25px/1.28 Outfit;color:#dfe7f3}#cRep2 p b{color:var(--star);font-weight:600}
 </style>
 <section class="scene" id="cand"><div class="cw">
   <div class="cv"><canvas id="cfr" width="620" height="620"></canvas><span id="cfT">Loading the latest scan…</span><span class="b" id="cfB"></span></div>
@@ -315,6 +320,7 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
       <div class="cst" id="cSt"></div></div>
     <div class="why"><div class="y"><h3>Why it could be a comet</h3><ul id="cY"></ul></div><div class="n"><h3>Reasons for caution</h3><ul id="cN"></ul></div></div>
     <div id="cRep"><div class="rT"><div class="rP"><img id="rpI" alt=""></div><p id="rpA"></p></div><div class="rS" id="rpS"></div><p id="rpB"></p></div>
+    <div id="cRep2"><div class="rG" id="r2G"></div><p id="r2A"></p><p id="r2B"></p></div>
     <div class="cta" id="cF"></div></div></div></section>
 
 <!-- DEEP SKY HUNTER (live results from comets.ournightsky.us/deepsky.html) -->
@@ -1164,8 +1170,8 @@ let RP={at:0,list:store.get('ons_reports')||[]},rpi=0;
 async function repFeed(){if(Date.now()-RP.at<15*6e4)return;try{const d=await j(RPB+'submitted/reports.json');RP={at:Date.now(),list:(d.reports||[]).filter(x=>/^(submitted|endorsed|confirmed)$/.test(x.status)&&x.image)};store.set('ons_reports',RP.list)}catch(e){}}
 repFeed();setInterval(repFeed,30*6e4);
 const rpDay=d=>new Date(d).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'});
-function repShow(){const x=RP.list[rpi++%RP.list.length],ok=x.status==='confirmed',en=ok||x.status==='endorsed',who=(x.endorsed_by||[]).join(', '),m=/_(\d{4})(\d\d)(\d\d)\d{6}$/.exec(x.id),sent=m?rpDay(`${m[1]}-${m[2]}-${m[3]}T12:00:00Z`):'';
-  clearInterval(cAnim);$('cand').classList.add('rep');
+function repShow(){const x=RP.list[rpi++%RP.list.length],ok=x.status==='confirmed',en=ok||x.status==='endorsed',who=(x.endorsed_by||[]).join(' and '),m=/_(\d{4})(\d\d)(\d\d)\d{6}$/.exec(x.id),sent=m?rpDay(`${m[1]}-${m[2]}-${m[3]}T12:00:00Z`):'';
+  clearInterval(cAnim);$('cand').classList.remove('rpEv');$('cand').classList.add('rep');
   $('cK').textContent="Comet Hunter · Greg's own report";
   $('cH').innerHTML=`${ok?'Greg found a comet!':'Did Greg find a comet?'}<span class="tier strong">${ok?'Confirmed':en?'Endorsed':'Reported'}</span>`;
   $('cS').textContent=`${x.camera} camera · ${rpDay(x.first)}, ${tFmtU(x.first)}–${tFmtU(x.last)} UTC · ${x.frames} images`;
@@ -1183,6 +1189,24 @@ function repShow(){const x=RP.list[rpi++%RP.list.length],ok=x.status==='confirme
         if(q===16)$('cfT').textContent="Closer: the marks show its path"}
       q++};
     clearInterval(cAnim);put();if(P)cAnim=setInterval(put,600)})}
+// page two, the evidence: his nine close-ups one by one, then all nine added together. Numbers from his report PDF of Dec 26, 2026; a report without an entry here shows page one only.
+// miles = solar radii x 432,690; mph = 51 px an hour x about 8,290 km a pixel (C2), across the picture only
+const RPD={report_gh_20261225231618:{sheet:'comets/report/gh-20261225231618-frames.webp',t:['01:26','01:36','01:48','02:00','02:12','02:24','02:36','02:48','03:00'],
+  g:[['2.9 → 2.6 million miles',"from the Sun's center"],['About 260,000 mph','across the picture'],['Signal 9.2, needs 7.6','to count as a detection'],['0 of 1,500','nearby spots looked as strong']],
+  why:'It is very faint, its path is short, and it fades after 03:00 UTC.',
+  facts:["Greg's possible comet: a faint dot in 9 SOHO spacecraft pictures from Dec 15","Greg's possible comet moved about 260,000 mph across the pictures, toward the Sun","Greg's possible comet may be a crumb of a giant comet that broke apart long ago"]}};
+function repShow2(x){const d=RPD[x.id],ok=x.status==='confirmed';if(!d)return false;clearInterval(cAnim);$('cand').classList.add('rep','rpEv');
+  $('cK').textContent="Comet Hunter · Greg's own report · the evidence";$('cH').textContent='How do you catch a comet this faint?';
+  $('cS').textContent='Watch the circle: 9 pictures, then all 9 added together';
+  $('r2G').innerHTML=d.g.map(([b,t])=>`<div><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join('');
+  $('r2A').innerHTML=ok?'<b>It passed!</b> The Sungrazer Project checked it and confirmed it.':`<b>Why wait to celebrate?</b> ${esc(d.why)} The experts need to check it, and that can take months.`;
+  $('r2B').innerHTML=ok?'<b>The name?</b> It is named after SOHO, the spacecraft that took the pictures. Greg gets the credit.':'<b>If it is confirmed,</b> it is named after SOHO, the spacecraft that took the pictures, and Greg gets the credit for finding it.';
+  $('cF').innerHTML='See the full report: <b>comets.ournightsky.us</b>';$('cfT').textContent='Picture 1 of 9';
+  const c=$('cfr').getContext('2d'),W=620,on=()=>$('cand').classList.contains('rpEv');c.fillStyle='#000';c.fillRect(0,0,W,W);
+  Promise.all([new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=d.sheet}),loadImg(RPB+x.image)]).then(([sh,st])=>{if(!sh||!on())return;let q=0;
+    const put=()=>{const k=Math.floor((q++%29)/2);if(k<9){c.drawImage(sh,3+433*(k%3),3+433*Math.floor(k/3),427,427,0,0,W,W);$('cfT').textContent=`Picture ${k+1} of 9 · ${d.t[k]} UTC`}
+      else if(st){c.drawImage(st,0,0,W,W);c.strokeStyle='#ffd27f';c.lineWidth=5;c.beginPath();c.arc(W/2,W/2,64,0,7);c.stroke();$('cfT').textContent='All 9 added together: there it is!'}};
+    clearInterval(cAnim);put();cAnim=setInterval(put,550)});return true}
 let CD={at:0,list:[],stats:null},ci=0,cT=null,cAnim=null;
 async function candFeed(){
   if(Date.now()-CD.at<15*6e4&&CD.list.length)return;
@@ -1193,7 +1217,7 @@ async function candFeed(){
     CD={at:Date.now(),list:list.slice(0,3),stats:{...tot,at:st.generated_at}};store.set('ons_cand_stats',CD.stats)}catch(e){CD.stats=CD.stats||store.get('ons_cand_stats')}
 }
 const hrs=m=>m>=90?(m/60).toFixed(1)+' hours':Math.round(m)+' min';
-function candShow(){$('cand').classList.remove('rep');
+function candShow(){$('cand').classList.remove('rep','rpEv');
   const it=CD.list[ci++%Math.max(1,CD.list.length)];clearInterval(cAnim);
   const st=CD.stats;$('cF').innerHTML=st?`Latest scan: <b>${st.cams} cameras</b> · ${st.frames} images · <b>${st.possible+st.strong}</b> worth a closer look · <b>comets.ournightsky.us</b>`:'Hunt with us at <b>comets.ournightsky.us</b>';
   if(!it){$('cH').textContent='No new leads in the latest images';$('cS').textContent='The pipeline scans every few hours. Most nights, nothing turns up, and that is normal.';$('cY').innerHTML=$('cN').innerHTML=$('cSt').innerHTML='';$('cfT').textContent='Waiting for the next scan';return}
@@ -1485,7 +1509,7 @@ let lastF=0,domeAt=0;function loop(t){if(t-lastF>=32){lastF=t;if(MODE!=='stream'
 // scenes
 const F=+(qs.get('fast')||1),dur=(k,v)=>+(qs.get(k)||v)/F;
 // ~30-minute cycle. Live Windows, the cameras, takes half of the time (Greg, 2026-12-22): it is put in between the others by lwDue(), not by its place in this list (keep it first). Four gallery visits of two to four photos each (the place for the last one is remembered across reloads), so all of Greg's photos come round in about an hour and a half. Each 'sky' visits the next US city, each 'south' the next southern-hemisphere city (dark ones first).
-const SCN=[['windows',84],['sky',45],['y26',60],['wx',45],['gallery',68],['sun',45],['iss',64],['lastnight',45],['daycam',72],['aim',36],['cd27',40],['cand',75],['visit',45],['scope',75],['metcam',60],['meteor',45],['gallery',34],['driftwood',62],['map',30],['south',45],['news',64],['story',60],['myst',40],['roman',40],['voyager',45],['sky',45],['gallery',68],['events',45],['comets',60],['today',45],['moon2',45],['class',52],['bday',36],['app',30],['apps',45],['meet',35],['deep',60],['clouds',45],['jup',40],['lastnight',45],['daycam',72],['find',120],['wx',45],['earth',40],['santa',35],['y26',60],['cd27',40],['myst',40],['stickers',40],['aim',36],['story',60],['scope',75],['sky',45],['metcam',60],['meteor',45],['nasa',35],['comet',35],['gallery',34],['south',45]].map(([k,v])=>[k,dur(k,v)]);
+const SCN=[['windows',84],['sky',45],['y26',60],['wx',45],['gallery',68],['sun',45],['iss',64],['lastnight',45],['daycam',72],['aim',36],['cd27',40],['cand',90],['visit',45],['scope',75],['metcam',60],['meteor',45],['gallery',34],['driftwood',62],['map',30],['south',45],['news',64],['story',60],['myst',40],['roman',40],['voyager',45],['sky',45],['gallery',68],['events',45],['comets',60],['today',45],['moon2',45],['class',52],['bday',36],['app',30],['apps',45],['meet',35],['deep',60],['clouds',45],['jup',40],['lastnight',45],['daycam',72],['find',120],['wx',45],['earth',40],['santa',35],['y26',60],['cd27',40],['myst',40],['stickers',40],['aim',36],['story',60],['scope',75],['sky',45],['metcam',60],['meteor',45],['nasa',35],['comet',35],['gallery',34],['south',45]].map(([k,v])=>[k,dur(k,v)]);
 const SUB={y26:'2026: a year of wonder in space and science',cd27:'Counting down to 2027, all around the world',fw:'New Year fireworks around the world',nycam:"New Year's sky, live",dusk:'Who sees the first star tonight?',clouds:'Cloud Detective Sam is on the case',moon2:'The Moon, one day apart',jup:"Jupiter's moons right now",visit:'Sky camera visitors: what was that?',today:"Today's clouds in 20 seconds",daycam:'The daytime sky, and the stars behind it',find:'Find it! A challenge on the live sky',lastnight:'A whole night in 30 seconds',story:'Constellation story time',bday:'Birthday Stars: starlight as old as you',aim:'You pick the telescope target',wx:"Sam's sky forecast: will we see stars tonight?",metcam:'Meteor Watch: the real sky, live until 5 AM Eastern',home:"Sam-ta is at Greg & Sam's house!",gift:'Merry Christmas! Sam opens his present',eve:'Merry Christmas Eve from Greg & Sam',moon:'Christmas Eve Moon: one night after the biggest full Moon of 2026',windows:'Live windows around the world',breaking:'Breaking Sky News with Greg & Sam: just in',apps:'The Our Night Sky app, free on iPhone and Android',myst:'Mystery Object of the Day: can you name it?',stickers:'Spot Sam and win a Greg & Sam sticker',comets:'Comets in the sky right now, and where to look',scope:"Live through Greg's telescope, right now",iss:'Live: the space station and other satellites, right now',class:"Classroom Sky Crew: today's sky question",news:"Space News with Greg & Sam: today's headlines",driftwood:"Driftwood: Greg's sailing game under the real night sky",meet:'Meet your hosts: Greg and Sam',quiz:'Cosmic Quiz Show: family trivia night, live',santamap:"Greg & Sam's Sam-ta Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:"Comet Hunter: Greg's report and new leads",deep:'Deep Sky Hunter: searching old photos for new worlds',nasa:'Astronomy Picture of the Day, from NASA',events:'Coming up in the sky',earth:'Earth right now, from deep space',app:'Our Night Sky: Devotionals for iPhone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
 function setCity(k){if(k===CK&&obs)return;CK=k;[CNAME,CREG,LAT,LON,TZ,SOUTHERN]=CITIES[k];REQBY=CITIES[k][6]||'';obs=null;if(window.Astronomy){compute();tick()}feeds()}
 function nextCity(kind){if(hereQ.length)return hereQ.shift();const L2=kind==='south'?SOUTH:US,A=window.Astronomy;
@@ -1543,8 +1567,8 @@ function show(n){if(n==='driftwood')store.set('ons_dw',dwSlot());if(n==='breakin
   if(n==='roman'){roman();rT=setInterval(roman,20000)}
   if(n==='voyager'){voyMap();voyTick();voyFind();vT=setInterval(()=>{voyTick();voyMap()},1000);vF=setInterval(voyFind,22000)}
   if(n==='cand'){ci=0;Promise.all([candFeed(),repFeed()]).then(()=>{if(curScene!=='cand')return;clearInterval(cT);
-    // Greg's report first (35 s), then the two best software leads; without a report the leads share the time as before
-    if(RP.list.length){repShow();let k=0;cT=setInterval(()=>{if(k===35||k===55)candShow();k++},1000)}
+    // Greg's report first (30 s), its evidence (35 s), then one software lead, a different one each visit; without a report the leads share the time as before
+    if(RP.list.length){const x=RP.list[rpi%RP.list.length],two=!!RPD[x.id];ci=store.get('ons_candi')||0;store.set('ons_candi',(ci+1)%3);repShow();let k=0;cT=setInterval(()=>{k++;if(two&&k===30)repShow2(x);if(k===(two?65:45))candShow()},1000)}
     else{candShow();if(CD.list.length>1)cT=setInterval(candShow,Math.max(20,SCN[si][1]/CD.list.length)*1000)}})}}
 const SKIPT=new Set(['gallery','nasa','earth','comet','roman','map']);
 function takeover(){return shower&&shower.near&&sky.sunAlt<-12}
@@ -2371,7 +2395,9 @@ function ltFacts(){const f=[],d=NOW();try{computeSky(d)}catch(e){return f}
   if(appsOn())f.push('New: our free app for iPhone and Android. Search "Our Night Sky"');
   if(newsOK()){const L=window.ONS_NEWS.stories,x=L[Math.floor(Date.now()/6e4)%L.length];f.push(`Space news: ${x.headline} (${x.src})`)}
   if(cmOK()){const c=CM.list[0],u=CM.list.find(x=>x.trend==='brighter');f.push(u?`Comet watch: ${u.nick||u.name} is getting brighter, in ${u.con}`:`Comet watch: the brightest tonight is ${c.nick||c.name}, in ${c.con}`)}
-  if(RP.list.length){const x=RP.list[0];f.push(x.status==='confirmed'?'☄️ Confirmed: Greg found a comet! See comets.ournightsky.us':x.status==='endorsed'?"☄️ Greg's possible comet has been endorsed! Now we wait for confirmation":'☄️ Greg reported a possible comet. Now we wait to hear back')}
+  if(RP.list.length){const x=RP.list[0],ok=x.status==='confirmed',n=(x.endorsed_by||[]).length,L=(RPD[x.id]||{}).facts||[];
+    f.push(ok?'☄️ Confirmed: Greg found a comet! See comets.ournightsky.us':x.status==='endorsed'?`☄️ ${n>1?(['','','Two','Three','Four','Five'][n]||n)+' comet hunters have':'A comet hunter has'} endorsed Greg's possible comet! Next: confirmation`:'☄️ Greg reported a possible comet. Now we wait to hear back');
+    if(!ok){const M=L.concat("If Greg's comet is confirmed, it is named after the SOHO spacecraft that saw it","Follow Greg's possible comet at comets.ournightsky.us"),k=Math.floor(Date.now()/6e5);f.splice(Math.min(3,f.length),0,'☄️ '+M[k%M.length]);f.push('☄️ '+M[(k+2)%M.length])}}
   if(DS.stats&&DS.stats.tiles)f.push(`Deep Sky Hunter: ${DS.stats.unc} ${DS.stats.unc===1?'lead':'leads'} to check so far. See comets.ournightsky.us`);
   if(!scopeLive())f.push(seeNext()==='Tonight'?"Clear sky tonight? Greg's telescope goes live around 6:30 PM Eastern":"Greg's telescope goes live every clear evening, around 6:30 PM Eastern");
   {const m=myNow();f.push(m.ans?`Today's Mystery Object was ${m.o.a}. A new one starts at midnight`:`Mystery Object: type !guess and your answer. It is revealed at ${m.atT} Eastern`)}

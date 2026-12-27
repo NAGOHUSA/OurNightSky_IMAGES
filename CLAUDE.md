@@ -413,7 +413,7 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - To use it for another full Moon: new dates and file numbers in `MN`, new pictures, and check the lines in `MN_L`, `SUB.moon` and the panel heading. Test: `?scene=moon`.
 
 ## Greg's own comet reports on the Comet Hunter screen (Greg, 2026-12-26: his report was endorsed)
-- Scene `cand` (75 s) opens with his report for 35 s (`repShow()`), then the two best software leads. One LIVE SKY line joins. Two reports or more take turns, one per visit.
+- Scene `cand` (90 s): his report for 30 s (`repShow()`), the evidence for 35 s (`repShow2()`: nine close-ups from `comets/report/`, then all nine added together, plus numbers), then one software lead, a different one each visit. After dark `metcam` has the screen, so LIVE SKY carries the story at night: the status line plus two details that change every 10 minutes. Per-report numbers, close-ups and details are in `RPD`; a report without an entry shows page one only. Two reports or more take turns, one per visit.
 - Data: `comets.ournightsky.us/submitted/reports.json` (repo ONS_SOHOHUNTER, `web/submitted/`), the same file as "Submitted and watching" there, read every 15 to 30 minutes. The daily task "Sungrazer report check" updates it, so submitted / endorsed / confirmed changes the screen by itself: no build. An empty list brings the old screen back.
 - Wording: "possible comet" until status is `confirmed`. An endorsement is another hunter's opinion, never a confirmation or a discovery.
 - `RPX` holds his reported positions for the close-up of the track picture; without them only the whole picture shows. Test: `?scene=cand`.
