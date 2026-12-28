@@ -65,6 +65,10 @@ A1, 2 OCPU/12 GB) pulls this branch into /home/ubuntu/ons-live every 2 minutes (
 - "Our Night Sky" as a title is always the picture `brand/name.png` (white, teal SKY), the same as on both websites: stream header (`.nmI`), live, replay and video thumbnails (`NAME()` in make_bold.py, `#nm` in thumb.html). Made in Canva (Avallon Caps, design DAHfCLs9n5w). The font is paid: never add the font file to this public repo. Headlines keep Anton and Outfit.
 - `make_replay.py` was run again for all 24 replay pictures. Pictures already on YouTube were left as they are.
 
+## No two pictures the same (Greg, 2026-12-28: "I don't like two thumbnails are the same, please try to avoid this")
+- Two things that show side by side (a Substack article and its podcast episode, two videos, two replays, two Shorts) never share a thumbnail. Different photo AND different words. Look at the newest ones first.
+- Podcast episodes have their own look: `python3 thumbs/make_podcast.py --t1 PLANET --t2 SOUNDS --photo 31 --color "#7dff6b" --out cover.jpg` (PODCAST badge, Greg & Sam in headphones, sound waves). Used so far: photo 31 (planet sounds), photo 20 (Quadrantids).
+
 ## Weekly highlights video (automatic)
 - The stream is also saved as 1-minute recordings in `/home/ubuntu/rec` (no extra CPU: same encoded stream via
   ffmpeg tee). `ons-keep` (hourly) keeps only the 9:30-9:31 PM ET minutes for 9 days.
