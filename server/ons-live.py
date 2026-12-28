@@ -40,6 +40,14 @@ DRY = '--dry' in sys.argv
 PICS = pathlib.Path(__file__).resolve().parent.parent / 'thumbs' / 'replay'   # made by thumbs/make_replay.py
 REPLAYS_FROM = '2026-12-26T15:00:00Z'   # the first run also looks after the replays since then (Greg, 2026-12-28)
 COPY = ('enableDvr', 'enableEmbed', 'recordFromStart', 'latencyPreference', 'closedCaptionsType', 'projection')
+# Titles for the replays from before the switch times (Greg said yes, 2026-12-28). Done once; their pictures stay.
+OLD_TITLES = {'zluIOgcEd3o': 'Night Sky Replay, Dec 13 Overnight: Comets, Voyager & Roman Telescope',
+              'pPdMh-vF80g': 'Night Sky Replay, Dec 13 Daytime: Space Weather, Comets & Voyager',
+              'swlsUl6A96c': 'Night Sky Replay, Dec 13 Evening: Geminid Night, Comets & Voyager',
+              'C8bTw7iTXYw': 'Night Sky Replay, Dec 14 Morning: Christmas Sky, Stars & Meteors',
+              'YGAQlAN_CSo': 'Night Sky Replay, Dec 14 Midday: Christmas Countdown, Stars & Meteors',
+              'WGJXE1-kWXY': 'Night Sky Replay, Dec 14 Evening: Geminid Meteors & Christmas Countdown',
+              'XNTSjMMysEI': 'Night Sky Replay, Dec 15 Daytime: Geminids & Christmas Countdown (Short)'}
 
 
 class ApiError(Exception):
@@ -268,6 +276,9 @@ def replays(yt, s):
                 if b['snippet'].get('actualStartTime', '') >= REPLAYS_FROM and b['contentDetails'].get('boundStreamId') in (None, s.get('stream')):
                     queue(s, b['id'])
             s['replays_seen'] = True
+        if not s.get('old_titles'):
+            s.setdefault('replays', []).extend({'id': i, 'after': 0, 'tries': 0, 'title': n} for i, n in OLD_TITLES.items())
+            s['old_titles'] = True
         now = time.time()
         due = [x for x in s.get('replays', []) if x['after'] <= now and x['id'] != s['id']]
         if not due:
@@ -287,6 +298,12 @@ def replays(yt, s):
             return
         sn, when = v[0]['snippet'], b[0]['snippet']
         if b[0]['status']['lifeCycleStatus'] != 'complete' or not when.get('actualEndTime'):
+            return
+        if x.get('title'):   # a hand-written title, picture unchanged
+            keep = {k: sn[k] for k in ('description', 'tags', 'categoryId', 'defaultLanguage', 'defaultAudioLanguage') if k in sn}
+            yt.call('PUT', 'videos', part='snippet', body={'id': x['id'], 'snippet': keep | {'title': x['title']}})
+            print(f"replay {x['id']}: {x['title']}")
+            s['replays'].remove(x)
             return
         title, part, mid = replay_title(sn['title'], stamp(when['actualStartTime']), stamp(when['actualEndTime']))
         if not x.get('titled'):
