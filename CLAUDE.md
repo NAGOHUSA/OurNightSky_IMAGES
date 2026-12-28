@@ -51,6 +51,7 @@ A1, 2 OCPU/12 GB) pulls this branch into /home/ubuntu/ons-live every 2 minutes (
 - **Big picture screens** (`BIG`: windows, gallery, meteor, metcam, scope): the 1056x594 window is shown at 1408x792 (still no larger than its own pixels at the 1280x720 output), Greg & Sam top right, ONE card under them. Telescope and sky camera side by side (`body.duo`) keep the old two windows.
 - **Other screens** keep their boxes; the bottom row is Greg & Sam and ONE wide card. The card takes turns every 40 s: LIVE SKY, verse, LIVE SKY, QR code. Greg & Sam's lines, votes and trivia, and viewers' messages take its place while they are up. No vote card during the prayer.
 - Not shown: "N watching now", countdown pill, like and subscriber goal, garland, the small sky camera, the tiles beside the world cameras. Supporters stay in the footer, dedications in the header.
+- After dark, Greg's own camera is left out of the world cameras until stars are recognised (`lwGood`): a cloudy picture at full size is a poor first impression. By day it is always in.
 - Classes put on body must not match a class used elsewhere (`.cv` and `.big` broke the page in testing).
 - Load, one test browser, old and calm (% of one core): windows 59/65, gallery 49/63, meteor clips 36/79, night camera 55/65, news 63/56.
 - Judge on Jan 5: the stream's average view time and the stay of search viewers against Dec 20 to 26.

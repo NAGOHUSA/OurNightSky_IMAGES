@@ -4761,7 +4761,7 @@ const LW=[
  {k:'pacific',g:'sky',i:'🌏',n:'The Pacific from space',u:LW_S+'GOES18/ABI/FD/GEOCOLOR/678x678.jpg',max:75,t:'The biggest ocean on Earth, seen by the GOES-18 weather satellite.',c:'NOAA GOES-18'}];
 let lwL=[],lwAt=0,lwBusy=false,lwT=[];
 const lwAlt=(ll,at)=>{const A=window.Astronomy;if(!A)return -90;const d=new Date(at||Date.now()),o=new A.Observer(ll[0],ll[1],0),e=A.Equator('Sun',d,o,true,true);return A.Horizon(d,o,e.ra,e.dec,'normal').altitude};
-const lwOK=x=>!x.max||Date.now()-x.at<x.max*6e4,lwGood=()=>lwL.filter(lwOK);
+const lwOK=x=>!x.max||Date.now()-x.at<x.max*6e4,lwGood=()=>lwL.filter(x=>lwOK(x)&&!(x.n==="Greg's sky camera"&&mwDark()&&!mtSky()));
 function lwFit(im,W,H,crop,CH,up){const c=document.createElement('canvas');c.width=W;c.height=CH||H;const g=c.getContext('2d');g.fillStyle='#02040a';g.fillRect(0,0,W,c.height);
   const k=Math.min(up?1.7:1,(crop?Math.max:Math.min)(W/im.width,H/im.height)),w=im.width*k,h=im.height*k;g.imageSmoothingQuality='high';g.drawImage(im,(W-w)/2,(H-h)/2,w,h);return c}
 function lwShines(c){const H=c.height,W=c.width,y=Math.round(H*.08),h=Math.round(H*.84),d=c.getContext('2d').getImageData(0,y,W,h).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]+d[i+1]+d[i+2]>480)n++;return n>W*h*.0003}
@@ -5771,7 +5771,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1798428131';
+const BUILD='1798428490';
 setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 

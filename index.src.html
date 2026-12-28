@@ -2203,7 +2203,7 @@ const LW=[
  {k:'pacific',g:'sky',i:'🌏',n:'The Pacific from space',u:LW_S+'GOES18/ABI/FD/GEOCOLOR/678x678.jpg',max:75,t:'The biggest ocean on Earth, seen by the GOES-18 weather satellite.',c:'NOAA GOES-18'}];
 let lwL=[],lwAt=0,lwBusy=false,lwT=[];
 const lwAlt=(ll,at)=>{const A=window.Astronomy;if(!A)return -90;const d=new Date(at||Date.now()),o=new A.Observer(ll[0],ll[1],0),e=A.Equator('Sun',d,o,true,true);return A.Horizon(d,o,e.ra,e.dec,'normal').altitude};
-const lwOK=x=>!x.max||Date.now()-x.at<x.max*6e4,lwGood=()=>lwL.filter(lwOK);
+const lwOK=x=>!x.max||Date.now()-x.at<x.max*6e4,lwGood=()=>lwL.filter(x=>lwOK(x)&&!(x.n==="Greg's sky camera"&&mwDark()&&!mtSky()));
 function lwFit(im,W,H,crop,CH,up){const c=document.createElement('canvas');c.width=W;c.height=CH||H;const g=c.getContext('2d');g.fillStyle='#02040a';g.fillRect(0,0,W,c.height);
   const k=Math.min(up?1.7:1,(crop?Math.max:Math.min)(W/im.width,H/im.height)),w=im.width*k,h=im.height*k;g.imageSmoothingQuality='high';g.drawImage(im,(W-w)/2,(H-h)/2,w,h);return c}
 function lwShines(c){const H=c.height,W=c.width,y=Math.round(H*.08),h=Math.round(H*.84),d=c.getContext('2d').getImageData(0,y,W,h).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]+d[i+1]+d[i+2]>480)n++;return n>W*h*.0003}
