@@ -1,0 +1,36 @@
+/* ===== Calm layout (preview 2026-12-27, Greg asked: one big picture, fewer boxes). Only with ?calm=1 =====
+   Big picture screens: picture 1408x792 at 64,172; one column on the right (x 1496, 360 wide) with Greg & Sam and ONE card at a time.
+   Other screens keep their boxes; the bottom row becomes Greg & Sam and ONE wide card. */
+@media (min-aspect-ratio:1/1){
+body.calm #garland,body.calm #band,body.calm .hrow,body.calm .vw,body.calm #mwP,body.calm #pp,body.calm #lwG,body.calm #lwL,body.calm #seeC,body.calm .mtB{display:none!important}
+body.calm .top{top:28px}body.calm .clock .big{font-size:58px}
+/* one card: LIVE SKY, verse, QR or game; a viewer's message always comes first */
+body.calm .lthird,body.calm .verse,body.calm .qr,body.calm #game,body.calm #chat,body.calm #camB{left:258px!important;right:auto!important;top:auto!important;bottom:64px!important;width:1598px!important;max-width:none!important;height:192px!important;max-height:none!important;box-sizing:border-box;margin:0}
+body.calm .lthird,body.calm .verse,body.calm .qr{visibility:hidden}
+body.calm.one-f:not(.game-on):not(.chat-on):not(.camtalk) .lthird,body.calm.one-v:not(.game-on):not(.chat-on):not(.camtalk) .verse,body.calm.one-q:not(.game-on):not(.chat-on):not(.camtalk) .qr{visibility:visible}
+body.calm .lthird{display:block!important;font-size:42px!important;padding:26px 40px!important}body.calm .lthird small{font-size:28px}
+body.calm .verse{opacity:1!important;padding:10px 60px!important}body.calm .verse q{font-size:38px!important}body.calm .verse cite{font-size:28px}
+body.calm .qr{display:flex!important;gap:34px}body.calm .qr b{font-size:42px}body.calm .qr span,body.calm .qr em{font-size:30px}
+body.calm #camB{font-size:36px;padding:24px 36px}body.calm #camB small{font-size:26px}
+body.calm #camB{background:var(--panel);color:#fff;border:1px solid var(--edge);border-radius:18px!important}body.calm #camB small{color:var(--acc)}
+body.calm.news-on.one-f:not(.chat-on) .lthird,body.calm.news-on.one-v:not(.chat-on) .verse,body.calm.news-on.one-q:not(.chat-on) .qr{visibility:visible!important}body.calm.news-on .lthird,body.calm.news-on .verse,body.calm.news-on .qr{left:64px!important;width:1792px!important}
+body.calm.camtalk #game{visibility:hidden}body.calm.chat-on #camB{visibility:hidden}
+
+/* big picture screens */
+body.calm.cbig #windows,body.calm.cbig #gallery,body.calm.cbig #meteor,body.calm.cbig #metcam,body.calm.cbig #scope{transform-origin:0 0;transform:matrix(1.33333,0,0,1.33333,-21.333,-84)}
+body.calm.cbig #gallery::after,body.calm.cbig #meteor::after,body.calm.cbig .scB{display:none}
+body.calm.cbig #gallery .gcap,body.calm.cbig #meteor .mc{left:64px!important;top:auto!important;bottom:294px!important;width:1056px!important;max-width:none;box-sizing:border-box;padding:12px 26px 14px;background:rgba(6,11,28,.84);border-radius:0 0 24px 24px;border-top:1px solid rgba(127,227,208,.45)}
+body.calm.cbig #gallery .gcap span,body.calm.cbig #gallery .gcap em,body.calm.cbig #meteor .mc span{font-size:21px;margin:0}body.calm.cbig #gallery .gcap b,body.calm.cbig #meteor .mc b{font-size:32px;-webkit-line-clamp:1}
+body.calm.cbig #gallery .gcap em{display:none}
+body.calm.cbig #windows .lwBug{display:none}body.calm.cbig #windows .lwAge{font-size:21px}body.calm.cbig #windows .lwS{padding:10px 24px 12px}body.calm.cbig #windows .lwS b{font-size:32px}body.calm.cbig #windows .lwS p{font-size:23px}body.calm.cbig #windows .lwS small{font-size:18px;top:14px}
+body.calm.cbig #cam{left:1552px;top:172px;bottom:auto;width:248px;height:248px}
+body.calm.cbig .lthird,body.calm.cbig .verse,body.calm.cbig .qr,body.calm.cbig #game,body.calm.cbig #chat,body.calm.cbig #camB{left:1496px!important;top:464px!important;bottom:auto!important;width:360px!important;height:500px!important}
+body.calm.cbig .lthird{font-size:36px!important;line-height:1.3!important;padding:30px 30px!important}
+body.calm.cbig .verse{padding:20px 26px!important}body.calm.cbig .verse q{font-size:32px!important;line-height:1.34!important}
+body.calm.cbig .qr{flex-direction:column;justify-content:center;text-align:center;padding:24px!important;gap:18px}body.calm.cbig .qr>span{flex:0 0 250px}body.calm.cbig .qr>div{flex:0 0 auto}body.calm.cbig .qr svg{width:250px;height:250px}body.calm.cbig .qr b{font-size:32px}body.calm.cbig .qr span,body.calm.cbig .qr em{font-size:25px}
+body.calm.cbig #camB{font-size:34px;line-height:1.3;border-radius:22px;padding:28px 30px}
+body.calm.cbig #chat{padding:30px!important}body.calm.cbig #chat b{white-space:normal}body.calm.cbig #chat span{-webkit-line-clamp:7}body.calm.cbig #chQ{position:static!important;width:180px!important;height:180px!important;margin:16px auto 0}
+body.calm.cbig #game{padding:26px 24px}body.calm.cbig #game #gmQr{float:none;margin:0 auto 14px;text-align:center}body.calm.cbig #game>b,body.calm.cbig #game>#gmH{font-size:28px}
+body.calm.cbig #game .gr{font-size:25px;line-height:1.15;padding:9px 12px}body.calm.cbig #game .gr b{white-space:normal}body.calm.cbig #game #gmR{gap:10px}body.calm.cbig #game em{font-size:26px!important;margin-top:14px!important}body.calm.cbig #game #gmQr svg{width:118px!important;height:118px!important;margin:0 auto}
+body.calm .foot{bottom:20px}
+}
