@@ -45,6 +45,16 @@ A1, 2 OCPU/12 GB) pulls this branch into /home/ubuntu/ons-live every 2 minutes (
 - LIVE SKY facts (`ltFacts()`) must stay under about 90 letters. Star map names never overlap (`LB` in `drawDome`). `comets/skychart.js` has a new option `text` (bigger letters), not yet copied to ONSLIVE.
 - Older sizes and positions further down in this file are from before this change; tv.css wins. To go back: empty tv.css is not enough (font sizes in index.src.html changed too), revert the commit.
 
+## Calm layout (Greg, 2026-12-27: "one big picture, fewer boxes"; the normal look since that night)
+- Files `fun/calm.css` and `fun/calm.js` (build.py puts them in last, after tv.css). `body.calm`. **To go back to the old look:** change `!=='0'` to `==='1'` in calm.js, rebuild, push. `?calm=0` shows the old look in a test.
+- Why: people who came from YouTube search left after about 40 seconds (Dec 20 to 26). Newcomers should see one thing.
+- **Big picture screens** (`BIG`: windows, gallery, meteor, metcam, scope): the 1056x594 window is shown at 1408x792 (still no larger than its own pixels at the 1280x720 output), Greg & Sam top right, ONE card under them. Telescope and sky camera side by side (`body.duo`) keep the old two windows.
+- **Other screens** keep their boxes; the bottom row is Greg & Sam and ONE wide card. The card takes turns every 40 s: LIVE SKY, verse, LIVE SKY, QR code. Greg & Sam's lines, votes and trivia, and viewers' messages take its place while they are up. No vote card during the prayer.
+- Not shown: "N watching now", countdown pill, like and subscriber goal, garland, the small sky camera, the tiles beside the world cameras. Supporters stay in the footer, dedications in the header.
+- Classes put on body must not match a class used elsewhere (`.cv` and `.big` broke the page in testing).
+- Load, one test browser, old and calm (% of one core): windows 59/65, gallery 49/63, meteor clips 36/79, night camera 55/65, news 63/56.
+- Judge on Jan 5: the stream's average view time and the stay of search viewers against Dec 20 to 26.
+
 ## Weekly highlights video (automatic)
 - The stream is also saved as 1-minute recordings in `/home/ubuntu/rec` (no extra CPU: same encoded stream via
   ffmpeg tee). `ons-keep` (hourly) keeps only the 9:30-9:31 PM ET minutes for 9 days.

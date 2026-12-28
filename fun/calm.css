@@ -1,4 +1,4 @@
-/* ===== Calm layout (preview 2026-12-27, Greg asked: one big picture, fewer boxes). Only with ?calm=1 =====
+/* ===== Calm layout (Greg, 2026-12-27: one big picture, fewer boxes). On by default; ?calm=0 shows the old one =====
    Big picture screens: picture 1408x792 at 64,172; one column on the right (x 1496, 360 wide) with Greg & Sam and ONE card at a time.
    Other screens keep their boxes; the bottom row becomes Greg & Sam and ONE wide card. */
 @media (min-aspect-ratio:1/1){
@@ -30,7 +30,19 @@ body.calm.cbig .verse{padding:20px 26px!important}body.calm.cbig .verse q{font-s
 body.calm.cbig .qr{flex-direction:column;justify-content:center;text-align:center;padding:24px!important;gap:18px}body.calm.cbig .qr>span{flex:0 0 250px}body.calm.cbig .qr>div{flex:0 0 auto}body.calm.cbig .qr svg{width:250px;height:250px}body.calm.cbig .qr b{font-size:32px}body.calm.cbig .qr span,body.calm.cbig .qr em{font-size:25px}
 body.calm.cbig #camB{font-size:34px;line-height:1.3;border-radius:22px;padding:28px 30px}
 body.calm.cbig #chat{padding:30px!important}body.calm.cbig #chat b{white-space:normal}body.calm.cbig #chat span{-webkit-line-clamp:7}body.calm.cbig #chQ{position:static!important;width:180px!important;height:180px!important;margin:16px auto 0}
-body.calm.cbig #game{padding:26px 24px}body.calm.cbig #game #gmQr{float:none;margin:0 auto 14px;text-align:center}body.calm.cbig #game>b,body.calm.cbig #game>#gmH{font-size:28px}
-body.calm.cbig #game .gr{font-size:25px;line-height:1.15;padding:9px 12px}body.calm.cbig #game .gr b{white-space:normal}body.calm.cbig #game #gmR{gap:10px}body.calm.cbig #game em{font-size:26px!important;margin-top:14px!important}body.calm.cbig #game #gmQr svg{width:118px!important;height:118px!important;margin:0 auto}
+body.calm.cbig #game{padding:16px 22px}body.calm.cbig #game #gmQr{float:none;margin:0 auto 6px;text-align:center}body.calm.cbig #game>b,body.calm.cbig #game>#gmH{font-size:28px}
+body.calm.cbig #game .gr{font-size:25px;line-height:1.12;padding:6px 12px}body.calm.cbig #game .gr b{white-space:normal}body.calm.cbig #game #gmR{gap:7px}body.calm.cbig #game em{font-size:26px!important;margin-top:9px!important}body.calm.cbig #game #gmQr svg{width:92px!important;height:92px!important;margin:0 auto}
+/* wide card: vote and trivia big enough to read */
+body.calm:not(.cbig) #game{padding:14px 34px!important}body.calm:not(.cbig) #game>b{font-size:34px;margin:0 0 8px;-webkit-line-clamp:1}body.calm:not(.cbig) #game #gmR{display:flex;gap:16px}body.calm:not(.cbig) #game .gr{flex:1;font-size:29px;padding:10px 18px}body.calm:not(.cbig) #game .gr b{white-space:normal}body.calm:not(.cbig) #game em{font-size:26px!important}body.calm:not(.cbig) #game>#gmH{font-size:25px!important;-webkit-line-clamp:1}
+body.calm.cbig #chat.hasqr{padding:22px 24px!important}body.calm.cbig #chat.hasqr b{font-size:32px}body.calm.cbig #chat.hasqr span{font-size:24px;-webkit-line-clamp:5}body.calm.cbig #chat.hasqr #chQ{width:160px!important;height:160px!important;margin-top:10px}
+body.calm #ded{left:700px;width:720px}
+#space .row b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#space .row{font-size:22px}
+body.calm.duo #cam{left:50px;top:auto;bottom:72px;width:184px;height:184px}
+body.calm.app-on.app-on:not(.game-on) .lthird,body.calm.apps-on.apps-on:not(.game-on) .lthird,body.calm.wideL.wideL:not(.game-on) .lthird{width:1598px!important;max-width:none!important}
+body.calm.brk-on.brk-on .lthird,body.calm.brk-on.brk-on .verse,body.calm.brk-on.brk-on .qr{left:64px!important;width:1792px!important;max-width:none!important}
+body.calm.brk-on.one-f:not(.chat-on) .lthird,body.calm.brk-on.one-q:not(.chat-on) .lthird,body.calm.brk-on.one-v:not(.chat-on) .verse{visibility:visible!important}
+body.calm.brk-on #ribbon{display:none!important}
+body.calm.prayer-on #game,body.calm.prayer-on .qr{visibility:hidden!important}
+body.calm.cbig #game>#gmH{-webkit-line-clamp:6!important}
 body.calm .foot{bottom:20px}
 }
