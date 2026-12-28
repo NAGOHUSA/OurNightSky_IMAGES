@@ -61,6 +61,10 @@ A1, 2 OCPU/12 GB) pulls this branch into /home/ubuntu/ons-live every 2 minutes (
 - Load, one test browser, old and calm (% of one core): windows 59/65, gallery 49/63, meteor clips 36/79, night camera 55/65, news 63/56.
 - Judge on Jan 5: the stream's average view time and the stay of search viewers against Dec 20 to 26.
 
+## The name in brush lettering (Greg, 2026-12-28)
+- "Our Night Sky" as a title is always the picture `brand/name.png` (white, teal SKY), the same as on both websites: stream header (`.nmI`), live, replay and video thumbnails (`NAME()` in make_bold.py, `#nm` in thumb.html). Made in Canva (Avallon Caps, design DAHfCLs9n5w). The font is paid: never add the font file to this public repo. Headlines keep Anton and Outfit.
+- `make_replay.py` was run again for all 24 replay pictures. Pictures already on YouTube were left as they are.
+
 ## Weekly highlights video (automatic)
 - The stream is also saved as 1-minute recordings in `/home/ubuntu/rec` (no extra CPU: same encoded stream via
   ffmpeg tee). `ons-keep` (hourly) keeps only the 9:30-9:31 PM ET minutes for 9 days.

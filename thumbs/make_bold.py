@@ -30,6 +30,7 @@ def tiles():
     import subprocess
     sys.argv = sys.argv[:1]; src = (R/'thumbs/make_thumb.py').read_text(); ns = {'__file__': str(R/'thumbs/make_thumb.py')}
     a = src.index('W = \'https'); b = src.index('WALLP ='); exec('import pathlib,base64\n' + src[a:b], ns); return [(l, d) for l, d, *_ in ns['wall']()]
+NAME = lambda css: f'<img class="nm" src="data:image/png;base64,{base64.b64encode((R/"brand/name.png").read_bytes()).decode()}" style="position:absolute;filter:drop-shadow(0 0 5px #050814) drop-shadow(0 3px 4px #050814);{css}">'   # the channel's name in brush lettering (Greg, 2026-12-28)
 T = lambda a, b, css='', c='#ffd400', s=(230, 230): f'<div id="t" style="{css}"><b style="font-size:{s[0]}px">{a}</b><b style="font-size:{s[1]}px;color:{c}">{b}</b></div>'
 S = {
  'supermoon-live': lambda: img(n(28), 'filter:brightness(.4) saturate(1.3)') + '<div class="gl" style="left:520px;top:-150px;width:1000px;height:1000px;background:radial-gradient(circle,#ffdf9acc 48%,#ffb84055 58%,transparent 70%)"></div>' + f'<div class="moon" style="left:640px;top:-40px;width:760px;height:760px;background-image:url(\'{f("gallery/seestar/moon-2025-11-04.jpg")}\')"></div>' + art('sam', 'left:745px;bottom:-95px;width:390px', 1, 'xmas') + '<div class="pill">LIVE NOW</div>' + T('SUPER', 'MOON', 'left:44px;top:112px', s=(205, 235)) + '<div class="row">' + ''.join(tile(d, l) for l, d in [x for x in tiles() if x[0] in ('METEOR CAM', 'VOLCANO', 'HEAT CAM', 'THE SUN')][:3]) + '</div>',
@@ -93,11 +94,11 @@ async def live(theme, t1, t2, kicker, out, bg='', hat='', xmas=False, day=None):
     who = art('greg', 'left:720px;bottom:135px;width:360px', 1, h) + art('sam', 'left:1030px;bottom:150px;width:235px', 1, h)
     row = WATCH()
     t1, t2 = html.escape(t1), html.escape(t2)
-    body = back + '<div style="position:absolute;inset:0;background:linear-gradient(90deg,#050814a0,transparent 55%)"></div>' + who + f'<div class="pill">{html.escape(kicker)}</div>' + T(t1, t2, 'left:44px;top:112px', COL[k % 5], (205, 235)) + row
+    body = back + '<div style="position:absolute;inset:0;background:linear-gradient(90deg,#050814a0,transparent 55%)"></div>' + who + f'<div class="pill">{html.escape(kicker)}</div>' + NAME('left:350px;top:34px;width:340px') + T(t1, t2, 'left:44px;top:112px', COL[k % 5], (205, 235)) + row
     async with async_playwright() as p:
         b = await p.chromium.launch(); g = await b.new_page(viewport={'width': 1280, 'height': 720})
         await g.set_content(f'<meta charset=utf-8><style>{CSS}</style>{body}', wait_until='networkidle'); await g.evaluate('document.fonts.ready')
-        await g.evaluate("()=>{for(const e of document.querySelectorAll('#t b')){e.style.width='max-content';let s=parseFloat(e.style.fontSize);while(e.offsetWidth>650&&s>70){s-=4;e.style.fontSize=s+'px'}}const t=document.getElementById('t'),B=[...t.children];while(t.offsetHeight>405){for(const e of B)e.style.fontSize=parseFloat(e.style.fontSize)*.98+'px'}t.style.top=(112+Math.max(0,(415-t.offsetHeight)/2))+'px'}")
+        await g.evaluate("()=>{for(const e of document.querySelectorAll('#t b')){e.style.width='max-content';let s=parseFloat(e.style.fontSize);while(e.offsetWidth>650&&s>70){s-=4;e.style.fontSize=s+'px'}}const t=document.getElementById('t'),B=[...t.children];while(t.offsetHeight>405){for(const e of B)e.style.fontSize=parseFloat(e.style.fontSize)*.98+'px'}t.style.top=(112+Math.max(0,(415-t.offsetHeight)/2))+'px';const P=document.querySelector('.pill'),N=document.querySelector('.nm'),x=P.offsetLeft+P.offsetWidth+26;N.style.left=x+'px';N.style.width=Math.min(340,710-x)+'px'}")
         await g.wait_for_timeout(300); await g.screenshot(path=out, type='jpeg', quality=90); await b.close()
     print('ok bold', theme or 'photo', out)
 if __name__ == '__main__': asyncio.run(main())

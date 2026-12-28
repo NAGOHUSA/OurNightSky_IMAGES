@@ -148,7 +148,7 @@ body.see-on #seeC{opacity:1}#seeC small{display:block;color:var(--warm);font:600
 
 <style>
 .top{position:absolute;left:64px;right:64px;top:44px;display:flex;justify-content:space-between;align-items:flex-start;z-index:3}
-.brand h1{font-size:40px;line-height:1.05}
+.brand h1{font-size:40px;line-height:1.05}.brand .nmI{height:58px;width:auto;vertical-align:middle}
 .brand p{margin:6px 0 0;color:var(--dim);font-size:25px}
 .live{display:inline-flex;align-items:center;gap:8px;margin-left:14px;font:600 24px Outfit;color:#ff6b6b;vertical-align:middle}
 .live i{width:10px;height:10px;border-radius:50%;background:#ff4d4d;animation:pulse 2s infinite}
@@ -162,7 +162,7 @@ body.chat-on .lthird{opacity:0!important;transition:opacity .3s!important}
 body.event #ribbon{display:block}
 </style>
 <header class="top">
-  <div class="brand"><h1>Our Night Sky<span class="live"><i></i>LIVE</span><span class="vw" id="vw"></span></h1><p id="sub">The sky right now</p><div class="hrow"><div class="snpill" id="snPill" style="display:none"></div><div class="goal" id="goal"><span id="gT"></span><i><b id="gB"></b></i></div></div></div>
+  <div class="brand"><h1><img class="nmI" src="brand/name.png" alt="Our Night Sky" width="800" height="161"><span class="live"><i></i>LIVE</span><span class="vw" id="vw"></span></h1><p id="sub">The sky right now</p><div class="hrow"><div class="snpill" id="snPill" style="display:none"></div><div class="goal" id="goal"><span id="gT"></span><i><b id="gB"></b></i></div></div></div>
   <div class="clock"><div class="big" id="clk"></div><p id="clk2"></p><div class="spon" id="spon"><small>☕ This page sponsored by</small><b id="sponN"></b></div></div>
 </header>
 <style>
@@ -5853,7 +5853,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1798468224';
+const BUILD='1798477338';
 setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 

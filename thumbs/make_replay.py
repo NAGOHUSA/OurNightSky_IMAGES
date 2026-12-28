@@ -23,7 +23,7 @@ def page(part, n):
             f'-webkit-mask-image:{mask};mask-image:{mask};filter:brightness(1.25) contrast(1.1) saturate(1.35)"></div>'
             '<div style="position:absolute;inset:0;background:linear-gradient(90deg,#050814f2 18%,#05081466 52%,transparent 72%)"></div>'
             + M.art('greg', 'left:690px;bottom:-60px;width:225px', 0, '') + M.art('sam', 'left:900px;bottom:-14px;width:150px', 0, '')
-            + '<div class="pill" style="background:#fff;color:#0b1230">REPLAY</div>'
+            + '<div class="pill" style="background:#fff;color:#0b1230">REPLAY</div>' + M.NAME('left:48px;bottom:32px;width:300px')
             + M.T(a, b, 'left:44px;top:200px', c, (230, 230)))
 
 
