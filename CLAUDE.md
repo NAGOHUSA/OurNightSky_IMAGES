@@ -326,6 +326,12 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Not real video on purpose: the server CPU is nearly full. Aircraft, satellites and bugs streak too, so never call every streak a meteor.
 - Test: `?mw=1&skydir=/path/to/folder/`.
 
+## Cloudy nights: the normal rotation comes back (Greg, 2026-12-27: "go back to regular scheduled programming until stars are detected again")
+- `mtOn()` now also needs `mtSky()`: stars recognised in the camera picture within the last 20 minutes. Without them `metcam` steps aside and the normal rotation plays. This replaces "clouds or not" below.
+- The page keeps looking every 5 minutes whatever is on screen. Once stars are recognised, `metcam` returns when the screen that is on ends. At dusk it waits for the first recognised stars too.
+- Recognised means matched with the star catalogue (at least 7, and half of the brightest that should be in view), so house lights or gaps in the clouds do not count. If it stays away on a clear night, look for "sky camera aim" in the console: `ok:false` with many `stars` means the view is partly blocked or the lens numbers are off.
+- The small corner window stays on, clouds or not. Schedule wording: "whenever the stars are out" (`sched-data.js`).
+
 ## Meteor Watch full time after dark (Greg, 2026-12-26: "When it's dark I want the meteor cam up full time on the feed")
 - From dark (Sun 8 degrees down) to 5 AM ET the full-size scene `metcam` is the main screen and the rotation waits (`mtOn()`, in `scene()` and `nextUp()`), **clouds or not**. This replaces "twice per cycle" and "skipped on clouds" below, and "cameras half of the time" at night.
 - Only these come first: the 9 PM prayer, the quiz show, the Mystery Object answer, breaking news, the New Year fireworks and midnight sky, the first star countdown, and the live telescope (side by side with the sky camera, as before).

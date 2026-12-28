@@ -2318,7 +2318,7 @@ function seeRow(){const l=scopeLive(),t=seeNext();return `<div class="ei see"><d
 function schedShow(){const t=+NOW(),D=schedDay(t),et=o=>new Date(o.at).toLocaleString('en-US',{timeZone:'America/New_York',weekday:'long',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).replace(':00','').replace(/, [^,]*$/,m=>/meteors: peak/.test(o.t)?', all night':m);
   $('sdH').textContent='On the stream today, '+new Date(t).toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'long',month:'long',day:'numeric'});
   $('sdL').innerHTML=D.map(x=>{const on=x.id==='scope'?scopeLive():x.on;return `<div class="sdR${on?' on':x.past?' past':''}"><span class="d">${esc(x.when)}</span><span>${x.i} ${esc(x.t)}${x.id==='scope'?' <small style="font:500 24px Outfit;color:var(--dim)">if it is clear</small>':''}</span>${on?'<span class="c">ON NOW</span>':'<span></span>'}</div>`}).join('');
-  $('sdS').innerHTML=schedSoon(t,12).slice(0,4).map(x=>`<div class="sdS"><span class="d">${x.on?'On now':esc(et(x))}</span><b>${x.i} ${esc(x.t)}</b><small>${esc(x.s)}</small></div>`).join('')||'<div class="sdS"><b>✨ Meteor Watch every night</b><small>From dark until 5 AM</small></div>'}
+  $('sdS').innerHTML=schedSoon(t,12).slice(0,4).map(x=>`<div class="sdS"><span class="d">${x.on?'On now':esc(et(x))}</span><b>${x.i} ${esc(x.t)}</b><small>${esc(x.s)}</small></div>`).join('')||'<div class="sdS"><b>✨ Meteor Watch on clear nights</b><small>From dark until 5 AM</small></div>'}
 // events calendar
 let launches=[];
 function events(d){
@@ -3995,7 +3995,7 @@ function schedDay(ms){var e=schedEt(ms),dk=schedDark(ms),quiz=typeof SHOW_SETS==
   {id:'earth',i:'🌎',t:'Earth Watch',s:'Quakes, storms, volcanoes and oceans, live',from:300,to:dk,when:'5 AM to dark'},
   {id:'myst',i:'🔍',t:'Mystery Object of the Day',s:'It zooms out every hour. Type !guess in chat',from:540,to:1200,when:'9 AM to 8 PM'},
   {id:'joke',i:'😂',t:'Joke of the Day',s:'A new Greg & Sam Short on YouTube',from:900,to:915,when:'3 PM'},
-  {id:'meteor',i:'☄️',t:'Meteor Watch',s:"Greg's sky camera, all night long",from:dk,to:1740,when:'Dark ('+schedClock(dk)+') to 5 AM'},
+  {id:'meteor',i:'☄️',t:'Meteor Watch',s:"Greg's sky camera, whenever the stars are out",from:dk,to:1740,when:'Dark ('+schedClock(dk)+') to 5 AM'},
   {id:'scope',i:'🔭',t:"Live through Greg's telescope",s:'Clear evenings only, weather permitting',from:Math.max(1110,dk),to:0,when:'About '+schedClock(Math.max(1110,Math.ceil(dk/30)*30))},
   {id:'answer',i:'💡',t:'Mystery Object: the answer',s:'Did you guess it?',from:quiz?1251:1245,to:quiz?1254:1250,when:quiz?'8:51 PM':'8:45 PM'},
   {id:'prayer',i:'🙏',t:'Evening prayer',s:"With today's prayer requests from chat",from:1260,to:1265,when:'9 PM'}];
@@ -4796,9 +4796,11 @@ const MW_H=[12,5],MWD=qs.get('skydir')||'../skycam/',MW_AT=[32.8,-83.6];let mwSt
 const mwDark=()=>{if(qs.get('mw'))return qs.get('mw')!=='day';const h=+new Date().toLocaleString('en-US',{timeZone:'America/New_York',hour:'numeric',hourCycle:'h23'});if(h<MW_H[0]&&h>=MW_H[1])return false;return mwSun()};
 const mwSun=()=>{if(qs.get('mw'))return qs.get('mw')!=='day';const A=window.Astronomy;if(!A){const h=+new Date().toLocaleString('en-US',{timeZone:'America/New_York',hour:'numeric',hourCycle:'h23'});return h>=19||h<5}const d=new Date(),o=new A.Observer(MW_AT[0],MW_AT[1],0),e=A.Equator('Sun',d,o,true,true);return A.Horizon(d,o,e.ra,e.dec,'normal').altitude<-8};
 const mwLive=()=>!!mwSt&&Math.abs(Date.now()/1000-mwSt.t)<(mwSt.f?40:120);
-// Meteor Watch is the main screen from dark to 5 AM, clouds or not (Greg, 2026-12-26). First come the prayer, quiz show, Mystery Object answer, breaking news, New Year screens and the telescope (side by side).
+// Meteor Watch is the main screen from dark to 5 AM while the camera can see stars (Greg, 2026-12-27; it was "clouds or not" for a day). No stars recognised for 20 minutes = clouds: the normal rotation
+// plays until they are back (mtSky(); the last sighting is kept in ons_skyaim2, so a page reload does not forget it). First come the prayer, quiz show, Mystery Object answer, breaking news, New Year screens and the telescope (side by side).
 // A gap of under 2 minutes in the pictures does not throw it off the screen; after that the normal rotation fills in until the camera is back.
-let mtSeen=0;const mtOn=()=>MODE==='stream'&&mwDark()&&(mwLive()||(curScene==='metcam'&&Date.now()-mtSeen<12e4));
+const mtSky=()=>{const a=store.get('ons_skyaim2'),t=mwNow();return !!window.ONS_OVL&&(ONS_OVL.fresh(t)||!!(a&&a.at&&Math.abs(t-a.at)<20*6e4))};
+let mtSeen=0;const mtOn=()=>MODE==='stream'&&mwDark()&&mtSky()&&(mwLive()||(curScene==='metcam'&&Date.now()-mtSeen<12e4));
 // both at once: whenever the telescope has the main screen, it is dark and the sky camera is sending
 const mwDuo=()=>curScene==='scope'&&scopeLive()&&mwLive()&&mwSun();
 const MW_D=["Greg's camera, right now",'Meteor Watch starts at dark','See shapes in the clouds?','The real sky over our house'];
@@ -5709,7 +5711,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1798416431';
+const BUILD='1798418166';
 setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 

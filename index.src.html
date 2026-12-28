@@ -1087,7 +1087,7 @@ function seeRow(){const l=scopeLive(),t=seeNext();return `<div class="ei see"><d
 function schedShow(){const t=+NOW(),D=schedDay(t),et=o=>new Date(o.at).toLocaleString('en-US',{timeZone:'America/New_York',weekday:'long',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).replace(':00','').replace(/, [^,]*$/,m=>/meteors: peak/.test(o.t)?', all night':m);
   $('sdH').textContent='On the stream today, '+new Date(t).toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'long',month:'long',day:'numeric'});
   $('sdL').innerHTML=D.map(x=>{const on=x.id==='scope'?scopeLive():x.on;return `<div class="sdR${on?' on':x.past?' past':''}"><span class="d">${esc(x.when)}</span><span>${x.i} ${esc(x.t)}${x.id==='scope'?' <small style="font:500 24px Outfit;color:var(--dim)">if it is clear</small>':''}</span>${on?'<span class="c">ON NOW</span>':'<span></span>'}</div>`}).join('');
-  $('sdS').innerHTML=schedSoon(t,12).slice(0,4).map(x=>`<div class="sdS"><span class="d">${x.on?'On now':esc(et(x))}</span><b>${x.i} ${esc(x.t)}</b><small>${esc(x.s)}</small></div>`).join('')||'<div class="sdS"><b>✨ Meteor Watch every night</b><small>From dark until 5 AM</small></div>'}
+  $('sdS').innerHTML=schedSoon(t,12).slice(0,4).map(x=>`<div class="sdS"><span class="d">${x.on?'On now':esc(et(x))}</span><b>${x.i} ${esc(x.t)}</b><small>${esc(x.s)}</small></div>`).join('')||'<div class="sdS"><b>✨ Meteor Watch on clear nights</b><small>From dark until 5 AM</small></div>'}
 // events calendar
 let launches=[];
 function events(d){
@@ -2287,9 +2287,11 @@ const MW_H=[12,5],MWD=qs.get('skydir')||'../skycam/',MW_AT=[32.8,-83.6];let mwSt
 const mwDark=()=>{if(qs.get('mw'))return qs.get('mw')!=='day';const h=+new Date().toLocaleString('en-US',{timeZone:'America/New_York',hour:'numeric',hourCycle:'h23'});if(h<MW_H[0]&&h>=MW_H[1])return false;return mwSun()};
 const mwSun=()=>{if(qs.get('mw'))return qs.get('mw')!=='day';const A=window.Astronomy;if(!A){const h=+new Date().toLocaleString('en-US',{timeZone:'America/New_York',hour:'numeric',hourCycle:'h23'});return h>=19||h<5}const d=new Date(),o=new A.Observer(MW_AT[0],MW_AT[1],0),e=A.Equator('Sun',d,o,true,true);return A.Horizon(d,o,e.ra,e.dec,'normal').altitude<-8};
 const mwLive=()=>!!mwSt&&Math.abs(Date.now()/1000-mwSt.t)<(mwSt.f?40:120);
-// Meteor Watch is the main screen from dark to 5 AM, clouds or not (Greg, 2026-12-26). First come the prayer, quiz show, Mystery Object answer, breaking news, New Year screens and the telescope (side by side).
+// Meteor Watch is the main screen from dark to 5 AM while the camera can see stars (Greg, 2026-12-27; it was "clouds or not" for a day). No stars recognised for 20 minutes = clouds: the normal rotation
+// plays until they are back (mtSky(); the last sighting is kept in ons_skyaim2, so a page reload does not forget it). First come the prayer, quiz show, Mystery Object answer, breaking news, New Year screens and the telescope (side by side).
 // A gap of under 2 minutes in the pictures does not throw it off the screen; after that the normal rotation fills in until the camera is back.
-let mtSeen=0;const mtOn=()=>MODE==='stream'&&mwDark()&&(mwLive()||(curScene==='metcam'&&Date.now()-mtSeen<12e4));
+const mtSky=()=>{const a=store.get('ons_skyaim2'),t=mwNow();return !!window.ONS_OVL&&(ONS_OVL.fresh(t)||!!(a&&a.at&&Math.abs(t-a.at)<20*6e4))};
+let mtSeen=0;const mtOn=()=>MODE==='stream'&&mwDark()&&mtSky()&&(mwLive()||(curScene==='metcam'&&Date.now()-mtSeen<12e4));
 // both at once: whenever the telescope has the main screen, it is dark and the sky camera is sending
 const mwDuo=()=>curScene==='scope'&&scopeLive()&&mwLive()&&mwSun();
 const MW_D=["Greg's camera, right now",'Meteor Watch starts at dark','See shapes in the clouds?','The real sky over our house'];

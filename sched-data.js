@@ -26,7 +26,7 @@ function schedDay(ms){var e=schedEt(ms),dk=schedDark(ms),quiz=typeof SHOW_SETS==
   {id:'earth',i:'🌎',t:'Earth Watch',s:'Quakes, storms, volcanoes and oceans, live',from:300,to:dk,when:'5 AM to dark'},
   {id:'myst',i:'🔍',t:'Mystery Object of the Day',s:'It zooms out every hour. Type !guess in chat',from:540,to:1200,when:'9 AM to 8 PM'},
   {id:'joke',i:'😂',t:'Joke of the Day',s:'A new Greg & Sam Short on YouTube',from:900,to:915,when:'3 PM'},
-  {id:'meteor',i:'☄️',t:'Meteor Watch',s:"Greg's sky camera, all night long",from:dk,to:1740,when:'Dark ('+schedClock(dk)+') to 5 AM'},
+  {id:'meteor',i:'☄️',t:'Meteor Watch',s:"Greg's sky camera, whenever the stars are out",from:dk,to:1740,when:'Dark ('+schedClock(dk)+') to 5 AM'},
   {id:'scope',i:'🔭',t:"Live through Greg's telescope",s:'Clear evenings only, weather permitting',from:Math.max(1110,dk),to:0,when:'About '+schedClock(Math.max(1110,Math.ceil(dk/30)*30))},
   {id:'answer',i:'💡',t:'Mystery Object: the answer',s:'Did you guess it?',from:quiz?1251:1245,to:quiz?1254:1250,when:quiz?'8:51 PM':'8:45 PM'},
   {id:'prayer',i:'🙏',t:'Evening prayer',s:"With today's prayer requests from chat",from:1260,to:1265,when:'9 PM'}];
