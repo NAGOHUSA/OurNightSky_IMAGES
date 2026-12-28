@@ -439,3 +439,7 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Quiz nights come from `SHOW_SETS`: no question set, no promise on screen. **Write next Saturday's set by Wednesday**, then rebuild (`build.py`, `play-worker/build.py`), sync the website and redeploy the `ons-play` Worker, or phones cannot answer.
 - "Dark" is worked out for each day (Sun 8 degrees down, the same rule as Meteor Watch). Add new specials to `SCHED_SPECIAL` with UTC times; old ones drop off.
 - Test: `?scene=sched`.
+
+## Dedications (2026-12-27)
+- "Dedicate tonight's sky" (Buy Me a Coffee shop, $15): once Greg approves one, `#ded` shows it in the header on EVERY screen for 24 hours, the night camera included. Before Dec 27 it showed only on the two sky map screens, which no longer run after dark. While one is up, the date line under the clock and the event ribbon step aside.
+- Relay: `supporters-worker/` (needs the `ADMIN_KEY` secret for the approval page). Test: `?dedtest=For Mom, on her 70th birthday` with any scene.

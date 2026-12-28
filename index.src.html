@@ -162,7 +162,7 @@ body.chat-on .lthird{opacity:0!important;transition:opacity .3s!important}
 body.event #ribbon{display:block}
 </style>
 <header class="top">
-  <div class="brand"><h1>Our Night Sky<span class="live"><i></i>LIVE</span><span class="vw" id="vw"></span></h1><p id="sub">The sky right now</p><p id="ded"><b>✨ Tonight's sky is dedicated</b><span id="dedT"></span></p><div class="hrow"><div class="snpill" id="snPill" style="display:none"></div><div class="goal" id="goal"><span id="gT"></span><i><b id="gB"></b></i></div></div></div>
+  <div class="brand"><h1>Our Night Sky<span class="live"><i></i>LIVE</span><span class="vw" id="vw"></span></h1><p id="sub">The sky right now</p><div class="hrow"><div class="snpill" id="snPill" style="display:none"></div><div class="goal" id="goal"><span id="gT"></span><i><b id="gB"></b></i></div></div></div>
   <div class="clock"><div class="big" id="clk"></div><p id="clk2"></p><div class="spon" id="spon"><small>☕ This page sponsored by</small><b id="sponN"></b></div></div>
 </header>
 <style>
@@ -853,6 +853,7 @@ body.met-on #mwP,body.find-on #mwP{display:none!important}
 #qzN{display:block;font:500 26px/1.3 Outfit;font-style:normal;color:var(--acc);margin-top:4px}#qzH{display:block;font:500 24px/1.35 Outfit;font-style:normal;color:var(--dim);margin-top:10px}
 body.quiz-on #game,body.quiz-on #pp,body.quiz-on .qr,body.quiz-on .lthird{display:none!important}body.quiz-on .verse{opacity:0}
 </style>
+<div id="ded"><b>✨ Tonight's sky is dedicated</b><span id="dedT"></span></div>
 <div class="lthird" id="lthird"><small>LIVE SKY</small><span id="lthirdT"></span></div>
 
 <!-- VERSE, SUPPORT, FOOTER -->
@@ -2024,8 +2025,8 @@ async function supFeed(){if(!SUP)return;try{const f=await j(SUP+'/feed');
   relayMembers=(f.thanks||[]).filter(t=>String(t.id)!=='1'&&t.kind==='member'&&t.name&&t.name!=='a friend').map(t=>({id:t.id,name:t.name,kind:'member',level:t.level||''}));
   (f.thanks||[]).filter(t=>String(t.id)!=='1').slice().reverse().forEach(t=>{if(supSeen[t.id])return;supSeen[t.id]=t.ts;if(supPrimed&&Date.now()-t.ts<6*36e5){camPose('spin',2200);setTimeout(()=>camPose('love',4000),2300);setTimeout(()=>{camBusy=false;camSay('s',`A treat for me?! Thank you, ${cleanName(t.name)}! 🦴🐾`,9000)},11000)}if(supPrimed&&Date.now()-t.ts<6*36e5&&chatQ.length<6)chatQ.push({k:'coffee',name:cleanName(t.name),kind:t.kind,count:t.count||1,level:t.level&&!isBad(t.level)?t.level:'',item:t.item&&!isBad(t.item)?t.item:''})});
   for(const k in supSeen)if(Date.now()-supSeen[k]>15*864e5)delete supSeen[k];store.set('ons_sup_seen',supSeen);if(!supPrimed){supPrimed=true;store.set('ons_sup_primed',1)}
-  dedL=(f.dedications||[]).filter(d=>Date.now()<d.until&&!isBad(d.text));document.body.classList.toggle('ded-on',dedL.length>0);dedShow()}catch(e){}}
-function dedShow(){if(!dedL.length)return;const d=dedL[dedI++%dedL.length];$('dedT').textContent=`${d.text}${d.from&&d.from!=='a friend'?' · from '+cleanName(d.from):''}`}
+  dedL=(qs.get('dedtest')?[{text:qs.get('dedtest'),from:'Sarah M.',until:Date.now()+9e5}]:f.dedications||[]).filter(d=>Date.now()<d.until&&!isBad(d.text));document.body.classList.toggle('ded-on',dedL.length>0);dedShow()}catch(e){}}
+function dedShow(){if(!dedL.length)return;const d=dedL[dedI++%dedL.length];const D=$('dedT');D.className=d.text.length>85?'l':'';D.textContent=`${d.text}${d.from&&d.from!=='a friend'?' · from '+cleanName(d.from):''}`}
 // supporters added by hand in supporters.js (works with or without the relay): welcome card when new, then a thank-you card every 30 min
 let supI=0;const supList=()=>{const a=(window.SUPPORTERS||[]).concat(relayMembers,relaySponsors).filter(x=>x&&x.name&&!isBad(x.name)),seen=new Set();return a.filter(x=>{const k=cleanName(x.name).toLowerCase();if(seen.has(k))return false;seen.add(k);return true})};
 function supLocal(){(window.SUPPORTERS||[]).filter(x=>x&&x.name&&!isBad(x.name)).forEach(x=>{if(supSeen[x.id])return;supSeen[x.id]=Date.now();store.set('ons_sup_seen',supSeen);if(Date.now()-Date.parse(x.added||0)<7*864e5&&chatQ.length<6)chatQ.push({k:'coffee',name:cleanName(x.name),kind:x.kind||'member',level:x.level&&!isBad(x.level)?x.level:'',count:1})})}

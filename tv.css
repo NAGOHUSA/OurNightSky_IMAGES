@@ -29,6 +29,10 @@
 #spnote:empty{display:none}
 #dome{top:180px;width:630px;height:630px;margin-left:-315px}
 body.sky-on.ded-on .panel.l{transform:none}
+/* "Dedicate tonight's sky": in the header on EVERY screen, night camera included (it used to show on the sky map only) */
+#ded{position:absolute;z-index:4;left:742px;width:770px;max-width:none;top:32px;margin:0;box-sizing:border-box;padding:8px 24px 9px;text-align:center;background:#2a2440;border:1px solid rgba(255,210,127,.7);border-radius:18px}
+#ded b{font:700 24px/1.2 Outfit}#ded span{font:italic 500 27px/1.2 Lora,serif;color:#fff;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}#ded span.l{font-size:24px}
+body.ded-on #ded{display:block}body.ded-on #upN{top:140px}body.ded-on .clock p{visibility:hidden}body.ded-on #ribbon{display:none!important}
 
 /* side panels that used to be loose text beside a picture */
 .cw,#voyager .vg{top:192px;gap:24px;grid-template-columns:594px 1fr!important}

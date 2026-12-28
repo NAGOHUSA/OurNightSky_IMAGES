@@ -9,7 +9,7 @@ Buy Me a Coffee ──webhook──> Cloudflare Worker (this folder, free plan) 
 
 What appears on screen:
 - **Thank-you card** (bottom left, 9 s): supporter's first name only, never the amount, email or note. Anonymous supporters show as "a friend". Names pass the same family-friendly filter as chat.
-- **Dedication banner** (under the title, sky screens only): only after Greg approves it, and for 24 hours (`DEDICATE_HOURS`).
+- **Dedication banner** (in the header, on every screen): only after Greg approves it, and for 24 hours (`DEDICATE_HOURS`).
 - Supports that arrived while the stream was off are not replayed after 6 hours.
 
 ## Set up (about 10 minutes)
