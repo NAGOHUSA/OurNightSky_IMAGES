@@ -153,6 +153,7 @@ body.photo-on.game-on .qr{opacity:0!important}
 /* messages from viewers take the two middle places for a few seconds */
 #chat{left:258px!important;width:830px!important;height:192px;bottom:64px;box-sizing:border-box;padding:18px 28px;background:#101b3d;overflow:hidden}
 #chat small{font-size:24px;line-height:1.2}#chat b{font-size:36px;line-height:1.15;margin:4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#chat span{font-size:26px;line-height:1.24;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#chQ{display:none}#chat.hasqr{padding-right:214px}#chat.hasqr #chQ{display:block;position:absolute;right:12px;top:11px;width:168px;height:168px;border-radius:10px;overflow:hidden}#chQ svg{display:block;width:100%;height:100%}
 body.chat-on .qr,body.chat-on #game{opacity:0!important}
 /* screens with their own QR codes: LIVE SKY takes the QR card's place too */
 body.dw-on .lthird,body.class-on .lthird,body.myst-on .lthird,body.meet-on .lthird{display:block!important}

@@ -22,14 +22,16 @@ URLS={'app':'https://apps.apple.com/us/app/our-night-sky-devotionals/id675173762
       # Driftwood, Greg's sailing game (scene `driftwood`): App Store, Google Play, website
       'dwios':'https://apps.apple.com/us/app/driftwood-sailing-adventure/id6824701648','dwand':'https://play.google.com/store/apps/details?id=com.nagohcreative.driftwood','dwweb':'https://driftwood.nagohcreative.com',
       # Our Night Sky app (scene `apps`): Google Play, and a page that sends each phone to its own store
-      'onsand':'https://play.google.com/store/apps/details?id=com.nagohcreative.ournightsky','appx':'https://live.ournightsky.us/app/?s=qr'}
-def qr_svg(url):
+      'onsand':'https://play.google.com/store/apps/details?id=com.nagohcreative.ournightsky','appx':'https://live.ournightsky.us/app/?s=qr',
+      # "Dedicate tonight's sky" in Greg's Buy Me a Coffee shop (card every 30 minutes)
+      'ded':'https://buymeacoffee.com/ournightsky/e/609873'}
+def qr_svg(url,err='m'):
     import segno
-    q=segno.make(url,error='m',boost_error=False);m=q.matrix;n=len(m)+4
+    q=segno.make(url,error=err,boost_error=False);m=q.matrix;n=len(m)+4
     d=''.join(f'M{x+2},{y+2}h1v1h-1z' for y,row in enumerate(m) for x,v in enumerate(row) if v)
     return f'<svg viewBox="0 0 {n} {n}" shape-rendering="crispEdges"><rect width="{n}" height="{n}" fill="#fff"/><path d="{d}" fill="#04060c"/></svg>'
 for k,u in URLS.items():
-    QR[k]=qr_svg(u)   # always rebuilt, so a changed URL can never leave a stale code on screen
+    QR[k]=qr_svg(u,'l' if k=='ded' else 'm')   # always rebuilt, so a changed URL can never leave a stale code on screen
 
 src=open('index.src.html').read()
 CHAT=open('chatfilter.json').read()

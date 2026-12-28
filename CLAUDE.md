@@ -449,3 +449,4 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 ## Dedications (2026-12-27)
 - "Dedicate tonight's sky" (Buy Me a Coffee shop, $15): once Greg approves one, `#ded` shows it in the header on EVERY screen for 24 hours, the night camera included. Before Dec 27 it showed only on the two sky map screens, which no longer run after dark. While one is up, the date line under the clock and the event ribbon step aside.
 - Relay: `supporters-worker/` (needs the `ADMIN_KEY` secret for the approval page). Test: `?dedtest=For Mom, on her 70th birthday` with any scene.
+- Card that offers it: at 10 and 40 past the hour, with its own QR code (`QR.ded`, link in build.py `URLS`), 22 s, never during the prayer, quiz, breaking news or a serious quake (`ewCalm`). Change the price on the card if Greg changes it in the shop. Test: `?dedcard=1` (shows after about 15 s).

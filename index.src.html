@@ -209,7 +209,7 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
 <div id="mwP" aria-hidden="true"><img id="mwI" alt=""><canvas id="mwO" width="341" height="192"></canvas><span class="pb"><i></i><b id="mwK" style="font-weight:700">METEOR WATCH</b></span><span class="pc" id="mwC"></span></div>
 <div id="scPip" aria-hidden="true"><img id="scPi" alt=""><canvas id="scPc" width="341" height="192"></canvas><span class="pb"><i></i>LIVE · REAL TIME</span><span class="pc">Greg&#39;s Seestar is looking right now</span></div>
 <div id="lc"><b id="lcT"></b><span id="lcN"></span><small id="lcL"></small></div>
-<aside id="chat"><small id="chK"></small><b id="chT"></b><span id="chS"></span></aside>
+<aside id="chat"><small id="chK"></small><b id="chT"></b><span id="chS"></span><i id="chQ"></i></aside>
 
 <!-- SKY -->
 <style>
@@ -1762,7 +1762,7 @@ const cleanName=n=>{n=String(n||'').replace(/[^\p{L}\p{N} ._'@-]/gu,'').trim().s
 
 // --- chat card queue ---
 let chatQ=[],chatBusy=false;
-function chatShow(){if(chatBusy||!chatQ.length)return;chatBusy=true;const m=chatQ.shift(),el=$('chat');el.classList.toggle('coffee',m.k==='coffee');
+function chatShow(){if(chatBusy||!chatQ.length)return;chatBusy=true;const m=chatQ.shift(),el=$('chat');el.classList.toggle('coffee',m.k==='coffee'||!!m.qr);el.classList.toggle('hasqr',!!m.qr);$('chQ').innerHTML=m.qr?QR[m.qr]:'';
   if(m.k==='hi'&&m.more&&m.more.length){const L=[m.name,...m.more],n=L.length;$('chK').textContent='Welcome to the stream';$('chT').textContent=n<=3?`Hi, ${L.slice(0,-1).join(', ')} and ${L[n-1]}! 👋`:`Hi, ${L.slice(0,2).join(', ')} and ${n-2} others! 👋`;$('chS').textContent=`${n} stargazers just said hello. Keep looking up!`}
   else if(m.k==='hi'){$('chK').textContent='Welcome to the stream';$('chT').textContent=`Hi, ${m.name}! 👋`;$('chS').textContent=m.from?`Watching from ${m.from}. Keep looking up!`:'So glad you are here. Keep looking up!'}
   else if(m.k==='pray'){$('chK').textContent='🙏 Prayer request';$('chT').textContent=`From ${m.name}`;$('chS').textContent=`“${m.text}” We are praying with you.`}
@@ -1771,7 +1771,7 @@ function chatShow(){if(chatBusy||!chatQ.length)return;chatBusy=true;const m=chat
     $('chS').textContent=m.again?`${m.level?m.level+' member. ':''}You help keep this sky on the air.`:m.kind==='member'?`${m.level?'Welcome, new '+m.level+'!':'Welcome aboard!'} You keep this sky on the air.`:m.kind==='extra'&&m.item?`${m.item}. You keep this sky on the air.`:`${m.count>1?m.count+' coffees! ':''}You keep this sky on the air. buymeacoffee.com/ournightsky`}
   else if(m.k==='msg'){$('chK').textContent=m.kick;$('chT').textContent=m.title;$('chS').textContent=m.sub}
   else if(m.k==='herebad'){$('chK').textContent='Sky request';$('chT').textContent=`Sorry, ${m.name}`;$('chS').textContent=`We couldn't find "${m.city}". Try !here followed by a city name.`}
-  el.classList.add('on');document.body.classList.add('chat-on');setTimeout(()=>{el.classList.remove('on');document.body.classList.remove('chat-on');setTimeout(()=>chatBusy=false,900)},m.k==='pray'?(chatQ.length>3?11000:16000):(chatQ.length>3?6000:9000))}
+  el.classList.add('on');document.body.classList.add('chat-on');setTimeout(()=>{el.classList.remove('on');document.body.classList.remove('chat-on');setTimeout(()=>chatBusy=false,900)},m.qr?22000:m.k==='pray'?(chatQ.length>3?11000:16000):(chatQ.length>3?6000:9000))}
 setInterval(chatShow,1000);
 
 // --- Stargazer games: chat votes for the next screen, sky trivia, weekly leaderboard (all from YouTube chat) ---
@@ -1876,6 +1876,12 @@ const SUB_M=qs.has('subcard')?1:30,SUB_L=[['Sam has one small request','Tap Like
 let subSlot=qs.has('subcard')?-1:Math.floor((Date.now()+10*6e4)/(SUB_M*6e4));
 if(MODE==='stream')setInterval(()=>{const k=Math.floor((Date.now()+(SUB_M>1?10*6e4:0))/(SUB_M*6e4));if(k===subSlot||chatQ.length>3)return;subSlot=k;
   const L=SUB_L.filter(x=>!/2,000/.test(x[0])||(goal.subs&&goal.subs<2000)),x=L[k%L.length];chatQ.push({k:'msg',kick:'🐾 From Sam',title:x[0],sub:x[1]})},15000);
+// "Dedicate tonight's sky" (Greg, 2026-12-27): a card with its own QR code at 10 and 40 past the hour, 22 s so there is time to scan (test: ?dedcard=1).
+// Never during the prayer, the quiz, breaking news or a serious earthquake.
+const DED_L=['Scan, and your words go on this stream for 24 hours: a birthday, a memory.','Scan to put your words on this stream for 24 hours. Greg reads each one.'];
+const dedK=()=>Math.floor((Date.now()-10*6e4)/18e5);let dedSlot=qs.has('dedcard')?-1:dedK();
+if(MODE==='stream')setInterval(()=>{const k=dedK();if(k===dedSlot||chatQ.length>3)return;if(['prayer','quiz','breaking','ewalert','fw'].includes(curScene)||(typeof ewCalm==='function'&&ewCalm()))return;dedSlot=k;
+  chatQ.push({k:'msg',qr:'ded',kick:"✨ Dedicate tonight's sky · $15",title:'For someone you love',sub:DED_L[k&1]})},15000);
 function playToast(k,m){if(Date.now()-(playToastAt[k]||0)<(k==='pin'?45e3:9e4)||chatQ.length>3)return;playToastAt[k]=Date.now();chatQ.push(m)}
 function playStats(){const t=playTot;if(!t)return;const p=[];if(t.pin)p.push(`📍 ${t.pin} light${t.pin>1?'s':''} from ${t.places} place${t.places>1?'s':''}`);if(t.clear)p.push(`✨ ${t.clear} clear`);if(t.cloudy)p.push(`☁️ ${t.cloudy} cloudy`);if(t.meteor)p.push(`☄️ ${t.meteor} meteor${t.meteor>1?'s':''} spotted`);if(t.iss)p.push(`🛰️ ${t.iss} saw the space station`);
   $('mapT').textContent=p.length?'Tonight from your phones: '+p.join(' · '):'';$('ppS').textContent=p.length?'Tonight: '+p.slice(0,3).join(' · '):''}
