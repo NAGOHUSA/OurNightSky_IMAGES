@@ -699,7 +699,7 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
 #cRep .rS{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
 #cRep .rS div{border:1px solid var(--line);background:rgba(10,18,38,.55);border-radius:14px;padding:9px 6px;text-align:center;font:500 24px/1.2 Outfit;color:var(--dim)}
 #cRep .rS div.ok{border-color:rgba(127,227,208,.55);color:var(--acc)}#cRep .rS div.now{border-color:var(--warm);color:var(--warm)}
-#cRep2{display:none}#cand.rep.rpEv #cRep{display:none}#cand.rep.rpEv #cRep2{display:block}
+#cand.noLead .crow>div:not(.cst){display:none}#cRep2{display:none}#cand.rep.rpEv #cRep{display:none}#cand.rep.rpEv #cRep2{display:block}
 #cRep2 .rG{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 16px}
 #cRep2 .rG div{background:rgba(10,18,38,.55);border:1px solid var(--line);border-radius:14px;padding:9px 16px}
 #cRep2 .rG b{display:block;font:600 30px/1.2 Outfit;color:var(--acc)}#cRep2 .rG span{font:500 24px/1.2 Outfit;color:var(--dim)}
@@ -712,7 +712,7 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
     <div class="crow"><div><div class="tl" id="cTile"></div><small id="cTc">Following the track</small></div>
       <div class="tlc"><div class="tl" id="cCo"></div><small>All frames stacked: a real object adds up</small></div>
       <div class="cst" id="cSt"></div></div>
-    <div class="why"><div class="y"><h3>Why it could be a comet</h3><ul id="cY"></ul></div><div class="n"><h3>Reasons for caution</h3><ul id="cN"></ul></div></div>
+    <div class="why"><div class="y"><h3 id="cYh">Why it could be a comet</h3><ul id="cY"></ul></div><div class="n"><h3 id="cNh">Reasons for caution</h3><ul id="cN"></ul></div></div>
     <div id="cRep"><div class="rT"><div class="rP"><img id="rpI" alt=""></div><p id="rpA"></p></div><div class="rS" id="rpS"></div><p id="rpB"></p></div>
     <div id="cRep2"><div class="rG" id="r2G"></div><p id="r2A"></p><p id="r2B"></p></div>
     <div class="cta" id="cF"></div></div></div></section>
@@ -2149,6 +2149,9 @@ body.brk-on.camtalk .lthird,body.news-on.camtalk .lthird{opacity:1!important}
 .clock .spon{display:none!important}
 #santa .sw{top:200px}#santa .big{margin:8px 0 10px}#santa .wx{margin-top:22px}#santa .vv{margin-top:20px}
 }
+/* comet screen with nothing to report; deep-sky lead whose picture stays private (2026-12-28) */
+#cand.noLead .crow,#deep.noPic .crow{display:block}#cand.noLead .cst{grid-template-columns:1fr 1fr;width:100%}#cand.noLead .cst b{font-size:40px}#cand.noLead .cst span{white-space:normal}
+#cand.noLead .why li:nth-child(n){display:list-item}#deep.noPic .crow>div:not(.cst){display:none}
 /* ===== Calm layout (Greg, 2026-12-27: one big picture, fewer boxes). On by default; ?calm=0 shows the old one =====
    Big picture screens: picture 1408x792 at 64,172; one column on the right (x 1496, 360 wide) with Greg & Sam and ONE card at a time.
    Other screens keep their boxes; the bottom row becomes Greg & Sam and ONE wide card. */
@@ -2459,6 +2462,9 @@ async function epic(){try{const l=await j('https://epic.gsfc.nasa.gov/api/natura
   let k=0;clearInterval(ET);const show=()=>{const e=EP[k++%EP.length];$('eImg').src=e.src;$('eWhen').textContent='Photographed '+new Date(e.date.replace(' ','T')+'Z').toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' Eastern'};show();ET=setInterval(show,6000)}catch(e){}}
 // comet candidates: newest reports from comets.ournightsky.us (CORS-open static JSON + webp frames)
 const CB='https://comets.ournightsky.us/data/',CAM={C2:'SOHO LASCO C2',C3:'SOHO LASCO C3',CCOR1:'GOES-19 CCOR-1',CCOR2:'SOLAR-1 CCOR-2'};
+// The comet site needs a sign-in since 2026-12-27. The stream reads its public summary: evidence for every lead, but never where or when it is.
+const PSU=qs.get('psfeed')||CB+'public/stream.json',PSI=PSU.replace(/stream\.json.*$/,'img/');let PS={at:0,d:null,p:null};
+const psFeed=()=>{if(PS.d&&Date.now()-PS.at<15*6e4)return Promise.resolve(PS.d);return PS.p=PS.p||j(PSU).then(d=>{if(!d||!d.generated_at)throw 0;PS={at:Date.now(),d,p:null};return d}).catch(e=>{PS.p=null;throw e})};
 const CAUTION={chance_alignment_likely:'Random specks could line up like this by chance',intermittent:'Missing from some of the frames',no_signal_between_detections:'No trace of it between sightings',
   faster_than_escape_speed:'Moving faster than a comet should this close to the Sun',slower_than_freefall:'Slower than a comet falling toward the Sun',diffuse:'Fuzzy, could be a puff of solar wind',
   radial_outflow:'Heading straight out from the Sun, like solar wind',streak_like:'Streak-shaped, like a cosmic-ray hit on the camera',near_sidereal:'Drifting about as fast as background stars',
@@ -2506,79 +2512,56 @@ function repShow2(x){const d=RPD[x.id],ok=x.status==='confirmed';if(!d)return fa
     const put=()=>{const k=Math.floor((q++%29)/2);if(k<9){c.drawImage(sh,3+433*(k%3),3+433*Math.floor(k/3),427,427,0,0,W,W);$('cfT').textContent=`Picture ${k+1} of 9 · ${d.t[k]} UTC`}
       else if(st){c.drawImage(st,0,0,W,W);c.strokeStyle='#ffd27f';c.lineWidth=5;c.beginPath();c.arc(W/2,W/2,64,0,7);c.stroke();$('cfT').textContent='All 9 added together: there it is!'}};
     clearInterval(cAnim);put();cAnim=setInterval(put,550)});return true}
-let CD={at:0,list:[],stats:null},ci=0,cT=null,cAnim=null;
+let CD={at:0,list:[],stats:null,frames:[],show:''},ci=0,cT=null,cAnim=null;
 async function candFeed(){
-  if(Date.now()-CD.at<15*6e4&&CD.list.length)return;
-  try{const st=await j(CB+'status.json'),list=[],tot={frames:0,cands:0,possible:0,strong:0,cams:0};
-    await Promise.all(Object.entries(st.instruments||{}).map(async([k,v])=>{if(!v.ok||!v.report)return;tot.cams++;tot.frames+=v.frames||0;tot.cands+=v.candidates||0;tot.possible+=v.possible||0;tot.strong+=v.strong||0;
-      try{const r=await j(CB+v.report);(r.candidates||[]).filter(c=>!(c.class==='known'&&c.match&&/star|planet/.test(c.match.kind||''))).slice(0,4).forEach(c=>list.push({c,r}))}catch(e){}}));
-    const rank={strong:3,possible:2,weak:1};list.sort((a,b)=>(rank[b.c.tier]||0)-(rank[a.c.tier]||0)||b.c.score-a.c.score);
-    CD={at:Date.now(),list:list.slice(0,3),stats:{...tot,at:st.generated_at}};store.set('ons_cand_stats',CD.stats)}catch(e){CD.stats=CD.stats||store.get('ons_cand_stats')}
+  try{const d=(await psFeed()).comets;if(!d)return;CD={at:Date.now(),list:d.leads||[],stats:{cams:d.cameras,frames:d.images,checked:d.checked,out:d.ruled_out,reasons:d.reasons||[],at:d.at},frames:d.frames||[],show:d.show};store.set('ons_cand_stats',CD.stats)}
+  catch(e){CD.stats=CD.stats||store.get('ons_cand_stats')}
 }
 const hrs=m=>m>=90?(m/60).toFixed(1)+' hours':Math.round(m)+' min';
-function candShow(){$('cand').classList.remove('rep','rpEv');
-  const it=CD.list[ci++%Math.max(1,CD.list.length)];clearInterval(cAnim);
-  const st=CD.stats;$('cF').innerHTML=st?`Latest scan: <b>${st.cams} cameras</b> · ${st.frames} images · <b>${st.possible+st.strong}</b> worth a closer look · <b>comets.ournightsky.us</b>`:'Hunt with us at <b>comets.ournightsky.us</b>';
-  if(!it){$('cH').textContent='No new leads in the latest images';$('cS').textContent='The pipeline scans every few hours. Most nights, nothing turns up, and that is normal.';$('cY').innerHTML=$('cN').innerHTML=$('cSt').innerHTML='';$('cfT').textContent='Waiting for the next scan';return}
-  const {c,r}=it,m=c.motion||{},ev=c.evidence||{},tier=c.tier||'weak';
-  $('cK').textContent=`Comet Hunter · lead ${((ci-1)%CD.list.length)+1} of ${CD.list.length} from the latest scan`;
-  const head=c.class==='reported'?'Already reported to Sungrazer':c.class==='known'?'Matches a known object':tier==='strong'?'Strong comet candidate':tier==='possible'?'Possible comet candidate':'Best lead right now';
-  $('cH').innerHTML=`${esc(head)}<span class="tier ${esc(tier)}">${esc(tier)} · ${Math.round(c.score)}/100</span>`;
-  $('cS').textContent=`${CAM[c.instrument]||c.instrument} · seen in ${c.n} of ${c.opportunities||c.n} images over ${hrs(c.span_min||0)} · ${tFmtU(c.first)}–${tFmtU(c.last)} UTC`;
-  const rr=m.r_rsun||[];
-  $('cSt').innerHTML=[[m.speed_km_s_sky!=null?m.speed_km_s_sky+' km/s':'—','across the sky'],[rr.length?`${rr[0]}→${rr[1]}`:'—','Sun radii from the Sun'],
-    [m.sunward?'Toward':'Away','from the Sun'],[c.fit?c.fit.rms_px+' px':'—','off a smooth path']].map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
-  const y=[],n0=[];if(m.sunward&&rr[1]<rr[0])y.push('Heading in toward the Sun, the way sungrazing comets travel');
-  if(c.fit&&c.fit.rms_px<1.2)y.push(`Follows a smooth, steady path (within ${c.fit.rms_px} pixel)`);
-  if(c.n>=4)y.push(`Spotted again and again: ${c.n} separate images`);
-  if(m.sunward&&m.speed_vs_escape!=null&&m.speed_vs_escape<=1&&!c.flags.includes('faster_than_escape_speed'))y.push('Its speed fits something falling toward the Sun');
-  if(!m.sunward)n0.push('Moving away from the Sun; sungrazers usually head in');
-  if(ev.compactness>=.5&&!c.flags.includes('diffuse'))y.push("A compact, star-like point, like a comet's head");
-  if(ev.brightening>=1.15)y.push('Getting brighter as it moves');
-  if(ev.expected_chance!=null&&ev.expected_chance<.1)y.push('Very unlikely to be noise lining up by chance');
-  if(c.group&&c.group.name)y.push(`Lines up with the ${c.group.name} family of sungrazing comets`);
-  if(c.match&&c.match.name)y.push(`Matches ${c.match.name}`);
-  const n=n0.concat((c.flags||[]).map(f=>CAUTION[f]||f.replace(/_/g,' ')));
+// the newest pictures of one camera: public at NASA and NOAA, with nothing marked on them
+function candFilm(){clearInterval(cAnim);const cvx=$('cfr').getContext('2d'),F=CD.frames,n=CAM[CD.show]||CD.show||'';$('cfB').textContent='';if(!F.length){$('cfT').textContent='Waiting for the next scan';return}
+  $('cfT').textContent=n+' · latest pictures';Promise.all(F.map(f=>loadImg(PSI+f.img))).then(I=>{const G=F.map((f,i)=>({t:f.t,im:I[i]})).filter(f=>f.im);if(!G.length||$('cand').classList.contains('rep'))return;let q=0;
+    const put=()=>{const f=G[q++%G.length];cvx.drawImage(f.im,0,0,620,620);$('cfB').textContent=`${dsDay(f.t)} · ${tFmtU(f.t)} UTC`};put();clearInterval(cAnim);cAnim=setInterval(put,500)})}
+const RULED={'not closing in on the Sun':'Not heading toward the Sun','nothing left when the frames are added up':'Nothing there once the pictures are added together','adds up to a streak, not a dot (glare or streamer edge)':'A streak of glare, not a dot','random specks could line up like this':'Random specks that happened to line up',
+  'streaks, like cosmic rays':'Cosmic rays hitting the camera','vanishes in the frames in between':'Gone in the pictures in between'};
+function candShow(){const C=$('cand').classList;C.remove('rep','rpEv');
+  const it=CD.list[ci++%Math.max(1,CD.list.length)],st=CD.stats;C.toggle('noLead',!it);clearInterval(cTl);candFilm();
+  $('cF').innerHTML=st&&st.checked?`Latest scan: <b>${st.cams} cameras</b> · ${st.frames} images · <b>comets.ournightsky.us</b>, free with a sign-in`:'Hunt with us at <b>comets.ournightsky.us</b>';
+  if(!it){$('cK').textContent='Comet Hunter · latest scan results';$('cH').textContent='Nothing new worth reporting';$('cS').textContent='That is normal: most days bring no new comet. We would rather show nothing than something wrong.';
+    $('cSt').innerHTML=st&&st.checked?[[st.checked.toLocaleString(),'moving dots checked lately'],[st.out.toLocaleString(),'ruled out by our software']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join(''):'';
+    $('cYh').textContent='What a real comet does';$('cNh').textContent='Why the others were ruled out';
+    $('cY').innerHTML=['Falls toward the Sun','Shows up in picture after picture','Stays a small, soft dot','Follows one smooth path'].map(x=>`<li>${x}</li>`).join('');
+    const R=(st&&st.reasons||[]).slice(0,4).map(r=>RULED[r[0]]||r[0][0].toUpperCase()+r[0].slice(1));$('cN').innerHTML=(R.length?R:['Cosmic rays hitting the camera','A streak of glare, not a dot']).map(x=>`<li>${esc(x)}</li>`).join('');return}
+  const c=it,tier=c.tier||'weak',F=c.flags||[];$('cYh').textContent='Why it could be a comet';$('cNh').textContent='Reasons for caution';
+  $('cK').textContent=`Comet Hunter · lead ${((ci-1)%CD.list.length)+1} of ${CD.list.length} still standing`;
+  $('cH').innerHTML=`${tier==='strong'?'Strong':'Possible'} comet candidate<span class="tier ${esc(tier)}">${esc(tier)} · ${c.score}/100</span>`;
+  $('cS').textContent=`${CAM[c.camera]||c.camera} · seen in ${c.n} of ${c.of} images over ${hrs(c.span_min||0)}. Its exact spot stays private until experts have checked it.`;
+  $('cSt').innerHTML=[[c.speed!=null?c.speed+' km/s':'—','across the sky'],[c.sunward?'Toward':'Away','from the Sun'],[c.snr!=null?Math.round(c.snr)+'×':'—','brighter than the noise'],[c.rms!=null?c.rms+' px':'—','off a smooth path']].map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(b==='Toward'?'the Sun':s)}</span></div>`).join('');
+  const y=[],n0=[];if(c.sunward)y.push('Heading in toward the Sun, the way sungrazing comets travel');else n0.push('Moving away from the Sun; sungrazers usually head in');
+  if(c.rms!=null&&c.rms<1.2)y.push(`Follows a smooth, steady path (within ${c.rms} pixel)`);if(c.n>=4)y.push(`Spotted again and again: ${c.n} separate images`);
+  if(c.sunward&&c.vs_escape!=null&&c.vs_escape<=1&&!F.includes('faster_than_escape_speed'))y.push('Its speed fits something falling toward the Sun');
+  if(c.compact>=.5&&!F.includes('diffuse'))y.push("A compact, star-like point, like a comet's head");if(c.brightening>=1.15)y.push('Getting brighter as it moves');
+  if(c.chance!=null&&c.chance<.1)y.push('Very unlikely to be noise lining up by chance');if(c.group)y.push(`Lines up with the ${c.group} family of sungrazing comets`);
+  const n=n0.concat(F.map(f=>CAUTION[f]||f.replace(/_/g,' ')));
   $('cY').innerHTML=(y.length?y:['Moves like a real object, not like the background stars']).slice(0,5).map(x=>`<li>${esc(x)}</li>`).join('');
   $('cN').innerHTML=(n.length?n:['None flagged, but a person still needs to check it']).slice(0,4).map(x=>`<li>${esc(x)}</li>`).join('')+'<li>A lead to check, not a discovery: NASA/NRL Sungrazer confirms comets</li>';
-  // strip tiles: one 48px cut-out per frame following the track, last tile = stack
-  const sUrl=c.strip?CB+'strips/'+c.strip.file:null,tn=c.strip?c.strip.n:0,k=180/(c.strip?c.strip.tile:48);
-  [$('cTile'),$('cCo')].forEach(el=>{el.style.backgroundImage=sUrl?`url("${sUrl}")`:'none';el.style.backgroundSize=`${tn*180}px 180px`});
-  if(sUrl)$('cCo').style.backgroundPosition=`-${(tn-1)*180}px 0`;
-  // context view: crop of each full frame around the track, with the fitted position circled
-  const fr=(r.frames||[]).map((f,i)=>({...f,i})).filter(f=>f.url),t0=Date.parse(c.first)-60*6e4,t1=Date.parse(c.last)+60*6e4;
-  let use=fr.filter(f=>{const t=Date.parse(f.t);return t>=t0&&t<=t1});if(use.length>18)use=use.filter((f,i)=>i%Math.ceil(use.length/18)===0);
-  const ps=c.positions||[],mx=ps.reduce((a,p)=>a+p.x,0)/ps.length,my=ps.reduce((a,p)=>a+p.y,0)/ps.length,span=Math.max(...ps.map(p=>Math.hypot(p.x-mx,p.y-my)),0),half=Math.max(70,Math.min(260,span*1.8+50));
-  const ft=c.fit,tr=Date.parse(ft?ft.t_ref:c.first),at=t=>{const h=(t-tr)/36e5-(ft?ft.t_ref_h:0);return ft?[ft.cx[0]+ft.cx[1]*h+(ft.cx[2]||0)*h*h,ft.cy[0]+ft.cy[1]*h+(ft.cy[2]||0)*h*h]:[mx,my]};
-  const sc=r.calibration&&r.calibration.sun_center,cvx=$('cfr').getContext('2d');$('cfT').textContent=CAM[c.instrument]||c.instrument;
-  Promise.all(use.map(f=>loadImg(CB+f.url))).then(ims=>{const F=use.map((f,i)=>({...f,im:ims[i]})).filter(f=>f.im);if(!F.length)return;let q=0;
-    cAnim=setInterval(()=>{const f=F[q++%F.length],t=Date.parse(f.t),[px,py]=at(t),W=620,s=W/(2*half);
-      cvx.fillStyle='#000';cvx.fillRect(0,0,W,W);cvx.drawImage(f.im,mx-half,my-half,2*half,2*half,0,0,W,W);
-      const tx=x=>(x-mx+half)*s,ty=y=>(y-my+half)*s;
-      cvx.strokeStyle='rgba(127,227,208,.45)';cvx.setLineDash([4,7]);cvx.lineWidth=2;cvx.beginPath();ps.forEach((p,i)=>{i?cvx.lineTo(tx(p.x),ty(p.y)):cvx.moveTo(tx(p.x),ty(p.y))});cvx.stroke();cvx.setLineDash([]);
-      cvx.strokeStyle='#ffd27f';cvx.lineWidth=3;cvx.beginPath();cvx.arc(tx(px),ty(py),22,0,7);cvx.stroke();
-      if(sc){const a=Math.atan2(sc[1]-my,sc[0]-mx);cvx.fillStyle='rgba(255,210,127,.9)';cvx.font='600 27px Outfit';cvx.save();const lx=Math.min(W-200,Math.max(14,W/2+Math.cos(a)*(W/2-90)-60)),ly=Math.min(W-60,Math.max(70,W/2+Math.sin(a)*(W/2-50)));cvx.translate(lx,ly);cvx.fillText('☉ Sun this way',0,0);cvx.restore()}
-      const d=c.strip?c.strip.frames.indexOf(f.i):-1;$('cfB').textContent=`${tFmtU(f.t)} UTC · ${ps.some(p=>p.frame===f.i)?'detected here':'predicted spot'}`;
-      if(sUrl){const j2=Math.max(0,d);$('cTile').style.backgroundPosition=`-${j2*180}px 0`;$('cTc').textContent=d>=0?(c.strip.detected[d]?'Detected in this image':'Predicted position'):'Following the track'}
-    },450)});
+  // cut-outs that follow the object, last tile = all of them added together
+  const p=c.strip,u=p?PSI+p.img:null,tn=p?p.n:0;[$('cTile'),$('cCo')].forEach(el=>{el.style.backgroundImage=u?`url("${u}")`:'none';el.style.backgroundSize=`${tn*180}px 180px`});
+  if(u){$('cCo').style.backgroundPosition=`-${(tn-1)*180}px 0`;let q=0;clearInterval(cTl);cTl=setInterval(()=>{if($('cand').style.opacity==='0'||C.contains('rep')){clearInterval(cTl);return}const i=q++%Math.max(1,tn-1);$('cTile').style.backgroundPosition=`-${i*180}px 0`;$('cTc').textContent=p.detected[i]?'Detected in this image':'Predicted position'},450)}
 }
-// Deep Sky Hunter: results from comets.ournightsky.us/deepsky.html (CORS-open static JSON + one webp "blink strip" per lead).
+let cTl=null;
+// Deep Sky Hunter: results from comets.ournightsky.us/deepsky.html, through the public summary (psFeed). Known objects come with a "blink strip"; a lead has none.
 // Each strip is n square cells side by side (the same patch of sky on different dates, north up), with a second row of difference images.
-const DSB=CB+'deepsky/',DSA={ZTF:['ZTF','Palomar Observatory, California','ZTF / Caltech / IPAC'],PS1:['Pan-STARRS1','Haleakala, Hawaii','Pan-STARRS1 / STScI'],NEOWISE:['NEOWISE',"NASA's infrared space telescope",'NASA / JPL-Caltech / IPAC']};
+const DSA={ZTF:['ZTF','Palomar Observatory, California','ZTF / Caltech / IPAC'],PS1:['Pan-STARRS1','Haleakala, Hawaii','Pan-STARRS1 / STScI'],NEOWISE:['NEOWISE',"NASA's infrared space telescope",'NASA / JPL-Caltech / IPAC']};
 const DSF=[[/JPL small-body check not run/,'The known-asteroid check has not run on this one yet'],[/broader than the PSF/,'Wider than a star: could be a faint galaxy or a camera ghost'],[/elongated/,'Stretched out: could be a trail or glare from a bright star']];
 let DS={at:0,list:[],stats:null},di=0,dT=[],dAnim=null;
 async function deepFeed(){
-  if(Date.now()-DS.at<15*6e4&&DS.list.length)return;
-  try{const [st,rg]=await Promise.all([j(DSB+'status.json'),j(DSB+'registry.json')]),all=(rg.candidates||[]).filter(c=>c.class!=='ARTIFACT_SUSPECT'&&(c.review||{}).status!=='artifact'&&c.strip&&c.strip.file&&c.strip.cells&&c.epochs&&c.epochs.length&&c.strip.cells.some(x=>x.det&&x.det[0]>=0&&x.det[1]>=0&&x.det[0]<=c.strip.cell&&x.det[1]<=c.strip.cell)).sort((a,b)=>b.score-a.score);
-    const un=all.filter(c=>c.class==='UNCATALOGED_CANDIDATE'),seen=new Set(),kn=all.filter(c=>/^KNOWN/.test(c.class)).filter(c=>{const d=(c.match||{}).designation||c.id;return seen.has(d)?false:seen.add(d)});
-    let top=un.filter(c=>c.score>=60).slice(0,2);if(!top.length)top=un.slice(0,1);
-    const cu=st.cursor||{},by=(st.registry||{}).by_class||{};
-    DS={at:Date.now(),list:top.concat(kn.slice(0,top.length?1:2)),stats:{tiles:cu.tiles_done||0,sets:cu.epoch_windows_checked||0,total:st.sky_total_tiles||0,reg:(st.registry||{}).total||all.length,unc:by.UNCATALOGED_CANDIDATE||un.length,next:(st.schedule||{}).next_run||null,at:st.generated_at}};store.set('ons_deep_stats',DS.stats)}catch(e){DS.stats=DS.stats||store.get('ons_deep_stats')}
+  try{const d=(await psFeed()).deepsky;if(!d)return;const top=d.leads||[];
+    DS={at:Date.now(),list:top.concat((d.known||[]).slice(0,top.length?1:2)),pic:(d.known||[])[0],stats:{tiles:d.tiles,total:d.sky_tiles,ast:d.refound,held:d.held,unc:d.uncataloged,at:d.at}};store.set('ons_deep_stats',DS.stats)}catch(e){DS.stats=DS.stats||store.get('ons_deep_stats')}
 }
 const dsDay=iso=>new Date(iso).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'});
 function deepFoot(){const s=DS.stats;if(!s||!s.tiles)return 'Hunt with us at <b>comets.ournightsky.us</b>';
-  const nx=s.next&&Date.parse(s.next)>Date.now()?` · next scan about ${new Date(s.next).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'})} ET`:'';
-  return `So far: <b>${s.tiles.toLocaleString()}</b> of ${s.total?s.total.toLocaleString():'millions of'} patches of sky searched · <b>${s.unc}</b> ${s.unc===1?'lead':'leads'} not in any catalog${nx} · <b>comets.ournightsky.us</b>`}
+  return `So far: <b>${s.tiles.toLocaleString()}</b> of ${s.total?s.total.toLocaleString():'millions of'} patches of sky searched · <b>${s.ast||0}</b> known asteroids re-found · <b>${s.unc}</b> new ${s.unc===1?'lead':'leads'}`}
 // ===== Comets in the sky right now (scene `comets`): one sky map per comet, drawn once, three comets a visit =====
 // Feed: ONSLIVE data/comets-now.json (made daily from NASA/JPL positions and the hand-kept brightness list), read at most once an hour.
 let CM={at:0,up:'',list:[]},cmT=[];
@@ -2597,9 +2580,11 @@ function cmShow(){const L=CM.list;if(!L.length)return;let i=(store.get('ons_cmi'
 function cmStart(){cmStop();cmShow();const n=Math.min(3,CM.list.length),len=(SCN.find(x=>x[0]==='comets')||[0,60])[1]*1000;for(let k=1;k<n;k++)cmT.push(setTimeout(cmShow,k*len/n))}
 function cmStop(){cmT.forEach(clearTimeout);cmT=[]}
 function deepStop(){dT.forEach(clearTimeout);dT=[];clearInterval(dAnim);dAnim=null}
-function deepBlink(c){clearInterval(dAnim);const s=c.strip,cv=$('dfr'),g=cv.getContext('2d'),W=620,k=W/s.cell,A=DSA[c.archive]||[c.archive,'',''];
+function deepBlink(c){clearInterval(dAnim);$('deep').classList.toggle('noPic',!c.strip);if(!c.strip){const g=$('dfr').getContext('2d');g.fillStyle='#060a18';g.fillRect(0,0,620,620);g.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<90;i++)g.fillRect((i*379)%620,(i*223)%620,i%7?2:3,i%7?2:3);g.textAlign='center';g.fillStyle='#ffd27f';g.font='600 40px Outfit';g.fillText('Picture kept private',310,290);g.fillStyle='#dfe7f3';g.font='500 28px Outfit';g.fillText('until experts have checked it',310,336);
+      $('dfT').textContent=(DSA[c.archive]||[c.archive])[0];$('dfB').textContent=$('dfC').textContent='';$('dTile').style.backgroundImage='none';return}
+  const s=c.strip,cv=$('dfr'),g=cv.getContext('2d'),W=620,k=W/s.cell,A=DSA[c.archive]||[c.archive,'',''];
   $('dfT').textContent=A[0]+(A[1]?' · '+A[1]:'');$('dfC').textContent=A[2]?'Images: '+A[2]:'';g.fillStyle='#000';g.fillRect(0,0,W,W);
-  const tile=$('dTile'),tk=180/s.cell,url=DSB+s.file;tile.style.backgroundImage=`url("${url}")`;tile.style.backgroundSize=`${(s.n*(s.cell+s.gap)-s.gap)*tk}px ${(2*s.cell+s.gap)*tk}px`;
+  const tile=$('dTile'),tk=180/s.cell,url=PSI+s.img;tile.style.backgroundImage=`url("${url}")`;tile.style.backgroundSize=`${(s.n*(s.cell+s.gap)-s.gap)*tk}px ${(2*s.cell+s.gap)*tk}px`;
   const dets=s.cells.map(x=>x.det).filter(Boolean),inb=p=>p&&p[0]>=0&&p[1]>=0&&p[0]<=s.cell&&p[1]<=s.cell;
   loadImg(url).then(im=>{if(!im)return;let q=0;const draw=()=>{const i=q++%s.n,cell=s.cells[i];g.imageSmoothingEnabled=false;g.fillStyle='#000';g.fillRect(0,0,W,W);g.drawImage(im,i*(s.cell+s.gap),0,s.cell,s.cell,0,0,W,W);
       if(c.regime!=='stationary'&&dets.length>1){g.strokeStyle='rgba(127,227,208,.5)';g.setLineDash([4,7]);g.lineWidth=2;g.beginPath();dets.forEach((p,n)=>n?g.lineTo(p[0]*k,p[1]*k):g.moveTo(p[0]*k,p[1]*k));g.stroke();g.setLineDash([])}
@@ -2614,13 +2599,13 @@ function deepLead(){const L=DS.list,c=L[di++%Math.max(1,L.length)],sec=$('deep')
   const head=known?(c.class==='KNOWN_SOLAR_SYSTEM_BODY'?`Test passed: we re-found asteroid ${name}`:`Matches a known ${c.class==='KNOWN_VARIABLE'?'variable star':'fast-moving star'}`):(c.review||{}).status==='submitted'?'Reported for expert follow-up':moving?'A moving dot that is not in the catalogs':'A new dot that is not in the catalogs';
   $('dH').innerHTML=`${esc(head)}<span class="tier ${known?'':'new'}">${known?'known object':'unconfirmed lead'} · ${Math.round(c.score)}/100</span>`;
   const span=(E[E.length-1].mjd-E[0].mjd)*24,times=E.reduce((a,e,i)=>a+(i&&(e.mjd-E[i-1].mjd)*1440<5?0:1),0);
-  $('dS').textContent=`${A[0]} archive · photographed ${dsDay(E[0].iso)} · ${E.length>1?`caught in ${E.length} pictures over ${span>=36?Math.round(span/24)+' days':span>=1.5?span.toFixed(1)+' hours':Math.round(span*60)+' minutes'}`:'caught in one picture'}`;
+  $('dS').textContent=`${A[0]} archive · ${E[0].iso?`photographed ${dsDay(E[0].iso)} · `:''}${E.length>1?`caught in ${E.length} pictures over ${span>=36?Math.round(span/24)+' days':span>=1.5?span.toFixed(1)+' hours':Math.round(span*60)+' minutes'}`:'caught in one picture'}`;
   let mag=null;E.forEach(e=>Object.entries(e.mags||{}).forEach(([b,v])=>{if(!/_limit$/.test(b)&&(mag==null||v<mag))mag=v}));const snr=Math.max(...E.map(e=>e.snr||0)),moon=moving?1800/m.rate:0;
   const faint=mag!=null?Math.pow(10,(mag-6)/2.5):0,rnd=x=>{const p=Math.pow(10,Math.floor(Math.log10(x))-1);return (Math.round(x/p)*p).toLocaleString()};
   $('dSt').innerHTML=[moving?[`${m.rate>=10?Math.round(m.rate):m.rate.toFixed(1)}″ per hour`,'arcseconds, across the sky']:['Not moving','in one picture only'],
-    moving?[moon>=72?`${Math.round(moon/24)} days`:`${Math.round(moon)} hours`,"to cross a Moon's width"]:[E.length+' of '+c.strip.n,'pictures flagged it'],
+    moving?[moon>=72?`${Math.round(moon/24)} days`:`${Math.round(moon)} hours`,"to cross a Moon's width"]:c.strip?[E.length+' of '+c.strip.n,'pictures flagged it']:['One night','so far'],
     mag!=null?[`${rnd(faint)}× too faint`,`for your eyes alone`]:[`${Math.round(snr)}× the noise`,'how clearly it stands out'],
-    [c.ecliptic_lat!=null?`${Math.abs(c.ecliptic_lat).toFixed(1)}° off`:'—',"the planets' path"]].map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+    c.ecliptic_lat!=null?[`${Math.abs(c.ecliptic_lat).toFixed(1)}° off`,"the planets' path"]:['Private','its place in the sky']].map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
   const y=[],n=[];
   if(known){$('dYh').textContent='Why this one matters';
     y.push('Our software spotted it by itself, without being told it was there');
@@ -2633,7 +2618,7 @@ function deepLead(){const L=DS.list,c=L[di++%Math.max(1,L.length)],sec=$('deep')
     if(moving&&times===2)y.push('Seen at two different times, in a new spot the second time');
     if(moving&&times>=3&&m.fit_rms_arcsec!=null&&m.fit_rms_arcsec<1)y.push('Moves in a straight, steady line');
     if(moving&&m.pa_from_ecliptic!=null&&m.pa_from_ecliptic<=15)y.push('Travels along the same highway as the planets and asteroids');
-    if((c.vetting_log||[]).some(l=>/SB-Ident.*no match/.test(l)))y.push("Not on NASA JPL's list of known objects for that night");
+    if(c.jpl_clear)y.push("Not on NASA JPL's list of known objects for that night");
     if(!moving)y.push('Far brighter in one picture than in the others of this spot');
     if(snr>=8)y.push(`A clear signal: ${Math.round(snr)} times stronger than the background noise`);
     if(moving&&m.rate>=1)n.push('Too fast to be a far-off planet. More likely a small asteroid');
@@ -2645,7 +2630,7 @@ function deepLead(){const L=DS.list,c=L[di++%Math.max(1,L.length)],sec=$('deep')
   $('dN').innerHTML=n.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')+(known?'':'<li>A lead to check, not a discovery: the Minor Planet Center confirms new objects</li>');
   deepBlink(c)}
 function deepStart(){deepStop();di=0;const sec=$('deep'),total=SCN[si][1]*1000,intro=Math.min(22000/F,total*.3);sec.classList.remove('lead');sec.classList.add('intro');$('dF0').innerHTML=deepFoot();
-  deepFeed().then(()=>{if(!$('deep')||+$('deep').style.opacity!==1)return;$('dF0').innerHTML=deepFoot();if(DS.list[0])deepBlink(DS.list[0]);else $('dfT').textContent='Waiting for the next scan';
+  deepFeed().then(()=>{if(!$('deep')||+$('deep').style.opacity!==1)return;$('dF0').innerHTML=deepFoot();if(DS.pic||DS.list[0])deepBlink(DS.pic||DS.list[0]);else $('dfT').textContent='Waiting for the next scan';
     const n=Math.max(1,DS.list.length),each=(total-intro)/n;for(let i=0;i<n;i++)dT.push(setTimeout(deepLead,intro+i*each))})}
 // Roman first images (NASA/STScI public images, resampled from the official deep-zoom files into roman/)
 const RB=qs.get('rbase')||'https://raw.githubusercontent.com/NAGOHUSA/OurNightSky_IMAGES/live-stream/roman/';
@@ -3445,6 +3430,7 @@ function show(n){if(n==='driftwood')store.set('ons_dw',dwSlot());if(n==='breakin
   document.body.classList.toggle('myst-on',n==='myst'||n==='stickers');if(n==='myst')mystScene();if(n==='stickers'&&!$('stkQr').innerHTML)$('stkQr').innerHTML=QR.stk;
   if(n==='roman'){roman();rT=setInterval(roman,20000)}
   if(n==='voyager'){voyMap();voyTick();voyFind();vT=setInterval(()=>{voyTick();voyMap()},1000);vF=setInterval(voyFind,22000)}
+  if(n!=='cand')clearInterval(cTl);
   if(n==='cand'){ci=0;Promise.all([candFeed(),repFeed()]).then(()=>{if(curScene!=='cand')return;clearInterval(cT);
     // Greg's report first (30 s), its evidence (35 s), then one software lead, a different one each visit; without a report the leads share the time as before
     if(RP.list.length){const x=RP.list[rpi%RP.list.length],two=!!RPD[x.id];ci=store.get('ons_candi')||0;store.set('ons_candi',(ci+1)%3);repShow();let k=0;cT=setInterval(()=>{k++;if(two&&k===30)repShow2(x);if(k===(two?65:45))candShow()},1000)}
@@ -5701,7 +5687,7 @@ function ltFacts(){const f=[],d=NOW();try{computeSky(d)}catch(e){return f}
   if(RP.list.length){const x=RP.list[0],ok=x.status==='confirmed',n=(x.endorsed_by||[]).length,L=(RPD[x.id]||{}).facts||[];
     f.push(ok?'☄️ Confirmed: Greg found a comet! See comets.ournightsky.us':x.status==='endorsed'?`☄️ ${n>1?(['','','Two','Three','Four','Five'][n]||n)+' comet hunters have':'A comet hunter has'} endorsed Greg's possible comet! Next: confirmation`:'☄️ Greg reported a possible comet. Now we wait to hear back');
     if(!ok){const M=L.concat("If Greg's comet is confirmed, it is named after the SOHO spacecraft that saw it","Follow Greg's possible comet at comets.ournightsky.us"),k=Math.floor(Date.now()/6e5);f.splice(Math.min(3,f.length),0,'☄️ '+M[k%M.length]);f.push('☄️ '+M[(k+2)%M.length])}}
-  if(DS.stats&&DS.stats.tiles)f.push(`Deep Sky Hunter: ${DS.stats.unc} ${DS.stats.unc===1?'lead':'leads'} to check so far. See comets.ournightsky.us`);
+  if(DS.stats&&DS.stats.tiles)f.push(`Deep Sky Hunter has re-found ${DS.stats.ast||0} known asteroids in old photos${DS.stats.unc?`, and has ${DS.stats.unc} new ${DS.stats.unc===1?'lead':'leads'}`:''}`);
   if(!scopeLive())f.push(seeNext()==='Tonight'?"Clear sky tonight? Greg's telescope goes live around 6:30 PM Eastern":"Greg's telescope goes live every clear evening, around 6:30 PM Eastern");
   {const m=myNow();f.push(m.ans?`Today's Mystery Object was ${m.o.a}. A new one starts at midnight`:`Mystery Object: type !guess and your answer. It is revealed at ${m.atT} Eastern`)}
   f.push(...funFacts(),...ewFacts());
@@ -5851,7 +5837,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1798432083';
+const BUILD='1798462210';
 setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 

@@ -188,3 +188,6 @@ body.brk-on.camtalk .lthird,body.news-on.camtalk .lthird{opacity:1!important}
 .clock .spon{display:none!important}
 #santa .sw{top:200px}#santa .big{margin:8px 0 10px}#santa .wx{margin-top:22px}#santa .vv{margin-top:20px}
 }
+/* comet screen with nothing to report; deep-sky lead whose picture stays private (2026-12-28) */
+#cand.noLead .crow,#deep.noPic .crow{display:block}#cand.noLead .cst{grid-template-columns:1fr 1fr;width:100%}#cand.noLead .cst b{font-size:40px}#cand.noLead .cst span{white-space:normal}
+#cand.noLead .why li:nth-child(n){display:list-item}#deep.noPic .crow>div:not(.cst){display:none}

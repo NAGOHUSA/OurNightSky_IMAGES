@@ -256,7 +256,7 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 ## Deep Sky Hunter (2026-12-16)
 - Scene `deep` (75 s, once per cycle, after `voyager`): results from Greg's Deep-Sky Blink scanner (comets.ournightsky.us/deepsky.html, repo ONS_SOHOHUNTER `pipeline/deep_sky`), which searches old ZTF, Pan-STARRS1 and NEOWISE archive pictures for objects that moved or appeared.
 - First 22 s: how Greg & Sam search (four steps, the "could it be a planet?" box). Then up to three leads share the rest: the two best uncataloged leads scoring 60 or more, plus one known object the software re-found by itself ("Test passed"). The left window flips through the real archive pictures with the dot circled; the small tile is the same picture with the stars subtracted.
-- Data: `data/deepsky/status.json` and `registry.json` (CORS-open, read at most every 15 minutes) and one `strips/<id>.webp` per lead. The scanner runs every 3 hours, so new results reach the stream by themselves. Never rebuild the page for new results.
+- Data since 2026-12-28: the public summary, see "Public summary" below. New results reach the stream by themselves. Never rebuild the page for new results.
 - Left out: artifact suspects, anything reviewed as an artifact, and leads whose dot falls outside its own cut-out (the strip of a fast mover can miss it).
 - Wording rules: an uncataloged lead is an "unconfirmed lead", never a discovery; the Minor Planet Center confirms new objects. Two sightings are called two sightings (a line through two points proves nothing). Fast movers are "more likely a small asteroid"; a far-off planet would show in the scanner's slow lane, which is empty so far.
 - One line also joins the LIVE SKY strip. Cost: one small picture drawn every 1.1 s. Test: `?scene=deep` (`&deep=40` changes the length).
@@ -477,3 +477,11 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Feed missing or over 3 days old: only the two explaining parts play. One or two LIVE SKY lines join (`phFacts()`).
 - Wording: a new find is a "lead", never a discovery; astronomers confirm planets. The feed leaves out a lead's star name on purpose; do not add it. "Already known" planets show that the search works, they are not Greg's finds.
 - Cost: one canvas drawn 10 times a second in parts 1 and 4, still pictures otherwise. Test: `?scene=planets&phpart=0..3&phfeed=<url>`.
+
+## Public summary for the comet and Deep Sky screens (Greg said yes, 2026-12-28)
+- The comet site needs a sign-in since 2026-12-27, which had left `cand` and `deep` without data. Both now read `https://comets.ournightsky.us/data/public/stream.json` (`psFeed()`, at most every 15 minutes) and its pictures in `public/img/`. Made on every scan by ONS_SOHOHUNTER `scripts/public_summary.py`. Every other file there stays locked.
+- **An unconfirmed lead never shows its time, position, direction, id or star field.** Do not add them. A deep-sky lead shows "Picture kept private"; known asteroids and stars show everything.
+- `cand` shows only comet leads that survived the follow-up scans. Usually there are none: then it says so, with how many were checked and why the others were ruled out. Before, it could call a ruled-out streak a "strong comet candidate".
+- The picture window on `cand` plays the newest public frames of one camera with nothing marked.
+- Greg's own reports (`submitted/reports.json`) are unchanged.
+- Test: `?scene=cand` or `?scene=deep` with `&psfeed=<url of a stream.json, pictures in img/ beside it>`.
