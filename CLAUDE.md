@@ -34,6 +34,10 @@ A1, 2 OCPU/12 GB) pulls this branch into /home/ubuntu/ons-live every 2 minutes (
   **The broadcast id changes three times a day:** never store one in a task or a page. Find the current one through youtube.com/@ournightskyus/live.
 - **Welcome message in live chat (Greg, 2026-12-26):** `ons-live.py` posts it once at the start of every new broadcast (`welcome()`, `greet()`): live.ournightsky.us, the app, teachers. The Android wording
   follows `android` in ONSLIVE `data/apps.json` by itself. Keep it under 200 characters. The YouTube API cannot pin it, so a pin is by hand and is lost at each switch.
+- **Every finished broadcast becomes a proper replay by itself (Greg, 2026-12-28: "make sure this is part of a regular fix"; the Live tab was a wall of LIVE NOW pictures with one title).** `replays()` in `ons-live.py`,
+  about 10 minutes after a broadcast ends: title "Night Sky Replay, Dec 27 Evening: <event>" and a picture from `thumbs/replay/` (REPLAY badge, date written on by ffmpeg, a different photo eight days running; made by `thumbs/make_replay.py`).
+  Evening takes the event from the live title: the words before "Tonight", so keep starting live titles with "<event> Tonight". Overnight and daytime get their own true wording, Saturday evening adds the Cosmic Quiz Show.
+  Description, tags and Public stay as they are; a title that already says Replay is left alone; failures retry every 30 minutes, 8 times. Never touches the live broadcast. Goes back to Dec 26, 10 AM ET only.
 - `server/ons-watch.py` is the first attempt, **disabled on the server; do not enable it**: its 3-minute gap ends the broadcast and nothing replaces it.
 - The old `stream.sh`/`setup.sh`/`ons-stream.service` at the branch root are the earlier kit, not what runs now.
 

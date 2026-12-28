@@ -6,6 +6,7 @@
   replay stays under YouTube's 12-hour archive limit. The video feed itself never stops.
 - Title, description, tags, category, settings and thumbnail are copied from the broadcast before.
 - Once per new broadcast: post the welcome message (live.ournightsky.us and the app) in its live chat. The API cannot pin it.
+- After a broadcast ends: the replay gets its own title and picture (REPLAY and the date, no LIVE), see replays(). It stays public.
 If anything fails before the next broadcast is ready, the current one is left alone.
 Needs /etc/ons/yt-live-oauth.json, written by ons-signin.py. (Not yt-oauth.json: that name switches on the weekly uploader.)
 State: ~/.ons-live.json   Log: journalctl -u ons-live   Try without changes: ons-live.py --dry"""
@@ -13,8 +14,10 @@ import datetime as dt
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -34,6 +37,8 @@ SWITCH_AT = ((1, 20), (5, 40), (14, 40))
 ET = ZoneInfo('America/New_York')
 APPS = os.environ.get('ONS_APPS', 'https://raw.githubusercontent.com/NAGOHUSA/ONSLIVE/main/data/apps.json')
 DRY = '--dry' in sys.argv
+PICS = pathlib.Path(__file__).resolve().parent.parent / 'thumbs' / 'replay'   # made by thumbs/make_replay.py
+REPLAYS_FROM = '2026-12-26T15:00:00Z'   # the first run also looks after the replays since then (Greg, 2026-12-28)
 COPY = ('enableDvr', 'enableEmbed', 'recordFromStart', 'latencyPreference', 'closedCaptionsType', 'projection')
 
 
@@ -83,6 +88,8 @@ def stamp(t):
 
 def remember(yt, b, s):
     """Keep what the next broadcast needs, read from the one that is live now."""
+    if s.get('id') and s['id'] != b['id']:   # the one before has ended, by a switch or a crash
+        queue(s, s['id'])
     s['id'], s['stream'] = b['id'], b['contentDetails'].get('boundStreamId') or s.get('stream')
     s['since'] = stamp(b['snippet']['actualStartTime']) if b['snippet'].get('actualStartTime') else s.get('since', time.time())
     v = yt.call('GET', 'videos', part='snippet', id=b['id']).get('items')
@@ -209,6 +216,98 @@ def greet(yt, b, s):
         s['greeted'] = b['id']
 
 
+def queue(s, vid):
+    q = s.setdefault('replays', [])
+    if all(x['id'] != vid for x in q):
+        q.append({'id': vid, 'after': time.time() + 600, 'tries': 0})
+
+
+def replay_title(live, start, end):
+    """(title, part of the day, date) for a finished broadcast. Only the evening names the sky event: the other two did not show it."""
+    mid = dt.datetime.fromtimestamp((start + end) / 2, ET)
+    part = 'overnight' if mid.hour < 6 else 'daytime' if mid.hour < 15 else 'evening'
+    day = f'{mid:%b} {mid.day}'
+    if part == 'overnight':
+        about = 'Meteor Cam, Stars & Space Views'
+    elif part == 'daytime':
+        about = 'Sky Cams, Space Views & Our Planet'
+    else:
+        m = re.match(r'(.+?)\s+Tonight\b', live, re.I)
+        about = m[1].strip(' :,|-') if m else ''
+        if not 5 <= len(about) <= 50 or re.search(r'\blive\b', about, re.I):
+            about = 'Moon, Stars & Telescope Views'
+        quiz = mid.replace(hour=20, minute=0, second=0, microsecond=0).timestamp()
+        if mid.weekday() == 5 and start <= quiz and end >= quiz + 3000:   # Saturday, 8 to 8:50 PM
+            about += ' + Cosmic Quiz Show'
+    return f'Night Sky Replay, {day} {part.title()}: {about}', part, mid
+
+
+def replay_picture(part, mid, shift=0):
+    """A ready-made picture (a different photo eight days running) with the date written beside the REPLAY badge."""
+    pic = PICS / f'{part}-{(mid.toordinal() + shift) % 8}.jpg'
+    with tempfile.TemporaryDirectory() as d:
+        out = pathlib.Path(d) / 'r.jpg'
+        text = f'{mid:%b} {mid.day}'.upper()
+        draw = f"drawtext=fontfile={PICS}/Anton-Regular.ttf:text='{text}':x=292:y=68-text_h/2:fontsize=62:fontcolor=white:borderw=7:bordercolor=0x060814"
+        try:
+            subprocess.run(['nice', '-n', '15', 'ffmpeg', '-v', 'error', '-y', '-i', str(pic), '-vf', draw, '-frames:v', '1', '-q:v', '2', str(out)],
+                           timeout=30, check=True, stdin=subprocess.DEVNULL)
+            return out.read_bytes()
+        except Exception as e:   # the picture without its date still beats LIVE NOW
+            print('could not write the date on the replay picture:', e)
+            return pic.read_bytes()
+
+
+def replays(yt, s):
+    """Give one finished broadcast its own title and picture. Never touches the live one, never hides or deletes, never disturbs the stream."""
+    if DRY:
+        return
+    try:
+        if not s.get('replays_seen'):
+            for b in yt.broadcasts(broadcastStatus='completed', broadcastType='all'):
+                if b['snippet'].get('actualStartTime', '') >= REPLAYS_FROM and b['contentDetails'].get('boundStreamId') in (None, s.get('stream')):
+                    queue(s, b['id'])
+            s['replays_seen'] = True
+        now = time.time()
+        due = [x for x in s.get('replays', []) if x['after'] <= now and x['id'] != s['id']]
+        if not due:
+            return
+        x = due[0]
+        x['tries'] += 1
+        x['after'] = now + 1800   # when something fails: again in half an hour, eight times in all
+        if x['tries'] > 8:
+            print(f"replay {x['id']}: giving up")
+            s['replays'].remove(x)
+            return
+        save(s)
+        b = yt.broadcasts(id=x['id'])
+        v = yt.call('GET', 'videos', part='snippet', id=x['id']).get('items')
+        if not b or not v:   # deleted by hand
+            s['replays'].remove(x)
+            return
+        sn, when = v[0]['snippet'], b[0]['snippet']
+        if b[0]['status']['lifeCycleStatus'] != 'complete' or not when.get('actualEndTime'):
+            return
+        title, part, mid = replay_title(sn['title'], stamp(when['actualStartTime']), stamp(when['actualEndTime']))
+        if not x.get('titled'):
+            if 'replay' not in sn['title'].lower():   # a title someone wrote by hand stays
+                used, base, n = s.setdefault('replay_titles', []), title, 2
+                while title in used:                  # two in one part of the day, after a crash
+                    title, n = base.replace(':', f' Part {n}:', 1), n + 1
+                x['shift'] = n - 2
+                keep = {k: sn[k] for k in ('description', 'tags', 'categoryId', 'defaultLanguage', 'defaultAudioLanguage') if k in sn}
+                yt.call('PUT', 'videos', part='snippet', body={'id': x['id'], 'snippet': keep | {'title': title}})
+                s['replay_titles'] = (used + [title])[-20:]
+                print(f"replay {x['id']}: {title}")
+            x['titled'] = True
+        http('POST', f"{API}/upload/youtube/v3/thumbnails/set?videoId={x['id']}&uploadType=media", replay_picture(part, mid, x.get('shift', 0)),
+             yt.auth | {'Content-Type': 'image/jpeg'})
+        print(f"replay {x['id']}: new picture")
+        s['replays'].remove(x)
+    except Exception as e:
+        print('replay title or picture:', e)
+
+
 def quiet_time(since, now):
     """True in the 45 minutes after one of the switch times, unless this broadcast is under 2 hours old."""
     if now - since < 2 * 3600:
@@ -239,6 +338,7 @@ def step(yt, s):
         age = time.time() - s['since']
         if age < MAX_AGE and not quiet_time(s['since'], time.time()):
             greet(yt, b, s)
+            replays(yt, s)
             return f"live {b['id']}, {age / 3600:.1f} h"
         if DRY:
             return 'would start the next broadcast now'
