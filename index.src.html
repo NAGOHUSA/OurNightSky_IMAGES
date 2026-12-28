@@ -2074,7 +2074,8 @@ const quotaAdd=n=>{const q=quota();q.u+=n;store.set('ons_q',q)};
 function chatGap(){const q=quota(),n=etNow(),m=n.getHours()*60+n.getMinutes(),busy=Date.now()-msgAt<10*6e4||(m>=1245&&m<1270)||(n.getDay()===6&&m>=1195&&m<1252);
   return q.u-(q.s||0)>QCAP*q.f+400&&!busy?5*6e4:busy&&q.u<9000?6e4:2*6e4}
 async function ytj(u){if(Date.now()<ytOff)throw 0;quotaAdd(u.includes('liveChat/messages')?5:1);const r=await fetch(u,{cache:'no-store'});if(r.ok)return r.json();if(r.status===403||r.status===429){const t=await r.text();if(/quota|rateLimit/i.test(t)){ytOff=Date.now()+15*6e4;const q=quota();if(!q.over){q.over=new Date().toISOString()+' at '+q.u;store.set('ons_q',q)}}}throw 0}
-const vwShow=n=>{const el=$('vw');if(n!=null){vwAt=Date.now();el.textContent=`${(+n).toLocaleString()} watching now`;el.classList.add('on')}else if(Date.now()-vwAt>10*6e4)el.classList.remove('on')};
+// Shown only when 5 or more are watching (Greg, 2026-12-28)
+const VW_MIN=5,vwShow=n=>{const el=$('vw');if(n!=null){vwAt=Date.now();el.textContent=`${(+n).toLocaleString()} watching now`;el.classList.toggle('on',+n>=VW_MIN)}else if(Date.now()-vwAt>10*6e4)el.classList.remove('on')};
 let liveChat=null,chatTok=null,chatPrimed=false,goal={likes:null,subs:null},gi2=0;
 const nextGoal=n=>{const L3=[10,25,50,100,150,200,250,300,400,500,750,1000,1500,2000,2500,3000,4000,5000,7500,10000,15000,20000,25000,50000,100000];return L3.find(x=>x>n)||Math.ceil((n+1)/50000)*50000};
 function goalShow(){const g=$('goal'),opts=[];if(goal.likes!=null)opts.push(['likes','❤','likes on this stream',goal.likes]);if(goal.subs!=null)opts.push(['subs','★','subscribers',goal.subs]);

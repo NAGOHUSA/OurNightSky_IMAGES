@@ -2,7 +2,7 @@
    Big picture screens: picture 1408x792 at 64,172; one column on the right (x 1496, 360 wide) with Greg & Sam and ONE card at a time.
    Other screens keep their boxes; the bottom row becomes Greg & Sam and ONE wide card. */
 @media (min-aspect-ratio:1/1){
-body.calm #garland,body.calm #band,body.calm .hrow,body.calm .vw,body.calm #mwP,body.calm #pp,body.calm #lwG,body.calm #lwL,body.calm #seeC,body.calm .mtB{display:none!important}
+body.calm #garland,body.calm #band,body.calm .hrow,body.calm #pp,body.calm #lwG,body.calm #lwL,body.calm #seeC,body.calm .mtB{display:none!important}
 body.calm .top{top:28px}body.calm .clock .big{font-size:58px}
 /* one card: LIVE SKY, verse, QR or game; a viewer's message always comes first */
 body.calm .lthird,body.calm .verse,body.calm .qr,body.calm #game,body.calm #chat,body.calm #camB{left:258px!important;right:auto!important;top:auto!important;bottom:64px!important;width:1598px!important;max-width:none!important;height:192px!important;max-height:none!important;box-sizing:border-box;margin:0}
@@ -44,5 +44,20 @@ body.calm.brk-on.one-f:not(.chat-on) .lthird,body.calm.brk-on.one-q:not(.chat-on
 body.calm.brk-on #ribbon{display:none!important}
 body.calm.prayer-on #game,body.calm.prayer-on .qr{visibility:hidden!important}
 body.calm.cbig #game>#gmH{-webkit-line-clamp:6!important}
+/* sky camera window back in the bottom right corner (Greg, 2026-12-28). body.skc = it is showing (calm.js); the one card makes room for it */
+body.calm:not(.skc) #mwP{display:none!important}
+body.calm.scope-live:not(.scope-on) #scPip{right:64px}
+body.calm.skc.skc:not(.cbig) :is(.lthird,.verse,.qr,#game,#chat,#camB){width:1240px!important}
+body.calm.skc.skc.news-on:not(.cbig) :is(.lthird,.verse,.qr,#game){width:1434px!important}
+body.calm.skc.cbig #cam{left:1586px;width:180px;height:180px}
+body.calm.skc.cbig #mwP{right:64px;bottom:116px;width:360px;height:202px}body.calm.skc.cbig #mwO{width:100%;height:100%}
+body.calm.skc.skc.cbig :is(.lthird,.verse,.qr,#game,#chat,#camB){top:384px!important;height:360px!important}
+body.calm.skc.skc.cbig .lthird{font-size:33px!important;line-height:1.26!important;padding:22px 26px!important}
+body.calm.skc.skc.cbig .verse{padding:14px 22px!important}body.calm.skc.skc.cbig .verse q{font-size:28px!important;line-height:1.28!important}body.calm.skc.skc.cbig .verse cite{font-size:25px}
+body.calm.skc.skc.cbig .qr{padding:14px 18px!important;gap:10px}body.calm.skc.skc.cbig .qr>span{flex:0 0 180px}body.calm.skc.skc.cbig .qr svg{width:180px;height:180px}body.calm.skc.skc.cbig .qr b{font-size:28px}body.calm.skc.skc.cbig .qr :is(div span,em){font-size:24px;line-height:1.15}
+body.calm.skc.skc.cbig #camB{font-size:31px;line-height:1.26;padding:20px 24px}
+body.calm.skc.skc.cbig #chat{padding:20px 24px!important}body.calm.skc.skc.cbig #chat span{-webkit-line-clamp:6}
+body.calm.skc.skc.cbig #chat.hasqr b{font-size:28px}body.calm.skc.skc.cbig #chat.hasqr span{-webkit-line-clamp:4}body.calm.skc.skc.cbig #chat.hasqr #chQ{width:140px!important;height:140px!important;margin-top:6px}
+body.calm.skc.skc.cbig #game{padding:12px 18px}body.calm.skc.skc.cbig #game #gmQr{display:none}
 body.calm .foot{bottom:20px}
 }
