@@ -1,0 +1,4 @@
+#cases h2{font-size:44px}#cases p{font-size:28px;margin-bottom:12px}
+#cases #csR{display:grid;gap:10px}#cases #csR.n{grid-template-columns:1fr 1fr}
+#cases #csR div{background:rgba(18,29,60,.92);border:1px solid var(--edge);border-radius:14px;padding:9px 18px;font:500 26px/1.25 Outfit;color:#dfe7f3}#cases #csR b{color:var(--warm);font-weight:600}
+#cases #csR.n b{display:block;font-size:44px;line-height:1.1}
