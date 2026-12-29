@@ -38,7 +38,7 @@ CHAT=open('chatfilter.json').read()
 import time as _t
 BUILD=str(int(_t.time()))
 open('version.js','w').write("window.ONS_BUILD='"+BUILD+"';\n")
-_fj=open('fun/data.js').read()+open('fun/fun.js').read()+open('fun/fun2.js').read()+open('fun/ny.js').read()+open('fun/earth-map.js').read()+open('fun/earth.js').read()+open('fun/planets.js').read()+open('fun/mx.js').read()+open('fun/calm.js').read();src=src.replace('__FUN_HTML__',open('fun/fun.html').read()+open('fun/fun2.html').read()+open('fun/ny.html').read()+open('fun/earth.html').read()+open('fun/planets.html').read()).replace('__FUN_JS__',_fj).replace('__FUN_CSS__',open('fun/fun.css').read()+open('fun/fun2.css').read()+open('fun/ny.css').read()+open('fun/earth.css').read()+open('fun/planets.css').read()+open('fun/mx.css').read())   # eight fun things (fun/)
+_fj=open('fun/data.js').read()+open('fun/fun.js').read()+open('fun/fun2.js').read()+open('fun/ny.js').read()+open('fun/earth-map.js').read()+open('fun/earth.js').read()+open('fun/planets.js').read()+open('fun/lessons.js').read()+open('fun/mx.js').read()+open('fun/calm.js').read();src=src.replace('__FUN_HTML__',open('fun/fun.html').read()+open('fun/fun2.html').read()+open('fun/ny.html').read()+open('fun/earth.html').read()+open('fun/planets.html').read()+open('fun/lessons.html').read()).replace('__FUN_JS__',_fj).replace('__FUN_CSS__',open('fun/fun.css').read()+open('fun/fun2.css').read()+open('fun/ny.css').read()+open('fun/earth.css').read()+open('fun/planets.css').read()+open('fun/lessons.css').read()+open('fun/mx.css').read())   # eight fun things (fun/)
 src=src.replace('__TV_CSS__',open('tv.css').read()+open('fun/calm.css').read())   # the TV layout: one grid for every screen
 import re as _re
 def _svg(f,pre):

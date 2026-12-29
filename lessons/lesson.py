@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Greg & Sam Explain: one lesson as a 1920x1080 video, 60 to 95 s. Voices and music are made here, nothing to license.
-usage: python3 lessons/lesson.py lessons/2026-12-30-two-stars.js out.mp4   |   ... --still 3,20,40 x.jpg   |   ... --plan
-A lesson file sets LESSON = {title, kicker?, beats:[...], ask:{q, options, right}, scene(ctx)}. See the pilot lesson and lessons/README.md.
+usage: python3 lessons/lesson.py lessons/2026-12-30-two-stars.js out.mp4   |   ... --still 3,20,40 x.jpg   |   ... --plan   |   ... --thumb thumb.jpg
+A lesson file sets LESSON = {title, kicker?, beats:[...], ask:{q, options, right}, scene(ctx), thumb:{t:second, words:['2 or 3','big words'], y?}, about, idea, tryit}. See the pilot lesson and lessons/README.md.
 beats: {who:'g'|'s', text (at most 90 characters), at:'name of the stage'} or {ask:'q', sec:8} or {ask:'a', who, text}; happy:true = both bounce.
 Needs playwright + chromium, numpy, ffmpeg. Files over 6.5 MB are squeezed, because the Drive connector stops at about 7 MB."""
 import asyncio, base64, json, pathlib, re, subprocess, sys, tempfile, wave
@@ -80,7 +80,7 @@ def page(js, sp):
     return h
 
 
-async def shots(js, sp, times, name, workers=1):
+async def shots(js, sp, times, name, workers=1, after='', before=''):
     from playwright.async_api import async_playwright
     f = pathlib.Path(tempfile.mkdtemp()) / 'p.html'; f.write_text(page(js, sp)); bad = []
     async with async_playwright() as p:
@@ -90,7 +90,7 @@ async def shots(js, sp, times, name, workers=1):
             pg = await b.new_page(viewport={'width': 1920, 'height': 1080}); pg.on('pageerror', lambda e: bad.append(str(e)))
             await pg.goto(f.as_uri()); await pg.evaluate('Promise.all(["700 60px Outfit","800 60px Outfit"].map(x=>document.fonts.load(x))).then(()=>document.fonts.ready)')
             for i, t in part:
-                await pg.evaluate(f'draw({t:.4f})'); await pg.screenshot(path=name(i), type='jpeg', quality=92)
+                await pg.evaluate(f'{before}draw({t:.4f});{after}'); await pg.screenshot(path=name(i), type='jpeg', quality=92)
         L = list(enumerate(times)); await asyncio.gather(*(run(L[k::workers]) for k in range(workers))); await b.close()
     assert not bad, bad[:3]
 
@@ -99,6 +99,9 @@ def main():
     js, sp = load(sys.argv[1])
     if '--plan' in sys.argv:
         [print(f"{b['t0']:5.1f} {b['t1']:5.1f} {b.get('at', b.get('ask', ''))} {b.get('text', '')}") for b in sp['beats']]; return
+    if '--thumb' in sys.argv:
+        o = sys.argv[sys.argv.index('--thumb') + 1]; t = float(subprocess.run(['node', '-e', js.replace('const LESSON', 'globalThis.LESSON', 1) + ';console.log(LESSON.thumb.t)'], capture_output=True, text=True).stdout)
+        asyncio.run(shots(js, sp, [t], lambda i: o, after='thumb()', before='window.TH=1;')); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', o, '-vf', 'scale=1280:720', '-q:v', '2', o + '.tmp.jpg'], check=True); pathlib.Path(o + '.tmp.jpg').replace(o); return
     if '--still' in sys.argv:
         k = sys.argv.index('--still'); asyncio.run(shots(js, sp, [float(x) for x in sys.argv[k + 1].split(',')], lambda i: sys.argv[k + 2].replace('.jpg', f'-{i:02d}.jpg'))); return
     tmp = pathlib.Path(tempfile.mkdtemp()); sound(sp, tmp / 'a.wav')

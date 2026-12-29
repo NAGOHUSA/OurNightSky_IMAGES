@@ -1,0 +1,83 @@
+{
+ "lessons": [
+  {
+   "slug": "2026-12-30-two-stars-peekaboo",
+   "date": "2026-12-30",
+   "title": "Two Stars Playing Peekaboo",
+   "about": "One star, or two? Greg and Sam grab lanterns to show how a dip in starlight gives away a hidden pair.",
+   "idea": "Some points of light are really two stars circling each other. When one passes in front, the light drops for a while. Astronomers call the pair an eclipsing binary. Our own search flagged one, TIC 49824041: its light dips about every 3.43 days, but the pair takes 6.86 days to go around, so there are two dips every lap. The eclipses are still a candidate, not yet in an official catalog.",
+   "tryit": "Two people walk slowly in a circle in a dim room, each holding a flashlight pointed toward you at chest height. Watch from one side and count how often one light gets blocked in a full lap. Keep the lights out of everyone's eyes.",
+   "at": 1798632000000,
+   "sec": 80.4,
+   "clip": "2026-12-30-two-stars-peekaboo.mp4",
+   "ask": {
+    "q": "If a PLANET circles one star, how many big dips do we see each trip?",
+    "options": [
+     "One",
+     "Two",
+     "Ten"
+    ],
+    "right": 0
+   },
+   "script": [
+    [
+     "s",
+     "Greg! That star just winked at me!"
+    ],
+    [
+     "g",
+     "Good eye, Sam! Its light drops a tiny bit, again and again."
+    ],
+    [
+     "s",
+     "Is somebody flipping the switch?"
+    ],
+    [
+     "g",
+     "Let's act it out! Grab a lantern and walk in a circle with me."
+    ],
+    [
+     "g",
+     "From far away you see two lights. Now watch the light bar."
+    ],
+    [
+     "s",
+     "Hey! You walked right in front of my lantern!"
+    ],
+    [
+     "g",
+     "Yes! The light drops. Half a lap later, you block mine."
+    ],
+    [
+     "s",
+     "One lap, two dips. I'm great at dips. Especially cheese."
+    ],
+    [
+     "g",
+     "In space, two stars can do the same dance. It's called an eclipsing binary."
+    ],
+    [
+     "g",
+     "Our own search flagged one. The light dipped every 3.43 days. A planet?"
+    ],
+    [
+     "g",
+     "No! One full lap takes 6.86 days, with two dips each time. Two stars!"
+    ],
+    [
+     "g",
+     "One! A planet makes no light of its own, so we notice when it crosses in front."
+    ],
+    [
+     "s",
+     "Try it tonight! Two flashlights, two people, one dark room."
+    ],
+    [
+     "g",
+     "And count the dips! Keep looking up!"
+    ]
+   ],
+   "yt": "Gb54J27dqv0"
+  }
+ ]
+}

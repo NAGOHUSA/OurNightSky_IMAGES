@@ -548,4 +548,6 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - The phone card is in `play-worker/worker.src.js` (PAGE) AND, by hand, in ONSLIVE `play/index.html`: change both. Local test: any Node 22 server that gives the Worker a SQLite `DB`.
 
 ## Greg & Sam Explain: daily lessons for a general audience (Greg, 2026-12-29)
-- One new acted-out lesson a day, built overnight by a scheduled task. Everything is in `lessons/README.md`. It changes nothing on the stream page: lessons go to Google Drive only until Greg switches on other places.
+- One new acted-out lesson a day, built overnight by a scheduled task, public at 7 AM Eastern. Everything is in `lessons/README.md`.
+- Stream scene `lesson` (`fun/lessons.js`, `.html`, `.css`): once an hour from 7 AM until dark, big picture layout, before Earth Watch in `scene()` and `nextUp()`. It reads `lessons/feed.js` every 10 minutes, so a new lesson needs no page build. A clip that fails is skipped for 30 minutes. Clips are silent: the stream's sound comes from the server.
+- Test: `?scene=lesson&mw=day` (needs a browser that plays H.264, such as Google Chrome).
