@@ -27,3 +27,7 @@ One lesson = one file `lessons/<date>-<slug>.js`, drawn into a 60 to 95 second 1
 - Live stream: once an hour from 7 AM Eastern until dark (`fun/lessons.js`), the newest and an older one in turn.
 - Website: https://live.ournightsky.us/lessons/ (ONSLIVE `lessons/`) and the card on the home page; both read `feed.json` here.
 - Not Substack, no emails.
+
+**YouTube titles and thumbnails (Greg, 2026-12-29; this wins over the wording in the scheduled tasks):**
+- Title about 55 characters at most, subject first, one emoji (example: "One Star or Two? Eclipsing Binaries Explained 🏮").
+- Thumbnail: 0 to 3 words that do not repeat the title; one real object or striking scene from the lesson fills over half the frame; Greg and Sam small or left out; never a reused background, and a different layout from the last few lessons. A NASA public-domain picture of the real object is welcome, with its credit in the description.
