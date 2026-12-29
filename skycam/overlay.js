@@ -81,6 +81,10 @@
 
   // where a direction (north, west, up) lands in the picture, or null; and which of the places in L ([name, ra, dec], default the constellations) are in it
   O.pix = (v, W, H) => { if (!O.Q) return null; const p = toPix(mul(O.Q, v), W); return p && p[0] > 4 && p[1] > 4 && p[0] < W - 4 && p[1] < H - 4 ? p : null };
+  // for the meteor cam extras (fun/mx.js): picture place (1056 wide) to direction, sky place (ra, dec in degrees) to direction, direction to picture place even just outside the frame
+  O.vec = (x, y) => { const v = toVec(x, y, 1056), Q = O.Q; return [0, 1, 2].map(j => Q[0][j] * v[0] + Q[1][j] * v[1] + Q[2][j] * v[2]) };
+  O.hor = (t, at) => { const S = sky(t, at, -9); return (ra, de) => mul(S.M, vec(ra, de)) };
+  O.raw = v => toPix(mul(O.Q, v), 1056);
   O.where = (W, H, t, at, L) => { const S = sky(t, at, 0); return (L || window.ONS_SKY.c).map(([n, ra, de]) => { const p = O.pix(mul(S.M, vec(ra, de)), W, H); return p && { n, x: p[0], y: p[1] } }).filter(Boolean) };
 
   // lines and names on a canvas the size of the picture. o.names: false = lines only. Returns what is in view, for the panel beside it.

@@ -934,7 +934,7 @@ body.short #dome{top:330px;left:40px;margin:0;width:1000px;height:1000px}
 <script src="sats/places.js"></script>
 <script src="comets/stars.js"></script>
 <script src="comets/skychart.js"></script>
-<script src="skycam/overlay.js"></script><script src="moon/overlay.js"></script>
+<script src="skycam/overlay.js"></script><script src="skycam/streak.js"></script><script src="moon/overlay.js"></script>
 <script src="comets/now.js"></script>
 <script>
 {
@@ -2297,7 +2297,7 @@ const MW_T=["Greg's camera, right now",'See a streak? Tell us! ☄️','Meteors 
 function mwPoll(){const x=new XMLHttpRequest();x.open('GET',MWD+'live.json?'+Date.now());x.timeout=5000;const end=v=>{mwSt=v&&v.t?v:null;const on=mwLive();if(on)mtSeen=Date.now();$('mwK').textContent=mwDark()?'METEOR WATCH':'SKY CAMERA';if(!on)document.body.classList.remove('mw-on');if(on||mwDuo())mwPic(true);else document.body.classList.remove('duo')};
   x.onload=()=>{try{end(JSON.parse(x.responseText))}catch(e){end(null)}};x.onerror=x.ontimeout=()=>end(null);x.send()}
 function mwPic(first){const B=document.body.classList,duo=mwDuo();if(!duo)B.remove('duo');if(!first&&!duo&&!B.contains('mw-on'))return;if(document.body.classList.contains('brk-on'))return;
-  const n=new Image();n.onload=()=>{$(duo?'scMi':'mwI').src=n.src;if(curScene==='metcam')$('mtI').src=n.src;if(curScene==='find')$('fdI').src=n.src;if(curScene==='daycam')$('dcI').src=n.src;if(curScene==='dusk')$('dkI').src=n.src;if(curScene==='clouds')$('clI').src=n.src;if(curScene==='nycam')$('ncI').src=n.src;ovLook(n);lnSave(n);if(first&&mwLive()){if(duo)$('mwI').src=n.src;B.add('mw-on')}if(duo&&mwDuo())B.add('duo')};n.src=MWD+'live.jpg?'+Date.now()}
+  const n=new Image();n.onload=()=>{$(duo?'scMi':'mwI').src=n.src;if(curScene==='metcam')$('mtI').src=n.src;if(curScene==='find')$('fdI').src=n.src;if(curScene==='daycam')$('dcI').src=n.src;if(curScene==='dusk')$('dkI').src=n.src;if(curScene==='clouds')$('clI').src=n.src;if(curScene==='nycam')$('ncI').src=n.src;ovLook(n);lnSave(n);try{mxSee(n)}catch(e){}if(first&&mwLive()){if(duo)$('mwI').src=n.src;B.add('mw-on')}if(duo&&mwDuo())B.add('duo')};n.src=MWD+'live.jpg?'+Date.now()}
 // ===== Star and constellation names on the sky camera (Greg, 2026-12-25; skycam/overlay.js) =====
 // One look at the picture every 5 minutes in the dark finds or confirms the aim. Names only show when the stars were really seen in the last 20 minutes, so never over clouds.
 // Test: ?scene=metcam&mw=1&skydir=<folder>/&mwt=<ms since 1970 when the picture was taken>
@@ -2497,7 +2497,7 @@ let prayers=(store.get('ons_prayers')||[]).filter(p=>Date.now()-p.at<864e5);
 function addPrayer(name,text){prayers.push({name,text,at:Date.now()});prayers=prayers.slice(-30);store.set('ons_prayers',prayers)}
 function prayerDue(){const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'numeric',hour12:false,year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()),g=k=>+(p.find(x=>x.type===k)||{}).value;
   const day=`${g('year')}-${g('month')}-${g('day')}`;if(g('hour')===21&&g('minute')<20&&store.get('ons_prayed')!==day){store.set('ons_prayed',day);return true}return false}
-function prayerScene(){prayers=prayers.filter(p=>Date.now()-p.at<864e5);const v=V[new Date().getUTCDate()%V.length];
+function prayerScene(){try{mxPrayer()}catch(e){}prayers=prayers.filter(p=>Date.now()-p.at<864e5);const v=V[new Date().getUTCDate()%V.length];
   $('prV').innerHTML=`${esc(v[0])}<cite>${esc(v[1])} · ESV</cite>`;
   $('prL').innerHTML=prayers.length?prayers.slice(-6).map(p=>`<div>“${esc(p.text)}” <span>· ${esc(p.name)}</span></div>`).join(''):'<div>Whatever you are carrying tonight, you are not carrying it alone.</div>'}
 
