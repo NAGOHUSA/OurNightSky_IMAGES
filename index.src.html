@@ -2157,7 +2157,7 @@ const LW=[
  {k:'alsek',g:'far',i:'🌊',n:"Alsek River, Alaska",nims:'AK_Alsek_River_at_Dry_Bay_near_Yakutat',ll:[59.19,-138.33],tz:'America/Anchorage',day:1,max:200,t:"Wild water from melting glaciers, almost at the ocean.",c:"U.S. Geological Survey"},
  {k:'taku',g:'far',i:'🌲',n:"Taku River, Alaska",nims:'AK_Taku_River_near_Juneau',ll:[58.54,-133.70],tz:'America/Anchorage',day:1,max:200,t:"No road reaches this river near Juneau. Visitors come by boat or by plane.",c:"U.S. Geological Survey"},
  {k:'iliamna',g:'far',up:1,i:'🌋',n:"Iliamna Volcano, Alaska",u:LW_U+'iliamna_ilcb/current.jpg',ll:[60.03, -153.09],tz:'America/Anchorage',day:1,max:180,t:"A volcano more than 10,000 feet tall, standing right beside the sea.",c:'USGS Alaska Volcano Observatory'},
- {k:'clco',g:'far',up:1,i:'🌋',n:"Mount Cleveland, Alaska",u:LW_U+'cleveland_clco/current.jpg',ll:[52.82, -169.94],tz:'America/Anchorage',day:1,max:90,t:"An island volcano in the Aleutians, a stormy chain that reaches toward Asia.",c:'USGS Alaska Volcano Observatory'},
+ {k:'clco',g:'far',up:1,cy:.9,i:'🌋',n:"Mount Cleveland, Alaska",u:LW_U+'cleveland_clco/current.jpg',ll:[52.82, -169.94],tz:'America/Anchorage',day:1,max:90,t:"An island volcano in the Aleutians, a stormy chain that reaches toward Asia.",c:'USGS Alaska Volcano Observatory'},
  {k:'kanaga',g:'far',up:1,cy:1,i:'🌅',n:"Kanaga Volcano, Alaska",u:LW_U+'kanaga/current.jpg',ll:[51.92, -177.16],tz:'America/Adak',day:1,max:90,t:"The view across the water from Adak Island, farther west than Hawaii!",c:'USGS Alaska Volcano Observatory'},
  {k:'nikolski',g:'far',up:1,i:'☁️',n:"Nikolski, Alaska",u:LW_U+'cleveland_nikh/current.jpg',ll:[52.97, -168.86],tz:'America/Anchorage',day:1,max:90,t:"Big sky over a tiny village in the Aleutian Islands.",c:'USGS Alaska Volcano Observatory'},
  {k:'edgecumbe',g:'far',up:1,i:'🏔️',n:"Mount Edgecumbe, Alaska",u:LW_U+'edgecumbe_ednw/current.jpg',ll:[57.05, -135.76],tz:'America/Sitka',day:1,max:90,t:"A snowy volcano near Sitka, watched by scientists around the clock.",c:'USGS Alaska Volcano Observatory'},
@@ -2240,7 +2240,7 @@ async function lwClear(o){const t=lwIso(0),m=lwDay[o.k];if(m&&m.t===t)return m.n
 function lwDull(im){const c=document.createElement('canvas');c.width=96;c.height=54;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(im,0,im.height*.12,im.width,im.height*.73,0,0,96,54);
   const d=g.getImageData(0,0,96,54).data,L=[];let col=0,sum=0;for(let i=0;i<d.length;i+=4){const v=(d[i]+d[i+1]+d[i+2])/3;L.push(v);sum+=v;col+=Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])}
   const n=L.length,m=sum/n;let e=0,q=0;for(let y=0;y<53;y++)for(let x=0;x<95;x++)e+=Math.abs(L[y*96+x]-L[y*96+x+1])+Math.abs(L[y*96+x]-L[y*96+x+96]);L.forEach(v=>q+=(v-m)**2);e/=95*53;
-  return {dull:Math.sqrt(q/n)<13||e<4.6||e+col/n*.35<10,sig:Math.round(sum)+'-'+Math.round(e*1e4)}}
+  return {dull:Math.sqrt(q/n)<13||e<5||e+col/n*.35<10,sig:Math.round(sum)+'-'+Math.round(e*1e4)}}
 // a camera that keeps sending the very same picture for 5 hours is stuck: skip it
 function lwStuck(k,sig){const S=store.get('ons_lwsig')||{},o=S[k];if(o&&o.s===sig)return Date.now()-o.t>5*36e5;S[k]={s:sig,t:Date.now()};store.set('ons_lwsig',S);return false}
 async function lwOne(o){const night=o.ll&&lwAlt(o.ll)<-3;if(o.day&&night)return null;let at=0,when='';
