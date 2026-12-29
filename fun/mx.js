@@ -85,7 +85,8 @@ function mxTick(){const on=mxOn(),L=$('mxL'),H=mxDuo()?document.querySelector('.
 
 // --- Sam on meteor watch: asleep at the bottom of the picture, wakes for extras and satellites, barks at planes, leaps at streaks. Steps aside while he visits the stream (Spot Sam)
 let mxBarkAt=0,mxPlN=0,mxSay='',mxSayT=0;const mxTalk=(t,ms=6000)=>{$('mxW').textContent=t;$('mxW').classList.add('on');clearTimeout(mxSayT);mxSayT=setTimeout(()=>$('mxW').classList.remove('on'),ms)};
-function mxSam(){const S=$('mxS'),L=$('mxL');L.classList.toggle('nosam',!!samCur||!!samNear(Date.now(),4000));const a=!!mx||!!mxHit||Date.now()<mxBusyT;S.classList.toggle('nap',!a);const pl=skNp||0;
+// Only one Sam on screen (Greg, 2026-12-29): while he is out on the sky picture, the round Greg & Sam cam shows Greg alone (body.samsky, CSS in chars/gen_cam.py)
+function mxSam(){const S=$('mxS'),L=$('mxL'),B=document.body.classList,out=mxOn();if(B.contains('samsky')!==out){B.toggle('samsky',out);$('camN').innerHTML=camName()}L.classList.toggle('nosam',!!samCur||!!samNear(Date.now(),4000));const a=!!mx||!!mxHit||Date.now()<mxBusyT;S.classList.toggle('nap',!a);const pl=skNp||0;
   if(mxOn()&&!mxHit&&!mx&&pl>mxPlN&&Date.now()-mxBarkAt>24e4){mxBarkAt=Date.now();mxBusyT=Date.now()+8000;mxTalk(pickOf(['Woof! Airplane!','Hey! Low flyer!','Woof! That one blinks!'],Math.floor(Date.now()/1e4)))}mxPlN=pl}
 function mxLeap(p){const S=$('mxS');S.style.setProperty('--x',Math.max(0,Math.min(930,p[0]+(p[0]>MXW/2?-190:90)))-14+'px');S.style.setProperty('--y',Math.min(0,p[1]+40-(MXH-60))+'px');S.classList.remove('leap');void S.offsetWidth;S.classList.add('leap');setTimeout(()=>S.classList.remove('leap'),4600)}
 

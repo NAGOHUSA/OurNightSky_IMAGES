@@ -46,6 +46,11 @@ css='''<style>
 .c-smile{transform-box:fill-box;transform-origin:50% 0;transition:transform .4s}.c-root.wave .c-smile,.c-root.point .c-smile{transform:scale(1.15,1.35)}
 .c-sam{transition:transform .8s ease-in,opacity .8s}.c-root.samout .c-sam{transform:translate(160px,60px);opacity:0}
 .c-root.samout .c-gp{animation:cHunt 2.4s ease-in-out infinite}
+/* Sam is out on the sky camera picture (body.samsky, fun/mx.js): Greg alone, moved to the middle; Sam's own props stay away */
+.c-greg,.c-props{transition:transform .8s ease-in-out}
+body.samsky .c-root .c-sam{transform:translate(160px,60px);opacity:0}
+body.samsky .c-root .c-greg,body.samsky .c-root .c-props{transform:translateX(52px)}
+body.samsky .c-root .p-bino,body.samsky .c-root .p-scope,body.samsky .c-root .p-shades,body.samsky .c-root .p-bone,body.samsky .c-root .p-huh,body.samsky .c-root .p-love{opacity:0}
 @keyframes cHunt{0%,100%{transform:translate(-6px,1px)}50%{transform:translate(6px,1px)}}
 
 .c-zzz,.c-dim{display:none}.c-root.sleep .c-zzz,.c-root.sleep .c-dim{display:block}
@@ -104,11 +109,11 @@ svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" class="c-r
  <g fill="#fff"><circle cx="60" cy="70" r="2"/><circle cx="120" cy="40" r="1.4"/><circle cx="330" cy="60" r="2.2"/><circle cx="360" cy="140" r="1.3"/><circle cx="40" cy="160" r="1.5"/><circle cx="280" cy="30" r="1.2"/><circle cx="90" cy="120" r="1"/></g>
  <path d="M300 40 a28 28 0 1 0 22 46 a22 22 0 1 1 -22 -46z" fill="#ffe7a8" opacity=".9"/>
  <rect class="c-dim" width="400" height="400" fill="#020410" opacity=".45"/>
- <g transform="translate(-46 22) scale(.86)">
+ <g class="c-greg"><g transform="translate(-46 22) scale(.86)">
   <g class="c-gbody">{body}{collar}</g>
   <g class="c-wave">{arm}</g>{point}
   <g class="c-ghead">{head}</g>
- </g>
+ </g></g>
  <g class="c-sam"><g transform="translate(196 196) scale(.53)">{sbody}</g></g>
 <g class="c-props">
  <!-- shooting star across the cam sky -->

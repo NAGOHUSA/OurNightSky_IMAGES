@@ -2007,7 +2007,7 @@ let samTeased={};setInterval(()=>{if(MODE==='short'||MODE==='sleep')return;const
   for(const k of[n,n+1]){const a=samAt(k);if(a&&!samTeased[k]&&a.start-now<65e3&&a.start-now>40e3){samTeased[k]=1;camPose('wiggle',3000);const c=camRoot();
     setTimeout(()=>{camBusy=false;camSay('s',a.act==='sleigh'?'Do you hear sleigh bells? Watch the sky… double stars if you catch me! 🛷👀':c&&c.classList.contains('sleep')?'Zzz… *twitch* …Sam is about to sleepwalk off. Watch for him! 👀':['I\'m getting wiggly… I might sneak off soon. Watch for me! 👀','Psst… I\'m about to go exploring. Type SAM when you spot me! 🐾','Greg isn\'t looking… time to sneak onto the stream! 😈🐾','Ready… set… don\'t blink! I\'m about to hide somewhere! 👀'][k%4],9000)},400)}}},5000);
 // name tag rotates: who we are, the game, this week's Top Dog
-let tagI=0;setInterval(()=>{const L=['<i></i>Greg &amp; Sam','🐾 Spot Sam!'];const top=samBoardData&&samBoardData.week&&samBoardData.week[0];if(top)L.push('🏆 '+esc(top.name));$('camN').innerHTML=L[tagI++%L.length]},8000);
+const camName=()=>'<i></i>Greg'+(document.body.classList.contains('samsky')?'':' &amp; Sam');let tagI=0;setInterval(()=>{const L=[camName(),'🐾 Spot Sam!'];const top=samBoardData&&samBoardData.week&&samBoardData.week[0];if(top)L.push('🏆 '+esc(top.name));$('camN').innerHTML=L[tagI++%L.length]},8000);
 // --- Sam Spotter leaderboard: kept by the play Worker (chat spotters by YouTube name, phone spotters by the name they type) ---
 let samBoardData=store.get('ons_samboard')||null,samTop=samBoardData&&samBoardData.week&&samBoardData.week[0]?samBoardData.week[0].name:'',samOut=[];
 async function samBoardFeed(){if(!PLAY)return;try{const d=await j(PLAY+'/api/samboard');samBoardData=d;store.set('ons_samboard',d);const t=d.week&&d.week[0];
