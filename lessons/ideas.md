@@ -1,0 +1,31 @@
+# Lesson topics (tick when built; add more at the end, never repeat)
+- [x] 2026-12-30 Two stars playing peekaboo (eclipsing binary): lanterns in a circle
+- [ ] How a hidden planet tugs its star: Sam pulls Greg on the leash
+- [ ] Why the Moon changes shape: Sam circles a lamp with a ball
+- [ ] Why Mars has a longer year: racing on inside and outside tracks
+- [ ] Why stars twinkle: Sam looks up from under the water
+- [ ] Why we have seasons: tilting a globe near a lamp
+- [ ] How far is a light-year: the longest game of fetch
+- [ ] Why the sky is blue
+- [ ] Why sunsets are red
+- [ ] Why we only see one side of the Moon: Sam walks around Greg, always facing him
+- [ ] Day and night: Sam on a merry-go-round
+- [ ] Why the Moon has craters: tennis balls in flour
+- [ ] What a shooting star really is
+- [ ] Why comets have tails, and which way they point
+- [ ] Why planets are round and small rocks are lumpy
+- [ ] Why you weigh less on the Moon: Sam's biggest jump
+- [ ] Why astronauts float: falling around the Earth
+- [ ] How big is the Sun: a beach ball and a peppercorn
+- [ ] Why star colors tell us how hot they are
+- [ ] Solar and lunar eclipses: who is in the middle?
+- [ ] Why some stars never set: spinning under the North Star
+- [ ] Looking up is looking back in time
+- [ ] How telescopes collect light: buckets in the rain
+- [ ] What is a constellation? Friends who are not really close
+- [ ] Why Saturn has rings: a million tiny snowballs
+- [ ] What makes the northern lights glow
+- [ ] Why it is quiet in space
+- [ ] What is gravity? The dip in the blanket
+- [ ] How rockets push: Sam on a skateboard with a balloon
+- [ ] What is a galaxy? A city of stars
