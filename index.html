@@ -2216,6 +2216,9 @@ body.calm.skc.skc.cbig #chat.hasqr{display:flex;flex-direction:column;padding:16
 body.calm.skc.skc.cbig #game{padding:12px 18px}body.calm.skc.skc.cbig #game #gmQr{display:none}
 body.calm .foot{bottom:20px}
 }
+
+/* a meteor low in the picture: the caption goes to the top edge so it never covers the streak (capTop in meteors.js) */
+body.calm.cbig #meteor.captop .mc{top:192px!important;bottom:auto!important;border-radius:24px 24px 0 0;border-top:0;border-bottom:1px solid rgba(127,227,208,.45)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js"></script>
@@ -5733,14 +5736,19 @@ function ltTick(){const f=ltFacts();if(!f.length)return;const el=$('lthird');el.
 let ltT=null;
 
 // meteor clips Greg caught on camera: meteors/meteors.js sets window.METEORS=[{file,date,place,title}]
-let mi=0;
-function meteorScene(){const L=window.METEORS||[];if(!L.length)return;const m=L[mi++%L.length],v=$('mvid');
-  v.onended=()=>{if(document.body.classList.contains('photo-on')&&$('meteor').style.opacity==='1')meteorScene()};
+let mi=store.get('ons_mi')||0,metT=null,metF='';
+const metL=()=>(window.METEORS||[]).filter(m=>!m.from||NOW()>=new Date(m.from));
+function meteorScene(){const L=metL();if(!L.length)return;if(L[mi%L.length].file===metF)mi++;const m=L[mi%L.length],v=$('mvid'),up=()=>document.body.classList.contains('photo-on')&&$('meteor').style.opacity==='1';
+  mi=(mi+1)%L.length;store.set('ons_mi',mi);clearTimeout(metT);metF=m.file;$('meteor').classList.toggle('captop',!!m.capTop);let again=0;
+  // an original recording: hold the first picture a moment (some meteors start at once), play it, then the same file again in slow motion
+  const next=()=>{if(!up())return;if(m.slow&&!again){again=1;v.currentTime=m.slow[0];v.playbackRate=.35;v.play().catch(()=>{});return}meteorScene()};
+  v.onended=next;v.ontimeupdate=()=>{if(again===1&&v.currentTime>=m.slow[1]){again=2;v.pause();metT=setTimeout(next,700)}};
   v.onloadedmetadata=()=>{const w=v.videoWidth,h=v.videoHeight;if(!w)return;const k=Math.min(1,1052/w,590/h),W=Math.round(w*k),H=Math.round(h*k);
     // framed at no more than the clip's own size, centred in the window area
-    Object.assign(v.style,{width:W+'px',height:H+'px',right:(1328-W/2)+'px',top:(489-H/2)+'px'})};v.src='meteors/'+m.file;v.currentTime=0;v.play().catch(()=>{});$('sub').textContent=m.subtitle||(m.file.startsWith('meteor')?SUB.meteor:'Caught on our sky camera');
+    Object.assign(v.style,{width:W+'px',height:H+'px',right:(1328-W/2)+'px',top:(489-H/2)+'px'})};v.preload='auto';v.src='meteors/'+m.file;v.playbackRate=1;
+  metT=setTimeout(()=>{if(up())v.play().catch(()=>{})},m.slow?1100:0);$('sub').textContent=m.subtitle||(m.file.startsWith('meteor')?SUB.meteor:'Caught on our sky camera');
   $('mcT').textContent=m.title||'Caught on camera';$('mcS').textContent=m.sub?[m.date,m.sub].filter(Boolean).join(' · '):[m.date,m.place].filter(Boolean).join(' · ')+(m.date||m.place?' · ':'')+'Our Night Sky meteor camera · shown again in slow motion'}
-const hasMeteors=()=>(window.METEORS||[]).length>0;
+const hasMeteors=()=>metL().length>0;
 
 // nightly prayer: 9 PM Eastern, the stream pauses for a few minutes of prayer with that day's !pray requests
 let prayers=(store.get('ons_prayers')||[]).filter(p=>Date.now()-p.at<864e5);
@@ -5871,7 +5879,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1798507971';
+const BUILD='1798511059';
 setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 

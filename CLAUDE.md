@@ -501,3 +501,9 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - The picture window on `cand` plays the newest public frames of one camera with nothing marked.
 - Greg's own reports (`submitted/reports.json`) are unchanged.
 - Test: `?scene=cand` or `?scene=deep` with `&psfeed=<url of a stream.json, pictures in img/ beside it>`.
+
+## Caught on camera: Greg's original meteor recordings (Greg, 2026-12-28)
+- He found the processed clips (meteor-01 to meteor-11: stacked, darkened, re-encoded at about 0.1 Mbps) terrible: "trim these ones but keep the quality the same". So `meteors/meteor-<date>-<time>.mp4` are his Drive originals cut with `ffmpeg -t N -c copy`; every frame was checked identical (framemd5). They start at 0 and stop before the "Captured by Wyze Cam v3" end card (13.8 s). The camera's own grain and clock stay.
+- The slow-motion replay is `playbackRate` 0.35 on the same file over `slow` in meteors.js, never a second encoded copy. The place in the list is remembered across reloads (`ons_mi`).
+- 26 clips from Dec 29, 2026 (`from`). Left out, not meteors: insects or birds (Jun 10, Jun 21 and Jun 22, 2026, Oct 8, 2023; Jun 22 used to be meteor-03), lightning May 17, 2026, clouds Feb 23, 2023, animal Dec 16, 2022. Also left out: Nov 13, 2024 (cut off in the corner) and an undated color clip with a green detection box (e8a06e19..., another camera: ask Greg whose it is).
+- Do not use meteor-01 to meteor-11 for anything new; use the originals. Do not call one a fireball unless it was reported as one.

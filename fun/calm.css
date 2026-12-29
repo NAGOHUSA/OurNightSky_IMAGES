@@ -62,3 +62,6 @@ body.calm.skc.skc.cbig #chat.hasqr{display:flex;flex-direction:column;padding:16
 body.calm.skc.skc.cbig #game{padding:12px 18px}body.calm.skc.skc.cbig #game #gmQr{display:none}
 body.calm .foot{bottom:20px}
 }
+
+/* a meteor low in the picture: the caption goes to the top edge so it never covers the streak (capTop in meteors.js) */
+body.calm.cbig #meteor.captop .mc{top:192px!important;bottom:auto!important;border-radius:24px 24px 0 0;border-top:0;border-bottom:1px solid rgba(127,227,208,.45)}

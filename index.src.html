@@ -2478,14 +2478,19 @@ function ltTick(){const f=ltFacts();if(!f.length)return;const el=$('lthird');el.
 let ltT=null;
 
 // meteor clips Greg caught on camera: meteors/meteors.js sets window.METEORS=[{file,date,place,title}]
-let mi=0;
-function meteorScene(){const L=window.METEORS||[];if(!L.length)return;const m=L[mi++%L.length],v=$('mvid');
-  v.onended=()=>{if(document.body.classList.contains('photo-on')&&$('meteor').style.opacity==='1')meteorScene()};
+let mi=store.get('ons_mi')||0,metT=null,metF='';
+const metL=()=>(window.METEORS||[]).filter(m=>!m.from||NOW()>=new Date(m.from));
+function meteorScene(){const L=metL();if(!L.length)return;if(L[mi%L.length].file===metF)mi++;const m=L[mi%L.length],v=$('mvid'),up=()=>document.body.classList.contains('photo-on')&&$('meteor').style.opacity==='1';
+  mi=(mi+1)%L.length;store.set('ons_mi',mi);clearTimeout(metT);metF=m.file;$('meteor').classList.toggle('captop',!!m.capTop);let again=0;
+  // an original recording: hold the first picture a moment (some meteors start at once), play it, then the same file again in slow motion
+  const next=()=>{if(!up())return;if(m.slow&&!again){again=1;v.currentTime=m.slow[0];v.playbackRate=.35;v.play().catch(()=>{});return}meteorScene()};
+  v.onended=next;v.ontimeupdate=()=>{if(again===1&&v.currentTime>=m.slow[1]){again=2;v.pause();metT=setTimeout(next,700)}};
   v.onloadedmetadata=()=>{const w=v.videoWidth,h=v.videoHeight;if(!w)return;const k=Math.min(1,1052/w,590/h),W=Math.round(w*k),H=Math.round(h*k);
     // framed at no more than the clip's own size, centred in the window area
-    Object.assign(v.style,{width:W+'px',height:H+'px',right:(1328-W/2)+'px',top:(489-H/2)+'px'})};v.src='meteors/'+m.file;v.currentTime=0;v.play().catch(()=>{});$('sub').textContent=m.subtitle||(m.file.startsWith('meteor')?SUB.meteor:'Caught on our sky camera');
+    Object.assign(v.style,{width:W+'px',height:H+'px',right:(1328-W/2)+'px',top:(489-H/2)+'px'})};v.preload='auto';v.src='meteors/'+m.file;v.playbackRate=1;
+  metT=setTimeout(()=>{if(up())v.play().catch(()=>{})},m.slow?1100:0);$('sub').textContent=m.subtitle||(m.file.startsWith('meteor')?SUB.meteor:'Caught on our sky camera');
   $('mcT').textContent=m.title||'Caught on camera';$('mcS').textContent=m.sub?[m.date,m.sub].filter(Boolean).join(' · '):[m.date,m.place].filter(Boolean).join(' · ')+(m.date||m.place?' · ':'')+'Our Night Sky meteor camera · shown again in slow motion'}
-const hasMeteors=()=>(window.METEORS||[]).length>0;
+const hasMeteors=()=>metL().length>0;
 
 // nightly prayer: 9 PM Eastern, the stream pauses for a few minutes of prayer with that day's !pray requests
 let prayers=(store.get('ons_prayers')||[]).filter(p=>Date.now()-p.at<864e5);
