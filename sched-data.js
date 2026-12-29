@@ -24,13 +24,13 @@ function schedClock(m){m=(m+1440)%1440;var h=Math.floor(m/60),x=m%60;return (h%1
 // today's programs: {id,i,t,s,from,to,when,on}. from/to are minutes after midnight Eastern; to may run past 1440.
 function schedDay(ms){var e=schedEt(ms),dk=schedDark(ms),quiz=typeof SHOW_SETS==='object'&&SHOW_SETS&&SHOW_SETS[e.day],L=[
   {id:'earth',i:'🌎',t:'Earth Watch',s:'Quakes, storms, volcanoes and oceans, live',from:300,to:dk,when:'5 AM to dark'},
-  {id:'lesson',i:'🏮',t:'Greg & Sam Explain',s:'A new lesson each morning, then every hour',from:420,to:dk,when:'7 AM to dark'},
   {id:'myst',i:'🔍',t:'Mystery Object of the Day',s:'It zooms out every hour. Type !guess in chat',from:540,to:1200,when:'9 AM to 8 PM'},
   {id:'joke',i:'😂',t:'Joke of the Day',s:'A new Greg & Sam Short on YouTube',from:900,to:915,when:'3 PM'},
   {id:'meteor',i:'☄️',t:'Meteor Watch',s:"Greg's sky camera, whenever the stars are out",from:dk,to:1740,when:'Dark ('+schedClock(dk)+') to 5 AM'},
   {id:'scope',i:'🔭',t:"Live through Greg's telescope",s:'Clear evenings only, weather permitting',from:Math.max(1110,dk),to:0,when:'About '+schedClock(Math.max(1110,Math.ceil(dk/30)*30))},
   {id:'answer',i:'💡',t:'Mystery Object: the answer',s:'Did you guess it?',from:quiz?1251:1245,to:quiz?1254:1250,when:quiz?'8:51 PM':'8:45 PM'},
   {id:'prayer',i:'🙏',t:'Evening prayer',s:"With today's prayer requests from chat",from:1260,to:1265,when:'9 PM'}];
+  if(e.day>='2026-12-30')L.push({id:'lesson',i:'🏮',t:'Greg & Sam Explain',s:'A new lesson each morning, then every hour',from:420,to:dk,when:'7 AM to dark'});
   if(quiz)L.push({id:'quiz',i:'✨',t:'Cosmic Quiz Show',s:quiz.title+': family trivia, live',from:1200,to:1250,when:'8 PM'});
   if(e.wd==='Sun')L.push({id:'week',i:'🎬',t:"This Week's Night Sky",s:'The best of the last seven nights',from:990,to:1005,when:'4:30 PM'});
   L.sort(function(a,b){return a.from-b.from});L.forEach(function(x){x.on=x.to>x.from&&(e.m>=x.from&&e.m<x.to||x.to>1440&&e.m<x.to-1440);x.past=!x.on&&e.m>=Math.max(x.from+5,x.to)&&x.to<=1440&&!(x.id==='scope')});return L}
