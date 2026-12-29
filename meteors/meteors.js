@@ -16,6 +16,16 @@ window.METEORS=[
   "capTop": true
  },
  {
+  "file": "meteor-color-trail.mp4",
+  "title": "Watch the glowing trail it leaves",
+  "sub": "Our Night Sky sky camera · shown again in slow motion",
+  "from": "2026-12-29T00:00:00-05:00",
+  "slow": [
+   0,
+   3
+  ]
+ },
+ {
   "file": "meteor-2026-08-21-0231.mp4",
   "date": "Aug 21, 2026",
   "title": "Caught on our meteor camera",
