@@ -255,6 +255,7 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
   - 01-03 9:30 AM: TONIGHT: The Quadrantid Meteor Shower (f8cMePHc7QE)
   - 01-03 12:30 PM: Will You REALLY See 100 Meteors an Hour Tonight? (xDkSnLyM1Bc)
   - 01-03 7:00 PM: Watch the Meteor Shower With Us TONIGHT (ZmpEzm0fZhw)
+  - **Dec 29 has six on purpose (Greg asked, 2026-12-28, 10:15 PM):** "We May Have Found FOUR Comets!" (a4EbE-dQmuw, 9:30 AM ET, his four endorsed Sungrazer reports), plus a channel post at 10:00 AM. No task may move it or add more that day. Made with `shorts/comets/report.py` (source `shorts/comets/2026-12-29-four-comets.json`): reuse it for new reports, always "possible comet" until confirmed.
   - Dec 29, 30 and 31 are full at five. Jan 1 to 3 have room for the Joke of the Day only. A trend radar Short goes out only if it truly cannot wait.
   - Related video is the channel trailer until the Quadrantids video AQLiuARGrPw is public (Dec 30, 4:00 PM ET); then every countdown Short points at it (CLFczWBaAIE has none until then).
   - **This ends the two-a-day test: do not send the Jan 5 comparison as a test of how many a day.** On Jan 5 compare the 16 with the jokes instead (median views and stayed to watch at the same age) and say which hooks held people. YouTube's Shorts fault may still be showing.

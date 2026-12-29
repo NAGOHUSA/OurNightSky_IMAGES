@@ -1,0 +1,9 @@
+{"pill": "COMET REPORT ☄️", "set": "lunar", "date": "2026-12-29", "outfit": "space", "flip": false, "scene": "moon",
+ "intro": [["g", "We may have found FOUR comets!"], ["s", "FOUR?! I only have two paws free!"]],
+ "cases": [
+  {"id": "gh-20261228102242", "date": "Sep 13", "group": "Meyer family", "path": [[1009,136],[930,78],[840,12]], "g": "September 13. A tiny dot sails past the Sun.", "s": "Hi, tiny dot!", "stamp": "ENDORSED ✓"},
+  {"id": "gh-20261228102257", "date": "Oct 6", "group": "Meyer family", "path": [[1008,133],[944,70],[868,9]], "g": "October 6. Another one, on almost the same path!", "s": "Is it doing LAPS?", "stamp": "ENDORSED ✓"},
+  {"id": "gh-20261228101013", "date": "Nov 9", "group": "Meyer family", "path": [[889,250],[857,111],[815,7]], "g": "November 9. That's number three!", "s": "I'm running out of paws!", "stamp": "ENDORSED ✓"},
+  {"id": "gh-20261225231618", "date": "Dec 15", "group": "Kreutz family", "path": [[218,983],[222,905]], "g": "December 15. This one's from a different family.", "s": "Comets have FAMILIES? Who brings the snacks?!", "stamp": "ENDORSED ✓", "hold": 1.3, "stampTop": 150}],
+ "outro": [["g", "Fellow hunters endorsed all 4. Now we wait!"], ["s", "I'm GREAT at waiting! Is it official yet?"]],
+ "endTitle": "Join our comet hunt!", "endText": "comets.ournightsky.us ☄️"}
