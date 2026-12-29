@@ -361,6 +361,7 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - The stream page sends its map lights (city, region, place, time; no names) every 10 minutes to the play Worker, POST `/api/spinsave` with the `samkey`. The Worker keeps them in D1 table `spin` for 14 days and serves them at GET `/api/spins`, which live.ournightsky.us reads so its map matches the stream.
 
 ## Both apps on the stream (2026-12-20)
+- **The app is how you PLAY ALONG with the stream (Greg, 2026-12-29).** On screen, in chat and in descriptions: "Your phone is the controller": catch Sam first, pick what plays next, sky trivia, light up the map, alerts. Never call it "the devotional app"; the devotional is one extra inside it. Scenes `app` (iPhone only) and `apps` (both stores) play twice per cycle, 45 s. Android viewers are sent to live.ournightsky.us/play until Google Play has the app.
 - Scene `apps` (60 s, once per cycle, in place of the old `app` card): three store screenshots at a time from `apps/`, how it works, QR codes for the App Store and Google Play (build.py `URLS`: app, onsand). The rotating QR card's app entry then points at live.ournightsky.us/app/?s=qr, which sends each phone to its own store, and one LIVE SKY line joins.
 - It turns on by itself: `appsOn()` reads ONSLIVE `data/apps.json` (raw.githubusercontent.com, every 30 min, kept in localStorage `ons_apps`); a GitHub Action there flips `android` once Google Play shows the app. Until then the old iPhone-only `app` scene plays.
 - Test: `?scene=apps&appson=1`.

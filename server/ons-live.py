@@ -193,11 +193,12 @@ def go_live(yt, s, new):
 def welcome():
     """Chat text, 200 characters at most. The app wording follows the same flag as the website (on once Google Play has the app)."""
     try:
-        app = 'free iPhone and Android app there' if json.loads(http('GET', APPS)).get('android') is True else 'free iPhone app there (Android coming soon!)'
+        app = 'iPhone and Android app' if json.loads(http('GET', APPS)).get('android') is True else 'iPhone app'
     except Exception:
-        app = 'free app there'
-    return ('\U0001F52D More night sky fun with Greg & Sam: live.ournightsky.us \U0001F4F1 Get our ' + app
-            + ', play along and track comets. \U0001F3EB Teachers, put your class on the map!')
+        app = 'app'
+    # Greg, 2026-12-29: the app is how you play along with the stream, never "the devotional app"
+    return ('\U0001F4F1 Play along with Greg & Sam! Catch Sam, vote on what plays next and answer trivia in our free ' + app
+            + ' or at live.ournightsky.us \U0001F3EB Teachers, put your class on the map!')
 
 
 def greet(yt, b, s):

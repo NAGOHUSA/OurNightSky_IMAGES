@@ -122,7 +122,12 @@ body.duo #scope .scF,body.duo #scope .scM{top:192px}body.duo #scope .scD{top:701
 #driftwood .dwB{padding:16px 28px}#driftwood .dwB h2{font-size:48px;line-height:1}#driftwood .dwB .t{font-size:26px;margin-bottom:6px}#driftwood .dwB li{font-size:24px;line-height:1.2;margin-bottom:5px}#driftwood .dwQ i{width:138px;height:138px;margin-bottom:2px}#driftwood .dwQ b{font-size:24px;line-height:1.1}#driftwood .dwQ u{display:none}#driftwood .dwB em{font-size:24px;line-height:1.1;margin-top:10px}
 #myst li{font-size:31px;line-height:1.2}#myst p{font-size:29px;line-height:1.3}#myst em{font-size:28px}
 #stickers .stkQ p{font-size:25px;line-height:1.28}
-#app .aw{top:192px;height:594px;grid-template-columns:480px 1fr;padding:0 56px;border-radius:26px;background:var(--panel);border:1px solid rgba(127,227,208,.5)}#app .aq{width:480px;height:480px}#app h2{font-size:64px}#app p{font-size:32px;line-height:1.36}#app .k,#app .u{font-size:29px}
+#app .aw{top:192px;height:594px;grid-template-columns:650px 1fr;gap:40px;padding:0 44px 0 16px;border-radius:26px;background:var(--panel);border:1px solid rgba(127,227,208,.5);overflow:hidden}
+#app .aph{display:flex;gap:18px}#app .aph img{width:316px;height:562px;border-radius:20px;display:block}
+#app .k{font-size:29px;line-height:1.1}#app h2{font-size:54px;line-height:1.08;margin:6px 0 18px}#app h2 em{font-style:normal;color:var(--star)}
+#app .apr{display:grid;grid-template-columns:1fr 272px;gap:26px;align-items:center}#app ol{margin:0;padding-left:34px}#app li{font:400 30px/1.2 Outfit;margin-bottom:14px}#app li b{color:var(--acc);font-weight:600}
+#app .aq{background:none;width:272px;height:auto;padding:0;text-align:center;border-radius:0}#app .aq i{display:block;background:#fff;border-radius:18px;padding:10px;width:272px;height:272px}#app .aq b{display:block;font:700 31px Outfit;margin-top:8px}
+#app .u{font-size:27px;margin-top:16px}
 #prayer .pw{top:200px}#prayer .pl{margin-top:30px}#prayer .pl div{font-size:29px;line-height:1.25}
 #quiz .qzR{padding:22px 16px}#qzH,#qzN{line-height:1.2}
 
