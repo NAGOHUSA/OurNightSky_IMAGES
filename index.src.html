@@ -953,6 +953,8 @@ let [CNAME,CREG,LAT,LON,TZ,SOUTHERN]=CITIES[CK];
 const cityLabel=()=>`${CNAME}, ${CREG}`;
 const ptr={us:Math.max(-1,US.indexOf(CK)-1),south:Math.max(-1,SOUTH.indexOf(CK)-1)};
 const MODE=qs.get('mode')||'stream';
+// Calm layout: one card at a time, and fun/calm.js alone decides when it changes (Greg, 2026-12-28). cardHold() = ms the card on screen still needs to be read.
+const calmOn=MODE==='stream'&&qs.get('calm')!=='0',readMs=(t,min=12,max=26)=>Math.max(min,Math.min(max,5+String(t||'').trim().split(/\s+/).length*.5))*1000;let cardHold=()=>0,cardVerse=()=>{};
 document.body.classList.add(MODE);
 let TSIM=null;const NOW=()=>TSIM?new Date(TSIM):new Date();
 const stage=$('stage');
@@ -997,7 +999,7 @@ function verse(){const L=eveOn()?V_EVE:V,[q,r]=L[vi%L.length];$('vq').textConten
 // long verses shrink a little so they always fit their card, never below 22px
 function vFit(){if(MODE==='short')return;const q=$('vq'),b=$('verse');for(let z=29;z>=21;z--){q.style.setProperty('font-size',z+'px','important');if(q.offsetHeight+$('vr').offsetHeight+8<=b.clientHeight-16)break}}
 {let was='';setInterval(()=>{const k=document.body.classList.contains('mw-on')+'';if(k!==was){was=k;vFit()}},3000)}
-verse();setInterval(()=>{$('verse').style.opacity=0;setTimeout(()=>{verse();$('verse').style.opacity=1},2600)},60000);
+verse();if(!calmOn)setInterval(()=>{$('verse').style.opacity=0;setTimeout(()=>{verse();$('verse').style.opacity=1},2600)},60000);
 
 // rotating support card
 const QR=__QRS__;
@@ -1012,7 +1014,7 @@ let qi=0;function qcard(){let [k,t,s,u]=QC[qi++%QC.length];
   else if(k==='app'&&appsOn())[k,t,s,u]=['appx','Get the Our Night Sky app','Free on iPhone and Android','live.ournightsky.us/app'];  // both stores: the page sends each phone to its own store
   else if(k==='play'&&document.body.classList.contains('photo-on'))[k,t,s,u]=QC[qi++%QC.length];  // the big play-along panel is already up on photo scenes
   $('qr').dataset.k=k;$('qr').style.opacity=0;setTimeout(()=>{$('qrSvg').innerHTML=QR[k];$('qrT').textContent=t;$('qrS').textContent=s;$('qrU').textContent=u.replace('/','/\u200b');$('qr').style.opacity=''},800)}
-qcard();setInterval(qcard,30000);$('appQr').innerHTML=QR.app;$('apQi').innerHTML=QR.app;$('apQa').innerHTML=QR.onsand;if(QR.cls)$('ckQr').innerHTML=QR.cls;$('gmQr').innerHTML=QR.play;$('ppQr').innerHTML=QR.play;$('mapQr').innerHTML=QR.play;
+qcard();if(!calmOn)setInterval(qcard,30000);$('appQr').innerHTML=QR.app;$('apQi').innerHTML=QR.app;$('apQa').innerHTML=QR.onsand;if(QR.cls)$('ckQr').innerHTML=QR.cls;$('gmQr').innerHTML=QR.play;$('ppQr').innerHTML=QR.play;$('mapQr').innerHTML=QR.play;
 
 // stars (J2000 RA h, Dec °, mag)
 const S=__STARS__;
@@ -1556,7 +1558,7 @@ function show(n){if(n==='driftwood')store.set('ons_dw',dwSlot());if(n==='breakin
   $('sub').textContent=(n==='south'?`Southern skies: right now over ${cityLabel()}`:n==='sky'?`The sky right now over ${cityLabel()}`:SUB[n])+(isSky&&REQBY?` · requested by ${REQBY}`:'');logScene(n);clearInterval(gT);clearInterval(cT);clearInterval(cAnim);clearInterval(rT);clearInterval(vT);clearInterval(vF);
   document.body.classList.toggle('app-on',n==='app');document.body.classList.toggle('apps-on',n==='apps');if(n==='apps')apStart();else apStop();document.body.classList.toggle('prayer-on',n==='prayer');document.body.classList.toggle('quiz-on',n==='quiz');document.body.classList.toggle('meet-on',n==='meet');document.body.classList.toggle('class-on',n==='class');if(n==='class')classScene();document.body.classList.toggle('dw-on',n==='driftwood');dwPlay(n==='driftwood');document.body.classList.toggle('santa-on',n==='santa');snow(n==='santa'&&season()==='christmas');if(n==='santa')santaScene();if(n==='santamap')stStart();else stStop();if(n==='iss')isStart();else isStop();if(n==='deep')deepStart();else deepStop();if(n==='comets')cmStart();else cmStop();if(n==='windows')lwStart();else lwStop();document.body.classList.toggle('eve-on',n==='eve');if(n==='eve')evStart();else if(n!=='home'&&n!=='gift')clearInterval(evTm);document.body.classList.toggle('home-on',n==='home');document.body.classList.toggle('gift-on',n==='gift');if(n==='home')hmStart();if(n==='gift')gfStart();if(n==='moon')mnStart();else clearInterval(mnTm);{const was=document.body.classList.contains('scope-on');document.body.classList.toggle('scope-on',n==='scope');if(was!==(n==='scope'))qcard()}document.body.classList.toggle('met-on',n==='metcam');if(n==='metcam')mtStart();else mtStop();funShow(n);if(n==='scope'){scopeStart();mwPic(true)}else{scopeStop();document.body.classList.remove('duo')}
   if(typeof sponNext==='function')sponNext(n);
-  if(n!=='gallery')document.body.classList.remove('see-on');const photo=n==='gallery'||n==='meteor';document.body.classList.toggle('photo-on',photo);if(photo&&$('qr').dataset.k==='play')qcard();clearInterval(ltT);if(n!=='prayer'){ltTick();ltT=setInterval(ltTick,14000)}
+  if(n!=='gallery')document.body.classList.remove('see-on');const photo=n==='gallery'||n==='meteor';document.body.classList.toggle('photo-on',photo);if(!calmOn&&photo&&$('qr').dataset.k==='play')qcard();clearInterval(ltT);if(!calmOn&&n!=='prayer'){ltTick();ltT=setInterval(ltTick,14000)}
   clearInterval(mT);if(n==='map'){mapScene();mT=setInterval(drawMap,120)}if(n==='meteor')meteorScene();if(n==='prayer')prayerScene();else{const v=$('mvid');if(n!=='meteor'&&v)v.pause()}
   if(n==='gallery'){gallery();gT=setInterval(gallery,17000)}if(n==='comet')lasco();if(n==='nasa')nasa();if(n==='earth')epic();if(n==='sun')swImgs();if(n==='events')events(NOW());if(n==='sched')schedShow();
   document.body.classList.toggle('myst-on',n==='myst'||n==='stickers');if(n==='myst')mystScene();if(n==='stickers'&&!$('stkQr').innerHTML)$('stkQr').innerHTML=QR.stk;
@@ -1745,7 +1747,7 @@ const cleanName=n=>{n=String(n||'').replace(/[^\p{L}\p{N} ._'@-]/gu,'').trim().s
 
 // --- chat card queue ---
 let chatQ=[],chatBusy=false;
-function chatShow(){if(chatBusy||!chatQ.length)return;chatBusy=true;const m=chatQ.shift(),el=$('chat');el.classList.toggle('coffee',m.k==='coffee'||!!m.qr);el.classList.toggle('hasqr',!!m.qr);$('chQ').innerHTML=m.qr?QR[m.qr]:'';
+function chatShow(){if(chatBusy||!chatQ.length||(calmOn&&(camBusy||cardHold()>0)))return;chatBusy=true;const m=chatQ.shift(),el=$('chat');el.classList.toggle('coffee',m.k==='coffee'||!!m.qr);el.classList.toggle('hasqr',!!m.qr);$('chQ').innerHTML=m.qr?QR[m.qr]:'';
   if(m.k==='hi'&&m.more&&m.more.length){const L=[m.name,...m.more],n=L.length;$('chK').textContent='Welcome to the stream';$('chT').textContent=n<=3?`Hi, ${L.slice(0,-1).join(', ')} and ${L[n-1]}! 👋`:`Hi, ${L.slice(0,2).join(', ')} and ${n-2} others! 👋`;$('chS').textContent=`${n} stargazers just said hello. Keep looking up!`}
   else if(m.k==='hi'){$('chK').textContent='Welcome to the stream';$('chT').textContent=`Hi, ${m.name}! 👋`;$('chS').textContent=m.from?`Watching from ${m.from}. Keep looking up!`:'So glad you are here. Keep looking up!'}
   else if(m.k==='pray'){$('chK').textContent='🙏 Prayer request';$('chT').textContent=`From ${m.name}`;$('chS').textContent=`“${m.text}” We are praying with you.`}
@@ -1754,7 +1756,7 @@ function chatShow(){if(chatBusy||!chatQ.length)return;chatBusy=true;const m=chat
     $('chS').textContent=m.again?`${m.level?m.level+' member. ':''}You help keep this sky on the air.`:m.kind==='member'?`${m.level?'Welcome, new '+m.level+'!':'Welcome aboard!'} You keep this sky on the air.`:m.kind==='extra'&&m.item?`${m.item}. You keep this sky on the air.`:`${m.count>1?m.count+' coffees! ':''}You keep this sky on the air. buymeacoffee.com/ournightsky`}
   else if(m.k==='msg'){$('chK').textContent=m.kick;$('chT').textContent=m.title;$('chS').textContent=m.sub}
   else if(m.k==='herebad'){$('chK').textContent='Sky request';$('chT').textContent=`Sorry, ${m.name}`;$('chS').textContent=`We couldn't find "${m.city}". Try !here followed by a city name.`}
-  el.classList.add('on');document.body.classList.add('chat-on');setTimeout(()=>{el.classList.remove('on');document.body.classList.remove('chat-on');setTimeout(()=>chatBusy=false,900)},m.qr?30000:m.k==='pray'?(chatQ.length>3?11000:16000):(chatQ.length>3?6000:9000))}
+  el.classList.add('on');document.body.classList.add('chat-on');setTimeout(()=>{el.classList.remove('on');document.body.classList.remove('chat-on');setTimeout(()=>chatBusy=false,900)},m.qr?30000:calmOn?readMs($('chT').textContent+' '+$('chS').textContent,chatQ.length>3?10:14):m.k==='pray'?(chatQ.length>3?11000:16000):(chatQ.length>3?6000:9000))}
 setInterval(chatShow,1000);
 
 // --- Stargazer games: chat votes for the next screen, sky trivia, weekly leaderboard (all from YouTube chat) ---
@@ -1779,10 +1781,10 @@ function gameEnd(){const g=game;
     voteNext=g.opts[w][0];g.result={w,n}}
   else if(g.k==='trivia'){const right=Object.entries(g.ans).filter(([,v])=>v.c===g.a).sort((a,b)=>a[1].t-b[1].t);
     right.forEach(([id,v],i)=>{if(v.n)addPts(id,v.n,i===0?5:3)});const fn=right.find(([,v])=>v.n);g.result={n:Object.keys(g.ans).length,right:right.length,first:fn&&fn[1].n}}
-  g.shownUntil=Date.now()+16e3;gameDraw()}
+  g.shownUntil=Date.now()+(calmOn?22e3:16e3);gameDraw()}
 function gameHide(){if(game)game.done=true;document.body.classList.remove('game-on')}
 function gameTick(){if(MODE==='short'||MODE==='sleep')return;const now=Date.now(),r=roundAt(now);
-  if(!game||game.n!==r.n){gameHide();if(!document.body.classList.contains('prayer-on'))gameStart(r);else game={k:'skip',n:r.n};return}
+  if(!game||game.n!==r.n){gameHide();if(calmOn&&!r.show&&cardHold()>0)return;if(!document.body.classList.contains('prayer-on'))gameStart(r);else game={k:'skip',n:r.n};return}
   if(game.done||game.k==='skip')return;
   if(game.k==='board'){if(now>game.close)gameHide();return}
   if(!game.result){if(now>game.close)gameEnd();else $('gmT').textContent=gmHow(game);return}
@@ -1973,7 +1975,10 @@ camSeason();setInterval(camSeason,60000);
 function deck(name,n){let d=store.get('ons_deck_'+name);if(!d||d.n!==n||d.i>=d.o.length){const o=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}d={n,o,i:0}}const v=d.o[d.i++];store.set('ons_deck_'+name,d);return v}
 let camBusy=false,camK=0;
 const XM_RE=/Sam-ta|Santa|sleigh|Rudolph|nice list|Christmas/;   // Christmas lines only in the Christmas season (Greg, 2026-12-25)
-function camSay(who,text,ms){if(camBusy||ewCalm())return false;if(XM_RE.test(text)&&season()!=='christmas'){who='s';text='Quick stretch. Quick sniff. Back to guarding the stars. 🐾'}camBusy=true;$('camBk').textContent=who==='s'?'🐶 Sam':'🔭 Greg';$('camBt').textContent=text;$('camB').classList.add('on');document.body.classList.add('camtalk');
+function camSay(who,text,ms){if(camBusy||ewCalm())return false;
+  // their line waits until the card on screen has been read; not over a vote, trivia or a message
+  if(calmOn){if(chatBusy||(document.body.classList.contains('game-on')&&!document.body.classList.contains('quiz-on')))return false;const w=cardHold();if(w>30e3)return false;if(w>0){camBusy=true;setTimeout(()=>{camBusy=false;camSay(who,text,ms)},w+60);return true}ms=Math.max(ms||0,readMs(text))}
+ if(XM_RE.test(text)&&season()!=='christmas'){who='s';text='Quick stretch. Quick sniff. Back to guarding the stars. 🐾'}camBusy=true;$('camBk').textContent=who==='s'?'🐶 Sam':'🔭 Greg';$('camBt').textContent=text;$('camB').classList.add('on');document.body.classList.add('camtalk');
   setTimeout(()=>{$('camB').classList.remove('on');document.body.classList.remove('camtalk');setTimeout(()=>camBusy=false,600)},ms||Math.max(7000,Math.min(14000,text.length*90)));return true}
 function camPose(cls,ms){const c=camRoot();if(!c)return;c.classList.add(cls);setTimeout(()=>c.classList.remove(cls),ms)}
 function camTalk(){const c=camRoot();if(!c||document.body.classList.contains('news-on')||document.hidden||MODE==='short'||MODE==='sleep'||chatBusy||chatQ.length||samCur||document.body.classList.contains('prayer-on'))return;
@@ -2058,7 +2063,7 @@ function handleMsg(m){const sn=m.snippet,ad=m.authorDetails||{};if(!sn||sn.type!
   if(lc.startsWith('!pray')){const q=text.slice(5).trim();if(q.length>=3&&q.length<=140&&!/\d{4,}/.test(q)){chatQ.push({k:'pray',name,text:q});addPrayer(name,q)}return}
   if(lc.startsWith('!guess')){const q=text.slice(6).trim();if(q.length>1)myGuess(id,name,q);return}
   if(ewChat(text,lc,name)||funChat(text,lc,name,id))return;
-  if(lc.startsWith('!verse')){verse();return}
+  if(lc.startsWith('!verse')){if(calmOn)cardVerse();else verse();return}
   if(eveOn()&&/^!cookies?\b/.test(lc)){cookie(id,name);return}
   if(eveOn()&&/^!candles?\b/.test(lc)){candle(id,name);return}
   const greet=/^(merry christmas|happy christmas|hi|hello|hey|howdy|hiya|greetings|hola|bonjour|good (morning|afternoon|evening|night))\b/i.test(text);
