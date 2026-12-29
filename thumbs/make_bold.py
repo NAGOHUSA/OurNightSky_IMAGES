@@ -73,7 +73,7 @@ def moon_bg(d):
     if z: return sky + '<div class="gl" style="left:520px;top:-150px;width:1000px;height:1000px;background:radial-gradient(circle,#ffdf9acc 48%,#ffb84055 58%,transparent 70%)"></div>' + f'<div class="moon" style="left:640px;top:-40px;width:760px;height:760px;background-image:url(\'{f(u)}\')"></div>'
     return sky + f'<div style="position:absolute;left:520px;top:-300px;width:900px;height:1600px;background:url(\'{f(u)}\') center/cover;mix-blend-mode:screen;transform:translateY(-160px);filter:brightness(1.3)"></div>'
 POOL = {  # photo number on the main branch, css that puts the subject on the right, clear of the words
- 'meteor': [(20, 'left:0;top:-420px;width:1280px;height:1600px;filter:brightness(1.55) contrast(1.3) saturate(1.7) hue-rotate(-35deg)'), (20, 'left:150px;top:-300px;width:1280px;height:1600px;filter:brightness(1.6) contrast(1.35) saturate(1.5)')],
+ 'meteor': [(20, 'left:0;top:-420px;width:1280px;height:1600px;filter:brightness(1.55) contrast(1.3) saturate(1.7) hue-rotate(-35deg)'), (20, 'left:0;top:-300px;width:1280px;height:1600px;filter:brightness(1.6) contrast(1.35) saturate(1.5)')],
  'comet': [(35, 'left:-375px;top:-411px;width:1700px;height:1131px;filter:brightness(1.5) contrast(1.3) saturate(1.9)'), (43, 'filter:brightness(1.5) contrast(1.3) saturate(1.5)'), (1, 'top:-330px;height:1280px;filter:brightness(1.4) contrast(1.2) saturate(1.6)')],
  'planets': [(37, 'left:0;top:-60px;width:1600px;height:1067px;filter:brightness(1.5) saturate(1.5)'), (38, 'left:0;top:-122px;width:1500px;height:989px;filter:brightness(1.55) contrast(1.15) saturate(1.5)')],
  'christmas': [(38, 'left:0;top:-122px;width:1280px;height:844px;filter:brightness(1.55) contrast(1.15) saturate(1.5)')],
@@ -83,7 +83,33 @@ POOL = {  # photo number on the main branch, css that puts the subject on the ri
  'eclipse': [(26, 'left:200px;filter:contrast(1.1)'), (33, 'left:150px;filter:saturate(1.3)')],
  'blood-moon': [(39, 'left:250px;top:-280px;width:1280px;height:1280px;filter:brightness(1.3) saturate(1.3)'), (40, 'left:200px;top:-300px;width:1280px;height:1280px;filter:brightness(1.2) saturate(1.3)')]}
 COL = ['#ffd400', '#5ff5ff', '#7dff6b', '#ff8af0', '#ffb02e']
+# The Greg & Sam profile bubble (chars/cam.svg) in a different pose, ring color and place each day (Greg, 2026-12-29)
+def bubble(pose, css, ring, cls=''):
+    _k[0] += 1; k = f'k{_k[0]}_'; t = (R/'chars/cam.svg').read_text().replace('class="c-root"', f'class="c-root {pose} {cls}"', 1)
+    t = re.sub(r'id="([^"]+)"', lambda m: f'id="{k}{m[1]}"', t); t = re.sub(r'url\(#([^)]+)\)', lambda m: f'url(#{k}{m[1]})', t); t = re.sub(r'href="#([^"]+)"', lambda m: f'href="#{k}{m[1]}"', t)
+    return f'<div class="bub" style="{css};border-color:{ring}">{t}</div>'
+BUBCSS = '.bub{position:absolute;width:260px;height:260px;border:9px solid;border-radius:50%;overflow:hidden;box-shadow:0 8px 26px #000c;background:#101a38}.bub svg{width:100%;height:100%;display:block}'
+CLOSE = {'jupiter': ('gallery/instagram/yhy3nQBlqX.jpg', '48% 50%/660px'), 'saturn': ('gallery/instagram/4jt86Lhltx.jpg', '50% 52%/900px')}   # his own close-ups, shown in a ring beside the bright "star"
 async def live(theme, t1, t2, kicker, out, bg='', hat='', xmas=False, day=None):
+    """Greg, 2026-12-29 (after viewer feedback): one real picture, wide, not cut close; 2 to 5 words as a question; the bubble; no row of small tiles."""
+    import html
+    d = day or datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-5))).date(); k = d.toordinal()
+    if bg: back = img(bg, 'filter:brightness(1.2) saturate(1.3)')
+    elif theme == 'moon': back = moon_bg(d)
+    else: o = POOL.get('planets' if theme in CLOSE else theme) or POOL['stars']; i, css = o[0 if theme in CLOSE else k % len(o)]; css = 'left:-60px;top:-110px;width:1360px;height:906px;transform:scaleY(-1);filter:brightness(1.4) saturate(1.5)' if theme in CLOSE else css; back = img(n(i), css)
+    c = COL[k % 5]; low = k % 2 and theme not in CLOSE
+    if theme in CLOSE: u, z = CLOSE[theme]; back += f'<div style="position:absolute;left:740px;top:120px;width:470px;height:470px;border-radius:50%;border:9px solid {c};background:#000 url(\'{f(u)}\') {z};box-shadow:0 0 50px #000;filter:brightness(1.12) saturate(1.3)"></div>'
+    words = T(html.escape(t1), html.escape(t2), 'left:320px;bottom:36px' if low else 'left:44px;top:112px', c, (124, 124))
+    bub = bubble(('wave', 'point', 'boop', 'moon')[k % 4], 'left:28px;bottom:24px', c, ('xmas ' if xmas else '') + (f'hat-{hat}' if hat else ''))
+    shade = 'linear-gradient(0deg,#050814b0,transparent 50%)' if low else 'linear-gradient(90deg,#050814a0,transparent 55%)'
+    body = back + f'<div style="position:absolute;inset:0;background:{shade}"></div>' + f'<div class="pill" style="font-size:44px;top:26px">{html.escape(kicker)}</div>' + words + bub
+    async with async_playwright() as p:
+        b = await p.chromium.launch(); g = await b.new_page(viewport={'width': 1280, 'height': 720})
+        await g.set_content(f'<meta charset=utf-8><style>{CSS}{BUBCSS}</style>{body}', wait_until='networkidle'); await g.evaluate('document.fonts.ready')
+        await g.evaluate("w=>{for(const e of document.querySelectorAll('#t b')){e.style.width='max-content';let s=parseFloat(e.style.fontSize);while(e.offsetWidth>w&&s>60){s-=3;e.style.fontSize=s+'px'}}}", 780 if low else 660)
+        await g.wait_for_timeout(300); await g.screenshot(path=out, type='jpeg', quality=90); await b.close()
+    print('ok live', theme or 'photo', out)
+async def live_old(theme, t1, t2, kicker, out, bg='', hat='', xmas=False, day=None):
     import html
     d = day or datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-5))).date(); k = d.toordinal()
     if bg: back = img(bg, 'filter:brightness(1.2) saturate(1.3)')
