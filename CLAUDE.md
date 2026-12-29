@@ -49,6 +49,10 @@ A1, 2 OCPU/12 GB) pulls this branch into /home/ubuntu/ons-live every 2 minutes (
 - LIVE SKY facts (`ltFacts()`) must stay under about 90 letters. Star map names never overlap (`LB` in `drawDome`). `comets/skychart.js` has a new option `text` (bigger letters), not yet copied to ONSLIVE.
 - Older sizes and positions further down in this file are from before this change; tv.css wins. To go back: empty tv.css is not enough (font sizes in index.src.html changed too), revert the commit.
 
+## Supporter cards with a QR code (Greg, 2026-12-27 and 12-28)
+- "Dedicate tonight's sky" at 10 and 40 past the hour, "This page sponsored by <name>" (Buy Me a Coffee code, supporters take turns) at 25 and 55 past; 30 s each. Not during prayer, quiz, breaking news, fireworks or a serious earthquake. Tests: `?dedcard=1`, `?sponcard=1`. The small sponsor line in the footer stays.
+- Beside a big picture the card is 360x360: the text must stay at three lines or fewer, or the code is pushed out of the card (it was cut off on Dec 28).
+
 ## Calm layout (Greg, 2026-12-27: "one big picture, fewer boxes"; the normal look since that night)
 - Files `fun/calm.css` and `fun/calm.js` (build.py puts them in last, after tv.css). `body.calm`. **To go back to the old look:** change `!=='0'` to `==='1'` in calm.js, rebuild, push. `?calm=0` shows the old look in a test.
 - Why: people who came from YouTube search left after about 40 seconds (Dec 20 to 26). Newcomers should see one thing.
@@ -368,6 +372,7 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - No next-screen votes meanwhile (phones may still show them), and `!here` gives a welcome card and a map light instead of a sky screen. Night-only screens (`find`, `story`, `jup`) no longer get a turn while the camera is sending.
 - Camera pictures missing for over 2 minutes: the normal rotation fills in until they are back.
 - **The map stays on behind clouds (Greg, 2026-12-26: "add back stars overlay and constellations and plane and satellite tracking").** `ovAim()`: names, lines, satellites and planes are drawn from the aim of the last clear night (`ons_skyaim2`, 10 days at most) when no stars are recognised; the panel then says "Clouds? The map shows where they are". This replaces "never on clouds" below for `metcam`, the telescope side-by-side and the corner window. `find`, the station alert and clear-night counts still need real stars (`ovOn()`). **When Greg says he moved the camera, set `SKY_MOVED` in `fun/fun.js` to that time (UTC) and rebuild:** names, lines, satellites and planes then stay off until it has seen stars again, and the aim is found by itself. Without it they sit in the wrong places on cloudy nights. Last move: 2026-12-27, out of the rain.
+- **Changed 2026-12-27 and 12-28 (Greg):** the camera has the main screen only while stars are recognised (`mtSky()`, last seen under 20 minutes ago); on clouds the normal rotation plays. Dec 28 it missed a hazy starry sky, because half of the 22 brightest stars had to be seen and haze left 9. Now 7 matched stars (and 30%) are enough with a known aim, a new weak aim needs a second look 4 minutes later (`maybe`, `some()` in `skycam/overlay.js`), and a second try looks for fainter points. Tested: clouds, rain dots and fixed bright dots never count as stars.
 - If the astronomy library fails to load, `mwSun()` goes by the clock (7 PM to 5 AM), so it can never run in the afternoon.
 
 ## Star names on the sky camera (Greg, 2026-12-25)

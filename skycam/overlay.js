@@ -13,7 +13,7 @@
   function toVec(x, y, w) { const s = L0.w / w, a = x * s - L0.cx, b = L0.cy - y * s, r = Math.hypot(a, b) / L0.f; let t = r; for (let i = 0; i < 8; i++) t = r / (1 + L0.k * t * t); const q = Math.hypot(a, b) || 1; return [Math.sin(t) * a / q, Math.sin(t) * b / q, -Math.cos(t)] }
 
   // bright points: brighter than their surroundings, small and round
-  function blobs(img, W, H) {
+  function blobs(img, W, H, low = 16) {
     const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, W, H);
     const d = g.getImageData(0, 0, W, H).data, n = W * H, p = new Float32Array(n), I = new Float64Array((W + 1) * (H + 1));
     for (let i = 0; i < n; i++) p[i] = (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 3;
@@ -21,7 +21,7 @@
     const q = new Float32Array(n), B = 13; let v2 = 0, vn = 0;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const x0 = Math.max(0, x - B), x1 = Math.min(W, x + B + 1), y0 = Math.max(0, y - B), y1 = Math.min(H, y + B + 1);
       const m = (I[y1 * (W + 1) + x1] - I[y0 * (W + 1) + x1] - I[y1 * (W + 1) + x0] + I[y0 * (W + 1) + x0]) / ((x1 - x0) * (y1 - y0)), v = p[y * W + x] - m; q[y * W + x] = v; if (v < 12) { v2 += v * v; vn++ } }
-    const th = Math.max(16, 5 * Math.sqrt(v2 / Math.max(1, vn))), seen = new Uint8Array(n), out = [], st = [];
+    const th = Math.max(low, 5 * Math.sqrt(v2 / Math.max(1, vn))), seen = new Uint8Array(n), out = [], st = [];
     for (let i = 0; i < n; i++) { if (seen[i] || q[i] < th) continue; st.length = 0; st.push(i); seen[i] = 1; let a = 0, f = 0, sx = 0, sy = 0, x0 = W, x1 = 0, y0 = H, y1 = 0;
       while (st.length) { const j = st.pop(), x = j % W, y = (j - x) / W, v = q[j]; a++; f += v; sx += v * x; sy += v * y; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
         for (const k of [x > 0 && j - 1, x < W - 1 && j + 1, y > 0 && j - W, y < H - 1 && j + W]) if (k !== false && !seen[k] && q[k] >= th) { seen[k] = 1; st.push(k) } }
@@ -45,6 +45,9 @@
   // judge a rotation: how many of the brightest stars that should be in the picture are really there
   function judge(Q, S, B, W, H, tol) { const vis = inView(Q, S.L, W, H).slice(0, 22), m = matches(Q, vis, B, tol); return { n: m.length, of: vis.length, m } }
   const good = j => j.n >= 7 && j.n >= j.of * .5;
+  // Haze hides the fainter half (Greg, 2026-12-28: 9 of 22 stars seen, names and Meteor Watch stayed off). With an aim that is already known, 7 stars in the right places
+  // cannot be chance. A new aim found with this few stars is only trusted when the next look, 4 minutes or more later, finds the stars there again.
+  const some = j => j.n >= 7 && j.n >= j.of * .3;
 
   function solve(B, S, W, H) {
     const top = B.slice(0, 11), cat = S.L.filter(s => s.m < 2.6).slice(0, 70); let best = null;
@@ -58,14 +61,23 @@
   const O = window.ONS_OVL = { Q: null, ok: 0, last: null, blobs, toPix, fresh: (t = Date.now()) => !!O.Q && t - O.ok < 20 * 6e4 };
   const face = () => { const z = [-O.Q[2][0], -O.Q[2][1], -O.Q[2][2]]; O.az = (Math.atan2(-z[1], z[0]) / R + 360) % 360; O.alt = Math.asin(z[2]) / R };
   { const s = load(); if (s && s.Q) { O.Q = s.Q; face() } }
+  // possible aim, waiting for a second look. Starts with the one worked out from the broadcast of 2026-12-28 (due south, 77 degrees up); harmless once the camera is moved
+  let maybe = { t: 0, Q: [[-0.00122, 0.99997, 0.00802], [0.97588, -0.00056, 0.21832], [0.21832, 0.00809, -0.97584]] };
   // one look at a night picture (about a tenth of a second); every few minutes is plenty
   O.check = function (img, t, at) {
-    const W = 1056, H = 594, B = blobs(img, W, H).map(b => ({ x: b[0], y: b[1], f: b[2], v: toVec(b[0], b[1], W) })); if (B.length < 7) return O.last = { stars: B.length, ok: false };
-    const S = sky(t, at, 4.3); let J = O.Q && judge(O.Q, S, B, W, H, 1.2), how = 'kept';
-    if (J && good(J)) O.Q = refine(O.Q, J.m); else { const b = solve(B, S, W, H); if (b && good(b.J)) { O.Q = b.Q; J = b.J; how = 'found' } else return O.last = { stars: B.length, ok: false, n: b ? b.J.n : 0, of: b ? b.J.of : 0 } }
+    const W = 1056, H = 594, S = sky(t, at, 4.3); let r;
+    // second try with a lower bar for faint stars in a bright, hazy sky
+    for (const low of [16, 8]) { r = look(img, t, S, W, H, low); if (r.ok) break }
+    return O.last = r };
+  function look(img, t, S, W, H, low) {
+    const B = blobs(img, W, H, low).map(b => ({ x: b[0], y: b[1], f: b[2], v: toVec(b[0], b[1], W) })); if (B.length < 7) return { stars: B.length, ok: false };
+    let J = O.Q && judge(O.Q, S, B, W, H, 1.2), how = 'kept';
+    if (J && some(J)) O.Q = refine(O.Q, J.m);
+    else if (maybe && t - maybe.t >= 24e4 && some(J = judge(maybe.Q, S, B, W, H, .9))) { O.Q = refine(maybe.Q, J.m); how = 'seen twice' }
+    else { const b = solve(B, S, W, H); if (b && good(b.J)) { O.Q = b.Q; J = b.J; how = 'found' } else { if (b && some(b.J) && (!maybe || t - maybe.t >= 24e4)) maybe = { t, Q: b.Q }; return { stars: B.length, ok: false, n: b ? b.J.n : 0, of: b ? b.J.of : 0 } } }
     O.ok = t; try { localStorage.setItem(key, JSON.stringify({ Q: O.Q, at: t })) } catch (e) { }
     face();
-    return O.last = { stars: B.length, ok: true, how, n: J.n, of: J.of, az: Math.round(O.az), alt: Math.round(O.alt) } };
+    return { stars: B.length, ok: true, how, n: J.n, of: J.of, az: Math.round(O.az), alt: Math.round(O.alt) } }
 
   // where a direction (north, west, up) lands in the picture, or null; and which of the places in L ([name, ra, dec], default the constellations) are in it
   O.pix = (v, W, H) => { if (!O.Q) return null; const p = toPix(mul(O.Q, v), W); return p && p[0] > 4 && p[1] > 4 && p[0] < W - 4 && p[1] < H - 4 ? p : null };

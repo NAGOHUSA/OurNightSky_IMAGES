@@ -57,7 +57,8 @@ body.calm.skc.skc.cbig .verse{padding:14px 22px!important}body.calm.skc.skc.cbig
 body.calm.skc.skc.cbig .qr{padding:14px 18px!important;gap:10px}body.calm.skc.skc.cbig .qr>span{flex:0 0 180px}body.calm.skc.skc.cbig .qr svg{width:180px;height:180px}body.calm.skc.skc.cbig .qr b{font-size:28px}body.calm.skc.skc.cbig .qr :is(div span,em){font-size:24px;line-height:1.15}
 body.calm.skc.skc.cbig #camB{font-size:31px;line-height:1.26;padding:20px 24px}
 body.calm.skc.skc.cbig #chat{padding:20px 24px!important}body.calm.skc.skc.cbig #chat span{-webkit-line-clamp:6}
-body.calm.skc.skc.cbig #chat.hasqr b{font-size:28px}body.calm.skc.skc.cbig #chat.hasqr span{-webkit-line-clamp:4}body.calm.skc.skc.cbig #chat.hasqr #chQ{width:140px!important;height:140px!important;margin-top:6px}
+/* the card is 360x360 here: text first, the code keeps its 150px whatever the text does (it was cut off at the bottom until 2026-12-28) */
+body.calm.skc.skc.cbig #chat.hasqr{display:flex;flex-direction:column;padding:16px 22px!important}body.calm.skc.skc.cbig #chat.hasqr>*{flex:0 0 auto}body.calm.skc.skc.cbig #chat.hasqr small{font-size:24px;line-height:1.15}body.calm.skc.skc.cbig #chat.hasqr b{font-size:28px;-webkit-line-clamp:1;white-space:nowrap;margin:3px 0}body.calm.skc.skc.cbig #chat.hasqr span{line-height:1.2;-webkit-line-clamp:3}body.calm.skc.skc.cbig #chat.hasqr #chQ{width:150px!important;height:150px!important;margin:auto auto 0!important}
 body.calm.skc.skc.cbig #game{padding:12px 18px}body.calm.skc.skc.cbig #game #gmQr{display:none}
 body.calm .foot{bottom:20px}
 }

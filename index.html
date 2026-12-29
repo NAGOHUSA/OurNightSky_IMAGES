@@ -2211,7 +2211,8 @@ body.calm.skc.skc.cbig .verse{padding:14px 22px!important}body.calm.skc.skc.cbig
 body.calm.skc.skc.cbig .qr{padding:14px 18px!important;gap:10px}body.calm.skc.skc.cbig .qr>span{flex:0 0 180px}body.calm.skc.skc.cbig .qr svg{width:180px;height:180px}body.calm.skc.skc.cbig .qr b{font-size:28px}body.calm.skc.skc.cbig .qr :is(div span,em){font-size:24px;line-height:1.15}
 body.calm.skc.skc.cbig #camB{font-size:31px;line-height:1.26;padding:20px 24px}
 body.calm.skc.skc.cbig #chat{padding:20px 24px!important}body.calm.skc.skc.cbig #chat span{-webkit-line-clamp:6}
-body.calm.skc.skc.cbig #chat.hasqr b{font-size:28px}body.calm.skc.skc.cbig #chat.hasqr span{-webkit-line-clamp:4}body.calm.skc.skc.cbig #chat.hasqr #chQ{width:140px!important;height:140px!important;margin-top:6px}
+/* the card is 360x360 here: text first, the code keeps its 150px whatever the text does (it was cut off at the bottom until 2026-12-28) */
+body.calm.skc.skc.cbig #chat.hasqr{display:flex;flex-direction:column;padding:16px 22px!important}body.calm.skc.skc.cbig #chat.hasqr>*{flex:0 0 auto}body.calm.skc.skc.cbig #chat.hasqr small{font-size:24px;line-height:1.15}body.calm.skc.skc.cbig #chat.hasqr b{font-size:28px;-webkit-line-clamp:1;white-space:nowrap;margin:3px 0}body.calm.skc.skc.cbig #chat.hasqr span{line-height:1.2;-webkit-line-clamp:3}body.calm.skc.skc.cbig #chat.hasqr #chQ{width:150px!important;height:150px!important;margin:auto auto 0!important}
 body.calm.skc.skc.cbig #game{padding:12px 18px}body.calm.skc.skc.cbig #game #gmQr{display:none}
 body.calm .foot{bottom:20px}
 }
@@ -3869,7 +3870,7 @@ function chatShow(){if(chatBusy||!chatQ.length)return;chatBusy=true;const m=chat
     $('chS').textContent=m.again?`${m.level?m.level+' member. ':''}You help keep this sky on the air.`:m.kind==='member'?`${m.level?'Welcome, new '+m.level+'!':'Welcome aboard!'} You keep this sky on the air.`:m.kind==='extra'&&m.item?`${m.item}. You keep this sky on the air.`:`${m.count>1?m.count+' coffees! ':''}You keep this sky on the air. buymeacoffee.com/ournightsky`}
   else if(m.k==='msg'){$('chK').textContent=m.kick;$('chT').textContent=m.title;$('chS').textContent=m.sub}
   else if(m.k==='herebad'){$('chK').textContent='Sky request';$('chT').textContent=`Sorry, ${m.name}`;$('chS').textContent=`We couldn't find "${m.city}". Try !here followed by a city name.`}
-  el.classList.add('on');document.body.classList.add('chat-on');setTimeout(()=>{el.classList.remove('on');document.body.classList.remove('chat-on');setTimeout(()=>chatBusy=false,900)},m.qr?22000:m.k==='pray'?(chatQ.length>3?11000:16000):(chatQ.length>3?6000:9000))}
+  el.classList.add('on');document.body.classList.add('chat-on');setTimeout(()=>{el.classList.remove('on');document.body.classList.remove('chat-on');setTimeout(()=>chatBusy=false,900)},m.qr?30000:m.k==='pray'?(chatQ.length>3?11000:16000):(chatQ.length>3?6000:9000))}
 setInterval(chatShow,1000);
 
 // --- Stargazer games: chat votes for the next screen, sky trivia, weekly leaderboard (all from YouTube chat) ---
@@ -4205,12 +4206,16 @@ const SUB_M=qs.has('subcard')?1:30,SUB_L=[['Sam has one small request','Tap Like
 let subSlot=qs.has('subcard')?-1:Math.floor((Date.now()+10*6e4)/(SUB_M*6e4));
 if(MODE==='stream')setInterval(()=>{const k=Math.floor((Date.now()+(SUB_M>1?10*6e4:0))/(SUB_M*6e4));if(k===subSlot||chatQ.length>3)return;subSlot=k;
   const L=SUB_L.filter(x=>!/2,000/.test(x[0])||(goal.subs&&goal.subs<2000)),x=L[k%L.length];chatQ.push({k:'msg',kick:'🐾 From Sam',title:x[0],sub:x[1]})},15000);
-// "Dedicate tonight's sky" (Greg, 2026-12-27): a card with its own QR code at 10 and 40 past the hour, 22 s so there is time to scan (test: ?dedcard=1).
+// "Dedicate tonight's sky" (Greg, 2026-12-27): a card with its own QR code at 10 and 40 past the hour, 30 s so there is time to scan (test: ?dedcard=1).
 // Never during the prayer, the quiz, breaking news or a serious earthquake.
-const DED_L=['Scan, and your words go on this stream for 24 hours: a birthday, a memory.','Scan to put your words on this stream for 24 hours. Greg reads each one.'];
+const DED_L=['Scan, and your words go on this stream for 24 hours.','Scan to put your words on this stream for 24 hours. Greg reads each one.'];
 const dedK=()=>Math.floor((Date.now()-10*6e4)/18e5);let dedSlot=qs.has('dedcard')?-1:dedK();
 if(MODE==='stream')setInterval(()=>{const k=dedK();if(k===dedSlot||chatQ.length>3)return;if(['prayer','quiz','breaking','ewalert','fw'].includes(curScene)||(typeof ewCalm==='function'&&ewCalm()))return;dedSlot=k;
   chatQ.push({k:'msg',qr:'ded',kick:"✨ Dedicate tonight's sky · $15",title:'For someone you love',sub:DED_L[k&1]})},15000);
+// "This page sponsored by" (Greg, 2026-12-28): a supporter's name on its own card with the Buy Me a Coffee code, at 25 and 55 past the hour (test: ?sponcard=1). Replaces the small thank-you card. The footer line stays.
+const spoK=()=>Math.floor((Date.now()-25*6e4)/18e5);let spoSlot=qs.has('sponcard')?-1:spoK();
+if(MODE==='stream')setInterval(()=>{const k=spoK(),L=supList();if(k===spoSlot||!L.length||chatQ.length>3)return;if(['prayer','quiz','breaking','ewalert','fw'].includes(curScene)||(typeof ewCalm==='function'&&ewCalm()))return;spoSlot=k;
+  chatQ.push({k:'msg',qr:'coffee',kick:'☕ This page sponsored by',title:cleanName(L[k%L.length].name),sub:'Want your name here? Scan to buy Greg & Sam a coffee.'})},15000);
 function playToast(k,m){if(Date.now()-(playToastAt[k]||0)<(k==='pin'?45e3:9e4)||chatQ.length>3)return;playToastAt[k]=Date.now();chatQ.push(m)}
 function playStats(){const t=playTot;if(!t)return;const p=[];if(t.pin)p.push(`📍 ${t.pin} light${t.pin>1?'s':''} from ${t.places} place${t.places>1?'s':''}`);if(t.clear)p.push(`✨ ${t.clear} clear`);if(t.cloudy)p.push(`☁️ ${t.cloudy} cloudy`);if(t.meteor)p.push(`☄️ ${t.meteor} meteor${t.meteor>1?'s':''} spotted`);if(t.iss)p.push(`🛰️ ${t.iss} saw the space station`);
   $('mapT').textContent=p.length?'Tonight from your phones: '+p.join(' · '):'';$('ppS').textContent=p.length?'Tonight: '+p.slice(0,3).join(' · '):''}
@@ -4600,11 +4605,10 @@ function dedShow(){if(!dedL.length)return;const d=dedL[dedI++%dedL.length];const
 // supporters added by hand in supporters.js (works with or without the relay): welcome card when new, then a thank-you card every 30 min
 let supI=0;const supList=()=>{const a=(window.SUPPORTERS||[]).concat(relayMembers,relaySponsors).filter(x=>x&&x.name&&!isBad(x.name)),seen=new Set();return a.filter(x=>{const k=cleanName(x.name).toLowerCase();if(seen.has(k))return false;seen.add(k);return true})};
 function supLocal(){(window.SUPPORTERS||[]).filter(x=>x&&x.name&&!isBad(x.name)).forEach(x=>{if(supSeen[x.id])return;supSeen[x.id]=Date.now();store.set('ons_sup_seen',supSeen);if(Date.now()-Date.parse(x.added||0)<7*864e5&&chatQ.length<6)chatQ.push({k:'coffee',name:cleanName(x.name),kind:x.kind||'member',level:x.level&&!isBad(x.level)?x.level:'',count:1})})}
-function supAgain(){const L=supList();if(!L.length||chatQ.length>2)return;const x=L[supI++%L.length];chatQ.push({k:'coffee',again:true,name:cleanName(x.name),kind:x.kind||'member',level:x.level&&!isBad(x.level)?x.level:'',count:1})}
 function supReload(){const sc=document.createElement('script');sc.src='supporters.js?t='+Date.now();sc.onload=()=>{sc.remove();supLocal()};sc.onerror=()=>sc.remove();document.head.appendChild(sc)}
 let sponI=Math.floor(Math.random()*50);
 function sponNext(n){const L=supList();if(!L.length||n==='prayer'){document.body.classList.remove('spon-on');$('ftS').textContent='';return}const x=L[sponI++%L.length];$('sponN').textContent=cleanName(x.name);$('ftS').innerHTML='☕ This page sponsored by <b></b>';$('ftS').lastChild.textContent=cleanName(x.name);document.body.classList.add('spon-on')}
-if(MODE!=='short'){setTimeout(supLocal,8000);setInterval(supReload,3*6e4);setInterval(supAgain,30*6e4)}
+if(MODE!=='short'){setTimeout(supLocal,8000);setInterval(supReload,3*6e4)}
 window.supFeed=supFeed;if(SUP){supFeed();setInterval(supFeed,30000);setInterval(dedShow,20000)}
 
 // --- !here <city>: next sky scene shows that city ---
@@ -5853,7 +5857,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1798477338';
+const BUILD='1798505130';
 setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
