@@ -2,7 +2,7 @@ const LESSON={title:'Two Stars Playing Peekaboo',
 about:'One star, or two? Greg and Sam grab lanterns to show how a dip in starlight gives away a hidden pair.',
 idea:'Some points of light are really two stars circling each other. When one passes in front, the light drops for a while. Astronomers call the pair an eclipsing binary. Our own search flagged one, TIC 49824041: its light dips about every 3.43 days, but the pair takes 6.86 days to go around, so there are two dips every lap. The eclipses are still a candidate, not yet in an official catalog.',
 tryit:'Two people walk slowly in a circle in a dim room, each holding a flashlight pointed toward you at chest height. Watch from one side and count how often one light gets blocked in a full lap. Keep the lights out of everyone\'s eyes.',
-thumb:{t:26.3,words:['One star?','Look again'],y:40,size:190,down:215,front:true,sky:'#050920'},
+thumb:{t:45,words:['Not a planet'],y:850,size:165,align:'left',front:true},
 beats:[
  {at:'title',who:'s',text:'Greg! That star just winked at me!'},
  {at:'wink',who:'g',text:'Good eye, Sam! Its light drops a tiny bit, again and again.'},
@@ -28,6 +28,7 @@ scene({t,u,n,at,ask,since,c,f}){
   const lan=(o,off,col)=>K.lantern(f,o.x,o.y-off*o.s,1.05*(1+.12*(o.z===5?1:-1)*.5),col);
   const L=[[g,G,300,'#ffc24d'],[q,S,120,'#9cc8ff']].sort((a,b)=>a[0].d-b[0].d);if(hid&&k<.75)lan(L[1][1],L[1][2],L[1][3]);else L.forEach(l=>lan(l[1],l[2],l[3]));
   if(!window.TH){K.bar(f,760,170,620,48,k,'Light you see');if(k<.75)K.text(f,'DIP!',1500,196,72,'#ff9d5c')}return{greg:G,sam:S}}
+ if(window.TH&&at==='space'){K.sky(c,t,'#03061a','#0d1a4a');K.ball(c,1235,330,300,'#9cc8ff',.9);K.ball(c,790,430,365,'#ffc24d',.9);return{sam:{x:1690,y:800,s:.62}}}
  if(at==='space'){const s=since('space'),w=s*1.05+.7;K.sky(c,t,'#03061a','#0d1a4a');const cx=960,cy=300,rx=330,ry=52,r=104,a={x:cx+Math.cos(w)*rx,y:cy+Math.sin(w)*ry,d:Math.sin(w),col:'#ffc24d'},b={x:cx-Math.cos(w)*rx,y:cy-Math.sin(w)*ry,d:-Math.sin(w),col:'#9cc8ff'};
   K.ring(c,cx,cy,rx,ry,'rgba(255,255,255,.2)',4);[a,b].sort((p,q)=>p.d-q.d).forEach(p=>K.ball(c,p.x,p.y,r*(1+.08*p.d),p.col,.8));if(ask)return{};
   const dip=v=>{const D=Math.abs(2*Math.cos(v)*rx);return D<2*r?Math.pow(1-D/(2*r),.8)*110:0};c.fillStyle='rgba(6,12,36,.85)';c.beginPath();c.roundRect(360,480,1200,300,30);c.fill();K.text(c,'Light over time',400,512,38,'#c9d6f2','left');c.strokeStyle='#7fe3d0';c.lineWidth=9;c.lineJoin='round';c.beginPath();for(let x=0;x<=1120;x+=5){const v=w-(1120-x)/1120*9;const y=600+dip(v);x?c.lineTo(400+x,y):c.moveTo(400+x,y)}c.stroke();K.ball(c,1520,600+dip(w),15,'#ffd27f');if(n>=9){const m=n>=10?2:1,q=Math.floor((w-Math.PI/2)/Math.PI),X=j=>400+1120-(w-Math.PI/2-(q-j)*Math.PI)/9*1120,x2=X(0),x1=X(m);if(x1>420){for(const x of[x1,x2]){c.strokeStyle='#ffd27f';c.lineWidth=5;c.beginPath();c.moveTo(x,560);c.lineTo(x,585);c.stroke()}c.beginPath();c.moveTo(x1,572);c.lineTo(x2,572);c.stroke();K.text(c,m===2?'One full lap: 6.86 days':'3.43 days',(x1+x2)/2,532,42,'#ffd27f')}K.text(c,'TIC 49824041, an eclipse candidate',400,750,28,'#9fb0d8','left')}
