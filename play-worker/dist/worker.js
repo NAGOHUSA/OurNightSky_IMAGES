@@ -189,6 +189,9 @@ async function init(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS samx(voter TEXT,t INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS cls(id INTEGER PRIMARY KEY AUTOINCREMENT,t INTEGER,grade TEXT,label TEXT,city TEXT,region TEXT,cc TEXT,lat REAL,lon REAL,h TEXT)'),
     db.prepare('CREATE TABLE IF NOT EXISTS spin(k TEXT PRIMARY KEY,city TEXT,region TEXT,lat REAL,lon REAL,t INTEGER)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS sky(id INTEGER PRIMARY KEY,t INTEGER,j TEXT)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS act(id INTEGER PRIMARY KEY AUTOINCREMENT,t INTEGER,k TEXT,v TEXT,voter TEXT,name TEXT,h TEXT)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS act_t ON act(t)'),
     db.prepare('CREATE TABLE IF NOT EXISTS ans(n INTEGER,voter TEXT,choice INTEGER,name TEXT,t INTEGER,PRIMARY KEY(n,voter))'),
   ]);
 }
@@ -209,6 +212,9 @@ function pubRound(now) {
   return o;
 }
 
+// Meteor cam extras (2026-12-28): the stream page says what is open (/api/skystate, same key as /api/samchat); older than 3 minutes = closed
+async function skyNow(db, now) { const r = await db.prepare('SELECT t,j FROM sky WHERE id=1').first(); if (!r || now - r.t > 18e4) return { on: false }; try { return JSON.parse(r.j); } catch (e) { return { on: false }; } }
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), p = url.pathname, now = Date.now();
@@ -226,16 +232,20 @@ export default {
       const ss = Math.max(+url.searchParams.get('ss') || 0, now - 36e5);
       const sam = (await db.prepare('SELECT n,voter,name,t FROM sam WHERE t>? ORDER BY t LIMIT 100').bind(ss).all()).results;
       const o = { now, n, ev, ans, sam };
+      // meteor cam taps from phones, for stream pages that know them (they send &as=)
+      if (url.searchParams.has('as')) o.act = (await db.prepare('SELECT id,t,k,v,voter,name FROM act WHERE t>? ORDER BY t LIMIT 40').bind(Math.max(+url.searchParams.get('as') || 0, now - 12e4)).all()).results;
       if (url.searchParams.get('tot')) {
         const rows = (await db.prepare('SELECT k,COUNT(*) c,COUNT(DISTINCT region) r FROM ev WHERE t>? GROUP BY k').bind(now - 12 * 36e5).all()).results;
         const tot = { pin: 0, places: 0, clear: 0, cloudy: 0, meteor: 0, iss: 0 };
         rows.forEach(x => { tot[x.k] = x.c; if (x.k === 'pin') tot.places = x.r; });
         tot.sam = ((await db.prepare('SELECT COUNT(*) c FROM sam WHERE t>?').bind(now - 12 * 36e5).first()) || {}).c || 0;
         o.tot = tot;
-        if (Math.random() < 0.05) await db.batch([db.prepare('DELETE FROM ev WHERE t<?').bind(now - 15 * 864e5), db.prepare('DELETE FROM ans WHERE t<?').bind(now - 2 * 864e5), db.prepare('DELETE FROM sam WHERE t<?').bind(now - 400 * 864e5), db.prepare('DELETE FROM samx WHERE t<?').bind(now - 864e5), db.prepare('DELETE FROM cls WHERE t<?').bind(now - 400 * 864e5)]);
+        if (Math.random() < 0.05) await db.batch([db.prepare('DELETE FROM ev WHERE t<?').bind(now - 15 * 864e5), db.prepare('DELETE FROM ans WHERE t<?').bind(now - 2 * 864e5), db.prepare('DELETE FROM sam WHERE t<?').bind(now - 400 * 864e5), db.prepare('DELETE FROM samx WHERE t<?').bind(now - 864e5), db.prepare('DELETE FROM act WHERE t<?').bind(now - 2 * 864e5), db.prepare('DELETE FROM cls WHERE t<?').bind(now - 400 * 864e5)]);
       }
       return json(o);
     }
+
+    if (p === '/api/sky') return json({ ...(await skyNow(db, now)), now });
 
     if (p === '/api/spins') {
       // the stream's own map lights (cities named in live chat), city level only, no names; for the website's map (2026-12-20)
@@ -308,6 +318,38 @@ export default {
       return json({ ok: true, n: st.length });
     }
 
+    if (p === '/api/skystate') {
+      if (await sha(String(b.key || '')) !== SAMKEY_HASH) return json({ error: 'forbidden' }, 403);
+      const j = JSON.stringify(b.s && typeof b.s === 'object' ? b.s : { on: false });
+      if (j.length > 6000) return json({ error: 'too big' }, 400);
+      await db.prepare('INSERT OR REPLACE INTO sky(id,t,j) VALUES(1,?,?)').bind(now, j).run();
+      return json({ ok: true });
+    }
+
+    if (p === '/api/skyact') {
+      // a tap on the phone page: only things that are open right now, and never free text except a short, filtered constellation name
+      const voter = clip(b.voter, 24).replace(/\s/g, ''), k = String(b.k || ''), s = await skyNow(db, now);
+      if (voter.length < 8) return json({ error: 'bad voter' }, 400);
+      if (!s.on) return json({ error: 'closed' }, 409);
+      let v = '';
+      if (k === 'peek' || k === 'light') { if (!(s[k] || []).includes(b.v)) return json({ error: 'closed' }, 409); v = b.v; }
+      else if (k === 'exit') { if (!s.exit || now > s.exit.until) return json({ error: 'closed' }, 409); if (!['left', 'right', 'top', 'bottom'].includes(b.v)) return json({ error: 'bad' }, 400); v = b.v; }
+      else if (k === 'square') { if (!s.square) return json({ error: 'closed' }, 409); if (!/^[a-d][1-3]$/.test(String(b.v))) return json({ error: 'bad' }, 400); v = b.v; }
+      else if (k === 'draw') {
+        const d = b.v || {}, i = Array.isArray(d.i) ? d.i.slice(0, 9).map(Number) : [], w = String(d.w || '').replace(/[^\p{L} '-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 18);
+        if (!s.draw || d.id !== s.draw.id) return json({ error: 'closed' }, 409);
+        if (new Set(i).size < 3 || i.some(n => !Number.isInteger(n) || n < 0 || n >= s.draw.p.length)) return json({ error: 'bad' }, 400);
+        if (w.length < 2 || BAD.test(w) || BAD.test(w.replace(/[^\p{L}]/gu, ''))) return json({ error: 'name' }, 400);
+        v = JSON.stringify({ id: d.id, i, w });
+      } else return json({ error: 'bad' }, 400);
+      // requests: one a minute for each phone, ten a minute for each network (a classroom shares one); guesses: every 3 seconds
+      const ask = k === 'peek' || k === 'light' || k === 'draw';
+      const r = await db.prepare("SELECT SUM(CASE WHEN voter=? AND t>? AND (k IN ('peek','light','draw'))=? THEN 1 ELSE 0 END) a, COUNT(*) c FROM act WHERE (voter=? OR h=?) AND t>?").bind(voter, now - (ask ? 6e4 : 3000), ask ? 1 : 0, voter, h, now - 6e4).first();
+      if (r && (r.a > 0 || r.c >= (ask ? 10 : 40))) return json({ error: 'wait' }, 429);
+      await db.prepare('INSERT INTO act(t,k,v,voter,name,h) VALUES(?,?,?,?,?,?)').bind(now, k, v, voter, ytName(b.name), h).run();
+      return json({ ok: true });
+    }
+
     if (p === '/api/spinsave') {
       // the stream page sends its map lights here, with the same key as /api/samchat
       if (await sha(String(b.key || '')) !== SAMKEY_HASH) return json({ error: 'forbidden' }, 403);
@@ -368,6 +410,8 @@ input{font:16px system-ui;width:100%;padding:12px;border-radius:12px;border:1px 
 .samrow{display:flex;gap:12px;align-items:center;margin-bottom:10px}.samimg{flex:0 0 74px;height:88px}.samimg svg{width:100%;height:100%}.samrow p{margin:0}
 .bd{margin:0;padding-left:26px;font-size:16px}.bd li{padding:5px 0;border-bottom:1px solid var(--line)}.bd li b{color:var(--warm);float:right}.bd li:first-child{font-weight:700}
 .nrow{display:flex;gap:10px}.nrow input{flex:1;min-width:0;margin:0}.nrow button{flex:0 0 auto;width:auto;padding:0 22px;text-align:center}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button,.chips button{width:auto;padding:10px 14px;font-size:15px;text-align:center}.tabs .on{background:#173a35;border-color:var(--acc);color:var(--acc)}.chips{display:flex;flex-wrap:wrap;gap:8px}
+.sq{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.sq button{text-align:center;padding:16px 0;border-radius:8px}#skMap{display:block;width:100%;background:#091124;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;touch-action:manipulation}
 </style></head><body>
 <h1>Our Night Sky <span>● LIVE</span></h1><p class="sub">Play along with the 24/7 live sky. What you tap shows up on the stream in seconds.</p>
 
@@ -379,6 +423,9 @@ input{font:16px system-ui;width:100%;padding:12px;border-radius:12px;border:1px 
 <button class="big" id="pinBtn" disabled>✨ Light my spot</button><button class="link" id="chgBtn">Not right? Change city</button><div class="ok" id="pinOk"></div></div>
 
 <div class="card" id="cGame"><h2 id="gT">🎮 Live game</h2><div class="tim" id="gTim"></div><div class="q" id="gQ"></div><div class="opts" id="gOpts"></div><div class="ok" id="gOk"></div></div>
+
+<div class="card" id="cSky"><h2>🌌 Play with the live sky</h2><p id="skP">Checking the sky camera…</p><div id="skAll" hidden>
+<div class="tabs" id="skTabs"></div><div class="tim" id="skTip"></div><div id="skBody"></div></div><div class="ok" id="skOk"></div></div>
 
 <div class="card" id="cSam"><div class="samrow"><div class="samimg">__SAM_MINI__</div><div><h2>🐾 Spot Sam!</h2><p>Sam, Greg's puppy, sneaks onto the stream at random. Tap the moment you see him for stars ⭐ (first spotter gets 5).</p></div></div>
 <button class="big" id="samBtn">🐶 I spotted Sam!</button><div class="ok" id="samOk"></div></div>
@@ -422,6 +469,25 @@ function showRound(r){round=r;const g=$('gOpts');g.innerHTML='';$('gOk').textCon
   (r.opts||[]).forEach((o,i)=>{const b=document.createElement('button');b.textContent=(r.k==='vote'?(i+1):'ABC'[i])+'   '+o;if(picked[r.n]===i)b.classList.add('hl');if(r.a!=null&&i===r.a)b.classList.add('hl');b.disabled=!open||picked[r.n]!=null&&r.k==='trivia';
     b.onclick=async()=>{const x=await post('/api/answer',{n:r.n,choice:i,voter}).catch(()=>({}));if(x.ok){picked[r.n]=i;showRound(r);$('gOk').textContent=r.k==='vote'?'Vote counted! You can change it until the round closes.':'Locked in! Watch the stream for the answer.'}else $('gOk').textContent='This round just closed. A new one starts soon!'};g.appendChild(b)});
   if(r.k==='trivia'&&r.a!=null)$('gOk').textContent=(picked[r.n]===r.a?'⭐ You got it! ':picked[r.n]!=null?'Not this time. ':'')+'Answer: '+r.opts[r.a]+'. '+r.fact}
+// the meteor cam extras: what is open right now comes from the stream (/api/sky), taps go to /api/skyact
+let sky=null,skTab='',skMine=[],skDots=0,skSig='',skBusy=0;
+const skDo=async(k,v,msg)=>{if(Date.now()<skBusy)return;skBusy=Date.now()+2500;$('skOk').textContent='Sending…';const r=await post('/api/skyact',{voter,k,v}).catch(()=>({}));$('skOk').textContent=r.ok?msg:r.error==='wait'?'One at a time! Try again in a minute.':r.error==='name'?'Please pick another name for it.':r.error==='closed'?'That one just closed. Try another!':'Could not reach the stream. Try again.';return r.ok};
+const skBtn=(t,f,c)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(c)b.className=c;b.onclick=f;return b};
+const SKT={peek:['🔭 Peek','Tap one. Greg\u2019s own photo opens at its real spot in the live sky!'],light:['✨ Starlight','Tap a star and see what year its light left.'],exit:['🛰️ Satellite','Which side of the picture will it leave? A right answer wins stars.'],square:['🎯 Next meteor','Call the square where the next one will show. It counts until our camera catches a streak.'],draw:['✏️ Draw','Tap three or more stars to connect them, then name your constellation.']};
+function skDraw(){const B=$('skBody');B.innerHTML='';$('skTip').textContent=SKT[skTab][1];const C=document.createElement('div');C.className='chips';
+  if(skTab==='peek'||skTab==='light'){sky[skTab].forEach((n,i)=>C.appendChild(skBtn(n,()=>skDo(skTab,n,'Sent! Watch the sky camera on the stream. 👀'))));B.appendChild(C)}
+  if(skTab==='exit'){const g=document.createElement('div');g.className='grid';[['left','⬅️ Left'],['right','➡️ Right'],['top','⬆️ Top'],['bottom','⬇️ Bottom']].forEach(x=>g.appendChild(skBtn(x[1],()=>skDo('exit',x[0],'Locked in: '+x[0]+'! Your newest guess counts.'))));B.appendChild(g)}
+  if(skTab==='square'){const g=document.createElement('div');g.className='sq';[1,2,3].forEach(r=>'abcd'.split('').forEach(c=>g.appendChild(skBtn(c.toUpperCase()+r,async e=>{const t=e.target;if(await skDo('square',c+r,'You called '+c.toUpperCase()+r+'! 10 stars if the next streak lands there.')){g.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'));t.classList.add('hl')}}))));B.appendChild(g)}
+  if(skTab==='draw'){const D=sky.draw;if(skDots!==D.id){skDots=D.id;skMine=[]}const N='http://www.w3.org/2000/svg',s=document.createElementNS(N,'svg');s.id='skMap';s.setAttribute('viewBox','0 0 1056 594');const el=(t,a)=>{const e=document.createElementNS(N,t);for(const k in a)e.setAttribute(k,a[k]);s.appendChild(e);return e};
+    const pl=el('polyline',{fill:'none',stroke:'#ff9fd0','stroke-width':8,'stroke-linejoin':'round','stroke-linecap':'round'}),upd=()=>pl.setAttribute('points',skMine.map(i=>D.p[i].join(',')).join(' '));
+    D.p.forEach((p,i)=>{const c=el('circle',{cx:p[0],cy:p[1],r:14,fill:'#fff'}),h=el('circle',{cx:p[0],cy:p[1],r:62,fill:'transparent'});h.style.cursor='pointer';if(skMine.includes(i))c.setAttribute('fill','#ff9fd0');h.onclick=()=>{if(skMine[skMine.length-1]===i||skMine.length>=9)return;skMine.push(i);c.setAttribute('fill','#ff9fd0');upd()}});upd();B.appendChild(s);
+    const i=document.createElement('input');i.maxLength=18;i.placeholder='Name it, e.g. Dragon';i.id='skNm';B.appendChild(i);const g=document.createElement('div');g.className='grid';g.appendChild(skBtn('Start over',()=>{skMine=[];skDraw()}));
+    g.appendChild(skBtn('🌟 Send it up',async()=>{if(new Set(skMine).size<3){$('skOk').textContent='Tap at least three stars first.';return}if(i.value.trim().length<2){$('skOk').textContent='Give it a name first.';i.focus();return}if(await skDo('draw',{id:D.id,i:skMine,w:i.value.trim()},'Sent! Your constellation goes up on the stream soon. 🌟')){skMine=[];skDraw()}}));B.appendChild(g)}}
+async function skLoad(){if(document.hidden)return;const r=await fetch('/api/sky').then(r=>r.json()).catch(()=>null);if(!r)return;sky=r;const on=r.on,T=on?Object.keys(SKT).filter(k=>k==='peek'||k==='light'?(r[k]||[]).length:k==='exit'?r.exit&&r.exit.until>r.now:r[k]):[];
+  $('skAll').hidden=!T.length;$('skP').textContent=T.length?'The sky camera sees stars right now. What you tap goes up on the stream.':'Opens after dark (US Eastern time) when our sky camera can see the stars. Come back tonight!';if(!T.length){skTab='';skSig='';return}
+  const g=JSON.stringify([T,r.peek,r.light,r.exit,r.draw&&r.draw.id]);if(g===skSig)return;const keep=skTab==='draw'&&$('skNm')&&T.includes('draw')&&r.draw.id===skDots;skSig=g;if(!T.includes(skTab))skTab=T.includes('exit')?'exit':T[0];
+  const tabs=()=>{$('skTabs').innerHTML='';T.forEach(k=>$('skTabs').appendChild(skBtn(SKT[k][0],()=>{skTab=k;$('skOk').textContent='';tabs();skDraw()},k===skTab?'on':'')))};tabs();if(!keep)skDraw()}
+skLoad();setInterval(skLoad,12000);document.addEventListener('visibilitychange',skLoad);
 setInterval(async()=>{const now=Date.now()+skew;if(round){const left=Math.max(0,Math.round((round.close-now)/1000));$('gTim').textContent=round.k!=='board'&&left>0?'Closes in '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):''}
   if(!round||now>round.end||(round.k==='trivia'&&now>round.close&&round.a==null)){const r=await fetch('/api/round').then(r=>r.json()).catch(()=>null);if(r){skew=r.now-Date.now();showRound(r)}}},1000);
 </script></body></html>`;

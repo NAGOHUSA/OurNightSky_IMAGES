@@ -1838,7 +1838,7 @@ if(MODE!=='short'){clsLoad();setInterval(clsLoad,20*6e4)}
 
 let samSince=Date.now()-3e5,playSince=Date.now()-6*36e5,playTot=null,playN=0,playFirst=true;const playToastAt={};
 async function playFeed(){if(!PLAY||MODE==='short')return;
-  try{const r=roundAt(Date.now()),f=await j(`${PLAY}/api/feed?since=${playSince}&ss=${samSince}&n=${r.n}${playN++%12===0?'&tot=1':''}`);
+  try{const r=roundAt(Date.now()),f=await j(`${PLAY}/api/feed?since=${playSince}&ss=${samSince}&n=${r.n}&as=${mxPs}${playN++%12===0?'&tot=1':''}`);(f.act||[]).forEach(a=>{mxPs=Math.max(mxPs,a.t);try{mxPhone(a)}catch(e){}});
     if(f.tot)playTot=f.tot;
     (f.ev||[]).forEach(e=>{playSince=Math.max(playSince,e.t);const nm=e.name&&!isBad(e.name)?cleanName(e.name):'';const place=e.city&&!isBad(e.city)?e.city:'';const rg=e.region&&!isBad(e.region)?e.region:'';
       if(e.k==='pin'&&place){addPin(place,rg,+e.lat,+e.lon,nm||'a friend');if(!playFirst&&!camBusy&&!(camRoot()&&camRoot().classList.contains('sleep'))){camPose('phone',5200);camSay('g',`Ooh, my phone! ${nm||'Someone'} just lit up the map from ${place}! 📱✨`,8000)}if(document.body.classList.contains('map-pins')||$('map').style.opacity==='1')mapScene();if(!playFirst)playToast('pin',{k:'msg',kick:'📍 New light on the map',title:nm?`${nm} in ${place}${rg?', '+rg:''}`:`Someone in ${place}${rg?', '+rg:''}`,sub:'Scan the code to add your light!'})}

@@ -4209,7 +4209,7 @@ if(MODE!=='short'){clsLoad();setInterval(clsLoad,20*6e4)}
 
 let samSince=Date.now()-3e5,playSince=Date.now()-6*36e5,playTot=null,playN=0,playFirst=true;const playToastAt={};
 async function playFeed(){if(!PLAY||MODE==='short')return;
-  try{const r=roundAt(Date.now()),f=await j(`${PLAY}/api/feed?since=${playSince}&ss=${samSince}&n=${r.n}${playN++%12===0?'&tot=1':''}`);
+  try{const r=roundAt(Date.now()),f=await j(`${PLAY}/api/feed?since=${playSince}&ss=${samSince}&n=${r.n}&as=${mxPs}${playN++%12===0?'&tot=1':''}`);(f.act||[]).forEach(a=>{mxPs=Math.max(mxPs,a.t);try{mxPhone(a)}catch(e){}});
     if(f.tot)playTot=f.tot;
     (f.ev||[]).forEach(e=>{playSince=Math.max(playSince,e.t);const nm=e.name&&!isBad(e.name)?cleanName(e.name):'';const place=e.city&&!isBad(e.city)?e.city:'';const rg=e.region&&!isBad(e.region)?e.region:'';
       if(e.k==='pin'&&place){addPin(place,rg,+e.lat,+e.lon,nm||'a friend');if(!playFirst&&!camBusy&&!(camRoot()&&camRoot().classList.contains('sleep'))){camPose('phone',5200);camSay('g',`Ooh, my phone! ${nm||'Someone'} just lit up the map from ${place}! 📱✨`,8000)}if(document.body.classList.contains('map-pins')||$('map').style.opacity==='1')mapScene();if(!playFirst)playToast('pin',{k:'msg',kick:'📍 New light on the map',title:nm?`${nm} in ${place}${rg?', '+rg:''}`:`Someone in ${place}${rg?', '+rg:''}`,sub:'Scan the code to add your light!'})}
@@ -5753,6 +5753,16 @@ function mxChat(text,lc,name,id){let m;if(m=lc.match(/^!peek\b\s*(.*)$/)){const 
   return false}
 let mxBy={};function mxPush(id,a,pts=1){const k=mxAsk.findIndex(x=>x[3]===id);a.push(id);if(k>=0)mxAsk[k]=a;else if(mxAsk.length<5)mxAsk.push(a);if(Date.now()-(mxBy[id]||0)>6e5){mxBy[id]=Date.now();addPts(id,a[2],pts)}if(mx&&!mx.name&&mx.k!=='sats'&&Date.now()-mx.t>15e3)mxStop(0)}
 
+// --- Phones (live.ournightsky.us/play): the stream tells the play Worker what is open, taps come back with the feed every 5 s (playFeed)
+var mxPs=Date.now()-2e4;let mxPd=[],mxSent='',mxSentAt=0;function mxState(){if(!mxOn())return {on:false};const t=Date.now();if(!mxPd.length||t-mxPd[0].id>10*6e4){const L=mxDots();if(L.length>=7)mxPd=[{id:t,L},...mxPd].slice(0,2)}
+  const P=mxPd[0]&&mxPlaces(mxPd[0].L),o=mx&&mx.k==='sats'&&mx.o,cap=s=>s.replace(/^the /,'').replace(/^galaxy /,'Galaxy ');return {on:true,peek:mxPin().map(o=>cap(o.x[1])),light:mxStars().map(s=>s.n).slice(0,14),exit:o&&t<o.out-2e4?{until:Math.round(o.out-2e4)}:null,square:mxSquare.can(),draw:P&&P.every(Boolean)?{id:mxPd[0].id,p:P.map(p=>p.map(Math.round))}:null}}
+function mxTell(){const key=window.ONS_LOCAL&&window.ONS_LOCAL.samkey;if(!key||!PLAY||MODE!=='stream')return;let s;try{s=mxState()}catch(e){return}const g=JSON.stringify({...s,draw:s.draw&&s.draw.id}),t=Date.now();if(g===mxSent&&(!s.on||t-mxSentAt<6e4))return;const was=mxSent;mxSent=g;mxSentAt=t;
+  fetch(PLAY+'/api/skystate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key,s})}).then(r=>{if(!r.ok)throw 0}).catch(()=>{mxSent=was;mxSentAt=t-45e3})}
+if(MODE==='stream')setInterval(mxTell,5000);
+function mxPhone(a){if(!mxOn())return;const id='p:'+a.voter,name=a.name&&!isBad(a.name)?cleanName(a.name):'a friend';if(a.k==='peek'){const x=MX_P.find(x=>x[1].replace(/^the /,'').replace(/^galaxy /,'Galaxy ')===a.v);if(x)mxChat('!peek '+x[0][0],'!peek '+x[0][0],name,id)}
+  else if(a.k==='light')mxChat('',`!light ${a.v.toLowerCase()}`,name,id);else if(a.k==='exit')mxChat('','!exit '+a.v,name,id);else if(a.k==='square')mxChat('','!square '+a.v,name,id);
+  else if(a.k==='draw'){const d=JSON.parse(a.v),D=mxPd.find(x=>x.id===d.id),w=String(d.w).slice(0,18);if(!D||isBad(w)||d.i.some(i=>!D.L[i]))return;mxPush(id,['draw',{L:D.L,I:d.i,w:w[0].toUpperCase()+w.slice(1)},name],2);funSay('✏️ New constellation',`${name} drew "${w}"!`,'It goes up on the sky camera next. Draw yours at live.ournightsky.us/play')}}
+
 // --- Every new night picture is checked for a streak, whatever is on screen with it
 const mxG=document.createElement('canvas');mxG.width=528;mxG.height=297;function mxSee(im){if(!mxSt||!mwSt||!mwSt.f||!mxOn())return;const t=Date.now(),g=mxG.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,528,297);const d=g.getImageData(0,0,528,297).data,p=new Uint8Array(528*297);for(let i=0;i<p.length;i++)p[i]=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;mxIm.push({t,im});if(mxIm.length>5)mxIm.shift();const r=ONS_STREAK.add(mxSt,p,t);if(r){console.log('sky camera streak',JSON.stringify(r));mxFound(r)}}
 
@@ -6076,7 +6086,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1798514427';
+const BUILD='1798515079';
 setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 

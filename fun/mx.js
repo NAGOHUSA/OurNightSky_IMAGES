@@ -119,6 +119,16 @@ function mxChat(text,lc,name,id){let m;if(m=lc.match(/^!peek\b\s*(.*)$/)){const 
   return false}
 let mxBy={};function mxPush(id,a,pts=1){const k=mxAsk.findIndex(x=>x[3]===id);a.push(id);if(k>=0)mxAsk[k]=a;else if(mxAsk.length<5)mxAsk.push(a);if(Date.now()-(mxBy[id]||0)>6e5){mxBy[id]=Date.now();addPts(id,a[2],pts)}if(mx&&!mx.name&&mx.k!=='sats'&&Date.now()-mx.t>15e3)mxStop(0)}
 
+// --- Phones (live.ournightsky.us/play): the stream tells the play Worker what is open, taps come back with the feed every 5 s (playFeed)
+var mxPs=Date.now()-2e4;let mxPd=[],mxSent='',mxSentAt=0;function mxState(){if(!mxOn())return {on:false};const t=Date.now();if(!mxPd.length||t-mxPd[0].id>10*6e4){const L=mxDots();if(L.length>=7)mxPd=[{id:t,L},...mxPd].slice(0,2)}
+  const P=mxPd[0]&&mxPlaces(mxPd[0].L),o=mx&&mx.k==='sats'&&mx.o,cap=s=>s.replace(/^the /,'').replace(/^galaxy /,'Galaxy ');return {on:true,peek:mxPin().map(o=>cap(o.x[1])),light:mxStars().map(s=>s.n).slice(0,14),exit:o&&t<o.out-2e4?{until:Math.round(o.out-2e4)}:null,square:mxSquare.can(),draw:P&&P.every(Boolean)?{id:mxPd[0].id,p:P.map(p=>p.map(Math.round))}:null}}
+function mxTell(){const key=window.ONS_LOCAL&&window.ONS_LOCAL.samkey;if(!key||!PLAY||MODE!=='stream')return;let s;try{s=mxState()}catch(e){return}const g=JSON.stringify({...s,draw:s.draw&&s.draw.id}),t=Date.now();if(g===mxSent&&(!s.on||t-mxSentAt<6e4))return;const was=mxSent;mxSent=g;mxSentAt=t;
+  fetch(PLAY+'/api/skystate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key,s})}).then(r=>{if(!r.ok)throw 0}).catch(()=>{mxSent=was;mxSentAt=t-45e3})}
+if(MODE==='stream')setInterval(mxTell,5000);
+function mxPhone(a){if(!mxOn())return;const id='p:'+a.voter,name=a.name&&!isBad(a.name)?cleanName(a.name):'a friend';if(a.k==='peek'){const x=MX_P.find(x=>x[1].replace(/^the /,'').replace(/^galaxy /,'Galaxy ')===a.v);if(x)mxChat('!peek '+x[0][0],'!peek '+x[0][0],name,id)}
+  else if(a.k==='light')mxChat('',`!light ${a.v.toLowerCase()}`,name,id);else if(a.k==='exit')mxChat('','!exit '+a.v,name,id);else if(a.k==='square')mxChat('','!square '+a.v,name,id);
+  else if(a.k==='draw'){const d=JSON.parse(a.v),D=mxPd.find(x=>x.id===d.id),w=String(d.w).slice(0,18);if(!D||isBad(w)||d.i.some(i=>!D.L[i]))return;mxPush(id,['draw',{L:D.L,I:d.i,w:w[0].toUpperCase()+w.slice(1)},name],2);funSay('✏️ New constellation',`${name} drew "${w}"!`,'It goes up on the sky camera next. Draw yours at live.ournightsky.us/play')}}
+
 // --- Every new night picture is checked for a streak, whatever is on screen with it
 const mxG=document.createElement('canvas');mxG.width=528;mxG.height=297;function mxSee(im){if(!mxSt||!mwSt||!mwSt.f||!mxOn())return;const t=Date.now(),g=mxG.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,528,297);const d=g.getImageData(0,0,528,297).data,p=new Uint8Array(528*297);for(let i=0;i<p.length;i++)p[i]=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;mxIm.push({t,im});if(mxIm.length>5)mxIm.shift();const r=ONS_STREAK.add(mxSt,p,t);if(r){console.log('sky camera streak',JSON.stringify(r));mxFound(r)}}
 
