@@ -9,22 +9,24 @@ beats:[
  {at:'walk',who:'g',text:'Yes! The light drops. Half a lap later, you block mine.'},
  {at:'walk',who:'s',text:"One lap, two dips. I'm great at dips. Especially cheese."},
  {at:'space',who:'g',text:"In space, two stars can do the same dance. It's called an eclipsing binary."},
- {at:'space',who:'g',text:'They look like one star. The dips tell us there are really two!'},
+ {at:'space',who:'g',text:'Our own search flagged one. The light dipped every 3.43 days. A planet?'},
+ {at:'space',who:'g',text:'No! One full lap takes 6.86 days, with two dips each time. Two stars!'},
  {ask:'q',at:'space',sec:9},
  {ask:'a',at:'space',who:'g',text:'One! A planet makes no light of its own, so we notice when it crosses in front.'},
- {at:'bye',who:'s',text:'Try it tonight: two flashlights, two friends, one dark room!',happy:true},
+ {at:'bye',who:'s',text:'Try it tonight! Two flashlights, two people, one dark room.',happy:true},
  {at:'bye',who:'g',text:'And count the dips! Keep looking up!',happy:true}],
 ask:{q:'If a PLANET circles one star, how many big dips do we see each trip?',options:['One','Two','Ten'],right:0},
-scene({t,u,at,ask,since,c,f}){
+scene({t,u,n,at,ask,since,c,f}){
  if(at==='title'||at==='wink'){K.sky(c,t);K.ground(c);const d=(t%2.4)<.45?.35:1;K.ball(c,960,at==='title'?500:330,34*(.7+.3*d),d<1?'#8d7a48':'#ffe9a8',1.6*d);if(at==='wink'){if(d<1)K.text(f,'wink!',1090,300,56,'#ffd27f');K.text(f,'Light you see',960,440,44);K.bar(f,700,500,520,40,d<1?.8:1)}
   return{greg:{x:400,y:832,s:.7},sam:{x:1500,y:850,s:.95}}}
- if(at==='walk'){const s=since('walk'),w=s*.95+.6,cx=960,cy=640,rx=520,ry=70,A=a=>({x:cx+Math.cos(a)*rx,d:Math.sin(a)});K.sky(c,t,'#050920','#16285e');K.ground(c,560,'#17403c','#103230');K.ring(c,cx,cy+110,rx,ry);
+ if(at==='walk'){const s=since('walk'),w=s*.95+1.69,cx=960,cy=640,rx=520,ry=70,A=a=>({x:cx+Math.cos(a)*rx,d:Math.sin(a)});K.sky(c,t,'#050920','#16285e');K.ground(c,560,'#17403c','#103230');K.ring(c,cx,cy+110,rx,ry);
   const g=A(w),q=A(w+Math.PI),near=Math.abs(g.x-q.x),hid=near<250,k=hid?1-.5*ease((250-near)/110):1,P=(o,h)=>({x:o.x,y:cy+110+o.d*ry,s:h*(1+.12*o.d),z:o.d>0?5:1,still:false}),G=P(g,.62),S=P(q,.92);
   const lan=(o,off,col)=>K.lantern(f,o.x,o.y-off*o.s,1.05*(1+.12*(o.z===5?1:-1)*.5),col);
   const L=[[g,G,300,'#ffc24d'],[q,S,120,'#9cc8ff']].sort((a,b)=>a[0].d-b[0].d);if(hid&&k<.75)lan(L[1][1],L[1][2],L[1][3]);else L.forEach(l=>lan(l[1],l[2],l[3]));
   K.bar(f,760,170,620,48,k,'Light you see');if(k<.75)K.text(f,'DIP!',1500,196,72,'#ff9d5c');return{greg:G,sam:S}}
  if(at==='space'){const s=since('space'),w=s*1.05+.7;K.sky(c,t,'#03061a','#0d1a4a');const cx=960,cy=300,rx=330,ry=52,r=104,a={x:cx+Math.cos(w)*rx,y:cy+Math.sin(w)*ry,d:Math.sin(w),col:'#ffc24d'},b={x:cx-Math.cos(w)*rx,y:cy-Math.sin(w)*ry,d:-Math.sin(w),col:'#9cc8ff'};
   K.ring(c,cx,cy,rx,ry,'rgba(255,255,255,.2)',4);[a,b].sort((p,q)=>p.d-q.d).forEach(p=>K.ball(c,p.x,p.y,r*(1+.08*p.d),p.col,.8));if(ask)return{};
-  const dip=v=>{const D=Math.abs(2*Math.cos(v)*rx);return D<2*r?Math.pow(1-D/(2*r),.8)*110:0};c.fillStyle='rgba(6,12,36,.85)';c.beginPath();c.roundRect(360,480,1200,300,30);c.fill();K.text(c,'Light over time',400,520,38,'#c9d6f2','left');c.strokeStyle='#7fe3d0';c.lineWidth=9;c.lineJoin='round';c.beginPath();for(let x=0;x<=1120;x+=5){const v=w-(1120-x)/1120*9;const y=600+dip(v);x?c.lineTo(400+x,y):c.moveTo(400+x,y)}c.stroke();K.ball(c,1520,600+dip(w),15,'#ffd27f');K.text(c,'Not to scale. Colors tell the two stars apart.',1520,750,28,'#9fb0d8','right');return{}}
+  const dip=v=>{const D=Math.abs(2*Math.cos(v)*rx);return D<2*r?Math.pow(1-D/(2*r),.8)*110:0};c.fillStyle='rgba(6,12,36,.85)';c.beginPath();c.roundRect(360,480,1200,300,30);c.fill();K.text(c,'Light over time',400,512,38,'#c9d6f2','left');c.strokeStyle='#7fe3d0';c.lineWidth=9;c.lineJoin='round';c.beginPath();for(let x=0;x<=1120;x+=5){const v=w-(1120-x)/1120*9;const y=600+dip(v);x?c.lineTo(400+x,y):c.moveTo(400+x,y)}c.stroke();K.ball(c,1520,600+dip(w),15,'#ffd27f');if(n>=9){const m=n>=10?2:1,q=Math.floor((w-Math.PI/2)/Math.PI),X=j=>400+1120-(w-Math.PI/2-(q-j)*Math.PI)/9*1120,x2=X(0),x1=X(m);if(x1>420){for(const x of[x1,x2]){c.strokeStyle='#ffd27f';c.lineWidth=5;c.beginPath();c.moveTo(x,560);c.lineTo(x,585);c.stroke()}c.beginPath();c.moveTo(x1,572);c.lineTo(x2,572);c.stroke();K.text(c,m===2?'One full lap: 6.86 days':'3.43 days',(x1+x2)/2,532,42,'#ffd27f')}K.text(c,'TIC 49824041, an eclipse candidate',400,750,28,'#9fb0d8','left')}
+  K.text(c,'Not to scale',1520,750,28,'#9fb0d8','right');return{}}
  K.sky(c,t);K.ground(c);K.ball(c,1250,300,64,'#ffc24d',1);K.ball(c,1010,300,64,'#9cc8ff',1);
  return{greg:{x:560,y:832,s:.76},sam:{x:1400,y:840,s:1}}}};

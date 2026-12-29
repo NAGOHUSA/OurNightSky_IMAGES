@@ -5,7 +5,7 @@ canvas{position:absolute;left:0;top:0}.a{position:absolute;left:0;top:0;transfor
 #k{position:absolute;left:60px;top:44px;background:#ffd27f;color:#1a1230;font-weight:800;font-size:34px;letter-spacing:1px;padding:8px 28px;border-radius:99px;z-index:9}
 #br{position:absolute;right:60px;top:40px;height:64px;z-index:9}
 #say{position:absolute;left:60px;right:60px;bottom:44px;min-height:176px;border-radius:40px;background:#fff;color:#121a33;padding:26px 48px 28px;z-index:9;box-shadow:0 14px 40px rgba(0,0,0,.45)}
-#say b{display:block;font-size:34px;font-weight:800;letter-spacing:1px;color:#1c5fb8}#say.s{background:#d9fff3}#say.s b{color:#0c7a5f}#say span{display:block;font-size:58px;font-weight:700;line-height:1.15}
+#say b{display:block;font-size:34px;font-weight:800;letter-spacing:1px;color:#1c5fb8}#say.s{background:#d9fff3}#say.s b{color:#0c7a5f}#say span{display:block;text-wrap:balance;font-size:58px;font-weight:700;line-height:1.15}
 #ti{position:absolute;left:0;right:0;top:116px;text-align:center;font-weight:800;font-size:124px;line-height:1.02;z-index:8;text-shadow:0 8px 40px #000}
 #ask{position:absolute;left:120px;right:120px;top:140px;z-index:10;background:rgba(10,20,50,.96);border:6px solid #7fe3d0;border-radius:52px;padding:44px 60px;text-align:center}
 #ask h2{font-size:46px;color:#7fe3d0;font-weight:800}#ask p{font-size:72px;font-weight:700;line-height:1.14;margin:14px 0 26px}
@@ -29,7 +29,7 @@ const K={
  bar(g,x,y,w,h,v,label){g.fillStyle='rgba(6,12,36,.85)';g.beginPath();g.roundRect(x-20,y-20,w+40,h+40,26);g.fill();g.fillStyle='#26345e';g.beginPath();g.roundRect(x,y,w,h,h/2);g.fill();g.fillStyle=v<.95?'#ff9d5c':'#7fe3d0';g.beginPath();g.roundRect(x,y,Math.max(h,w*v),h,h/2);g.fill();if(label)K.text(g,label,x-44,y+h/2+2,44,'#fff','right')}};
 __LESSON__
 // ---- actors ----
-$('greg').innerHTML=__GREG__;$('sam').innerHTML=__SAM__;$('k').textContent=LESSON.kicker||"GREG & SAM'S SKY SCHOOL";$('ti').textContent=LESSON.title;
+$('greg').innerHTML=__GREG__;$('sam').innerHTML=__SAM__;$('k').textContent=LESSON.kicker||"GREG & SAM EXPLAIN";$('ti').textContent=LESSON.title;
 document.querySelectorAll('.shat,.xhat').forEach(e=>e.style.display='none');
 const ns='http://www.w3.org/2000/svg',Q=(a,s)=>$(a).querySelector(s),el=(x,y,col,b)=>{const e=document.createElementNS(ns,'ellipse');e.setAttribute('cx',x);e.setAttribute('cy',y);e.setAttribute('fill',col);b.before(e);return e};
 const gm=el(220,257,'#5a1c24',Q('greg','.g-eyes')),sm=el(200,250,'#7a2338',Q('sam','.sam-tongue')),T=(e,s)=>e.setAttribute('transform',s),blink=(t,o)=>{const p=(t+o)%3.3;return p<.14?Math.max(.08,Math.abs(p-.07)/.07):1};
@@ -44,5 +44,5 @@ window.draw=t=>{const B=SP.beats,i=B.findIndex(b=>t<b.t1),n=i<0?B.length-1:i,b=B
  put('greg',o.greg||{a:0},t,talk('g'),happy);put('sam',o.sam||{a:0},t,talk('s'),happy);
  $('ti').style.display=b.at==='title'?'':'none';$('ti').style.transform=`scale(${.9+.1*ease(u/.5)})`;
  const s=$('say');s.style.display=b.text?'':'none';if(b.text){s.className=b.who;s.children[0].textContent=b.who==='s'?'🐶 SAM':'🔭 GREG';s.children[1].textContent=b.text}
- const a=$('ask'),q=b.ask;a.style.display=q?'':'none';if(q){a.children[0].textContent=q==='q'?'YOUR TURN! WHAT DO YOU THINK?':'THE ANSWER';a.children[1].textContent=LESSON.ask.q;$('os').innerHTML=LESSON.ask.options.map((x,i)=>`<span class="o ${q==='a'?(i===LESSON.ask.right?'y':'n'):''}">${'ABC'[i]}. ${x}</span>`).join('');$('tm').style.width=q==='q'?`${100*(1-clamp(u/(b.t1-b.t0)))}%`:'0'}};
+ const a=$('ask'),q=b.ask;a.style.display=q?'':'none';if(q){a.children[0].textContent=q==='q'?'WHAT WOULD YOU GUESS?':'THE ANSWER';a.children[1].textContent=LESSON.ask.q;$('os').innerHTML=LESSON.ask.options.map((x,i)=>`<span class="o ${q==='a'?(i===LESSON.ask.right?'y':'n'):''}">${'ABC'[i]}. ${x}</span>`).join('');$('tm').style.width=q==='q'?`${100*(1-clamp(u/(b.t1-b.t0)))}%`:'0'}};
 </script>

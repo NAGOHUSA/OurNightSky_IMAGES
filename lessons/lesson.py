@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Greg & Sam's Sky School: one lesson as a 1920x1080 video, 60 to 95 s. Voices and music are made here, nothing to license.
+"""Greg & Sam Explain: one lesson as a 1920x1080 video, 60 to 95 s. Voices and music are made here, nothing to license.
 usage: python3 lessons/lesson.py lessons/2026-12-30-two-stars.js out.mp4   |   ... --still 3,20,40 x.jpg   |   ... --plan
 A lesson file sets LESSON = {title, kicker?, beats:[...], ask:{q, options, right}, scene(ctx)}. See the pilot lesson and lessons/README.md.
 beats: {who:'g'|'s', text (at most 90 characters), at:'name of the stage'} or {ask:'q', sec:8} or {ask:'a', who, text}; happy:true = both bounce.
@@ -19,7 +19,7 @@ def load(p):
         x = b.get('text', '')
         assert len(x) <= 90 and not re.search('[–—]', x), f'too long, or a long dash: {x}'
         words = len(x.split())
-        d = b.get('sec') or max(2.8, words / 2.4 + 1.1)          # slow enough for a child to read
+        d = b.get('sec') or max(2.6, words / 2.7 + 1.0)          # comfortable reading speed on a TV
         B.append({**b, 't0': t, 't1': t + d, 'talk': min(d - .5, .4 + words * .3)})
         t += d
     assert 45 <= t <= 100, f'{t:.0f} s: aim for 60 to 95'
