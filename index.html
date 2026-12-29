@@ -2074,7 +2074,10 @@ body.ded-on #ded{display:block}body.ded-on #upN{top:140px}body.ded-on .clock p{v
 #map canvas{height:auto;align-self:center}
 #map .mw>div{background:var(--panel);border:1px solid rgba(127,227,208,.5);border-radius:26px;padding:26px 34px;position:relative;overflow:hidden;box-sizing:border-box}
 #map h2{font-size:48px;line-height:1.1}#map .mn{font-size:28px;margin:4px 0 12px}#map .ml div{font:500 27px/1.2 Outfit;padding:8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#map .mt{font-size:24px;margin-top:8px}#map .mq{position:absolute;left:34px;right:34px;bottom:26px;margin:0;padding:14px;background:rgba(255,210,127,.1)}#map .mq div{font:500 25px/1.25 Outfit;color:#e6ecf7}#map .mq b{font-size:29px}#mapQr{flex-basis:140px}#map .mq svg{width:140px;height:140px}
+/* the place list takes only the room that is left: rows that do not fit wrap into a hidden second column, so nothing can slide under the QR box */
+#map .mw>div{display:flex;flex-direction:column}#map h2,#map .mn,#map .mt{flex:none}
+#map .ml{flex:1 1 0;min-height:0;display:flex;flex-flow:column wrap;align-content:flex-start;overflow:hidden}#map .ml div{flex:none;width:100%;box-sizing:border-box}
+#map .mt{font-size:24px;line-height:1.25;margin-top:8px}#map .mq{flex:none;margin:14px 0 0;padding:14px;background:rgba(255,210,127,.1)}#map .mq div{font:500 25px/1.25 Outfit;color:#e6ecf7}#map .mq b{font-size:29px}#mapQr{flex-basis:140px}#map .mq svg{width:140px;height:140px}
 
 /* photos and camera clips: framed window + caption panel */
 #gallery::before,#meteor::before{content:'';position:absolute;left:64px;top:192px;width:1056px;height:594px;border-radius:26px;background:#03050b;border:1px solid var(--edge);box-sizing:border-box}
@@ -6110,7 +6113,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1798561277';
+const BUILD='1798570885';
 setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
