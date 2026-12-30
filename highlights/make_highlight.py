@@ -37,6 +37,8 @@ APP = 'https://apps.apple.com/us/app/our-night-sky-devotionals/id6751737620'
 PLAY = 'https://live.ournightsky.us/play'
 SUPPORT = 'https://buymeacoffee.com/ournightsky'
 SHOP = 'https://live.ournightsky.us/shop/'
+DISCORD = 'https://discord.gg/MkpgCucFbf'
+DISCORD_AGE = 'Family-friendly community, ages 13+. New members agree to our house rules and tap verify to join the chat.'
 W, H, FPS = 1280, 720, 24
 SLOW = 0.35            # slow-motion replay speed, the same as the stream page
 MIN_LEN, MAX_LEN = 300, 900
@@ -457,7 +459,9 @@ def main():
                 f'🎮 Your phone is the controller! Play along with the stream in our free iPhone app: {APP}\n'
                 f'On Android, play at {PLAY}\n\n'
                 f'☕ Support the stream: {SUPPORT}\n'
-                f"🛍️ Greg & Sam's shop (shirts, hats and stickers): {SHOP}\n\n"
+                f"🛍️ Greg & Sam's shop (shirts, hats and stickers): {SHOP}\n"
+                f'Pull up a blanket and join the Our Night Sky Discord: {DISCORD}\n'
+                f'{DISCORD_AGE}\n\n'
                 'Keep looking up!\n\n#nightsky #meteors #astronomy\n')
         (out / 'description.txt').write_text(desc)
         (out / 'thumbnail-concept.txt').write_text(

@@ -207,7 +207,7 @@ def prepare(yt, s, stream):
     if time.time() - s.get('made', 0) < 600:
         raise RuntimeError('made a broadcast less than 10 minutes ago; waiting before making another')
     m = s['meta'] | {'title': live_title(s['meta']['title'])}   # short live title (Greg, 2026-12-29)
-    m['description'] = shop_link(m['description'])   # live.ournightsky.us/shop, never the old Printify address
+    m['description'] = discord_link(shop_link(m['description']))   # shop URL, plus the Discord invite if it is missing
     now = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     b = yt.call('POST', 'liveBroadcasts', part='id,snippet,status,contentDetails', body={
         'snippet': {'title': m['title'], 'description': m['description'], 'scheduledStartTime': now},
@@ -320,6 +320,49 @@ def shop_link(desc):
     return OLD_SHOP.sub(SHOP_URL, desc or '')
 
 
+# Our Night Sky Discord (2026-12-30). Invite never expires. Age note must appear wherever we invite people.
+DISCORD_URL = 'https://discord.gg/MkpgCucFbf'
+DISCORD_MARK = 'discord.gg/MkpgCucFbf'
+DISCORD_AGE = 'Family-friendly community, ages 13+. New members agree to our house rules and tap verify to join the chat.'
+DISCORD_CTA = 'Pull up a blanket and join the Our Night Sky Discord: ' + DISCORD_URL
+QUAD_NOTE = 'First watch party: Quadrantids, Sunday Jan 3 around 10:25 PM ET, on the Watch Party Stage.'
+QUAD_UNTIL = dt.datetime(2027, 1, 4, tzinfo=ET)   # midnight Eastern, Jan 4
+
+
+def discord_block(now=None):
+    now = now or dt.datetime.now(ET)
+    lines = [DISCORD_CTA, DISCORD_AGE]
+    if now < QUAD_UNTIL:
+        lines.append(QUAD_NOTE)
+    return '\n'.join(lines)
+
+
+def discord_link(desc, now=None):
+    """Keep the Discord invite and the 13+ note in a live or replay description. Adds them if missing."""
+    desc = desc or ''
+    now = now or dt.datetime.now(ET)
+    if now >= QUAD_UNTIL and QUAD_NOTE in desc:
+        desc = desc.replace('\n' + QUAD_NOTE, '').replace(QUAD_NOTE + '\n', '').replace(QUAD_NOTE, '')
+    if DISCORD_MARK in desc or DISCORD_URL in desc:
+        if DISCORD_AGE not in desc:
+            needle = DISCORD_URL if DISCORD_URL in desc else DISCORD_MARK
+            desc = desc.replace(needle, needle + '\n' + DISCORD_AGE, 1)
+        if now < QUAD_UNTIL and QUAD_NOTE not in desc and DISCORD_AGE in desc:
+            desc = desc.replace(DISCORD_AGE, DISCORD_AGE + '\n' + QUAD_NOTE, 1)
+        return desc
+    block = discord_block(now)
+    i = desc.rfind('Keep looking up!')
+    if i >= 0:
+        new = desc[:i] + block + '\n\n' + desc[i:]
+    else:
+        m = re.search(r'(?im)^.*(?:support|buymeacoffee\.com/ournightsky).*$', desc)
+        if m:
+            new = desc[:m.end()] + '\n' + block + desc[m.end():]
+        else:
+            new = desc.rstrip() + '\n\n' + block + '\n'
+    return new if len(new) <= 5000 else desc
+
+
 def dark_minute(day):
     """Minutes after midnight Eastern when the Sun is 8 degrees down that evening (schedDark in sched-data.js)."""
     import math
@@ -402,8 +445,8 @@ def with_chapters(desc, chapters):
 
 
 def replay_description(desc, part, mid, start, end):
-    """The description a finished broadcast should get: shop link fixed, and chapters for evening replays."""
-    new = shop_link(desc)
+    """The description a finished broadcast should get: shop link fixed, Discord invite added, and chapters for evening replays."""
+    new = discord_link(shop_link(desc))
     if part == 'evening' and mid.date().isoformat() >= CHAPTERS_FROM:
         new = with_chapters(new, replay_chapters(start, end))
     return new

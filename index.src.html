@@ -194,7 +194,7 @@ body.mw-on #mwP{display:block}body.sleep #mwP,body.short #mwP,body.brk-on #mwP{d
 #mwP .pc,#scPip .pc{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 9px;font:600 24px/1.2 Outfit;text-align:center;background:linear-gradient(transparent,rgba(2,4,10,.92))}
 body.mw-on .verse{right:429px!important;width:352px}body.mw-on .verse q{font-size:20px!important;line-height:1.36!important}
 body.mw-on:not(.photo-on) #game,body.mw-on .qr{left:861px}
-body.mw-on .qr{bottom:64px}body.mw-on .qr svg{width:162px;height:162px}body.mw-on .verse{bottom:80px}
+body.mw-on .qr{bottom:64px}body.mw-on .qr svg,body.mw-on .qr img{width:162px;height:162px}body.mw-on .verse{bottom:80px}
 body.mw-on.scope-live:not(.scope-on) .verse{opacity:0}body.mw-on #scPip{right:429px}
 body.mw-on #windows .lwL{left:620px;right:429px;width:auto;top:824px}body.mw-on.scope-live #windows .lwL{right:794px}
 #upN.on{opacity:1}#upN b{font-weight:700;color:var(--acc);margin-right:10px}#upN i{font-style:normal;color:var(--warm)}body.lcon #upN,body.sleep #upN,body.short #upN{display:none}
@@ -862,7 +862,7 @@ body.quiz-on #game,body.quiz-on #pp,body.quiz-on .qr,body.quiz-on .lthird{displa
 .verse q{display:block;font:italic 25px/1.4 Lora,serif;quotes:none;text-shadow:0 2px 10px #000}
 .verse cite{display:block;margin-top:8px;font:500 16px Outfit;color:var(--acc);font-style:normal}
 .qr{position:absolute;right:64px;bottom:78px;display:flex;gap:18px;align-items:center;background:rgba(10,18,38,.78);border:1px solid var(--line);border-radius:18px;padding:14px 22px 14px 14px;z-index:3;transition:opacity .8s}
-.qr svg{width:164px;height:164px;border-radius:8px;display:block}
+.qr svg,.qr img{width:164px;height:164px;border-radius:8px;display:block}.qr img{image-rendering:pixelated;background:#fff}
 .qr b{display:block;font:600 25px Outfit}.qr span{display:block;color:var(--dim);font-size:18px}.qr em{display:block;font-style:normal;color:var(--acc);font-size:18px;margin-top:6px}
 .foot{position:absolute;left:64px;right:64px;bottom:40px;display:flex;justify-content:space-between;color:var(--dim);font-size:15px;z-index:3}
 .foot b{color:var(--ink);font-weight:500}
@@ -1003,17 +1003,23 @@ verse();if(!calmOn)setInterval(()=>{$('verse').style.opacity=0;setTimeout(()=>{v
 
 // rotating support card
 const QR=__QRS__;
-const QC=[['play','Play along on your phone','Light up the map · vote · trivia','Scan with your camera'],['app','Play with this stream','Catch Sam · vote · trivia','Free iPhone app'],['coffee','Support Our Night Sky','Scan to buy us a coffee','buymeacoffee.com/ournightsky'],['sub','Devotionals and photos','Free weekly letter','ournightsky.us/subscribe'],['app','Catch Sam first!','Get an alert when he sneaks in','Free iPhone app'],['shop','Wear the night sky','Shirts, hats and stickers','live.ournightsky.us/shop'],['play','Play along on your phone','Light up the map · vote · trivia','Scan with your camera']];
+const QC=[['play','Play along on your phone','Light up the map · vote · trivia','Scan with your camera'],['app','Play with this stream','Catch Sam · vote · trivia','Free iPhone app'],['coffee','Support Our Night Sky','Scan to buy us a coffee','buymeacoffee.com/ournightsky'],['sub','Devotionals and photos','Free weekly letter','ournightsky.us/subscribe'],['app','Catch Sam first!','Get an alert when he sneaks in','Free iPhone app'],['shop','Wear the night sky','Shirts, hats and stickers','live.ournightsky.us/shop'],['discord','Our Night Sky Discord','Family-friendly, ages 13+','discord.gg/MkpgCucFbf'],['play','Play along on your phone','Light up the map · vote · trivia','Scan with your camera']];
+// Discord card: static QR in brand/discord-qr.png (never drawn in the browser). Quadrantids watch party stays on the card until midnight ET Jan 4, 2027. Test: ?discordcard=1
+const discordQuad=()=>Date.now()<Date.UTC(2027,0,4,5);
+const discordQC=()=>discordQuad()?['discord','Quadrantids watch party','Sun Jan 3, 10:25 PM ET · ages 13+','discord.gg/MkpgCucFbf']:['discord','Our Night Sky Discord','Family-friendly, ages 13+','discord.gg/MkpgCucFbf'];
+const qrPic=k=>k==='discord'?'<img src="brand/discord-qr.png" alt="">':QR[k];
 // Our Night Sky app on both stores. ONSLIVE's GitHub Action sets android:true in data/apps.json once Google Play shows the app.
 let APPS=(()=>{try{return JSON.parse(localStorage.getItem('ons_apps'))||{}}catch(e){return {}}})();
 const appsOn=()=>qs.has('appson')||APPS.android===true;
 function appsLoad(){fetch('https://raw.githubusercontent.com/NAGOHUSA/ONSLIVE/main/data/apps.json?t='+Math.floor(Date.now()/9e5)).then(r=>r.ok?r.json():null).then(d=>{if(d&&typeof d.android==='boolean'){APPS=d;try{localStorage.setItem('ons_apps',JSON.stringify(d))}catch(e){}}}).catch(()=>{})}
 appsLoad();setInterval(appsLoad,30*60*1000);
 let qi=0;function qcard(){let [k,t,s,u]=QC[qi++%QC.length];
-  if(document.body.classList.contains('scope-on'))[k,t,s,u]=['coffee','Support Our Night Sky','Keep the telescope live!','buymeacoffee.com/ournightsky'];  // Greg's Seestar is on air: the coffee card stays up
+  if(qs.has('discordcard'))[k,t,s,u]=discordQC();
+  else if(document.body.classList.contains('scope-on'))[k,t,s,u]=['coffee','Support Our Night Sky','Keep the telescope live!','buymeacoffee.com/ournightsky'];  // Greg's Seestar is on air: the coffee card stays up
+  else if(k==='discord')[k,t,s,u]=discordQC();
   else if(k==='app'&&appsOn())[k,t,s,u]=['appx',t,s,'Free on iPhone and Android'];  // both stores: the page sends each phone to its own store
   else if(k==='play'&&document.body.classList.contains('photo-on'))[k,t,s,u]=QC[qi++%QC.length];  // the big play-along panel is already up on photo scenes
-  $('qr').dataset.k=k;$('qr').style.opacity=0;setTimeout(()=>{$('qrSvg').innerHTML=QR[k];$('qrT').textContent=t;$('qrS').textContent=s;$('qrU').textContent=u.replace('/','/\u200b');$('qr').style.opacity=''},800)}
+  $('qr').dataset.k=k;$('qr').style.opacity=0;setTimeout(()=>{$('qrSvg').innerHTML=qrPic(k);$('qrT').textContent=t;$('qrS').textContent=s;$('qrU').textContent=u.replace('/','/\u200b');$('qr').style.opacity=''},800)}
 qcard();if(!calmOn)setInterval(qcard,30000);$('appQr').innerHTML=QR.app;$('apQi').innerHTML=QR.app;$('apQa').innerHTML=QR.onsand;if(QR.cls)$('ckQr').innerHTML=QR.cls;$('gmQr').innerHTML=QR.play;$('ppQr').innerHTML=QR.play;$('mapQr').innerHTML=QR.play;
 
 // stars (J2000 RA h, Dec °, mag)
@@ -2506,6 +2512,7 @@ function ltFacts(){const f=[],d=NOW();try{computeSky(d)}catch(e){return f}
   f.push(...funFacts(),...ewFacts());
   f.push('Say hi in chat! Where are you watching from?');
   f.push('Enjoying the sky? Tap Like and subscribe');
+  f.push(discordQuad()?'Quadrantids watch party on Discord, Sun 10:25 PM ET. Ages 13+':'Join the Our Night Sky Discord, ages 13+: discord.gg/MkpgCucFbf');
   f.push(typeof clsList!=='undefined'&&clsList.length>1?`${clsList.length} classrooms are on our map. Teachers, add yours: live.ournightsky.us/classroom`:'Teachers, put your class on our map: live.ournightsky.us/classroom');
   return f}
 function ltTick(){const f=ltFacts();if(!f.length)return;const el=$('lthird');el.classList.remove('on');setTimeout(()=>{const t=$('lthirdT');ltFit(el,t,f[ltI++%f.length]);el.classList.add('on')},700)}

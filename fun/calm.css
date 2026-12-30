@@ -27,7 +27,7 @@ body.calm.cbig #cam{left:1552px;top:172px;bottom:auto;width:248px;height:248px}
 body.calm.cbig .lthird,body.calm.cbig .verse,body.calm.cbig .qr,body.calm.cbig #game,body.calm.cbig #chat,body.calm.cbig #camB{left:1496px!important;top:464px!important;bottom:auto!important;width:360px!important;height:500px!important}
 body.calm.cbig .lthird{font-size:36px!important;line-height:1.3!important;padding:30px 30px!important}
 body.calm.cbig .verse{padding:20px 26px!important}body.calm.cbig .verse q{font-size:32px!important;line-height:1.34!important}
-body.calm.cbig .qr{flex-direction:column;justify-content:center;text-align:center;padding:24px!important;gap:18px}body.calm.cbig .qr>span{flex:0 0 250px}body.calm.cbig .qr>div{flex:0 0 auto}body.calm.cbig .qr svg{width:250px;height:250px}body.calm.cbig .qr b{font-size:32px}body.calm.cbig .qr span,body.calm.cbig .qr em{font-size:25px}
+body.calm.cbig .qr{flex-direction:column;justify-content:center;text-align:center;padding:24px!important;gap:18px}body.calm.cbig .qr>span{flex:0 0 250px}body.calm.cbig .qr>div{flex:0 0 auto}body.calm.cbig .qr svg,body.calm.cbig .qr img{width:250px;height:250px}body.calm.cbig .qr b{font-size:32px}body.calm.cbig .qr span,body.calm.cbig .qr em{font-size:25px}
 body.calm.cbig #camB{font-size:34px;line-height:1.3;border-radius:22px;padding:28px 30px}
 body.calm.cbig #chat{padding:30px!important}body.calm.cbig #chat b{white-space:normal}body.calm.cbig #chat span{-webkit-line-clamp:7}body.calm.cbig #chQ{position:static!important;width:180px!important;height:180px!important;margin:16px auto 0}
 body.calm.cbig #game{padding:16px 22px}body.calm.cbig #game #gmQr{float:none;margin:0 auto 6px;text-align:center}body.calm.cbig #game>b,body.calm.cbig #game>#gmH{font-size:28px}
@@ -54,7 +54,7 @@ body.calm.skc.cbig #mwP{right:64px;bottom:116px;width:360px;height:202px}body.ca
 body.calm.skc.skc.cbig :is(.lthird,.verse,.qr,#game,#chat,#camB){top:384px!important;height:360px!important}
 body.calm.skc.skc.cbig .lthird{font-size:33px!important;line-height:1.26!important;padding:22px 26px!important}
 body.calm.skc.skc.cbig .verse{padding:14px 22px!important}body.calm.skc.skc.cbig .verse q{font-size:28px!important;line-height:1.28!important}body.calm.skc.skc.cbig .verse cite{font-size:25px}
-body.calm.skc.skc.cbig .qr{padding:14px 18px!important;gap:10px}body.calm.skc.skc.cbig .qr>span{flex:0 0 180px}body.calm.skc.skc.cbig .qr svg{width:180px;height:180px}body.calm.skc.skc.cbig .qr b{font-size:28px}body.calm.skc.skc.cbig .qr :is(div span,em){font-size:24px;line-height:1.15}
+body.calm.skc.skc.cbig .qr{padding:14px 18px!important;gap:10px}body.calm.skc.skc.cbig .qr>span{flex:0 0 180px}body.calm.skc.skc.cbig .qr svg,body.calm.skc.skc.cbig .qr img{width:180px;height:180px}body.calm.skc.skc.cbig .qr b{font-size:28px}body.calm.skc.skc.cbig .qr :is(div span,em){font-size:24px;line-height:1.15}
 body.calm.skc.skc.cbig #camB{font-size:31px;line-height:1.26;padding:20px 24px}
 body.calm.skc.skc.cbig #chat{padding:20px 24px!important}body.calm.skc.skc.cbig #chat span{-webkit-line-clamp:6}
 /* the card is 360x360 here: text first, the code keeps its 150px whatever the text does (it was cut off at the bottom until 2026-12-28) */

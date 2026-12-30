@@ -144,7 +144,7 @@ body.duo #scope .scF,body.duo #scope .scM{top:192px}body.duo #scope .scD{top:701
 body:not(.photo-on) .lthird{display:block}
 #camB{left:258px;bottom:64px;width:348px;box-sizing:border-box;max-height:216px;overflow:hidden;padding:12px 20px 14px;font-size:25px;line-height:1.2}#camB small{font-size:22px;line-height:1.2;letter-spacing:.5px;margin-bottom:2px}
 .qr,body.mw-on .qr{left:622px!important;transform:none;width:466px;height:192px;bottom:64px;box-sizing:border-box;padding:14px 18px 14px 14px;gap:18px;background:var(--panel);border-color:var(--edge)}
-.qr svg,body.mw-on .qr svg{width:162px;height:162px}.qr b{font-size:28px;line-height:1.12}.qr span{font-size:24px;line-height:1.15;margin-top:6px;color:#dfe7f3}.qr em{font-size:24px;line-height:1.15;overflow-wrap:anywhere}.qr>span{margin:0}
+.qr svg,.qr img,body.mw-on .qr svg,body.mw-on .qr img{width:162px;height:162px}.qr b{font-size:28px;line-height:1.12}.qr span{font-size:24px;line-height:1.15;margin-top:6px;color:#dfe7f3}.qr em{font-size:24px;line-height:1.15;overflow-wrap:anywhere}.qr>span{margin:0}
 .verse,body.mw-on .verse{right:421px!important;width:395px;height:192px;bottom:64px;box-sizing:border-box;padding:10px 20px;border-radius:18px;background:var(--panel);border:1px solid var(--edge);display:flex;flex-direction:column;justify-content:center;text-align:center}
 body:not(.mw-on) .verse{right:64px!important;width:752px}
 .verse q,body.mw-on .verse q{font-size:27px!important;line-height:1.26!important;text-shadow:none}.verse cite{font-size:24px;line-height:1.2;margin-top:6px}
