@@ -25,7 +25,9 @@
     for (let i = 0; i < n; i++) { if (seen[i] || q[i] < th) continue; st.length = 0; st.push(i); seen[i] = 1; let a = 0, f = 0, sx = 0, sy = 0, x0 = W, x1 = 0, y0 = H, y1 = 0;
       while (st.length) { const j = st.pop(), x = j % W, y = (j - x) / W, v = q[j]; a++; f += v; sx += v * x; sy += v * y; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
         for (const k of [x > 0 && j - 1, x < W - 1 && j + 1, y > 0 && j - W, y < H - 1 && j + W]) if (k !== false && !seen[k] && q[k] >= th) { seen[k] = 1; st.push(k) } }
-      const bw = x1 - x0 + 1, bh = y1 - y0 + 1; if (a < 3 || a > 320 || Math.max(bw, bh) > 2.6 * Math.min(bw, bh) + 2 || a < bw * bh * .35 || x0 < 2 || y0 < 2 || x1 > W - 3 || y1 > H - 3) continue; out.push([sx / f, sy / f, f]) }
+      const bw = x1 - x0 + 1, bh = y1 - y0 + 1, cx = sx / f, cy = sy / f; if (a < 3 || a > 320 || Math.max(bw, bh) > 2.6 * Math.min(bw, bh) + 2 || a < bw * bh * .35 || x0 < 2 || y0 < 2 || x1 > W - 3 || y1 > H - 3) continue;
+      // the camera burns the date and clock into the bottom-right corner; those digits are brighter than the stars and used to fill the seed list
+      if (cx > W * 0.70 && cy > H - 50) continue; out.push([cx, cy, f]) }
     return out.sort((a, b) => b[2] - a[2]).slice(0, 60) }
 
   // stars and planets above the horizon right now, as directions in the ground frame (north, west, up)
@@ -47,7 +49,9 @@
   const good = j => j.n >= 7 && j.n >= j.of * .5;
   // Haze hides the fainter half (Greg, 2026-12-28: 9 of 22 stars seen, names and Meteor Watch stayed off). With an aim that is already known, 7 stars in the right places
   // cannot be chance. A new aim found with this few stars is only trusted when the next look, 4 minutes or more later, finds the stars there again.
+  // Twilight can leave about 8 of 22 (Greg, 2026-12-30). Eight catalogue matches are enough to take a new aim at once; 7 still waits for the second look.
   const some = j => j.n >= 7 && j.n >= j.of * .3;
+  const sure = j => some(j) && j.n >= 8;
 
   function solve(B, S, W, H) {
     const top = B.slice(0, 11), cat = S.L.filter(s => s.m < 2.6).slice(0, 70); let best = null;
@@ -57,12 +61,15 @@
         let Q2 = refine(Q, q); const J = judge(Q2, S, B, W, H, .7); if (J.n < 6) continue; Q2 = refine(Q2, J.m); const K = judge(Q2, S, B, W, H, .6), sc = K.n - (K.of - K.n) * .5; if (!best || sc > best.sc) best = { sc, q: q.length, Q: Q2, J: K } } }
     return best }
 
-  const key = 'ons_skyaim2', load = () => { try { return JSON.parse(localStorage.getItem(key)) } catch (e) { return null } };
+  const key = 'ons_skyaim2', mkey = 'ons_skyaim_maybe', load = () => { try { return JSON.parse(localStorage.getItem(key)) } catch (e) { return null } };
+  const loadMaybe = () => { try { return JSON.parse(localStorage.getItem(mkey)) } catch (e) { return null } };
+  const saveMaybe = m => { try { localStorage.setItem(mkey, JSON.stringify({ t: m.t, Q: m.Q })) } catch (e) { } };
   const O = window.ONS_OVL = { Q: null, ok: 0, last: null, blobs, toPix, fresh: (t = Date.now()) => !!O.Q && t - O.ok < 20 * 6e4 };
   const face = () => { const z = [-O.Q[2][0], -O.Q[2][1], -O.Q[2][2]]; O.az = (Math.atan2(-z[1], z[0]) / R + 360) % 360; O.alt = Math.asin(z[2]) / R };
   { const s = load(); if (s && s.Q) { O.Q = s.Q; face() } }
   // possible aim, waiting for a second look. Starts with the one worked out from the broadcast of 2026-12-28 (due south, 77 degrees up); harmless once the camera is moved
-  let maybe = { t: 0, Q: [[-0.00122, 0.99997, 0.00802], [0.97588, -0.00056, 0.21832], [0.21832, 0.00809, -0.97584]] };
+  let maybe = loadMaybe() || { t: 0, Q: [[-0.00122, 0.99997, 0.00802], [0.97588, -0.00056, 0.21832], [0.21832, 0.00809, -0.97584]] };
+  if (maybe && maybe.Q && maybe.t) saveMaybe(maybe);
   // one look at a night picture (about a tenth of a second); every few minutes is plenty
   O.check = function (img, t, at) {
     const W = 1056, H = 594, S = sky(t, at, 4.3); let r;
@@ -74,7 +81,7 @@
     let J = O.Q && judge(O.Q, S, B, W, H, 1.2), how = 'kept';
     if (J && some(J)) O.Q = refine(O.Q, J.m);
     else if (maybe && t - maybe.t >= 24e4 && some(J = judge(maybe.Q, S, B, W, H, .9))) { O.Q = refine(maybe.Q, J.m); how = 'seen twice' }
-    else { const b = solve(B, S, W, H); if (b && good(b.J)) { O.Q = b.Q; J = b.J; how = 'found' } else { if (b && some(b.J) && (!maybe || t - maybe.t >= 24e4)) maybe = { t, Q: b.Q }; return { stars: B.length, ok: false, n: b ? b.J.n : 0, of: b ? b.J.of : 0 } } }
+    else { const b = solve(B, S, W, H); if (b && (good(b.J) || sure(b.J))) { O.Q = b.Q; J = b.J; how = 'found' } else { if (b && some(b.J) && (!maybe || t - maybe.t >= 24e4)) { maybe = { t, Q: b.Q }; saveMaybe(maybe) } return { stars: B.length, ok: false, n: b ? b.J.n : 0, of: b ? b.J.of : 0 } } }
     O.ok = t; try { localStorage.setItem(key, JSON.stringify({ Q: O.Q, at: t })) } catch (e) { }
     face();
     return { stars: B.length, ok: true, how, n: J.n, of: J.of, az: Math.round(O.az), alt: Math.round(O.alt) } }
