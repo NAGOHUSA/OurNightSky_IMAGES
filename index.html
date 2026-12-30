@@ -173,7 +173,7 @@ body.event #ribbon{display:block}
 body.sky-on.ded-on #ded{display:block}body.sky-on.ded-on .panel.l{transform:translateY(64px)}.panel.l{transition:transform .8s}body.sleep #ded,body.short #ded{display:none!important}
 #chat.coffee{border-color:rgba(255,210,127,.6)}#chat.coffee small{color:var(--warm)}
 #chat{position:absolute;left:64px;bottom:78px;width:470px;z-index:4;background:rgba(10,18,38,.88);border:1px solid rgba(127,227,208,.45);border-radius:18px;padding:16px 22px;opacity:0;transform:translateY(16px);transition:opacity .8s,transform .8s}
-#chat.on{opacity:1;transform:none}#chat small{display:block;color:var(--acc);font:600 24px Outfit}#chat b{display:block;font:600 28px Outfit;margin:2px 0}#chat span{display:block;color:#dfe7f3;font-size:24px;line-height:1.4}
+#chat.on{opacity:1;transform:none}#chat b,#chat span{overflow-wrap:break-word}#chat small{display:block;color:var(--acc);font:600 24px Outfit}#chat b{display:block;font:600 28px Outfit;margin:2px 0}#chat span{display:block;color:#dfe7f3;font-size:24px;line-height:1.4}
 #lc{position:absolute;left:50%;top:40px;transform:translateX(-50%);z-index:5;display:none;text-align:center;background:rgba(20,10,10,.82);border:1px solid rgba(255,140,100,.6);border-radius:20px;padding:12px 34px}
 #lc.on{display:block}#lc b{display:block;font:600 40px/1.1 Outfit;color:#ffb38a}#lc span{display:block;font:500 25px Outfit}#lc small{color:var(--dim);font-size:24px}
 body.lcon #ribbon{display:none!important}
@@ -3924,6 +3924,7 @@ function chatShow(){if(chatBusy||!chatQ.length||(calmOn&&(camBusy||cardHold()>0)
     $('chS').textContent=m.again?`${m.level?m.level+' member. ':''}You help keep this sky on the air.`:m.kind==='member'?`${m.level?'Welcome, new '+m.level+'!':'Welcome aboard!'} You keep this sky on the air.`:m.kind==='extra'&&m.item?`${m.item}. You keep this sky on the air.`:`${m.count>1?m.count+' coffees! ':''}You keep this sky on the air. buymeacoffee.com/ournightsky`}
   else if(m.k==='msg'){$('chK').textContent=m.kick;$('chT').textContent=m.title;$('chS').textContent=m.sub}
   else if(m.k==='herebad'){$('chK').textContent='Sky request';$('chT').textContent=`Sorry, ${m.name}`;$('chS').textContent=`We couldn't find "${m.city}". Try !here followed by a city name.`}
+  for(const k of ['chT','chS'])if($(k).textContent.includes('/'))$(k).textContent=urlBrk($(k).textContent);
   el.classList.add('on');document.body.classList.add('chat-on');setTimeout(()=>{el.classList.remove('on');document.body.classList.remove('chat-on');setTimeout(()=>chatBusy=false,900)},m.qr?30000:calmOn?readMs($('chT').textContent+' '+$('chS').textContent,chatQ.length>3?10:14):m.k==='pray'?(chatQ.length>3?11000:16000):(chatQ.length>3?6000:9000))}
 setInterval(chatShow,1000);
 
@@ -4614,7 +4615,7 @@ const XM_RE=/Sam-ta|Santa|sleigh|Rudolph|nice list|Christmas/;   // Christmas li
 function camSay(who,text,ms){if(camBusy||ewCalm())return false;
   // their line waits until the card on screen has been read; not over a vote, trivia or a message
   if(calmOn){if(chatBusy||(document.body.classList.contains('game-on')&&!document.body.classList.contains('quiz-on')))return false;const w=cardHold();if(w>30e3)return false;if(w>0){camBusy=true;setTimeout(()=>{camBusy=false;camSay(who,text,ms)},w+60);return true}ms=Math.max(ms||0,readMs(text))}
- if(XM_RE.test(text)&&season()!=='christmas'){who='s';text='Quick stretch. Quick sniff. Back to guarding the stars. 🐾'}camBusy=true;$('camBk').textContent=who==='s'?'🐶 Sam':'🔭 Greg';$('camBt').textContent=text;$('camB').classList.add('on');document.body.classList.add('camtalk');
+ if(XM_RE.test(text)&&season()!=='christmas'){who='s';text='Quick stretch. Quick sniff. Back to guarding the stars. 🐾'}camBusy=true;$('camBk').textContent=who==='s'?'🐶 Sam':'🔭 Greg';if(document.body.classList.contains('short'))$('camBt').textContent=text;else ltFit($('camB'),$('camBt'),text);$('camB').classList.add('on');document.body.classList.add('camtalk');
   setTimeout(()=>{$('camB').classList.remove('on');document.body.classList.remove('camtalk');setTimeout(()=>camBusy=false,600)},ms||Math.max(7000,Math.min(14000,text.length*90)));return true}
 function camPose(cls,ms){const c=camRoot();if(!c)return;c.classList.add(cls);setTimeout(()=>c.classList.remove(cls),ms)}
 function camTalk(){const c=camRoot();if(!c||document.body.classList.contains('news-on')||document.hidden||MODE==='short'||MODE==='sleep'||chatBusy||chatQ.length||samCur||document.body.classList.contains('prayer-on'))return;
@@ -6099,7 +6100,10 @@ function ltFacts(){const f=[],d=NOW();try{computeSky(d)}catch(e){return f}
   f.push('Enjoying the sky? Tap Like and subscribe');
   f.push(typeof clsList!=='undefined'&&clsList.length>1?`${clsList.length} classrooms are on our map. Teachers, add yours: live.ournightsky.us/classroom`:'Teachers, put your class on our map: live.ournightsky.us/classroom');
   return f}
-function ltTick(){const f=ltFacts();if(!f.length)return;const el=$('lthird');el.classList.remove('on');setTimeout(()=>{const t=$('lthirdT');t.textContent=f[ltI++%f.length];t.style.fontSize='';let z=parseFloat(getComputedStyle(t).fontSize);while(z>22&&el.scrollHeight>el.clientHeight+1)t.style.fontSize=(--z)+'px';el.classList.add('on')},700)}
+function ltTick(){const f=ltFacts();if(!f.length)return;const el=$('lthird');el.classList.remove('on');setTimeout(()=>{const t=$('lthirdT');ltFit(el,t,f[ltI++%f.length]);el.classList.add('on')},700)}
+// a web address may break after its slash; text shrinks until it fits in height AND width (Greg, 2026-12-29: the classroom link was cut off)
+function urlBrk(x){return String(x).replace(/(\.[a-z]{2,})\/(?=\w)/g,'$1/\u200b')}
+function ltFit(el,t,x){t.textContent=urlBrk(x);t.style.fontSize='';t.style.display='block';t.style.overflowWrap='normal';const wide=()=>t.scrollWidth>t.clientWidth+1;let z=parseFloat(getComputedStyle(t).fontSize);while(z>24&&(el.scrollHeight>el.clientHeight+1||wide()))t.style.fontSize=(--z)+'px';while(z>22&&el.scrollHeight>el.clientHeight+1)t.style.fontSize=(--z)+'px';t.style.overflowWrap='anywhere'}
 let ltT=null;
 
 // meteor clips Greg caught on camera: meteors/meteors.js sets window.METEORS=[{file,date,place,title}]
@@ -6246,7 +6250,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1798587715';
+const BUILD='1798593155';
 setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 

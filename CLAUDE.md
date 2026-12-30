@@ -46,7 +46,7 @@ A1, 2 OCPU/12 GB) pulls this branch into /home/ubuntu/ons-live every 2 minutes (
 - **The page is 1920x1080 but goes out at 1280x720, so text shrinks by a third. Nothing under 24px (22px only for photo credits and the vote card).** That was the reason boxes could not be read: labels were 13 to 18px in grey.
 - One grid: header 36-170, content 192-786 (main window 1056x594 at x 64, side panel 712x594 at x 1144), rail 824-1016, footer. New screens use the same boxes; keep clear of the strip below y=800.
 - The rail is the same on every screen: Greg & Sam | LIVE SKY (or what they say) | QR card or vote/trivia | verse | sky camera. Viewer messages (`#chat`) take the two middle places for a few seconds. The supporter's name moved from under the clock to the footer; data credits take turns there, the Nagoh Creative credit always stays.
-- LIVE SKY facts (`ltFacts()`) must stay under about 90 letters. Star map names never overlap (`LB` in `drawDome`). `comets/skychart.js` has a new option `text` (bigger letters), not yet copied to ONSLIVE.
+- LIVE SKY facts (`ltFacts()`) must stay under about 90 letters. A web address breaks after its slash and `ltFit()` shrinks the text until it fits in width as well as height (Greg, 2026-12-29: live.ournightsky.us/classroom was cut off beside the big picture); Greg & Sam's bubble uses it too. Star map names never overlap (`LB` in `drawDome`). `comets/skychart.js` has a new option `text` (bigger letters), not yet copied to ONSLIVE.
 - Older sizes and positions further down in this file are from before this change; tv.css wins. To go back: empty tv.css is not enough (font sizes in index.src.html changed too), revert the commit.
 
 ## Supporter cards with a QR code (Greg, 2026-12-27 and 12-28)
