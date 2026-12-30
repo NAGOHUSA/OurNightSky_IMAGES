@@ -1,0 +1,10 @@
+/* Greg & Sam's shop, once an hour: three products at a time and one code */
+#shop .fxW{display:grid;grid-template-columns:1112px 1fr;gap:52px;padding:32px 40px 24px}
+.shG{display:grid;grid-template-columns:repeat(3,352px);gap:28px;transition:opacity .6s}.shG.off{opacity:0}
+.shG>div{min-width:0}.shG img{display:block;width:352px;height:352px;border-radius:24px;background:#fff}
+.shG b{display:block;font:600 32px/1.16 Outfit;color:#fff;margin:16px 4px 4px;text-wrap:balance}.shG i{display:block;font:800 32px/1.2 Outfit;font-style:normal;color:var(--warm);margin:0 4px}
+.shR{display:flex;flex-direction:column;min-width:0}.shR>img{width:330px;height:auto}.shR h2{margin:18px 0 6px}.shR p{font-size:29px;margin:0}
+.shQ{margin-top:auto;display:flex;gap:24px;align-items:center}.shQ svg{display:block;width:216px;height:216px;border-radius:16px}.shQ b{display:block;font:700 34px/1.15 Outfit}.shQ i{display:block;font:600 27px/1.25 Outfit;font-style:normal;color:var(--acc);margin-top:8px;overflow-wrap:anywhere}
+/* only one code on screen: the bottom card shows a fact instead of its own code */
+body.calm.shop-on .qr{visibility:hidden!important}body.calm.shop-on.one-q:not(.game-on):not(.chat-on):not(.camtalk) .lthird{visibility:visible!important}
+#shop .shR .shK{margin-top:14px;color:#c6d2ea}

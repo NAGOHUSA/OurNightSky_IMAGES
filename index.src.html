@@ -927,7 +927,7 @@ body.short #dome{top:330px;left:40px;margin:0;width:1000px;height:1000px}
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
 <script src="meteors/meteors.js"></script>
 <script src="supporters.js"></script>
-<script src="news/news.js"></script><script src="lessons/feed.js"></script>
+<script src="news/news.js"></script><script src="lessons/feed.js"></script><script src="shop/shop.js"></script>
 <script src="breaking/breaking.js"></script>
 <script src="breaking/archive.js"></script>
 <script src="sats/tles.js"></script>
@@ -1604,6 +1604,7 @@ function scene(){if(prayerDue()){show('prayer');hold(dur('prayer',180)*1000);ret
   if(scopeNew&&canShow('scope')){scopeNew=false;show('scope');hold(SCN.find(x=>x[0]==='scope')[1]*1000);return}
   if(voteNext){const k=voteNext,d=(SCN.find(x=>x[0]===k)||[k,60])[1];voteNext=null;show(k);$('sub').textContent+=' · picked by chat';hold(d*1000);return}
   if(lsDue()){store.set('ons_ls',Date.now());const n=lsLen();show('lesson');hold(n);return}   // Greg & Sam Explain, once an hour in the daytime (fun/lessons.js)
+  if(shDue()){store.set('ons_shop',Date.now());show('shop');hold(SH_LEN/F);return}   // Greg & Sam's shop, once an hour (fun/shop.js)
   if(ewDue()){ewGo();return}   // Earth Watch, the daytime show (fun/earth.js)
   if(lwDue()){lwCount('windows',SCN[0][1]);show('windows');hold(SCN[0][1]*1000);return}
   for(let i=0;i<SCN.length;i++){si=(si+1)%SCN.length;if(si&&canShow(SCN[si][0]))break}
@@ -1678,7 +1679,7 @@ const AHEAD={lapse:'a real comet time-lapse ☄️',cases:'Comet Case Files with
 const prayerAt=ms=>{const e=new Date(new Date(ms).toLocaleString('en-US',{timeZone:'America/New_York'}));return e.getHours()===21&&e.getMinutes()<20&&store.get('ons_prayed')!==`${e.getFullYear()}-${e.getMonth()+1}-${e.getDate()}`};
 // the same choices as scene(), made for the moment this screen ends and without changing anything
 function nextUp(){const T=sceneEnd;if(prayerAt(T))return 'prayer';if(MODE==='stream'&&showAt(T))return 'quiz';if(myDue(T))return 'myst';if(bkDue(T))return 'breaking';if(fwDue(T))return 'fw';if(ncDue(T))return 'nycam';if(hmDue(T))return 'home';if(MODE==='stream'&&!scopeLive()&&csDue(T))return 'cases';if(santaDue(T))return 'santamap';if(gfDue(T))return 'gift';if(dkDue(T))return 'dusk';if(evDue(T))return 'eve';if(mnOn(T))return 'moon';if(mtOn())return 'metcam';if(scopeNew&&scopeLive())return 'scope';if(voteNext)return voteNext;
-  if(lsDue(T))return 'lesson';if(ewDue())return ewPeek()[0];if(lwDue())return 'windows';let n=si;for(let i=0;i<SCN.length;i++){n=(n+1)%SCN.length;if(n&&canShow(SCN[n][0]))break}
+  if(lsDue(T))return 'lesson';if(shDue(T))return 'shop';if(ewDue())return ewPeek()[0];if(lwDue())return 'windows';let n=si;for(let i=0;i<SCN.length;i++){n=(n+1)%SCN.length;if(n&&canShow(SCN[n][0]))break}
   return auroraForce&&SCN[n][0]!=='sun'&&T-auroraAt>36e5?'sun':SCN[n][0]}
 function upText(){const left=sceneEnd-Date.now();if(curScene==='moon'&&nextUp()==='moon')return '';if(curScene==='metcam'&&nextUp()==='metcam')return '';if(curScene==='scope'&&scopeLive())return '';if(MODE!=='stream'||document.hidden||curScene==='prayer'||curScene==='quiz'||left<0)return '';
   if(left<=10500/F){const k=nextUp(),q=(k==='sky'||k==='south')&&hereQ.length&&CITIES[hereQ[0]];return NX[k]?`<b>Up next</b>${esc(q?`the live sky over ${q[0]} ✨`:NX[k])}${voteNext===k?' <i>picked by chat</i>':''}`:''}
@@ -1871,11 +1872,11 @@ if(MODE==='stream')setInterval(()=>{const k=Math.floor((Date.now()+(SUB_M>1?10*6
 // Never during the prayer, the quiz, breaking news or a serious earthquake.
 const DED_L=['Scan, and your words go on this stream for 24 hours.','Scan to put your words on this stream for 24 hours. Greg reads each one.'];
 const dedK=()=>Math.floor((Date.now()-10*6e4)/18e5);let dedSlot=qs.has('dedcard')?-1:dedK();
-if(MODE==='stream')setInterval(()=>{const k=dedK();if(k===dedSlot||chatQ.length>3)return;if(['prayer','quiz','breaking','ewalert','fw'].includes(curScene)||(typeof ewCalm==='function'&&ewCalm()))return;dedSlot=k;
+if(MODE==='stream')setInterval(()=>{const k=dedK();if(k===dedSlot||chatQ.length>3)return;if(['prayer','quiz','breaking','ewalert','fw','shop'].includes(curScene)||(typeof ewCalm==='function'&&ewCalm()))return;dedSlot=k;
   chatQ.push({k:'msg',qr:'ded',kick:"✨ Dedicate tonight's sky · $15",title:'For someone you love',sub:DED_L[k&1]})},15000);
 // "This page sponsored by" (Greg, 2026-12-28): a supporter's name on its own card with the Buy Me a Coffee code, at 25 and 55 past the hour (test: ?sponcard=1). Replaces the small thank-you card. The footer line stays.
 const spoK=()=>Math.floor((Date.now()-25*6e4)/18e5);let spoSlot=qs.has('sponcard')?-1:spoK();
-if(MODE==='stream')setInterval(()=>{const k=spoK(),L=supList();if(k===spoSlot||!L.length||chatQ.length>3)return;if(['prayer','quiz','breaking','ewalert','fw'].includes(curScene)||(typeof ewCalm==='function'&&ewCalm()))return;spoSlot=k;
+if(MODE==='stream')setInterval(()=>{const k=spoK(),L=supList();if(k===spoSlot||!L.length||chatQ.length>3)return;if(['prayer','quiz','breaking','ewalert','fw','shop'].includes(curScene)||(typeof ewCalm==='function'&&ewCalm()))return;spoSlot=k;
   chatQ.push({k:'msg',qr:'coffee',kick:'☕ This page sponsored by',title:cleanName(L[k%L.length].name),sub:'Want your name here? Scan to buy Greg & Sam a coffee.'})},15000);
 function playToast(k,m){if(Date.now()-(playToastAt[k]||0)<(k==='pin'?45e3:9e4)||chatQ.length>3)return;playToastAt[k]=Date.now();chatQ.push(m)}
 function playStats(){const t=playTot;if(!t)return;const p=[];if(t.pin)p.push(`📍 ${t.pin} light${t.pin>1?'s':''} from ${t.places} place${t.places>1?'s':''}`);if(t.clear)p.push(`✨ ${t.clear} clear`);if(t.cloudy)p.push(`☁️ ${t.cloudy} cloudy`);if(t.meteor)p.push(`☄️ ${t.meteor} meteor${t.meteor>1?'s':''} spotted`);if(t.iss)p.push(`🛰️ ${t.iss} saw the space station`);
@@ -2666,7 +2667,7 @@ function boot(){
   if(MODE==='short'){window.READY=true;return}
   seasonTick();compute();setInterval(compute,30000);feeds();setInterval(feeds,60000);launchFeed();setInterval(launchFeed,30*6e4);yt();setInterval(yt,60000);setTimeout(issPasses,4000);setInterval(()=>{if(launches.some(l=>{const t=new Date(l.net)-Date.now();return t>-3e5&&t<2*36e5}))launchFeed()},10*6e4);
   requestAnimationFrame(loop);
-  if(MODE!=='sleep'){const st=qs.get('scene');si=SCN.findIndex(x=>x[0]===st);if(si<0)si=1;if(st in EW_LEN){show(st);hold(ewDur(st))}else if(st==='lesson'){const n=lsLen();show(st);hold(n)}else if(['eve','home','gift'].includes(st)){show(st);hold(EV_LEN)}else if(st==='moon'||!st&&mnOn()&&!prayerAt(Date.now())){show('moon');hold(MN_LEN)}else{show(SCN[si][0]);hold(SCN[si][1]*1000)}setInterval(upTick,1000)}
+  if(MODE!=='sleep'){const st=qs.get('scene');si=SCN.findIndex(x=>x[0]===st);if(si<0)si=1;if(st in EW_LEN){show(st);hold(ewDur(st))}else if(st==='lesson'){const n=lsLen();show(st);hold(n)}else if(st==='shop'){show(st);hold(SH_LEN/F)}else if(['eve','home','gift'].includes(st)){show(st);hold(EV_LEN)}else if(st==='moon'||!st&&mnOn()&&!prayerAt(Date.now())){show('moon');hold(MN_LEN)}else{show(SCN[si][0]);hold(SCN[si][1]*1000)}setInterval(upTick,1000)}
   window.READY=true;
 }
 boot();

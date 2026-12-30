@@ -573,3 +573,9 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - **Found the same day: since the comet site moved (Dec 28) its `submitted/reports.json` cannot be read from another page, so the stream kept an old saved list.** `repFeed()` now reads the list from `stream.json`; the pictures are shown with `loadPic` (drawn, never read).
 - Wording: "possible comet" until confirmed; an endorsement is another hunter's opinion; the radar dots never show real places. "Day N" counts from the day Greg sent the report.
 - Test: `?scene=cases&mw=day`, `&cspart=0..2` holds one part, `&csi=0..3` picks the case, `&csfake=confirmed|new` pretends a change.
+
+## Greg & Sam's shop (Greg, 2026-12-30: "showcased in the live stream, maybe once an hour")
+- Scene `shop` (48 s, about once an hour, `ons_shop`): shirts, hats, stickers, 16 s each, three products at a time, a different set each visit; one code to live.ournightsky.us/shop. Files `fun/shop.js`, `.html`, `.css`, joined by build.py. It runs in the normal rotation only.
+- **When the sky camera or the telescope has the screen after dark, the shop never interrupts it:** a small card with the code goes up once an hour instead. Never during prayer, quiz, breaking news or a serious earthquake. The bottom card shows no second code while the scene is up, and the sponsor and dedication cards wait.
+- Products: `shop/shop.js` and `shop/<id>.jpg`, made by ONSLIVE `scripts/update_shop.py --stream <this checkout>` from the Printify store. Commit and push: the page reads the list again every hour, no build needed. Without at least three shirts, hats and stickers the scene is skipped.
+- Test: `?scene=shop&mw=day`, the card: `?shopcard=1`.

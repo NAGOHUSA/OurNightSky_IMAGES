@@ -24,7 +24,9 @@ URLS={'app':'https://apps.apple.com/us/app/our-night-sky-devotionals/id675173762
       # Our Night Sky app (scene `apps`): Google Play, and a page that sends each phone to its own store
       'onsand':'https://play.google.com/store/apps/details?id=com.nagohcreative.ournightsky','appx':'https://live.ournightsky.us/app/?s=qr',
       # "Dedicate tonight's sky" in Greg's Buy Me a Coffee shop (card every 30 minutes)
-      'ded':'https://buymeacoffee.com/ournightsky/e/609873'}
+      'ded':'https://buymeacoffee.com/ournightsky/e/609873',
+      # Greg & Sam's shop (scene `shop`, once an hour)
+      'shop':'https://live.ournightsky.us/shop/'}
 def qr_svg(url,err='m'):
     import segno
     q=segno.make(url,error=err,boost_error=False);m=q.matrix;n=len(m)+4
@@ -38,7 +40,7 @@ CHAT=open('chatfilter.json').read()
 import time as _t
 BUILD=str(int(_t.time()))
 open('version.js','w').write("window.ONS_BUILD='"+BUILD+"';\n")
-_fj=open('fun/data.js').read()+open('fun/fun.js').read()+open('fun/fun2.js').read()+open('fun/ny.js').read()+open('fun/earth-map.js').read()+open('fun/earth.js').read()+open('fun/planets.js').read()+open('fun/cases.js').read()+open('fun/lapse.js').read()+open('fun/lessons.js').read()+open('fun/mx.js').read()+open('fun/calm.js').read();src=src.replace('__FUN_HTML__',open('fun/fun.html').read()+open('fun/fun2.html').read()+open('fun/ny.html').read()+open('fun/earth.html').read()+open('fun/planets.html').read()+open('fun/cases.html').read()+open('fun/lapse.html').read()+open('fun/lessons.html').read()).replace('__FUN_JS__',_fj).replace('__FUN_CSS__',open('fun/fun.css').read()+open('fun/fun2.css').read()+open('fun/ny.css').read()+open('fun/earth.css').read()+open('fun/planets.css').read()+open('fun/cases.css').read()+open('fun/lapse.css').read()+open('fun/lessons.css').read()+open('fun/mx.css').read())   # eight fun things (fun/)
+_fj=open('fun/data.js').read()+open('fun/fun.js').read()+open('fun/fun2.js').read()+open('fun/ny.js').read()+open('fun/earth-map.js').read()+open('fun/earth.js').read()+open('fun/planets.js').read()+open('fun/cases.js').read()+open('fun/lapse.js').read()+open('fun/lessons.js').read()+open('fun/shop.js').read()+open('fun/mx.js').read()+open('fun/calm.js').read();src=src.replace('__FUN_HTML__',open('fun/fun.html').read()+open('fun/fun2.html').read()+open('fun/ny.html').read()+open('fun/earth.html').read()+open('fun/planets.html').read()+open('fun/cases.html').read()+open('fun/lapse.html').read()+open('fun/lessons.html').read()+open('fun/shop.html').read()).replace('__FUN_JS__',_fj).replace('__FUN_CSS__',open('fun/fun.css').read()+open('fun/fun2.css').read()+open('fun/ny.css').read()+open('fun/earth.css').read()+open('fun/planets.css').read()+open('fun/cases.css').read()+open('fun/lapse.css').read()+open('fun/lessons.css').read()+open('fun/shop.css').read()+open('fun/mx.css').read())   # eight fun things (fun/)
 src=src.replace('__TV_CSS__',open('tv.css').read()+open('fun/calm.css').read())   # the TV layout: one grid for every screen
 import re as _re
 def _svg(f,pre):
