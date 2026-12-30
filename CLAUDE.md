@@ -259,7 +259,7 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
   - 01-03 7:00 PM: Watch the Meteor Shower With Us TONIGHT (ZmpEzm0fZhw)
   - **Dec 29 has six on purpose (Greg asked, 2026-12-28, 10:15 PM):** "We May Have Found FOUR Comets!" (a4EbE-dQmuw, 9:30 AM ET, his four endorsed Sungrazer reports), plus a channel post at 10:00 AM. No task may move it or add more that day. Made with `shorts/comets/report.py` (source `shorts/comets/2026-12-29-four-comets.json`): reuse it for new reports, always "possible comet" until confirmed.
   - Dec 29, 30 and 31 are full at five. Jan 1 to 3 have room for the Joke of the Day only. A trend radar Short goes out only if it truly cannot wait.
-  - Related video is the channel trailer until the Quadrantids video AQLiuARGrPw is public (Dec 30, 4:00 PM ET); then every countdown Short points at it (CLFczWBaAIE has none until then).
+  - Related video: all 16 point at the Quadrantids video AQLiuARGrPw since Dec 30, 4:30 PM ET (done, schedule unchanged). Views then: 8MYse6yTMUo 100, PkZp4pVLT_Q 48, 7WFohH2q8nE 48, kSDOstx_nzA 42, J9eSQbYP-T8 31.
   - **This ends the two-a-day test: do not send the Jan 5 comparison as a test of how many a day.** On Jan 5 compare the 16 with the jokes instead (median views and stayed to watch at the same age) and say which hooks held people. YouTube's Shorts fault may still be showing.
   - After Jan 3: do not reuse these videos; "tonight" ones are out of date on Jan 4.
   - Made with `shorts/captures/quadrantids-2027/make.py` (normal speed, then 0.35 speed, looped) and `shorts/capture_av1.py`: same as capture.py but AV1, which keeps the sky grain at the 3.8 MB upload limit. Use capture_av1.py for sky-camera clips from now on.
