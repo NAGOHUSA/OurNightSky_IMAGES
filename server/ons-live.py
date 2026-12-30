@@ -204,6 +204,7 @@ def prepare(yt, s, stream):
     if time.time() - s.get('made', 0) < 600:
         raise RuntimeError('made a broadcast less than 10 minutes ago; waiting before making another')
     m = s['meta'] | {'title': live_title(s['meta']['title'])}   # short live title (Greg, 2026-12-29)
+    m['description'] = shop_link(m['description'])   # live.ournightsky.us/shop, never the old Printify address
     now = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     b = yt.call('POST', 'liveBroadcasts', part='id,snippet,status,contentDetails', body={
         'snippet': {'title': m['title'], 'description': m['description'], 'scheduledStartTime': now},
@@ -299,6 +300,112 @@ def queue(s, vid):
         q.append({'id': vid, 'after': time.time() + 600, 'tries': 0})
 
 
+# ---------------------------------------------------------------- replay chapters (Greg approved, 2026-12-30)
+# Finished EVENING replays get chapters in their description, worked out from the known Eastern schedule and the broadcast's
+# real start and end. They go into the same videos.update call that gives the replay its title, so no extra quota is used.
+# The schedule is a plan, not a log: the telescope only goes live on clear evenings, so its chapter says "weather permitting".
+SHOP_URL = 'https://live.ournightsky.us/shop/'
+OLD_SHOP = re.compile(r'https?://(?:www\.)?ournightsky\.printify\.me/?', re.I)
+CHAPTER_MARK = '⏱️ Chapters'
+GAMES = pathlib.Path(__file__).resolve().parent.parent / 'games-data.js'
+CHAPTERS_FROM = '2026-12-30'   # evening replays of Dec 30 and later (the ones finished from Dec 31 on) get chapters; older ones stay as they are
+LAT, LON = 32.46, -83.73        # same place as sched-data.js, used only to find when it gets dark
+
+
+def shop_link(desc):
+    """The shop link in descriptions is live.ournightsky.us/shop (the Printify address is the old one)."""
+    return OLD_SHOP.sub(SHOP_URL, desc or '')
+
+
+def dark_minute(day):
+    """Minutes after midnight Eastern when the Sun is 8 degrees down that evening (schedDark in sched-data.js)."""
+    import math
+    r = math.pi / 180
+    noon = dt.datetime(day.year, day.month, day.day, 12, tzinfo=dt.timezone.utc).timestamp()
+    n = (noon - dt.datetime(day.year, 1, 1, tzinfo=dt.timezone.utc).timestamp()) / 86400 + 1
+    g = 2 * math.pi / 365 * (n - 1)
+    q = 229.18 * (0.000075 + 0.001868 * math.cos(g) - 0.032077 * math.sin(g) - 0.014615 * math.cos(2 * g) - 0.040849 * math.sin(2 * g))
+    d = (0.006918 - 0.399912 * math.cos(g) + 0.070257 * math.sin(g) - 0.006758 * math.cos(2 * g) + 0.000907 * math.sin(2 * g)
+         - 0.002697 * math.cos(3 * g) + 0.00148 * math.sin(3 * g))
+    h = math.acos((math.sin(-8 * r) - math.sin(LAT * r) * math.sin(d)) / (math.cos(LAT * r) * math.cos(d))) / r
+    utc = 720 - 4 * LON - q + 4 * h
+    off = dt.datetime.fromtimestamp(noon, ET).utcoffset().total_seconds() / 60
+    return round((utc + off) / 5) * 5
+
+
+def quiz_night(day):
+    """True if that Saturday has a question set in SHOW_SETS (games-data.js)."""
+    try:
+        text = GAMES.read_text()
+    except OSError:
+        return False
+    block = text[text.find('SHOW_SETS'):] if 'SHOW_SETS' in text else ''
+    return re.search(r"[\'\"]" + day.isoformat() + r"[\'\"]\s*:", block) is not None
+
+
+def hms(sec):
+    sec = int(sec)
+    h, m, s = sec // 3600, sec % 3600 // 60, sec % 60
+    return f'{h}:{m:02d}:{s:02d}' if h else f'{m}:{s:02d}'
+
+
+def replay_chapters(start, end):
+    """[(offset seconds, label)] for an evening broadcast, first at 0:00, each at least 10 s after the one before and before the end."""
+    s_et, e_et = dt.datetime.fromtimestamp(start, ET), dt.datetime.fromtimestamp(end, ET)
+    day = s_et.date()
+    midnight = dt.datetime(day.year, day.month, day.day, tzinfo=ET)
+    at = lambda minute: midnight.timestamp() + minute * 60
+    dark = dark_minute(day)
+    quiz = s_et.weekday() == 5 and quiz_night(day)
+    marks = []
+    if dark > 7 * 60:
+        marks.append((dark, 'Meteor Watch on the sky camera'))
+    marks.append((18 * 60 + 30, "Greg's telescope, around 6:30 PM (weather permitting)"))
+    marks.append((19 * 60 + 30, 'Comet Case Files'))
+    if quiz:
+        marks.append((20 * 60, 'Cosmic Quiz Show'))
+    marks.append((20 * 60 + (51 if quiz else 45), 'Mystery Object: the answer'))
+    marks.append((21 * 60, 'Evening prayer'))
+    marks.sort()
+    if start < at(dark):
+        first = 'Earth Watch, Greg & Sam Explain and the sky'
+    elif start < at(18 * 60 + 30):
+        first = 'Meteor Watch on the sky camera'
+    else:
+        first = 'The night sky, live'
+    out = [(0, first)]
+    for minute, label in marks:
+        t = at(minute)
+        off = t - start
+        if off < 10 or t > end - 10:
+            continue
+        if off - out[-1][0] < 10:
+            continue
+        if label.startswith('Meteor Watch') and first.startswith('Meteor Watch'):
+            continue
+        out.append((int(off), label))
+    return out if len(out) >= 3 else []
+
+
+def with_chapters(desc, chapters):
+    """Description with the chapter list added before "Keep looking up!", or unchanged if it already has chapters."""
+    desc = desc or ''
+    if not chapters or CHAPTER_MARK in desc or re.search(r'(?m)^\s*0:00\b', desc):
+        return desc
+    block = CHAPTER_MARK + '\n' + '\n'.join(f'{hms(o)} {label}' for o, label in chapters) + '\n\n'
+    i = desc.rfind('Keep looking up!')
+    new = desc[:i] + block + desc[i:] if i >= 0 else desc.rstrip() + '\n\n' + block.rstrip() + '\n'
+    return new if len(new) <= 5000 else desc
+
+
+def replay_description(desc, part, mid, start, end):
+    """The description a finished broadcast should get: shop link fixed, and chapters for evening replays."""
+    new = shop_link(desc)
+    if part == 'evening' and mid.date().isoformat() >= CHAPTERS_FROM:
+        new = with_chapters(new, replay_chapters(start, end))
+    return new
+
+
 def replay_title(live, start, end):
     """(title, part of the day, date) for a finished broadcast. Only the evening names the sky event: the other two did not show it."""
     mid = dt.datetime.fromtimestamp((start + end) / 2, ET)
@@ -382,6 +489,14 @@ def replays(yt, s):
                     title, n = base.replace(':', f' Part {n}:', 1), n + 1
                 x['shift'] = n - 2
                 keep = {k: sn[k] for k in ('description', 'tags', 'categoryId', 'defaultLanguage', 'defaultAudioLanguage') if k in sn}
+                try:
+                    desc = replay_description(sn.get('description', ''), part, mid, stamp(when['actualStartTime']), stamp(when['actualEndTime']))
+                except Exception as e:   # chapters are a bonus: the title and picture still go on
+                    print('replay chapters skipped:', e)
+                    desc = sn.get('description', '')
+                if desc != sn.get('description', ''):
+                    keep['description'] = desc
+                    print(f"replay {x['id']}: description gets " + ('chapters' if CHAPTER_MARK in desc else 'the shop link'))
                 yt.call('PUT', 'videos', part='snippet', body={'id': x['id'], 'snippet': keep | {'title': title}})
                 s['replay_titles'] = (used + [title])[-20:]
                 print(f"replay {x['id']}: {title}")
@@ -453,7 +568,25 @@ def step(yt, s):
     return 'back live'
 
 
+def chapters_dry(args):
+    """--chapters-dry START END [description file]: show the chapters an evening replay from START to END (Eastern, 'YYYY-MM-DD HH:MM')
+    would get. Reads and writes nothing on YouTube."""
+    start, end = (dt.datetime.fromisoformat(a).replace(tzinfo=ET).timestamp() for a in args[:2])
+    desc = pathlib.Path(args[2]).read_text() if len(args) > 2 else 'Keep looking up!\n'
+    title, part, mid = replay_title('Jupiter Tonight 🪐 Night Sky Live Cam 24/7', start, end)
+    print(f'{title}  ({part}, {(end - start) / 3600:.1f} h)')
+    for off, label in replay_chapters(start, end):
+        print(f'  {hms(off)} {label}')
+    new = replay_description(desc, part, mid, start, end)
+    print('--- description changed' if new != desc else '--- description unchanged')
+    if new != desc:
+        print(new)
+
+
 def main():
+    if '--chapters-dry' in sys.argv:
+        i = sys.argv.index('--chapters-dry')
+        return chapters_dry(sys.argv[i + 1:])
     if not AUTH.exists():
         return
     s = json.loads(STATE.read_text()) if STATE.exists() else {}

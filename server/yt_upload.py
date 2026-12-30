@@ -19,7 +19,7 @@ desc = (f"One clip from each night of our 24/7 Night Sky Live Cam, {rng}: the sk
         "Our Night Sky: Devotionals app: https://apps.apple.com/us/app/our-night-sky-devotionals/id6751737620\n"
         "Subscribe to the newsletter: https://ournightsky.us/subscribe\n"
         "Support the stream: https://buymeacoffee.com/ournightsky\n"
-        "Merch: https://ournightsky.printify.me\n\n"
+        "Greg & Sam's shop (shirts, hats and stickers): https://live.ournightsky.us/shop/\n\n"
         "Keep looking up!\n\n#NightSky #Astronomy #LiveSkyCam")
 # publish Sunday 4:30 PM Eastern (21:30 UTC in winter, 20:30 in summer)
 pub = dt.datetime.combine(e + dt.timedelta(days=1), dt.time(16, 30))
