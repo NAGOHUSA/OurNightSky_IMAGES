@@ -559,6 +559,12 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Stream scene `lesson` (`fun/lessons.js`, `.html`, `.css`): once an hour from 7 AM until dark, big picture layout, before Earth Watch in `scene()` and `nextUp()`. It reads `lessons/feed.js` every 10 minutes, so a new lesson needs no page build. A clip that fails is skipped for 30 minutes. Clips are silent: the stream's sound comes from the server.
 - Test: `?scene=lesson&mw=day` (needs a browser that plays H.264, such as Google Chrome).
 
+## Comet Time-lapse (Greg, 2026-12-30: "submitted comets by me, get a real timelapse visual showing and explaining what was found with as much detail, it needs to be in regular rotation")
+- Scene `lapse` (84 s, twice per cycle): `fun/lapse.js`, `.html`, `.css`, joined by build.py. One of Greg's reports each visit, all take turns (`ons_lpi`), one with news first. Five steps: the whole SOHO view, close up, the Sun's glow removed, following the dot while the pictures add up (with a signal chart), what it is.
+- Every frame is a real SOHO picture. The sheets (`-wide`, `-raw`, `-clean`, `-add`) and numbers come from the comet site: `lapse` in each report of `stream.json`, made by ONS_SOHOHUNTER `scripts/report_media.py`. **New report: run that script there. Nothing to rebuild here.** A report without `lapse` is skipped.
+- The picture ends at y=540; the clock strip is below it, because some comets come in at the very bottom. Speeds and distances are "at least": a picture shows only the sideways part.
+- Wording: "possible comet" until confirmed. Test: `?scene=lapse&mw=day`, `&lppart=0..4` holds a step, `&lpi=0..` picks the comet.
+
 ## Comet Case Files (Greg, 2026-12-29: put comets.ournightsky.us/detections.html#filed and #watch on the live feed daily, "as much visual and animation as possible", so people come back to check on the status)
 - Scene `cases` (78 s): `fun/cases.js`, `.html`, `.css`, joined by build.py. Three parts: the board (each report is a comet flying from Spotted to Confirmed), one case up close (real SOHO picture, zoom to the path, frames added together; a different case each visit), and the spots still being watched (radar and counts).
 - On air: **noon Eastern every day**, 7:30 PM Eastern unless the telescope is live (it may break into the meteor camera), once per cycle, and as soon as a report's status changes (`csLook`, `csDue`): then with a card, a NEW mark for a day, and that case first. Chat: `!cases`. LIVE SKY lines: `csFacts()`.

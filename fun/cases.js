@@ -49,7 +49,7 @@ function csBoard(){const A=csL(),R=A.filter(csNew).concat(A.filter(x=>!csNew(x))
   draw();csTm=setInterval(draw,100)}
 
 // Part 2: one case, a different one each visit: the real SOHO picture, zoom to the path, then all frames added together
-function csCase(){const A=csL(),i=+(qs.get('csi')||store.get('ons_csi')||0)%A.length;store.set('ons_csi',i+1);const x=A.find(csNew)||A[i],P=CS_XY[x.id],g=$('csC').getContext('2d'),t0=performance.now(),who=(x.endorsed_by||[]).join(' and '),s=csStep(x),mph=/C2/.test(x.camera)&&x.speed?Math.round(x.speed*8290/1.609344/1e4)*1e4:0;
+function csCase(){const A=csL(),i=+(qs.get('csi')||store.get('ons_csi')||0)%A.length;store.set('ons_csi',i+1);const x=A.find(csNew)||A[i],P=CS_XY[x.id],g=$('csC').getContext('2d'),t0=performance.now(),who=(x.endorsed_by||[]).join(' and '),s=csStep(x),mph=x.lapse?lpMph(x.lapse):/C2/.test(x.camera)&&x.speed?Math.round(x.speed*8290/1.609344/1e4)*1e4:0;
   csPanel(`Comet Case Files · case ${A.length-A.indexOf(x)} of ${A.length}`,csName(x),`A faint dot in ${x.frames} pictures from SOHO, a spacecraft that watches the Sun.`,
     [mph?`Moving about <b>${mph.toLocaleString('en-US')} mph</b> across the view`:'',x.group==='Kreutz'?'May be a crumb of <b>a giant comet</b> that broke apart long ago':x.group?`It moves like the <b>${esc(x.group)} family</b> of comets`:'',s===3?'<b>Confirmed</b> by the Sungrazer Project':who?`Endorsed by <b>${esc(who)}</b>`:'Waiting for another hunter to back it'].filter(Boolean),
     s===3?'Case closed!':`Day ${csDays(x)} of the wait`,s===3?'It is a real comet, and Greg gets the credit.':'If it is confirmed, Greg gets the credit for finding it.');
