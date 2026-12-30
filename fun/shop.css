@@ -8,3 +8,4 @@
 /* only one code on screen: the bottom card shows a fact instead of its own code */
 body.calm.shop-on .qr{visibility:hidden!important}body.calm.shop-on.one-q:not(.game-on):not(.chat-on):not(.camtalk) .lthird{visibility:visible!important}
 #shop .shR .shK{margin-top:14px;color:#c6d2ea}
+body.calm.shop-on #gmQr{display:none!important}

@@ -1003,7 +1003,7 @@ verse();if(!calmOn)setInterval(()=>{$('verse').style.opacity=0;setTimeout(()=>{v
 
 // rotating support card
 const QR=__QRS__;
-const QC=[['play','Play along on your phone','Light up the map · vote · trivia','Scan with your camera'],['app','Play with this stream','Catch Sam · vote · trivia','Free iPhone app'],['coffee','Support Our Night Sky','Scan to buy us a coffee','buymeacoffee.com/ournightsky'],['sub','Devotionals and photos','Free weekly letter','ournightsky.us/subscribe'],['app','Catch Sam first!','Get an alert when he sneaks in','Free iPhone app'],['merch','Wear the night sky','Shirts, mugs and prints','ournightsky.printify.me'],['play','Play along on your phone','Light up the map · vote · trivia','Scan with your camera']];
+const QC=[['play','Play along on your phone','Light up the map · vote · trivia','Scan with your camera'],['app','Play with this stream','Catch Sam · vote · trivia','Free iPhone app'],['coffee','Support Our Night Sky','Scan to buy us a coffee','buymeacoffee.com/ournightsky'],['sub','Devotionals and photos','Free weekly letter','ournightsky.us/subscribe'],['app','Catch Sam first!','Get an alert when he sneaks in','Free iPhone app'],['shop','Wear the night sky','Shirts, hats and stickers','live.ournightsky.us/shop'],['play','Play along on your phone','Light up the map · vote · trivia','Scan with your camera']];
 // Our Night Sky app on both stores. ONSLIVE's GitHub Action sets android:true in data/apps.json once Google Play shows the app.
 let APPS=(()=>{try{return JSON.parse(localStorage.getItem('ons_apps'))||{}}catch(e){return {}}})();
 const appsOn=()=>qs.has('appson')||APPS.android===true;
