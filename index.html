@@ -2393,7 +2393,7 @@ const PL=['Mercury','Venus','Mars','Jupiter','Saturn'],PC={Mercury:'#c9c3b8',Ven
 // meteor showers: name, peak UTC, active from/to (UTC), rate under dark skies, radiant RA h, Dec °, where to look
 const SH=[['Geminids','2026-12-14T05:44Z','2026-12-04','2026-12-21',120,7.47,32.5,'Gemini, high in the east by 10 PM'],
 ['Ursids','2026-12-22T09:00Z','2026-12-17','2026-12-26',10,14.47,75,'the Little Dipper, low in the north'],
-['Quadrantids','2027-01-04T05:47Z','2026-12-28','2027-01-12',80,15.3,49.5,'the northeast before dawn'],
+['Quadrantids','2027-01-04T03:25Z','2026-12-28','2027-01-12',80,15.3,49.5,'the northeast before dawn'],
 ['Lyrids','2027-04-23T06:00Z','2027-04-14','2027-04-30',18,18.07,34,'Lyra, rising in the east after 10 PM'],
 ['Eta Aquariids','2027-05-06T08:00Z','2027-04-19','2027-05-28',50,22.5,-1,'the east-southeast before dawn'],
 ['Perseids','2027-08-13T06:00Z','2027-07-17','2027-08-24',100,3.2,57.6,'Perseus, in the northeast after midnight'],
@@ -6352,7 +6352,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1798658322';
+const BUILD='1798662312';
 setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 

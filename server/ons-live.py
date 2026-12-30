@@ -24,6 +24,9 @@ import urllib.parse
 import urllib.request
 from zoneinfo import ZoneInfo
 
+# Public YouTube playlist "Live Stream Replays": every finished public replay is added here. Empty = do not add.
+REPLAY_PLAYLIST = os.environ.get('ONS_REPLAY_PLAYLIST', 'PLUbfG3asF5V4')
+
 AUTH = pathlib.Path(os.environ.get('ONS_AUTH', '/etc/ons/yt-live-oauth.json'))
 STATE = pathlib.Path(os.environ.get('ONS_STATE', '/home/ubuntu/.ons-live.json'))
 API = os.environ.get('ONS_API', 'https://www.googleapis.com')
@@ -442,12 +445,75 @@ def replay_picture(part, mid, shift=0):
             return pic.read_bytes()
 
 
+def playlist_insert_body(vid):
+    return {'snippet': {'playlistId': REPLAY_PLAYLIST, 'resourceId': {'kind': 'youtube#video', 'videoId': vid}}}
+
+
+def add_replay_to_playlist(yt, s, vid, privacy):
+    """Add one finished public replay to "Live Stream Replays", once. Never raises: a failure waits and tries again later."""
+    try:
+        if not REPLAY_PLAYLIST or DRY or vid == s.get('id'):
+            return
+        pending = s.setdefault('playlist_pending', {})
+        added = s.setdefault('playlist_added', {}).setdefault(REPLAY_PLAYLIST, [])
+        if vid in added:
+            pending.pop(vid, None)
+            return
+        if privacy != 'public':
+            pending.pop(vid, None)
+            print(f'replay {vid}: not added to the playlist ({privacy or "privacy unknown"})')
+            return
+        # 1 unit: someone may have added it by hand, or an earlier insert reached YouTube although its answer was lost.
+        try:
+            have = yt.call('GET', 'playlistItems', part='id', playlistId=REPLAY_PLAYLIST, videoId=vid, maxResults=1).get('items', [])
+            if not have:
+                yt.call('POST', 'playlistItems', part='snippet', body=playlist_insert_body(vid))   # 50 units, once per replay
+            added.append(vid)
+            pending.pop(vid, None)
+            save(s)
+            print(f'replay {vid}: ' + ('already in' if have else 'added to') + ' Live Stream Replays')
+        except Exception as e:
+            tries = pending.get(vid, {}).get('tries', 0) + 1
+            if tries >= 4:
+                pending.pop(vid, None)
+                print(f'replay {vid}: could not add to the playlist, giving up:', e)
+            else:
+                pending[vid] = {'tries': tries, 'after': time.time() + 1800}
+                print(f'replay {vid}: could not add to the playlist, trying again in 30 minutes:', e)
+            save(s)
+    except Exception as e:
+        print('replay playlist:', e)
+
+
+def retry_replay_playlist(yt, s):
+    """Try one waiting playlist addition again. Separate from renaming and thumbnails; never raises."""
+    try:
+        if not REPLAY_PLAYLIST or DRY:
+            return
+        for vid, w in list(s.get('playlist_pending', {}).items()):
+            if w.get('after', 0) <= time.time():
+                try:
+                    v = yt.call('GET', 'videos', part='status', id=vid).get('items', [])
+                except Exception as e:
+                    w['tries'] += 1
+                    w['after'] = time.time() + 1800
+                    if w['tries'] >= 4:
+                        s['playlist_pending'].pop(vid, None)
+                    print(f'replay {vid}: could not check it for the playlist:', e)
+                    return
+                add_replay_to_playlist(yt, s, vid, v[0].get('status', {}).get('privacyStatus') if v else None)
+                return
+    except Exception as e:
+        print('replay playlist retry:', e)
+
+
 def replays(yt, s):
     """Give one finished broadcast its own title and picture. Never touches the live one, never hides or deletes, never disturbs the stream."""
     if DRY:
         return
     try:
         if not s.get('replays_seen'):
+
             for b in yt.broadcasts(broadcastStatus='completed', broadcastType='all'):
                 if b['snippet'].get('actualStartTime', '') >= REPLAYS_FROM and b['contentDetails'].get('boundStreamId') in (None, s.get('stream')):
                     queue(s, b['id'])
@@ -458,6 +524,7 @@ def replays(yt, s):
         now = time.time()
         due = [x for x in s.get('replays', []) if x['after'] <= now and x['id'] != s['id']]
         if not due:
+            retry_replay_playlist(yt, s)
             return
         x = due[0]
         x['tries'] += 1
@@ -468,7 +535,7 @@ def replays(yt, s):
             return
         save(s)
         b = yt.broadcasts(id=x['id'])
-        v = yt.call('GET', 'videos', part='snippet', id=x['id']).get('items')
+        v = yt.call('GET', 'videos', part='snippet,status', id=x['id']).get('items')   # same 1 unit; status says whether it is public
         if not b or not v:   # deleted by hand
             s['replays'].remove(x)
             return
@@ -480,6 +547,7 @@ def replays(yt, s):
             yt.call('PUT', 'videos', part='snippet', body={'id': x['id'], 'snippet': keep | {'title': x['title']}})
             print(f"replay {x['id']}: {x['title']}")
             s['replays'].remove(x)
+            add_replay_to_playlist(yt, s, x['id'], v[0].get('status', {}).get('privacyStatus'))
             return
         title, part, mid = replay_title(sn['title'], stamp(when['actualStartTime']), stamp(when['actualEndTime']))
         if not x.get('titled'):
@@ -505,6 +573,7 @@ def replays(yt, s):
              yt.auth | {'Content-Type': 'image/jpeg'})
         print(f"replay {x['id']}: new picture")
         s['replays'].remove(x)
+        add_replay_to_playlist(yt, s, x['id'], v[0].get('status', {}).get('privacyStatus'))
     except Exception as e:
         print('replay title or picture:', e)
 
@@ -584,6 +653,10 @@ def chapters_dry(args):
 
 
 def main():
+    if '--playlist-dry' in sys.argv:   # --playlist-dry VIDEO_ID [VIDEO_ID ...]: show what would happen, no network, no writes
+        for vid in sys.argv[sys.argv.index('--playlist-dry') + 1:]:
+            print(json.dumps({'method': 'POST', 'path': 'playlistItems', 'part': 'snippet', 'body': playlist_insert_body(vid)}))
+        return
     if '--chapters-dry' in sys.argv:
         i = sys.argv.index('--chapters-dry')
         return chapters_dry(sys.argv[i + 1:])
