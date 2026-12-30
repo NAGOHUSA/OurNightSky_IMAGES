@@ -4,7 +4,11 @@
 const CS_LEN=[27,27,24],CS_AT=[720,1170],CS_ST=['Spotted','Reported','Endorsed','Confirmed'];let csTm=null,csNews=store.get('ons_csn')||null,csGo=false;
 // his reported positions on the 1024 px track picture; a report without an entry shows the whole picture and then the close-up
 const CS_XY=Object.assign({report_gh_20261228101013:[[890,249],[887,235],[885,222],[882,209],[880,196],[877,183],[874,171],[871,158],[868,146],[864,134],[861,123],[857,111],[842,68],[833,45],[828,36],[824,26],[819,16],[815,7]],
-  report_gh_20261228102242:[[1009,136],[928,70],[840,11]],report_gh_20261228102257:[[1007,135],[942,67],[869,8]]},RPX);
+  report_gh_20261228102242:[[1009,136],[928,70],[840,11]],report_gh_20261228102257:[[1007,135],[942,67],[869,8]],
+  report_gh_20261229201548:[[813,1016],[813,994],[812,986],[812,978],[812,971],[811,963],[811,955],[810,947],[810,939],[809,931],[809,923],[808,915],[808,906],[807,898],[806,889],[806,881]],
+  report_gh_20261229202246:[[915,313],[905,299],[894,286],[860,247],[848,234],[837,221],[825,209],[813,196],[801,184],[789,172],[776,160],[764,148],[751,137],[738,125],[725,114],[712,102],[699,91],[685,80]],
+  report_gh_20261230083706:[[171,946],[169,936],[167,923],[165,911],[164,898],[162,885],[160,873],[159,860],[157,847],[156,834],[155,821],[153,808],[152,795],[151,782],[150,768],[149,755],[148,742]],
+  report_gh_20261230083817:[[190,118],[194,107],[197,96],[201,85],[204,75],[208,64],[212,54],[220,34],[225,24],[229,14]]},RPX);
 const csL=()=>(RP.list||[]).slice().sort((a,b)=>a.last<b.last?1:-1),csStep=x=>x.status==='confirmed'?3:x.status==='endorsed'?2:1;
 const csSent=x=>{const m=/_(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)\d\d$/.exec(x.id);return m?Date.UTC(+m[1],m[2]-1,+m[3],+m[4]+5,+m[5]):0};   // the id is in Eastern time
 const csName=x=>`${x.status==='confirmed'?'Comet':'Possible comet'} of ${rpDay(x.first)}`,csDays=x=>Math.max(1,Math.floor((Date.now()-csSent(x))/864e5)+1);
@@ -26,12 +30,13 @@ const csEase=v=>v<=0?0:v>=1?1:1-(1-v)**3;
 const csDisc=(g,im,x,y,r,c)=>{g.save();g.beginPath();g.arc(x,y,r,0,7);g.fillStyle='#0c142c';g.fill();g.clip();if(im)g.drawImage(im,im.width*.22,im.height*.22,im.width*.56,im.height*.56,x-r,y-r,r*2,r*2);g.restore();g.strokeStyle=c;g.lineWidth=3;g.beginPath();g.arc(x,y,r,0,7);g.stroke()};
 
 // Part 1: the board. Every case is a comet flying along its own line, from Spotted to Confirmed
-function csBoard(){const A=csL(),L=A.slice(0,4),ok=A.filter(x=>x.status==='confirmed').length,w=A.filter(x=>x.status!=='confirmed'),n=w.length,news=L.find(csNew),old=w.length?Math.max(...w.map(csDays)):0,g=$('csC').getContext('2d'),t0=performance.now(),X=[340,540,740,945];
+// four rows at a time; with more cases the board turns its pages (up to 3) inside its own 27 seconds, a case with news first
+function csBoard(){const A=csL(),R=A.filter(csNew).concat(A.filter(x=>!csNew(x))),NP=Math.min(3,Math.ceil(R.length/4)),per=CS_LEN[0]/NP,ok=A.filter(x=>x.status==='confirmed').length,w=A.filter(x=>x.status!=='confirmed'),n=w.length,news=A.find(csNew),old=w.length?Math.max(...w.map(csDays)):0,g=$('csC').getContext('2d'),t0=performance.now(),X=[340,540,740,945];
   csPanel('Comet Case Files · today',ok&&news&&news.status==='confirmed'?'We found a comet!':n?`${n} ${n===1?'case':'cases'}, waiting for a yes`:'Every case is closed!',
     news?`News: ${csName(news)}. ${csNews.t}${/!$/.test(csNews.t)?'':'.'}`:'No change since the last check. The experts have a long line of reports to look at.',
     [`<b>${A.length}</b>sent in by Greg`,`<b>${A.filter(x=>csStep(x)>=2).length}</b>backed by other hunters`,`<b>${ok}</b>confirmed so far`,n?`<b>Day ${old}</b>of the longest wait`:'<b>0</b>still waiting'],`Next check ${csNext()}`,'Will one be a real comet? Come back and see!',true);
-  const I={};L.forEach(x=>loadPic(RPB+x.image).then(im=>I[x.id]=im));
-  const draw=()=>{const t=(performance.now()-t0)/1000;phClear(g);X.forEach((x,i)=>phText(g,CS_ST[i],x,50,28,i===3?'#ffd27f':'#9fc3ff','center',600));
+  const I={};R.slice(0,NP*4).forEach(x=>loadPic(RPB+x.image).then(im=>I[x.id]=im));
+  const draw=()=>{const T=(performance.now()-t0)/1000,pg=NP>1?Math.floor(T/per)%NP:0,t=NP>1?T%per:T,L=R.slice(pg*4,pg*4+4);phClear(g);if(NP>1)phText(g,`${pg+1} of ${NP}`,130,50,26,'#c9d3e3','left',600);X.forEach((x,i)=>phText(g,CS_ST[i],x,50,28,i===3?'#ffd27f':'#9fc3ff','center',600));
     const H=Math.min(130,520/L.length);L.forEach((x,k)=>{const y=80+H*k+H/2,s=csStep(x),go=csEase((t-.6-k*.7)/3),cx=X[0]+(X[s]-X[0])*go,done=s===3,isN=csNew(x);
       if(isN){g.fillStyle=`rgba(255,210,127,${.1+.07*Math.sin(t*4)})`;g.fillRect(14,y-H/2+4,1028,H-8)}
       csDisc(g,I[x.id],70,y,44,done?'#ffd27f':'#7fe3d0');g.lineWidth=2;g.strokeStyle='rgba(255,255,255,.75)';g.beginPath();g.arc(70,y,15+3*Math.sin(t*3+k),0,7);g.stroke();
