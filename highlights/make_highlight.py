@@ -16,7 +16,7 @@ with a title card, a slow-motion replay of each meteor, chapter cards, and a slo
 Writes to OUT (default highlights/out/<date>/, not committed):
   highlight-<date>.mp4, chapters.txt, title.txt, description.txt, thumbnail-concept.txt, thumbnail-draft.jpg,
   narration-slot.txt, plan.json
-Needs ffmpeg, ffprobe and Pillow. Runs "nice" so it stays polite on a busy machine; meant for the Mac, not the stream server.
+Needs only ffmpeg and ffprobe (Python 3.9 or newer). Runs "nice" so it stays polite on a busy machine; meant for the Mac, not the stream server.
 """
 import argparse
 import datetime as dt
@@ -149,54 +149,91 @@ def make_title(night, meteors, scopes, event, collection=False):
     return cands[-1][:60]
 
 
-def font(size):
-    from PIL import ImageFont
-    for f in (ROOT / 'thumbs' / 'replay' / 'Anton-Regular.ttf',):
-        if f.exists():
-            return ImageFont.truetype(str(f), size)
-    return ImageFont.load_default()
+SWIFT = HERE / 'draw_text.swift'   # Mac fallback: draws the card text with AppKit when ffmpeg has no drawtext filter
+_DRAWTEXT = None
+
+
+def have_drawtext():
+    global _DRAWTEXT
+    if _DRAWTEXT is None:
+        out = subprocess.run(['ffmpeg', '-hide_banner', '-filters'], capture_output=True, text=True).stdout
+        _DRAWTEXT = ' drawtext ' in out
+    return _DRAWTEXT
+
+
+FONT = ROOT / 'thumbs' / 'replay' / 'Anton-Regular.ttf'   # Anton, SIL Open Font License (thumbs/replay/Anton-OFL.txt)
+
+
+def dt_text(text):
+    """Escape text for ffmpeg drawtext (textfile=...)."""
+    return text.replace('\\', '').replace('%', '\\%')
+
+
+def draw(text, size, y, color='white', border=6):
+    f = TMPDIR / f'txt{abs(hash((text, size, y)))}.txt'
+    f.write_text(dt_text(text))
+    return (f"drawtext=fontfile='{FONT}':textfile='{f}':fontsize={size}:fontcolor={color}:borderw={border}:"
+            f"bordercolor=0x060814:x=(w-text_w)/2:y={y}")
 
 
 def card(path, lines, sub='', bg=None):
-    """A 1280x720 card: Greg's picture darkened (or plain night blue), the Our Night Sky name, big lines."""
-    from PIL import Image, ImageDraw, ImageEnhance
-    if bg and pathlib.Path(bg).exists():
-        im = Image.open(bg).convert('RGB')
-        s = max(W / im.width, H / im.height)
-        im = im.resize((round(im.width * s), round(im.height * s)))
-        im = im.crop(((im.width - W) // 2, (im.height - H) // 2, (im.width - W) // 2 + W, (im.height - H) // 2 + H))
-        im = ImageEnhance.Brightness(im).enhance(0.45)
-    else:
-        im = Image.new('RGB', (W, H), (6, 8, 20))
-    draw = ImageDraw.Draw(im)
-    name = ROOT / 'brand' / 'name.png'
-    if name.exists():
-        nm = Image.open(name).convert('RGBA')
-        nm.thumbnail((360, 90))
-        im.paste(nm, ((W - nm.width) // 2, 70), nm)
+    """A 1280x720 card: Greg's picture darkened (or plain night blue), the Our Night Sky name, big lines. Uses ffmpeg only."""
+    if not have_drawtext():
+        return card_swift(path, lines, sub, bg)
+    chain = []
     y = 250
     for i, line in enumerate(lines):
-        f = font(110 if i == 0 else 72)
-        w = draw.textlength(line, font=f)
-        draw.text(((W - w) / 2, y), line, font=f, fill=(255, 255, 255), stroke_width=6, stroke_fill=(6, 8, 20))
+        chain.append(draw(line, 110 if i == 0 else 72, y))
         y += 130 if i == 0 else 90
     if sub:
-        f = font(40)
-        w = draw.textlength(sub, font=f)
-        draw.text(((W - w) / 2, y + 20), sub, font=f, fill=(127, 227, 208), stroke_width=4, stroke_fill=(6, 8, 20))
-    im.save(path, quality=92)
+        chain.append(draw(sub, 40, y + 20, '0x7FE3D0', 4))
+    text = ','.join(chain)
+    name = ROOT / 'brand' / 'name.png'
+    if bg and pathlib.Path(bg).exists():
+        inputs = ['-i', str(bg)]
+        base = f'[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},eq=brightness=-0.22:saturation=0.9[b0]' 
+    else:
+        inputs = ['-f', 'lavfi', '-i', f'color=c=0x060814:s={W}x{H}']
+        base = '[0:v]null[b0]'
+    if name.exists():
+        fc = f'{base};[1:v]scale=360:-1[nm];[b0][nm]overlay=(W-w)/2:70[b1];[b1]{text}[o]'
+        inputs += ['-i', str(name)]
+    else:
+        fc = f'{base};[b0]{text}[o]'
+    run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', fc, '-map', '[o]', '-frames:v', '1', '-q:v', '2', str(path)])
+
+
+def card_swift(path, lines, sub='', bg=None):
+    """Same card as card(), drawn by highlights/draw_text.swift (macOS AppKit) and saved as JPEG."""
+    spec, y = [], 250
+    for i, line in enumerate(lines):
+        spec.append(f"{line}|{110 if i == 0 else 72}|{y}|white")
+        y += 130 if i == 0 else 90
+    if sub:
+        spec.append(f'{sub}|40|{y + 20}|7FE3D0')
+    png = pathlib.Path(str(path) + '.png')
+    name = ROOT / 'brand' / 'name.png'
+    run(['swift', str(SWIFT), 'card', str(png), str(bg) if bg and pathlib.Path(bg).exists() else '-',
+         str(name) if name.exists() else '-', ';'.join(spec)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    run(['ffmpeg', '-v', 'error', '-y', '-i', str(png), '-q:v', '2', str(path)])
+    if png.exists():
+        png.unlink()
 
 
 def label_png(path, text):
-    from PIL import Image, ImageDraw
-    f = font(38)
-    tmp = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
-    w = int(tmp.textlength(text, font=f)) + 40
-    im = Image.new('RGBA', (w, 64), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle((0, 0, w - 1, 63), 18, fill=(4, 8, 20, 190))
-    d.text((20, 10), text, font=f, fill=(255, 255, 255))
-    im.save(path)
+    if not have_drawtext():
+        run(['swift', str(SWIFT), 'label', str(path), text], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return
+    """A small caption box, drawn as a transparent PNG with ffmpeg drawtext."""
+    f = TMPDIR / (pathlib.Path(path).stem + '-label.txt')
+    f.write_text(dt_text(text))
+    run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=black@0.0:s=900x64,format=rgba', '-vf',
+         f"drawtext=fontfile='{FONT}':textfile='{f}':fontsize=38:fontcolor=white:box=1:boxcolor=0x040814@0.75:boxborderw=14:x=14:y=(h-text_h)/2,"
+         f"crop=iw:ih:0:0,format=rgba",
+         '-frames:v', '1', str(path)])
+
+
+TMPDIR = pathlib.Path(tempfile.mkdtemp(prefix='ons-highlight-text-'))
 
 
 ENC = ['-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', str(FPS),
@@ -411,9 +448,10 @@ def main():
         chap_text = '\n'.join(f'{hms(t)} {lab}' for t, lab in clean)
         (out / 'chapters.txt').write_text(chap_text + '\n')
         (out / 'title.txt').write_text(title + '\n')
+        scope_name = "Greg's telescope"
         desc = (f'🔴 Watch the real night sky LIVE right now with Greg & Sam: {LIVE}\n\n'
                 + (f'{len(meteors)} meteors caught on our sky camera over many nights, ' if a.collection else
-                 f"{'Meteors caught' if meteors else 'Views'} on {'our sky camera' if meteors else 'Greg\'s telescope'} on the night of "
+                 f"{'Meteors caught' if meteors else 'Views'} on {'our sky camera' if meteors else scope_name} on the night of "
                  f'{night:%B} {night.day}, {night.year}, ') + 'each shown again in slow motion.\n\n'
                 f'CHAPTERS\n{chap_text}\n\n'
                 f'🎮 Your phone is the controller! Play along with the stream in our free iPhone app: {APP}\n'
