@@ -38,6 +38,74 @@ ET = ZoneInfo('America/New_York')
 APPS = os.environ.get('ONS_APPS', 'https://raw.githubusercontent.com/NAGOHUSA/ONSLIVE/main/data/apps.json')
 DRY = '--dry' in sys.argv
 PICS = pathlib.Path(__file__).resolve().parent.parent / 'thumbs' / 'replay'   # made by thumbs/make_replay.py
+
+# Live titles stay short (Greg, 2026-12-29): "<event> Tonight <emoji> Night Sky Live Cam 24/7" and nothing after it, about 55 characters.
+# ons-live.py copies the title of the broadcast before, so a long title written on YouTube (daily refresh, quiz switch, by hand) used to
+# carry on to every later broadcast. Now each new broadcast gets the short form, and the live one is shortened too if it grows long.
+LIVE_TAIL = 'Night Sky Live Cam 24/7'
+LIVE_MAX = 60          # hard cap, characters as YouTube counts them (an emoji counts twice)
+LIVE_FALLBACK = 'Night Sky Tonight 🔭 ' + LIVE_TAIL
+LIVE_FORM = re.compile(r"^(.{2,40}?) Tonight(?: (\S+))? " + LIVE_TAIL + '$')
+LEAD_WORDS = {'a', 'an', 'the', 'last', 'first', 'quarter', 'bright', 'full', 'half', 'new', 'big', 'great', 'waxing', 'waning'}
+LIVE_EMOJI = re.compile('[\u2190-\u21FF\u2300-\u23FF\u2600-\u27BF\U0001F000-\U0001FAFF]\uFE0F?')
+
+
+def yt_len(t):
+    """Title length as YouTube counts it: UTF-16 units, so an emoji such as 🌗 counts as 2."""
+    return len(t.encode('utf-16-le')) // 2
+
+
+def live_title(title):
+    """The short live title for a copied or current one. A title already in the short form and within the cap stays as it is."""
+    title = ' '.join((title or '').split())
+    m = LIVE_FORM.match(title)
+    if m and yt_len(title) <= LIVE_MAX and not LIVE_EMOJI.search(m[1]) and (not m[2] or LIVE_EMOJI.fullmatch(m[2])):
+        return title
+    head = re.split(r'\s+Tonight\b', title, maxsplit=1, flags=re.I)[0] if re.search(r'\sTonight\b', title, re.I) else title
+    if head == title:   # no "Tonight": the event is the text before the first emoji, "|" or the channel words
+        cut = [x.start() for x in (LIVE_EMOJI.search(title), re.search(r'\s\|\s|\bNight Sky\b|\bLive Cam\b', title)) if x]
+        head = title[:min(cut)] if cut else ''
+    event = LIVE_EMOJI.sub('', head)
+    event = re.sub(r'\b(countdown|live|now)\b', '', event, flags=re.I)
+    event = ' '.join(event.split()).strip(' :,|-&')
+    emoji = LIVE_EMOJI.search(title[len(head):]) or LIVE_EMOJI.search(title)
+    if not event or len(event) < 3 or 'replay' in title.lower():
+        return LIVE_FALLBACK
+    tail = f" Tonight{(' ' + emoji[0]) if emoji else ''} {LIVE_TAIL}"
+    words, dropped = event.split(), False
+    while len(words) > 2 and (yt_len(' '.join(words) + tail) > LIVE_MAX or (dropped and words[0].lower() in LEAD_WORDS)):
+        if words[0].lower() in LEAD_WORDS:   # keep the subject: drop a leading "Last", "Bright"... (and "Quarter" after "Last")
+            words, dropped = words[1:], True
+        else:
+            words = words[:-1]
+    new = ' '.join(words) + tail
+    return new if len(words[0]) >= 3 and yt_len(new) <= LIVE_MAX else LIVE_FALLBACK
+
+
+def shorten_live(yt, b, s):
+    """Shorten the title of the live broadcast if it breaks the rule. Title only; description, tags and category stay. Never raises."""
+    try:
+        title = s.get('meta', {}).get('title', '')
+        short = live_title(title)
+        if not title or short == title or 'replay' in title.lower():
+            return
+        key = b['id'] + '|' + title
+        if time.time() - s.get('short_try', {}).get(key, 0) < 1800:   # failed before: try again in 30 minutes
+            return
+        if DRY:
+            print(f'would shorten live title to: {short}')
+            return
+        v = yt.call('GET', 'videos', part='snippet', id=b['id']).get('items')
+        if not v:
+            return
+        sn = v[0]['snippet']
+        keep = {k: sn[k] for k in ('title', 'description', 'tags', 'categoryId') if k in sn}
+        yt.call('PUT', 'videos', part='snippet', body={'id': b['id'], 'snippet': keep | {'title': short}})
+        s['meta']['title'] = short
+        print(f'live title shortened: {title!r} -> {short!r}')
+    except Exception as e:
+        s.setdefault('short_try', {})[b['id'] + '|' + s.get('meta', {}).get('title', '')] = time.time()
+        print('could not shorten the live title:', e)
 REPLAYS_FROM = '2026-12-26T15:00:00Z'   # the first run also looks after the replays since then (Greg, 2026-12-28)
 COPY = ('enableDvr', 'enableEmbed', 'recordFromStart', 'latencyPreference', 'closedCaptionsType', 'projection')
 # Titles for the replays from before the switch times (Greg said yes, 2026-12-28). Done once; their pictures stay.
@@ -135,7 +203,7 @@ def prepare(yt, s, stream):
         s.pop('next')
     if time.time() - s.get('made', 0) < 600:
         raise RuntimeError('made a broadcast less than 10 minutes ago; waiting before making another')
-    m = s['meta']
+    m = s['meta'] | {'title': live_title(s['meta']['title'])}   # short live title (Greg, 2026-12-29)
     now = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     b = yt.call('POST', 'liveBroadcasts', part='id,snippet,status,contentDetails', body={
         'snippet': {'title': m['title'], 'description': m['description'], 'scheduledStartTime': now},
@@ -353,6 +421,7 @@ def step(yt, s):
             go_live(yt, s, b['id'])
             return 'back live'
         remember(yt, b, s)
+        shorten_live(yt, b, s)
         age = time.time() - s['since']
         if age < MAX_AGE and not quiet_time(s['since'], time.time()):
             greet(yt, b, s)
