@@ -1,6 +1,6 @@
 # Lesson topics (tick when built; add more at the end, never repeat)
 - [x] 2026-12-30 Two stars playing peekaboo (eclipsing binary): lanterns in a circle
-- [ ] How a hidden planet tugs its star: Sam pulls Greg on the leash
+- [x] 2026-12-31 How a hidden planet tugs its star (The Star on a Leash): Sam pulls Greg around an ice rink
 - [ ] Why the Moon changes shape: Sam circles a lamp with a ball
 - [ ] Why Mars has a longer year: racing on inside and outside tracks (Kepler's idea)
 - [ ] Why stars twinkle: Sam looks up from under the water

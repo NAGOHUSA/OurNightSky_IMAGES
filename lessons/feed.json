@@ -1,6 +1,92 @@
 {
  "lessons": [
   {
+   "slug": "2026-12-31-star-on-a-leash",
+   "date": "2026-12-31",
+   "title": "The Star on a Leash",
+   "about": "Greg is the star, Sam is the planet, and the leash is gravity. A slippery way to see how a wobble gives away a hidden world.",
+   "idea": "A planet does not simply circle its star. Both circle a shared balance point, and because the star is far heavier, its own circle is tiny. We usually cannot see the planet in the glare, but we can measure the star moving toward us and away from us, because its light shifts very slightly bluer and then redder. In 1995 Michel Mayor and Didier Queloz used this to find 51 Pegasi b, the first planet known around another Sun-like star. It swings its star back and forth at up to about 125 miles an hour, once every 4.2 days.",
+   "tryit": "Push a big lump of modeling clay on one end of a pencil and a small lump on the other. Tie a string around the pencil and slide it until the pencil hangs level, then twist the string and let go. The small lump swings around a big circle, and the big lump makes a little one. The string marks the balance point.",
+   "at": 1798718400000,
+   "sec": 94.6,
+   "clip": "2026-12-31-star-on-a-leash.mp4",
+   "ask": {
+    "q": "Earth tugs on the Sun too. How fast does that make the Sun move?",
+    "options": [
+     "A race car",
+     "A tortoise",
+     "A city bus"
+    ],
+    "right": 1
+   },
+   "script": [
+    [
+     "s",
+     "Greg, that star can't hold still. I can relate."
+    ],
+    [
+     "g",
+     "Something we can't see is pulling on it, Sam."
+    ],
+    [
+     "s",
+     "Something invisible put a leash on a star?"
+    ],
+    [
+     "g",
+     "Pretty much! Let's skate it. I'm the star, and you're the planet."
+    ],
+    [
+     "s",
+     "Finally, a walk where I'm in charge."
+    ],
+    [
+     "g",
+     "Whoa! You make a big circle, but you drag me around a little one!"
+    ],
+    [
+     "s",
+     "You're heavier, so you move less. That's physics, not an insult."
+    ],
+    [
+     "g",
+     "Now hide Sam. You can tell he's still there, because I'm still wobbling!"
+    ],
+    [
+     "g",
+     "Most planets are lost in their star's glare, so we watch the star instead."
+    ],
+    [
+     "g",
+     "Coming toward us, its light shifts a hair bluer. Going away, a hair redder."
+    ],
+    [
+     "g",
+     "In 1995, the star 51 Pegasi was caught swinging back and forth at 125 miles an hour."
+    ],
+    [
+     "g",
+     "The culprit was a giant planet. Its whole year lasts 4.2 days!"
+    ],
+    [
+     "s",
+     "A birthday every four days? I'm moving there."
+    ],
+    [
+     "g",
+     "A tortoise! About 0.2 miles an hour. Small planets are hard to catch this way."
+    ],
+    [
+     "s",
+     "Try it: a big and a small lump of clay on a pencil. Hang it and spin!"
+    ],
+    [
+     "g",
+     "Watch the big one wobble. Keep looking up!"
+    ]
+   ]
+  },
+  {
    "slug": "2026-12-30-two-stars-peekaboo",
    "date": "2026-12-30",
    "title": "Two Stars Playing Peekaboo",
