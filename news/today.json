@@ -1,13 +1,13 @@
 {
  "stories": [
   {
-   "headline": "A river in Utah draws a giant number 4",
-   "text": "A Landsat satellite picture shows the Bear River bending into the shape of a 4 near the Utah-Wyoming border. It is part of NASA's countdown to 2027!",
-   "sam": "I see a 4! Can you spot a number shape in the clouds or trees near you?",
-   "url": "https://science.nasa.gov/earth/earth-observatory/counting-down-to-2027-four/",
-   "released": "2026-12-28",
-   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2026/counting-down-to-2027--four/utahbearriver_oli2_20260925_lrg.jpg?w=1600&fit=clip",
-   "credit": "NASA Earth Observatory/Michala Garrison, Landsat data: USGS"
+   "headline": "An astronaut spots a giant number 2 in a lake",
+   "text": "From the space station, an astronaut photographed mud swirling into a 2 in Lake Skadar, between Montenegro and Albania. It is part of NASA's countdown to 2027!",
+   "sam": "A 2 made of mud? My muddy paws make shapes too! What shape would you draw?",
+   "url": "https://science.nasa.gov/earth/earth-observatory/counting-down-to-2027-two/",
+   "released": "2026-12-30",
+   "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2026/counting-down-to-2027--two/countdowntwo_iss062e040353_lrg.jpg?w=1600&fit=clip",
+   "credit": "NASA"
   },
   {
    "headline": "Spacewalkers swap in a new pump for the station",
