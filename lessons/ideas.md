@@ -11,7 +11,7 @@
 - [ ] Why we only see one side of the Moon: Sam walks around Greg, always facing him
 - [ ] Day and night: Sam on a merry-go-round
 - [ ] Why the Moon has craters and Earth hides its own
-- [ ] What a shooting star really is
+- [x] 2027-01-01 What a shooting star really is (The Crumb That Lit the Sky): Sam sleds into Greg, who is the air. Moved up for the Quadrantids
 - [ ] Why comets have tails, and which way they point
 - [ ] Why planets are round and small rocks are lumpy
 - [ ] Why you weigh less on the Moon: Sam's biggest jump

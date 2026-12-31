@@ -1,6 +1,88 @@
 {
  "lessons": [
   {
+   "slug": "2027-01-01-crumb-that-lit-the-sky",
+   "date": "2027-01-01",
+   "title": "The Crumb That Lit the Sky",
+   "about": "Sam is a crumb on a sled, Greg is the air in his way. A snowy crash course in what a shooting star really is.",
+   "idea": "A shooting star is not a star. It is a small bit of rock or dust, often no bigger than a grain of sand, that hits our air at tremendous speed. The air in front cannot get out of the way, so it is squeezed and heated to thousands of degrees. The crumb boils away, and the hot gas glows about 60 miles up. Every early January, Earth crosses crumbs linked to an asteroid called 2003 EH1, which may be a burned-out comet. Those are the Quadrantid meteors, and they arrive at about 25 miles a second.",
+   "tryit": "Feel the bottom of a bicycle hand pump, then pump up a tire with 20 or 30 quick strokes and touch it again, briefly. It is warmer. Rubbing inside the pump adds a little of that heat, but most of it comes from squeezing the air. A shooting star does the same thing, far faster.",
+   "at": 1798804800000,
+   "sec": 92.2,
+   "clip": "2027-01-01-crumb-that-lit-the-sky.mp4",
+   "ask": {
+    "q": "How high is a shooting star when it glows?",
+    "options": [
+     "7 miles",
+     "60 miles",
+     "6,000 miles"
+    ],
+    "right": 1
+   },
+   "script": [
+    [
+     "s",
+     "Greg! A star just fell off! Should we tell someone?"
+    ],
+    [
+     "g",
+     "No star fell, Sam. That was a crumb, often no bigger than a grain of sand."
+    ],
+    [
+     "s",
+     "All that drama from a crumb? I respect that."
+    ],
+    [
+     "g",
+     "Let's act it out. You're the crumb, and I'm the air, minding my own business."
+    ],
+    [
+     "s",
+     "Crumb coming through! Move!"
+    ],
+    [
+     "g",
+     "I can't! You're too fast! So the air in front gets squeezed."
+    ],
+    [
+     "g",
+     "Squeezed air heats up, to thousands of degrees. The crumb boils away, glowing!"
+    ],
+    [
+     "s",
+     "So it's mostly squeezing, not rubbing. Like a hug from your aunt."
+    ],
+    [
+     "g",
+     "Comets and a few asteroids leave trails of crumbs, and Earth plows right through."
+    ],
+    [
+     "g",
+     "Every early January, we cross crumbs linked to an asteroid called 2003 EH1."
+    ],
+    [
+     "g",
+     "They hit at 25 miles a second. New York to Los Angeles in under two minutes!"
+    ],
+    [
+     "s",
+     "I'd need longer. There's a hydrant in Kansas."
+    ],
+    [
+     "g",
+     "About 60 miles! Passenger jets cruise at around 7. That glow is at the edge of space."
+    ],
+    [
+     "s",
+     "Try it: pump up a bike tire, then feel the pump. Squeezed air gets warm!"
+    ],
+    [
+     "g",
+     "Then lie back and watch for crumbs. Keep looking up!"
+    ]
+   ]
+  },
+  {
    "slug": "2026-12-31-star-on-a-leash",
    "date": "2026-12-31",
    "title": "The Star on a Leash",
