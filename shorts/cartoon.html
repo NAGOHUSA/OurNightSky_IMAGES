@@ -111,7 +111,7 @@ const T=(e,tr)=>e.setAttribute('transform',tr),C=(x,a,b)=>Math.max(a,Math.min(b,
 const rot=(e,d,x,y)=>T(e,`rotate(${d} ${x} ${y})`),blink=(t,o)=>{const p=(t+o)%3.1;return p<.14?Math.max(.08,Math.abs(p-.07)/.07):1};
 const al=c=>[...document.querySelectorAll('#s .'+c)].map((e,i)=>(e._i=i,e)),TW=al('tw'),WV=al('wv'),DR=al('dr'),SPN=al('sp'),FL=al('fl'),HID=al('hid');
 if(FX){$('gs').setAttribute('cx',811);$('ss').setAttribute('cx',295)}if(PL&&PL.float){$('gs').style.display=$('ss').style.display='none'}
-window.draw=t=>{const down=SP.photo?C(t>=SP.te?1-(t-SP.te)/.3:(t-SP.tf)/.3,0,1)*350:0;$('s').firstChild.style.transform=`translateY(${down}px)`;const L=SP.lines,cur=L.find(l=>t>=l.t0&&t<l.t1),talk=w=>cur&&cur.who===w&&t<cur.talk?1:0,P=SP.punch,lt=t-P,laugh=lt>0&&lt<2.3?1:0,fa=t>=SP.tf&&t<SP.te,en=t>=SP.te;
+window.draw=t=>{const fastDown=SP.fast&&t>=SP.fe&&t<SP.te?C(1-(t-SP.fe)/.3,0,1):null;const down=SP.photo?(fastDown!==null?fastDown:C(t>=SP.te?1-(t-SP.te)/.3:(SP.fast&&t>=SP.fe?0:(t-SP.tf)/.3),0,1))*350:0;$('s').firstChild.style.transform=`translateY(${down}px)`;const L=SP.lines,cur=L.find(l=>t>=l.t0&&t<l.t1),talk=w=>cur&&cur.who===w&&t<cur.talk?1:0,P=SP.punch,lt=t-P,laugh=lt>0&&lt<2.3?1:0,fa=t>=SP.tf&&t<(SP.fast?SP.fe:SP.te),en=t>=SP.te;
  document.querySelectorAll('#st circle').forEach((c,i)=>c.setAttribute('opacity',.55+.45*Math.sin(t*stars[i].f+stars[i].p)));
  T($('a1'),`translate(${Math.sin(t*.5)*40} ${Math.cos(t*.4)*14})`);const mt=((t+1.2)%5.2)/.7;$('met').setAttribute('opacity',mt<1?1-mt:0);T($('met'),`translate(${900-mt*520} ${330+mt*215})`);
  // Moon: watches whoever talks, laughs at the punchline
@@ -120,7 +120,7 @@ window.draw=t=>{const down=SP.photo?C(t>=SP.te?1-(t-SP.te)/.3:(t-SP.tf)/.3,0,1)*
  if($('ball')){const b=t>P;$('ball').style.display=b?'':'none';$('qm').style.display=b?'none':''}if($('cat'))$('cat').style.display=$('whisk').style.display=t>P-.5?'':'none';if($('sig'))$('sig').setAttribute('opacity',.35+.65*Math.abs(Math.sin(t*4)));
  if(SP.scene==='roman'){const f=[.15,P].reduce((m,k)=>Math.max(m,t>=k&&t<k+.3?1-(t-k)/.3:0),0);$('fl').style.opacity=f*.6}
  if($('ecl')){const e=C((t-P+.1)/1.1,0,1),out=C((t-P-2.4)/.9,0,1);$('ecl').setAttribute('cx',(1-e)*250-out*250);$('cor').setAttribute('opacity',e>.95&&out<.1?.9:0);$('hair').style.display=t>P+.9?'none':'';}
- ['p1','p2','p3'].forEach((p,i)=>{const e=$(p);if(!e)return;const k=ease((t-P+.1-i*.18)/.5),o=t>P-.1+i*.18&&(t<SP.tf||i===2);e.style.display=o?'':'none';T(e,`translate(${e.dataset.x} ${+e.dataset.y+Math.sin(t*5+i*2)*(laugh?26:10)}) scale(${Math.max(.01,k)}) rotate(${Math.sin(t*3+i)*9})`)});
+ ['p1','p2','p3'].forEach((p,i)=>{const e=$(p);if(!e)return;const k=ease((t-P+.1-i*.18)/.5),o=t>P-.1+i*.18&&(t<(SP.fast?SP.te:SP.tf)||i===2);e.style.display=o?'':'none';T(e,`translate(${e.dataset.x} ${+e.dataset.y+Math.sin(t*5+i*2)*(laugh?26:10)}) scale(${Math.max(.01,k)}) rotate(${Math.sin(t*3+i)*9})`)});
  for(const e of HID)e.style.display=en||fa?'none':'';
  const fz=PL&&PL.float?34+Math.sin(t*1.7)*26:0;
  for(const e of TW)e.setAttribute('opacity',.55+.45*Math.sin(t*3+e._i*1.9));for(const e of WV)e.setAttribute('transform',`translate(${Math.sin(t*1.6+e._i)*16} 0)`);for(const e of DR)e.setAttribute('transform',`translate(${Math.sin(t*.8)*14} ${Math.sin(t*1.3)*16})`);
@@ -145,5 +145,5 @@ window.draw=t=>{const down=SP.photo?C(t>=SP.te?1-(t-SP.te)/.3:(t-SP.tf)/.3,0,1)*
  // words
  const it=$('pill');it.style.opacity=en||fa?0:1;it.style.transform=`translateX(-50%) rotate(${Math.sin(t*3)*1.3}deg)`;
  for(const [id,w] of [['bg','g'],['bs','s']]){const e=$(id),l=cur&&cur.who===w?cur:null;if(l){e.textContent=l.text;const h=e.offsetHeight;e.style.top=630-h+'px';const k=l.t0===0?1:ease((t-l.t0)/.28);e.style.opacity=1;e.style.transform=`scale(${Math.max(.01,k)})`}else e.style.opacity=0}
- $('fact').style.opacity=fa?1:0;$('fact').style.transform=`scale(${fa?Math.max(.01,ease((t-SP.tf)/.35)):1})`;$('end').style.opacity=en?1:0;$('end').style.transform=`scale(${en?Math.max(.01,ease((t-SP.te)/.35))*(1+.012*Math.sin(t*6)):1})`};
+ if(SP.fast){const beats=[...SP.lines.map(l=>l.t0),SP.tf].sort((x,y)=>x-y);const bi=beats.reduce((n,x,i)=>t>=x?i:n,0);const bt=t-beats[bi];let z=1;if(t<SP.te){if(bi===0)z=1+.10*C(t/.2,0,1)-.03*C((t-.2)/.3,0,1);else z=(bi%2?1.07:1)+.03*C(1-bt/.2,0,1);}document.getElementById('s').style.transformOrigin='50% 65%';document.getElementById('s').style.scale=String(z);}$('fact').style.opacity=fa?1:0;$('fact').style.transform=`scale(${fa?Math.max(.01,ease((t-SP.tf)/.35)):1})`;$('end').style.opacity=en?1:0;$('end').style.transform=`scale(${en?Math.max(.01,ease((t-SP.te)/.35))*(1+.012*Math.sin(t*6)):1})`};
 </script>

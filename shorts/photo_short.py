@@ -1,217 +1,470 @@
 #!/usr/bin/env python3
-"""Greg's photo Shorts: a slow Ken Burns pan over one of Greg's own astrophotos, short fact text, Sam in the corner, then a live plug end card.
-1080x1920, 30 fps, 15 to 25 s, H.264 by default (--av1 for AV1), kept under 3.7 MB.
-usage: python3 shorts/photo_short.py photo.json out.mp4 [--still 0.5,6,12 still.jpg]     (needs playwright + chromium, ffmpeg; Pillow for square and landscape photos)
+"""Fast, funny Shorts from Greg's own astrophotos: a hook on the very first frame, quick cuts between crops of one photo,
+Sam's setup and punchline, one science fact in the middle, and a short live plug. 1080x1920, 30 fps, 12 to 15 s,
+H.264 (x264 veryfast), under 3.7 MB.
+usage: python3 shorts/photo_short.py photo.json out.mp4 [--still 0.1,8,13 still.jpg]
+       (needs playwright + chromium, ffmpeg, Pillow, numpy)
 
-photo.json:
- {"date": "2027-01-06",                         the day it goes public (Sam wears the Christmas hat Nov 28 to Dec 25)
-  "src": "shorts/photos/mac-img-1054.jpg",   one of Greg's own photos (shorts/photos/, gallery/seestar/, gallery/instagram/). NEVER anyone else's.
-  "credit": "Greg's Seestar S50, Nov 30, 2024",  small line at the bottom of the photo. Greg's own photo: say so. Anyone else's needs its credit.
-  "hook": "A STAR NURSERY",                     first frame text, at most 28 characters
-  "lines": [["t", "This is the Orion Nebula, M42.", 3.5],
-            ["t", "NASA puts it about 1,500 light-years away.", 4],
-            ["s", "I see a cosmic puppy face!", 3.5]],
-     "t" = fact text in the top band, "s" = Sam says it in a bubble. At most 70 characters each. Every fact checked against NASA first.
-     The third value is seconds. Hook + lines + end card should total 15 to 25 s.
-  "hook_sec": 2.5, "end_sec": 3.5,
-  "pan": "up" | "down" | "left" | "right",   direction of the slow move (default up)
-  "focus": [0.5, 0.55],                         optional: where the subject sits in the photo (0 to 1 across, 0 to 1 down); the crop stays near it
-  "sam_line_end": "Keep looking up!"             optional words on the end card under the live plug
-}
-The photo is never recolored. Portrait photos fill the frame; square and landscape photos sit on a blurred copy of themselves.
-Sam is on screen the whole time (chars/sam.svg). Music: lofi-day.mp3 (made here). No long dashes in any text."""
+photo.json (Greg, 2026-12-30: fast paced, with a hook, and funny):
+ {"date": "2027-01-06",                        day it goes public (Sam wears the Christmas hat Nov 28 to Dec 25)
+  "src": "shorts/photos/mac-img-1054.jpg",    one of Greg's own photos (shorts/photos/, gallery/seestar/, gallery/instagram/). NEVER anyone else's.
+  "credit": "Greg's Seestar S50, Nov 30, 2024",
+  "hook": "SAM'S NEW JOB: STAR SITTER",       curiosity or joke hook, at most 32 characters. On screen from the first frame, with a zoom punch-in.
+  "hook_sec": 1.8,                            1.5 to 2.5 s
+  "beats": [
+    {"type": "s", "text": "So many baby stars in Orion!",   "sec": 1.8, "zoom": 1.5, "focus": [0.40, 0.60]},
+    {"type": "f", "text": "Orion Nebula: 1,500 light-years", "sec": 2.4, "zoom": 1.1, "focus": [0.45, 0.55], "move": "whip"},
+    {"type": "s", "text": "I'll get them all to sleep!",     "sec": 1.8, "zoom": 1.8, "focus": [0.62, 0.34]},
+    {"type": "s", "text": "Hush now, little star...",        "sec": 1.6, "zoom": 1.3, "focus": [0.35, 0.65]},
+    {"type": "p", "text": "Nap time! ...Mine. Good night!",  "sec": 2.4, "zoom": 1.1, "focus": [0.45, 0.60]}
+  ],
+  "focus": [0.42, 0.60],                      optional: opening crop center, 0 to 1 across and down the photo
+  "zoom": 1.0,                                optional: opening zoom (1 = whole width or height filled)
+  "fit": false,                               optional true: show the whole photo on a blurred copy (automatic for square and landscape photos)
+  "sfx": "rimshot",                           punchline sound: rimshot (with Sam's yips), boing or bark
+  "end_sec": 2.0                              live 24/7 end card, 1.5 to 2.5 s
+ }
+ - Each beat is a new shot. type: "t" = big text at the top, "s" = Sam's speech bubble, "f" = the science fact (exactly one,
+   in the middle; check it against NASA first), "p" = Sam's punchline (exactly one, the last beat). Either Sam line or a "t" line can set up the joke.
+ - Text: at most 40 characters. sec: 1.5 to 2.5. Total with the end card: 12 to 15 s.
+ - zoom (1 to 3) and focus (0 to 1 in the original photo) pick the crop. Left out, the crops alternate automatically.
+ - move: "cut" (default, hard cut) or "whip" (quick whip pan from the previous crop).
+Music and sound effects are generated here, with the rimshot and yips from shorts/cartoon.py. No long dashes in any text."""
 import asyncio
-import datetime
 import base64
+import datetime
 import html
 import json
+import math
 import os
 import pathlib
 import re
 import subprocess
 import sys
 import tempfile
+import wave
+
+import numpy as np
+from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 
 D = pathlib.Path(__file__).resolve().parent
 R = D.parent
-W, H, FPS = 1080, 1920, 30
-
-
-def size(p):
-    o = subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', str(p)], text=True)
-    return [int(x) for x in o.strip().split(',')[:2]]
+W, H, FPS, SR = 1080, 1920, 30, 44100
 
 
 def plan(j):
     src = pathlib.Path(j['src'])
     src = src if src.is_absolute() else R / src
     assert src.exists(), f'no such photo: {src}'
+    assert 'beats' in j, 'use the fast format: "beats" (see the top of shorts/photo_short.py)'
     hook = j['hook']
-    assert len(hook) <= 28, 'hook: at most 28 characters'
-    lines = [list(c) for c in j.get('lines', [])]
-    assert any(c[0] == 's' for c in lines), 'Sam needs at least one line'
-    for who, text, sec in lines:
-        assert who in 'ts' and len(text) <= 70, f'bad line or too long: {text}'
-    for text in [hook, j.get('credit', '')] + [c[1] for c in lines]:
+    assert len(hook) <= 32, 'hook: at most 32 characters'
+    focus = j.get('focus', [0.5, 0.5])
+    beats = [{'type': 'h', 'text': hook, 'sec': float(j.get('hook_sec', 1.8)), 'zoom': float(j.get('zoom', 1.0)), 'focus': focus, 'move': 'cut'}]
+    for b in j['beats']:
+        b = dict(b)
+        assert b.get('type') in ('t', 's', 'f', 'p'), f'bad beat type: {b}'
+        assert len(b['text']) <= 40, f'too long (40 characters at most): {b["text"]}'
+        beats.append(b)
+    assert sum(b['type'] == 'f' for b in beats) == 1, 'need exactly one science fact ("f")'
+    assert beats[-1]['type'] == 'p' and sum(b['type'] == 'p' for b in beats) == 1, 'need exactly one punchline ("p"), as the last beat'
+    t = 0.0
+    zooms = [1.45, 1.8, 1.15, 1.65, 1.3]
+    for i, b in enumerate(beats):
+        b['sec'] = float(b['sec'])
+        assert 1.5 <= b['sec'] <= 2.5, f'each beat is 1.5 to 2.5 s: {b["text"]} ({b["sec"]})'
+        b.setdefault('zoom', zooms[(i - 1) % len(zooms)])
+        b.setdefault('focus', focus)
+        b.setdefault('move', 'cut')
+        b['zoom'] = float(b['zoom'])
+        assert 1.0 <= b['zoom'] <= 3.0, 'zoom: 1 to 3'
+        assert b['move'] in ('cut', 'whip'), 'move: cut or whip'
+        assert len(b['focus']) == 2 and all(0 <= float(v) <= 1 for v in b['focus']), 'focus: [x, y], 0 to 1'
+        b['t0'] = t
+        t = round(t + b['sec'], 6)
+        b['t1'] = t
+    es = float(j.get('end_sec', 2.0))
+    assert 1.5 <= es <= 2.5, 'end card: 1.5 to 2.5 s'
+    total = round(t + es, 6)
+    assert 12 <= total <= 15, f'{total} seconds: keep it between 12 and 15'
+    f = next(b for b in beats if b['type'] == 'f')
+    assert .25 <= (f['t0'] + f['t1']) / 2 / t <= .75, 'put the science fact in the middle'
+    for text in [j.get('credit', '')] + [b['text'] for b in beats]:
         assert not re.search('[\u2013\u2014]', text), f'long dash in: {text}'
-    assert j.get('pan', 'up') in ('up', 'down', 'left', 'right'), 'pan: up, down, left or right'
-    hs, es = float(j.get('hook_sec', 2.5)), float(j.get('end_sec', 3.5))
-    total = hs + sum(c[2] for c in lines) + es
-    assert 15 <= total <= 25, f'{total} seconds: keep it between 15 and 25'
-    w, h = size(src)
+    sfx = j.get('sfx', 'rimshot')
+    assert sfx in ('rimshot', 'boing', 'bark'), 'sfx: rimshot, boing or bark'
     d = datetime.date.fromisoformat(j['date']) if j.get('date') else datetime.date.today()
-    return {'xhat': (11, 28) <= (d.month, d.day) <= (12, 25), 'src': src, 'hook': hook, 'lines': lines, 'hs': hs, 'es': es, 'total': total, 'credit': j.get('credit', ''),
-            'pan': j.get('pan', 'up'), 'focus': j.get('focus', [0.5, 0.5]), 'pw': w, 'ph': h,
-            'portrait': h >= w * 1.45, 'end_sub': j.get('sam_line_end', 'Keep looking up!')}
+    return {'src': src, 'fit': bool(j.get('fit', False)), 'beats': beats, 'credit': j.get('credit', ''), 'body': t, 'total': total, 'sfx': sfx,
+            'xhat': (11, 28) <= (d.month, d.day) <= (12, 25)}
 
 
 CSS = """*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;font-family:Outfit,sans-serif;color:#fff;overflow:hidden;position:relative}
-.top{position:absolute;left:0;right:0;top:0;height:470px;background:linear-gradient(180deg,rgba(3,6,20,.88) 0%,rgba(3,6,20,.72) 62%,rgba(3,6,20,0) 100%)}
-.bot{position:absolute;left:0;right:0;bottom:0;height:520px;background:linear-gradient(0deg,rgba(3,6,20,.85) 0%,rgba(3,6,20,.55) 55%,rgba(3,6,20,0) 100%)}
-.pill{position:absolute;top:120px;left:50%;transform:translateX(-50%);background:#ffd166;color:#1a1333;font-weight:700;font-size:44px;padding:12px 36px;border-radius:40px;white-space:nowrap}
-.hook{position:absolute;top:215px;left:50px;right:50px;text-align:center;font-weight:700;font-size:112px;line-height:1.05;text-shadow:0 4px 18px #000}
-.fact{position:absolute;top:215px;left:60px;right:60px;text-align:center;font-weight:700;font-size:70px;line-height:1.12;text-shadow:0 4px 18px #000,0 0 6px #000}
-#sam{position:absolute;left:24px;bottom:150px;width:250px}#sam svg{width:250px;height:auto;display:block;filter:drop-shadow(0 6px 14px #000)}
-#b{position:absolute;left:290px;bottom:230px;max-width:720px;background:#fff;color:#0a1030;border-radius:34px;padding:22px 32px;font-size:46px;line-height:1.15;font-weight:700;box-shadow:0 8px 26px #000a}
-.credit{position:absolute;right:40px;bottom:70px;font-size:32px;font-weight:700;color:#bfe9e2;text-shadow:0 2px 8px #000}
-.end{position:absolute;inset:0;background:rgba(3,6,20,.62)}
-.live{position:absolute;top:330px;left:50%;transform:translateX(-50%);background:#e8264f;color:#fff;font-weight:700;font-size:60px;padding:14px 44px;border-radius:44px;white-space:nowrap}
+.big{position:absolute;top:150px;left:45px;right:45px;text-align:center;font-weight:700;font-size:104px;line-height:1.02;letter-spacing:-2px;
+-webkit-text-stroke:3px #080b20;paint-order:stroke fill;text-shadow:0 6px 0 #080b20,0 8px 24px #000;text-wrap:balance}
+.hook{top:140px;font-size:138px;color:#ffe14d;line-height:.98}
+.factbox{position:absolute;top:145px;left:55px;right:55px;text-align:center;background:#101a46;border:5px solid #7ee8fa;border-radius:40px;padding:28px 36px 34px;box-shadow:0 10px 30px #000a}
+.label{color:#7ee8fa;font-size:40px;font-weight:700;letter-spacing:3px;margin-bottom:10px}
+.fact{font-size:78px;line-height:1.06;font-weight:700;text-wrap:balance}
+#sam{position:absolute;left:15px;top:1330px;width:320px}#sam svg{width:320px;height:auto;display:block;filter:drop-shadow(0 6px 14px #000)}
+#b{position:absolute;left:365px;bottom:300px;width:665px;background:#fff;color:#0a1030;border-radius:42px;padding:28px 34px;font-size:62px;line-height:1.08;font-weight:700;box-shadow:0 8px 26px #000a;text-wrap:balance}
+#b.p{background:#ffe14d;font-size:72px}
+.credit{position:absolute;right:40px;bottom:90px;font-size:30px;font-weight:700;color:#fff;text-shadow:0 2px 8px #000,0 0 3px #000}
+.end{position:absolute;inset:0;background:rgba(3,6,20,.66)}
+.live{position:absolute;top:330px;left:50%;transform:translateX(-50%);background:#e8264f;color:#fff;font-weight:700;font-size:64px;padding:14px 44px;border-radius:44px;white-space:nowrap}
 .live i{display:inline-block;width:26px;height:26px;border-radius:50%;background:#fff;margin-right:18px;vertical-align:middle}
-.et{position:absolute;top:470px;left:50px;right:50px;text-align:center;font-weight:700;font-size:104px;line-height:1.08;text-shadow:0 4px 18px #000}
-.es{position:absolute;top:760px;left:50px;right:50px;text-align:center;font-weight:700;font-size:62px;color:#ffd166;text-shadow:0 4px 14px #000}
-.url{position:absolute;top:870px;left:50px;right:50px;text-align:center;font-weight:700;font-size:50px;color:#fff;text-shadow:0 4px 14px #000}
-.esam{position:absolute;left:50%;bottom:170px;transform:translateX(-50%);width:520px}.esam svg{width:520px;height:auto;display:block;filter:drop-shadow(0 8px 18px #000)}
+.et{position:absolute;top:480px;left:50px;right:50px;text-align:center;font-weight:700;font-size:108px;line-height:1.05;text-shadow:0 4px 18px #000}
+.es{position:absolute;top:760px;left:50px;right:50px;text-align:center;font-weight:700;font-size:70px;color:#ffe14d;text-shadow:0 4px 14px #000}
+.url{position:absolute;top:875px;left:50px;right:50px;text-align:center;font-weight:700;font-size:52px;text-shadow:0 4px 14px #000}
+.esam{position:absolute;left:50%;bottom:170px;transform:translateX(-50%);width:480px}.esam svg{width:480px;height:auto;display:block}
 """
 
 
-async def layers(sp, tmp):
+def trim(im):
+    box = im.getbbox()
+    return (im.crop(box), box[0], box[1]) if box else (Image.new('RGBA', (1, 1)), 0, 0)
+
+
+async def layers(sp):
     from playwright.async_api import async_playwright
+    import io
     font = "@font-face{font-family:Outfit;font-weight:700;src:url(data:font/woff2;base64,%s)}" % base64.b64encode((D / 'outfit-latin-700-normal.woff2').read_bytes()).decode()
     sam = (R / 'chars/sam.svg').read_text()
-    hatcss = '.shat{display:none}' + ('' if sp['xhat'] else '.xhat{display:none}')
-    credit = f'<div class="credit">📷 {html.escape(sp["credit"])}</div>' if sp['credit'] else ''
-    pages = []
-    # one overlay per caption state: hook first, then each line
-    states = [('t', sp['hook'])] + [(c[0], c[1]) for c in sp['lines']]
-    top = sp['hook']
-    for who, text in states:
-        if who == 't' and text != sp['hook']:
-            top = text
-        if text == sp['hook'] and who == 't' and not pages:
-            head = f'<div class="hook">{html.escape(sp["hook"])}</div>'
-        else:
-            head = f'<div class="fact">{html.escape(top)}</div>'
-        bub = f'<div id="b">{html.escape(text)}</div>' if who == 's' else ''
-        pages.append(f'<div class="top"></div><div class="bot"></div><div class="pill">GREG\'S PHOTO 📸</div>{head}<div id="sam">{sam}</div>{bub}{credit}')
-    pages.append(f'<div class="end"></div><div class="live"><i></i>LIVE 24/7</div><div class="et">See the real sky<br>with Greg &amp; Sam!</div>'
-                 f'<div class="es">{html.escape(sp["end_sub"])}</div><div class="url">youtube.com/@ournightskyus/live</div><div class="esam">{sam}</div>')
+    hat = '.shat{display:none}' + ('' if sp['xhat'] else '.xhat{display:none}')
+    e = html.escape
+
+    def caption(b):
+        if b['type'] == 'h':
+            return f'<div class="big hook">{e(b["text"])}</div>'
+        if b['type'] == 't':
+            return f'<div class="big">{e(b["text"])}</div>'
+        if b['type'] == 'f':
+            return f'<div class="factbox"><div class="label">TRUE SPACE FACT</div><div class="fact">{e(b["text"])}</div></div>'
+        return f'<div id="b" class="{"p" if b["type"] == "p" else ""}">{e(b["text"])}</div>'
+
+    pages = [caption(b) for b in sp['beats']]
+    pages.append(f'<div id="sam">{sam}</div>')
+    pages.append(f'<div class="credit">{e(sp["credit"])}</div>' if sp['credit'] else '')
+    pages.append('<div class="end"></div><div class="live"><i></i>LIVE 24/7</div><div class="et">See the real sky<br>with Greg &amp; Sam!</div>'
+                 '<div class="es">Keep looking up!</div><div class="url">youtube.com/@ournightskyus/live</div>'
+                 f'<div class="esam">{sam}</div>')
+    out = []
     async with async_playwright() as p:
         chrome = os.environ.get('CHROME_PATH') or ('/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None)
-        b = await p.chromium.launch(**({'executable_path': chrome} if chrome else {}), args=['--no-sandbox'])
-        pg = await b.new_page(viewport={'width': W, 'height': H})
-        for i, body in enumerate(pages):
-            await pg.set_content(f'<style>{font}{hatcss}{CSS}</style>{body}')
+        browser = await p.chromium.launch(**({'executable_path': chrome} if chrome else {}), args=['--no-sandbox'])
+        pg = await browser.new_page(viewport={'width': W, 'height': H})
+        for body in pages:
+            await pg.set_content(f'<style>{font}{hat}{CSS}</style>{body}')
             await pg.evaluate('document.fonts.load("700 60px Outfit").then(()=>document.fonts.ready)')
-            await pg.screenshot(path=str(tmp / f'c{i}.png'), omit_background=True)
-        await b.close()
-    return len(pages)
+            png = await pg.screenshot(omit_background=True)
+            out.append(Image.open(io.BytesIO(png)).convert('RGBA').copy())
+        await browser.close()
+    n = len(sp['beats'])
+    return {'caps': [trim(x) for x in out[:n]], 'sam': trim(out[n]), 'credit': trim(out[n + 1]), 'end': out[n + 2]}
 
 
-def background(sp, T):
-    """Ken Burns with scale + crop. The photo input is a looped still at 30 fps, so t runs from 0 to T."""
-    fx, fy = sp['focus']
-    pan = sp['pan']
-    prog = f'min(t/{T:.3f},1)'
-    # scale the photo so it covers the frame with 12% extra room to move
-    k = max(W / sp['pw'], H / sp['ph']) * 1.12
-    cw, ch = max(W, int(sp['pw'] * k) // 2 * 2), max(H, int(sp['ph'] * k) // 2 * 2)
-    x = {'left': f'(iw-ow)*(1-{prog})', 'right': f'(iw-ow)*{prog}'}.get(pan, f'(iw-ow)*{fx}')
-    y = {'up': f'(ih-oh)*(1-{prog})', 'down': f'(ih-oh)*{prog}'}.get(pan, f'(ih-oh)*{fy}')
-    return f"[0:v]scale={cw}:{ch}:flags=bicubic,crop={W}:{H}:x='{x}':y='{y}',setsar=1,fps={FPS}[bg]"
+class Photo:
+    def __init__(self, src, fit=False):
+        im = ImageOps.exif_transpose(Image.open(src)).convert('RGB')
+        self.map = lambda f: f
+        if fit or im.height < im.width * 1.45:
+            # square or landscape: put the whole photo on a tall canvas over a blurred copy
+            cw, ch = 1080, 1920
+            canvas = ImageOps.fit(im, (cw, ch), Image.Resampling.LANCZOS).filter(ImageFilter.GaussianBlur(70))
+            canvas = ImageEnhance.Brightness(canvas).enhance(.30)
+            k = min(cw / im.width, ch * .62 / im.height)
+            fw, fh = round(im.width * k), round(im.height * k)
+            fg = im.resize((fw, fh), Image.Resampling.LANCZOS)
+            x0, y0 = (cw - fw) // 2, (ch - fh) // 2
+            # soften the edges so the photo blends into its blurred background
+            yy = np.minimum(np.arange(fh), np.arange(fh)[::-1]) / max(1, min(100, fh // 8))
+            xx = np.minimum(np.arange(fw), np.arange(fw)[::-1]) / max(1, min(100, fw // 8))
+            alpha = np.minimum(np.clip(yy, 0, 1)[:, None], np.clip(xx, 0, 1)[None, :])
+            canvas.paste(fg, (x0, y0), Image.fromarray((alpha * 255).astype(np.uint8)))
+            self.map = lambda f: ((x0 + f[0] * fw) / cw, (y0 + f[1] * fh) / ch)
+            im = canvas
+        im.thumbnail((2400, 4300), Image.Resampling.LANCZOS)
+        self.im = im
+        self.cover = max(W / im.width, H / im.height)
+
+    def view(self, b):
+        x, y = self.map([float(v) for v in b['focus']])
+        return x, y, b['zoom']
+
+    def frame(self, v):
+        x, y, z = v
+        iw, ih = self.im.size
+        s = self.cover * z
+        ww, wh = min(iw, W / s), min(ih, H / s)
+        l = min(max(x * iw - ww / 2, 0), iw - ww)
+        t = min(max(y * ih - wh / 2, 0), ih - wh)
+        return self.im.resize((W, H), Image.Resampling.BILINEAR, box=(l, t, l + ww, t + wh))
 
 
-def prepare(sp, tmp):
-    """Normalize orientation. Square and landscape photos go onto a tall canvas over a blurred copy of themselves,
-    so every photo uses the same single-pass pan."""
-    try:
-        from PIL import Image, ImageEnhance, ImageFilter, ImageOps
-    except ImportError:
-        if not sp['portrait']:
-            raise SystemExit('square and landscape photos need Pillow (pip install pillow)')
-        return
-    im = ImageOps.exif_transpose(Image.open(sp['src'])).convert('RGB')
-    sp['portrait'] = im.height >= im.width * 1.45
-    if not sp['portrait']:
-        cw, ch = 1208, 2150
-        canvas = ImageOps.fit(im, (cw, ch), Image.Resampling.LANCZOS).filter(ImageFilter.GaussianBlur(35))
-        canvas = ImageEnhance.Brightness(canvas).enhance(0.55)
-        if sp['pan'] in ('left', 'right'):
-            sp['pan'] = 'up'   # keep the whole square or landscape photo in view
-        sp['focus'] = [0.5, 0.5]
-        # show the whole photo inside the visible width
-        fw = W
-        fg = im.resize((fw, max(2, round(im.height * fw / im.width))), Image.Resampling.LANCZOS)
-        if fg.height > ch * 0.62:
-            k = (ch * 0.62) / fg.height
-            fg = fg.resize((max(2, round(fg.width * k)), round(ch * 0.62)), Image.Resampling.LANCZOS)
-        canvas.paste(fg, ((cw - fg.width) // 2, (ch - fg.height) // 2 + 20))
-        im = canvas
-    out = tmp / 'photo.png'
-    im.save(out)
-    sp['src'] = out
-    sp['pw'], sp['ph'] = im.size
+def paste(frame, sprite, scale=1.0, dx=0, dy=0, anchor='center'):
+    im, x, y = sprite
+    if scale != 1.0:
+        nw, nh = max(1, round(im.width * scale)), max(1, round(im.height * scale))
+        oldw, oldh = im.size
+        im = im.resize((nw, nh), Image.Resampling.BILINEAR)
+        x += (oldw - nw) / 2
+        y += (oldh - nh) if anchor == 'bottom' else (oldh - nh) / 2
+    x, y = round(x + dx), round(y + dy)
+    frame.paste(im, (x, y), im)
 
 
-def video(sp, tmp, out, n_over, crf=None, av1=False):
+def pop(t):
+    """Overshoot and settle in about a third of a second."""
+    if t >= .36:
+        return 1.0
+    if t < .10:
+        return .45 + .75 * (t / .10)
+    if t < .22:
+        return 1.20 - .27 * ((t - .10) / .12)
+    return .93 + .07 * ((t - .22) / .14)
+
+
+class Frames:
+    def __init__(self, sp, lay):
+        self.sp, self.lay = sp, lay
+        self.photo = Photo(sp['src'], sp['fit'])
+        g = np.zeros((H, W), dtype=np.uint8)
+        for y in range(620):
+            g[y, :] = int(190 * min(1, max(0, (620 - y) / 330)))
+        for y in range(1350, H):
+            g[y, :] = int(175 * min(1, (y - 1350) / 350))
+        self.shade = Image.fromarray(g)
+        self.black = Image.new('RGB', (W, H), (3, 6, 20))
+
+    def at(self, t):
+        sp, lay = self.sp, self.lay
+        beats = sp['beats']
+        if t >= sp['body']:
+            b = beats[-1]
+            fr = self.photo.frame(self.photo.view(b))
+            fr.paste(lay['end'], (0, 0), lay['end'])
+            return fr
+        i = next((k for k, b in enumerate(beats) if t < b['t1']), len(beats) - 1)
+        b = beats[i]
+        lt = t - b['t0']
+        x, y, z = self.photo.view(b)
+        whip = 0.0
+        if i == 0:
+            # zoom punch-in during the first half second
+            if t < .17:
+                z *= 1 + .30 * (t / .17)
+            elif t < .5:
+                z *= 1.30 - .12 * ((t - .17) / .33)
+            else:
+                z *= 1.18 + .04 * (t - .5) / max(.1, b['sec'] - .5)
+        else:
+            z *= 1 + .035 * lt / b['sec']
+            if b['move'] == 'whip' and lt < .23:
+                u = lt / .23
+                e = 1 - (1 - u) ** 3
+                px, py, pz = self.photo.view(beats[i - 1])
+                x, y, z = px + (x - px) * e, py + (y - py) * e, pz + (z - pz) * e
+                whip = 1 - u
+        fr = self.photo.frame((x, y, z))
+        if whip > .15:
+            # horizontal motion blur, with extended edges (no wrapping)
+            a = np.asarray(fr, dtype=np.float32)
+            shift = max(1, int(12 * whip))
+            pad = 5 * shift
+            ap = np.pad(a, ((0, 0), (pad, pad), (0, 0)), mode='edge')
+            acc = np.zeros_like(a)
+            for k in range(-5, 6):
+                st = pad + k * shift
+                acc += ap[:, st:st + W]
+            fr = Image.fromarray((acc / 11).astype(np.uint8))
+        if b['type'] == 'p' and lt < .35:
+            # a small camera shake on the punchline
+            dx = round(14 * math.sin(lt * 90) * (1 - lt / .35))
+            if dx:
+                a = np.asarray(fr)
+                ap = np.pad(a, ((0, 0), (14, 14), (0, 0)), mode='edge')
+                fr = Image.fromarray(ap[:, 14 - dx:14 - dx + W])
+        fr.paste(self.black, (0, 0), self.shade)
+        paste(fr, lay['credit'])
+
+        # Sam is visible from the first frame and bounces at every beat
+        sam = lay['sam']
+        jump = 0.0
+        sc = 1.0
+        if i == 0 and t < .5:
+            jump = -45 * math.sin(math.pi * min(1, t / .5))
+        elif i > 0 and lt < .45:
+            u = lt / .45
+            height = 150 if b['type'] == 'p' else (85 if b['type'] == 's' else 45)
+            jump = -height * math.sin(math.pi * u)
+            sc = 1 + (.10 if b['type'] == 'p' else .07) * math.sin(math.pi * u)
+        elif b['type'] == 'p' and lt < .8:
+            jump = -40 * math.sin(math.pi * (lt - .45) / .35)
+        paste(fr, sam, sc, 0, jump, anchor='bottom')
+
+        cap = lay['caps'][i]
+        if i == 0:
+            cs = 1 + .06 * math.sin(math.pi * t / .3) if t < .3 else 1.0   # fully readable on frame 0
+        else:
+            cs = pop(lt)
+        paste(fr, cap, cs, 0, 0)
+        return fr
+
+
+def audio(sp, out):
     T = sp['total']
-    cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-loop', '1', '-framerate', str(FPS), '-t', f'{T:.3f}', '-i', str(sp['src']), '-stream_loop', '-1', '-ss', '30', '-i', str(R / 'lofi-day.mp3')]
-    for i in range(n_over):
-        cmd += ['-loop', '1', '-framerate', str(FPS), '-t', f'{T:.3f}', '-i', str(tmp / f'c{i}.png')]
-    f = [background(sp, T)]
-    # caption states
-    starts = [0.0]
-    t = sp['hs']
-    for c in sp['lines']:
-        starts.append(t)
-        t += c[2]
-    body_end = t
-    last = '[bg]'
-    for i in range(len(starts)):
-        a = starts[i]
-        b = starts[i + 1] if i + 1 < len(starts) else body_end
-        f.append(f"{last}[{i + 2}:v]overlay=0:0:enable='gte(t,{a:.3f})*lt(t,{b:.3f})'[v{i}]")
-        last = f'[v{i}]'
-    f.append(f"{last}[{n_over + 1}:v]overlay=0:0:enable='gte(t,{body_end:.3f})'[vend]")
-    f.append(f"[vend]fade=t=out:st={T - 0.4:.3f}:d=0.4,format=yuv420p[vo]")
-    f.append(f'[1:a]loudnorm=I=-18,afade=t=in:d=0.3,afade=t=out:st={T - 0.8:.3f}:d=0.8[a]')
-    if av1:
-        kb = int(3_450_000 * 8 / T / 1000) - 100
-        codec = ['-c:v', 'libsvtav1', '-preset', '7', '-b:v', f'{kb}k', '-g', '150', '-pix_fmt', 'yuv420p']
+    n = int(T * SR)
+    music, fx = np.zeros(n + SR), np.zeros(n + SR)
+    rng = np.random.default_rng(4)
+
+    def put(track, t, x, g=1.0):
+        i = int(t * SR)
+        if i >= len(track):
+            return
+        x = x[:len(track) - i]
+        track[i:i + len(x)] += x * g
+
+    def ts(d):
+        return np.arange(int(d * SR)) / SR
+
+    def env(m, a=.004, r=.03):
+        e = np.ones(m)
+        k, q = int(a * SR), int(r * SR)
+        e[:k] = np.linspace(0, 1, k)
+        e[-q:] *= np.linspace(1, 0, q)
+        return e
+
+    def note(midi):
+        return 440 * 2 ** ((midi - 69) / 12)
+
+    def bright(f, d=.32):
+        x = ts(d)
+        y = np.sin(2 * np.pi * f * x) + .45 * np.sin(2 * np.pi * 2 * f * x) + .22 * np.sin(2 * np.pi * 3 * f * x) + .10 * np.sin(2 * np.pi * 4 * f * x)
+        return y * np.exp(-x * 9) * env(len(x), .003, .03)
+
+    # original upbeat loop, 132 BPM, C major
+    beat = 60 / 132
+    prog = [(60, 64, 67), (67, 71, 74), (57, 60, 64), (65, 69, 72)]
+    melody = [72, 76, 79, 76, 74, 79, 83, 79, 72, 76, 81, 76, 72, 77, 81, 84]
+    for k in range(int(T / (beat / 2)) + 1):
+        t = k * beat / 2
+        bar = int(k // 8)
+        ch = prog[bar % 4]
+        if k % 2 == 0:
+            x = ts(.22)
+            kick = np.sin(2 * np.pi * np.cumsum(48 + 100 * np.exp(-x * 35)) / SR) * np.exp(-x * 15)
+            put(music, t, kick, .50)
+            root = note(ch[0] - 24)
+            x = ts(beat * .8)
+            put(music, t, (np.sin(2 * np.pi * root * x) + .3 * np.sin(4 * np.pi * root * x)) * np.exp(-x * 5) * env(len(x)), .25)
+            if (k // 2) % 2 == 1:
+                m = int(.13 * SR)
+                noise = rng.uniform(-1, 1, m)
+                put(music, t, noise * np.exp(-np.arange(m) / SR * 28), .20)
+        else:
+            x = ts(.06)
+            nz = np.diff(rng.uniform(-1, 1, len(x) + 1))
+            put(music, t, nz * np.exp(-x * 55), .08)
+            for c in ch:
+                put(music, t, bright(note(c), .25), .055)
+        if k % 8 != 7:
+            put(music, t, bright(note(melody[k % 16]), .30), .105)
+
+    # opening whoosh and a pop at each new beat
+    x = ts(.35)
+    put(fx, .0, rng.uniform(-1, 1, len(x)) * np.sin(np.pi * x / .35) ** 2, .10)
+    for b in sp['beats'][1:]:
+        if b['move'] == 'whip':
+            x = ts(.25)
+            nz = np.convolve(rng.uniform(-1, 1, len(x)), np.ones(5) / 5, 'same')
+            put(fx, b['t0'], nz * np.sin(np.pi * x / .25) ** 2, .30)
+        if b['type'] != 'p':
+            m = int(.09 * SR)
+            put(fx, b['t0'], np.sin(2 * np.pi * np.cumsum(np.linspace(380, 900, m)) / SR) * env(m), .20)
+
+    def drum(f, d, g, t, noise=.3):
+        x = ts(d)
+        put(fx, t, (np.sin(2 * np.pi * f * x * (1 + .4 * np.exp(-x * 30))) + noise * rng.uniform(-1, 1, len(x))) * np.exp(-x * 16), g)
+
+    def yips(t):
+        for k in (0, .25):
+            m = int(.13 * SR)
+            f = np.concatenate([np.linspace(520, 980, m // 3), np.linspace(980, 430, m - m // 3)])
+            ph = 2 * np.pi * np.cumsum(f) / SR
+            put(fx, t + k, (np.sin(ph) + .5 * np.sin(2 * ph) + .3 * np.sin(3 * ph) + .15 * rng.uniform(-1, 1, m)) * env(m, .01, .05), .18)
+
+    # rimshot and yips: the same sounds as shorts/cartoon.py
+    P = sp['beats'][-1]['t0'] + .05
+    if sp['sfx'] == 'rimshot':
+        drum(190, .25, .55, P)
+        drum(130, .3, .60, P + .17)
+        m = int(.9 * SR)
+        put(fx, P + .38, np.diff(rng.uniform(-1, 1, m + 1)) * np.exp(-np.arange(m) / SR * 5), .22)
+        yips(P + .95)
+    elif sp['sfx'] == 'boing':
+        x = ts(.75)
+        f = 180 + 260 * (1 - np.exp(-x * 8)) + 65 * np.sin(2 * np.pi * 13 * x) * np.exp(-x * 3)
+        put(fx, P, np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-x * 3.5) * env(len(x)), .55)
     else:
-        codec = ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', str(crf or 23), '-maxrate', '1050k', '-bufsize', '2100k', '-pix_fmt', 'yuv420p']
-    cmd += ['-filter_complex', ';'.join(f), '-map', '[vo]', '-map', '[a]', '-t', f'{T:.3f}', *codec,
-            '-c:a', 'aac', '-b:a', '96k', '-ar', '44100', '-movflags', '+faststart', str(out)]
-    subprocess.run(cmd, check=True)
+        for k in (0, .3):
+            x = ts(.22)
+            f = 420 + 220 * np.sin(np.pi * x / .22)
+            ph = 2 * np.pi * np.cumsum(f) / SR
+            put(fx, P + k, (np.sin(ph) + .6 * np.sin(2 * ph) + .35 * np.sin(3 * ph) + .2 * rng.uniform(-1, 1, len(x))) * env(len(x), .008, .08), .32)
+
+    for k, f in enumerate((784, 988, 1175, 1568)):
+        x = ts(.5)
+        put(fx, sp['body'] + k * .07, np.sin(2 * np.pi * f * x) * np.exp(-x * 7), .10)
+
+    # dip the music under the punchline so the sound effect lands
+    duck = np.ones(len(music))
+    a, b = int(P * SR), int(min(T, P + .8) * SR)
+    duck[a:b] = .35
+    y = np.tanh((music * duck + fx)[:n] * 1.3)
+    y *= .92 / max(1e-9, np.abs(y).max())
+    tail = SR // 5
+    y[-tail:] *= np.linspace(1, 0, tail)
+    with wave.open(str(out), 'wb') as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((y * 32767).astype('<i2').tobytes())
+
+
+def video(sp, frames, wav, out, crf=22):
+    n = int(round(sp['total'] * FPS))
+    cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
+           '-i', str(wav), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', str(crf), '-maxrate', '1700k', '-bufsize', '3400k',
+           '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-af', 'pan=stereo|c0=c0|c1=c0,loudnorm=I=-14:TP=-2:LRA=11,aresample=44100,alimiter=limit=0.79:level=false:latency=true', '-ac', '2', '-ar', '44100',
+           '-t', f'{sp["total"]:.3f}', '-movflags', '+faststart', str(out)]
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    try:
+        for i in range(n):
+            p.stdin.write(frames.at(i / FPS).tobytes())
+    finally:
+        p.stdin.close()
+    if p.wait() != 0:
+        raise SystemExit('ffmpeg failed')
 
 
 def main():
     sp = plan(json.loads(pathlib.Path(sys.argv[1]).read_text()))
+    frames = Frames(sp, asyncio.run(layers(sp)))
+    if '--still' in sys.argv:
+        k = sys.argv.index('--still')
+        for i, t in enumerate(sys.argv[k + 1].split(',')):
+            frames.at(float(t)).save(sys.argv[k + 2].replace('.jpg', f'-{i}.jpg'), quality=93)
+        return
+    out = pathlib.Path(sys.argv[2])
     with tempfile.TemporaryDirectory() as td:
-        tmp = pathlib.Path(td)
-        n = asyncio.run(layers(sp, tmp))
-        prepare(sp, tmp)
-        if '--still' in sys.argv:
-            k = sys.argv.index('--still')
-            video(sp, tmp, tmp / 'x.mp4', n, crf=24)
-            for i, t in enumerate(sys.argv[k + 1].split(',')):
-                subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', t, '-i', str(tmp / 'x.mp4'), '-frames:v', '1', sys.argv[k + 2].replace('.jpg', f'-{i}.jpg')], check=True)
-            return
-        out = pathlib.Path(sys.argv[2])
-        av1 = '--av1' in sys.argv
-        video(sp, tmp, out, n, crf=23, av1=av1)
+        wav = pathlib.Path(td) / 'a.wav'
+        audio(sp, wav)
+        video(sp, frames, wav, out)
         if out.stat().st_size >= 3_700_000:
-            video(sp, tmp, out, n, crf=28)
-    print(out, f"{sp['total']:.1f} s, {'AV1' if av1 else 'H.264'}, {out.stat().st_size / 1e6:.2f} MB")
+            tmp = pathlib.Path(td) / 'small.mp4'
+            subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(out), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '27',
+                            '-maxrate', '1300k', '-bufsize', '2600k', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', str(tmp)], check=True)
+            tmp.replace(out) if tmp.stat().st_dev == out.stat().st_dev else out.write_bytes(tmp.read_bytes())
+    print(out, f"{sp['total']:.1f} s, H.264, {out.stat().st_size / 1e6:.2f} MB")
 
 
 if __name__ == '__main__':

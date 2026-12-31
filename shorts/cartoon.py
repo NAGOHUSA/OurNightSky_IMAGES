@@ -4,6 +4,9 @@ usage: python3 shorts/cartoon.py joke.json out.mp4 [--still 3.0 still.jpg]      
 joke.json: {"pill": "SPACE JOKE TIME 🚀", "scene": "moon" | "haircut" | "party" | "roman" | "hidden" | "rock" | "voyager" | "clipper" | "quasi" | "supermoon", "lines": [["g","..."],["s","..."]], "fact": "..."}
  - lines: "g" = Greg, "s" = Sam, 2 to 4 lines, at most 75 characters each. The LAST line is the punchline. fact: at most 120 characters.
  - the first line fills the first frame, which is also the Short's cover: make it the hook.
+ - fast pacing (Greg, 2026-12-30): automatic for "JOKE OF THE DAY" dated Jan 5, 2027 or later; "fast": true or false overrides it.
+   12 to 15 s, 3 or 4 lines of at most 50 characters, a fact of at most 70 characters shown in the middle (before the punchline),
+   each beat at most 2.5 s, rimshot as the punchline appears, and a 2 s end card.
  - optional "endTitle" and "endText" (use \n for a line break) replace the words on the closing card, for an announcement Short.
  - optional "date": "YYYY-MM-DD" = the day the Short goes public (default today). It picks Greg's outfit and the holiday hats.
  - optional "outfit": planets, merch, flannel, space, hoodie, cowboy, scientist, hawaiian, baseball, winter, sweater, elf, sleigh, pjs, tux.
@@ -55,16 +58,53 @@ def set_for(d, j):               # a different place every day; other Shorts on 
 
 def plan(j):
     assert 2 <= len(j['lines']) <= 4 and len(j['fact']) <= 120, 'need 2-4 lines and a fact of at most 120 characters'
+    day = datetime.date.fromisoformat(j['date']) if j.get('date') else datetime.date.today()
+    fast = j.get('fast', 'JOKE OF THE DAY' in j.get('pill', '') and day >= datetime.date(2027, 1, 5))
+    if fast:
+        assert 3 <= len(j['lines']) <= 4, 'fast cartoon: use 3 or 4 short lines'
+        assert len(j['fact']) <= 70, 'fast cartoon: fact of at most 70 characters'
     t, L = 0.0, []
+    durations = []
+    if fast:
+        durations = [min(2.5, max(1.6, .65 + len(text) * .037)) for _, text in j['lines']]
+        fact_d = min(2.5, max(2.0, .8 + len(j['fact']) * .024))
+        missing = 12.001 - (sum(durations) + fact_d + 2.0)
+        if missing > 0:
+            all_d = durations + [fact_d]
+            for _ in range(10):
+                spare = [max(0.0, 2.5 - x) for x in all_d]
+                if sum(spare) < 1e-9 or missing < 1e-9:
+                    break
+                amount = min(missing, sum(spare))
+                all_d = [x + amount * y / sum(spare) for x, y in zip(all_d, spare)]
+                missing -= amount
+            durations, fact_d = all_d[:-1], all_d[-1]
+        durations = [min(2.5, x) for x in durations]
+    middle = (len(j['lines']) - 1) // 2 + 1      # fact goes after one or two setup lines
     for i, (who, text) in enumerate(j['lines']):
         assert who in 'gs' and len(text) <= 75 and not re.search('[–—]', text), f'line too long or has a long dash: {text}'
-        talk = .35 + len(text) * .043
-        hold = .9 if i + 1 < len(j['lines']) else 2.0
-        L.append({'who': who, 'text': text, 't0': t, 'talk': t + talk, 't1': t + talk + hold})
-        t += talk + hold
-    punch = L[-1]['talk']
-    tf = t
-    te = tf + 2.2 + len(j['fact']) * .05
+        if fast:
+            assert len(text) <= 50, f'fast cartoon: at most 50 characters per line: {text}'
+            if i == middle:
+                tf = t
+                t += fact_d
+                fe = t
+            dur = durations[i]
+            L.append({'who': who, 'text': text, 't0': t, 'talk': t + dur - .25, 't1': t + dur})
+            t += dur
+        else:
+            talk = .35 + len(text) * .043
+            hold = .9 if i + 1 < len(j['lines']) else 2.0
+            L.append({'who': who, 'text': text, 't0': t, 'talk': t + talk, 't1': t + talk + hold})
+            t += talk + hold
+    if fast:
+        punch = L[-1]['t0']          # rimshot as soon as the punchline appears
+        te = t
+    else:
+        punch = L[-1]['talk']
+        tf = t
+        te = tf + 2.2 + len(j['fact']) * .05
+        fe = te
     d = datetime.date.fromisoformat(j['date']) if j.get('date') else datetime.date.today()
     md = (d.month, d.day)
     fit = j.get('outfit') or outfit_for(d)
@@ -78,7 +118,7 @@ def plan(j):
     flip = bool(j.get('flip', d.toordinal() % 2)) and j.get('scene') != 'party' and place != 'northpole'      # the sign must stay readable
     assert fit in ROT + list(SPECIAL.values()), f'unknown outfit: {fit}'
     return {'set': place, 'flip': flip, 'pill': j.get('pill', 'SPACE JOKE TIME 🚀'), 'scene': j.get('scene', 'moon'), 'lines': L, 'fact': j['fact'], 'punch': punch, 'tf': tf, 'te': te,
-            'end': te + 3.6, 'endTitle': j.get('endTitle', ''), 'endText': j.get('endText', ''), 'factTitle': j.get('factTitle', ''), 'photo': ph, 'credit': j.get('credit', ''), 'hats': (11, 28) <= md <= (12, 25), 'ny': md >= (12, 26) or md == (1, 1), 'outfit': fit}
+            'end': te + (2.0 if fast else 3.6), 'fast': bool(fast), 'fe': fe, 'endTitle': j.get('endTitle', ''), 'endText': j.get('endText', ''), 'factTitle': j.get('factTitle', ''), 'photo': ph, 'credit': j.get('credit', ''), 'hats': (11, 28) <= md <= (12, 25), 'ny': md >= (12, 26) or md == (1, 1), 'outfit': fit}
 
 
 def sound(sp, out):
