@@ -2295,7 +2295,7 @@ function scopeLive(){return !!scopeSt&&Math.abs(Date.now()-scopeSt.t*1000)<45000
 function scopeRead(){return new Promise(r=>{try{const x=new XMLHttpRequest();x.open('GET',SCOPE+'live.json?'+Date.now());x.timeout=5000;
   x.onload=()=>{try{r(JSON.parse(x.responseText))}catch(e){r(null)}};x.onerror=x.ontimeout=()=>r(null);x.send()}catch(e){r(null)}})}
 async function scopePoll(){const v=await scopeRead();scopeSt=v&&v.t?v:null;const l=scopeLive();if(l&&!scopeWas)scopeNew=true;if(!l)scopeNew=false;
-  if(l&&MODE==='stream'&&sceneT&&curScene!=='scope'&&curScene!=='prayer'&&curScene!=='quiz'&&curScene!=='breaking'){clearTimeout(sceneT);scene()}
+  if(l&&MODE==='stream'&&sceneT&&!['scope','prayer','quiz','breaking','fw','nycam','myst','home'].includes(curScene)){clearTimeout(sceneT);scene()}   // these come before the telescope in scene(): let them finish
   scopeWas=l;document.body.classList.toggle('scope-live',l)}
 // corner window: crop to the bright part (the Moon or a planet) so it fills the box; never enlarged past the frame's own pixels
 const scSm=document.createElement('canvas'),scEd=document.createElement('canvas');let scBg=[2,4,10];
@@ -2676,7 +2676,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
 const BUILD='__BUILD__';
-setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
+setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking'||curScene==='fw')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
 function boot(){

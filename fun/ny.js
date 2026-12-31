@@ -60,3 +60,10 @@ const NY_L=[['s','I got a party hat! I have eaten most of it.'],['g','38 midnigh
 if(MODE==='stream')setInterval(()=>{if(nyOn()&&curScene!=='fw'){const x=NY_L[nlI++%NY_L.length];camSay(x[0],x[1])}},7*6e4);
 const nyFacts=()=>{if(!nyOn())return [];const nx=nzNext(),f=['Say Happy New Year! Type !cheers and your city'];if(nx)f.push(`Next New Year: ${nzCap(nx[1])}, ${new Date(nzT(nx)).toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'short'})} ${nzE(nzT(nx))}`);return f};
 Object.assign(FUN_START,{y26:yrStart,cd27:cdStart27,fw:fwStart,nycam:ncStart});Object.assign(fun2Can,{y26:yrOK,cd27:nyOn,fw:()=>true,nycam:()=>true});
+
+// --- small countdown in the header, on every screen, the telescope too (Greg, 2026-12-31): the next midnight anywhere on Earth. Second line takes turns, 10 s each ---
+if(MODE==='stream'){const o=$('nyN'),T=$('nyNT'),L=$('nyNL'),S=$('nyNS'),two=n=>String(n).padStart(2,'0'),left=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600);return (h?h+':'+two(Math.floor(s/60)%60):Math.floor(s/60))+':'+two(s%60)},set=(e,v)=>{if(e.textContent!==v)e.textContent=v};
+  const tick=()=>{const t=funNow(),z=nyOn()?nzNext(t):null,on=!!z&&nzT(z)-t<864e5&&!['fw','cd27','prayer','quiz','breaking','nycam','ewalert'].includes(curScene);document.body.classList.toggle('nyn-on',on);if(!on)return;
+    const y=nyY(),i=NZ.indexOf(z),nx=NZ[i+1],ny=Date.UTC(y,0,1,5),n=nzDone(t),A=[];if(z[2])A.push((/^a tiny/.test(z[2])?'It is ':'Also ')+z[2]);if(nx)A.push(`Then ${nx[1]}, ${nzE(nzT(nx))}`);if(ny>t&&z[0]!==-300)A.push(()=>`New York in ${left(ny-t)}`);if(n)A.push(`${n} of ${NZ.length} midnights done`);
+    set(L,`🎆 ${y} in ${z[1]}`);set(T,left(nzT(z)-t));const v=A[Math.floor(t/1e4)%A.length];set(S,typeof v==='function'?v():v||'')};
+  setInterval(()=>{try{tick()}catch(e){console.log('ny countdown',e.message)}},1000)}   // not at once: the rest of the page's script has not run yet

@@ -7,3 +7,8 @@
 .fwB{position:absolute;left:24px;right:24px;bottom:18px;display:flex;justify-content:space-between;gap:24px;font:600 28px/1.25 Outfit;white-space:nowrap}.fwB span{background:rgba(4,8,20,.82);border-radius:999px;padding:7px 22px;overflow:hidden;text-overflow:ellipsis}
 body.ny #band{display:block}
 #cdX{margin:20px 0 0;font-size:28px}#cdP{white-space:nowrap}
+/* the small countdown (Greg, 2026-12-31): header middle. A dedication keeps that place, then it moves under the clock, one line */
+#nyN{position:absolute;left:968px;top:24px;transform:translateX(-50%);z-index:4;display:none;max-width:760px;box-sizing:border-box;background:#2a2146;border:1px solid rgba(255,210,127,.7);border-radius:22px;padding:8px 26px 9px;text-align:center;white-space:nowrap}
+body.nyn-on #nyN{display:block}#nyN b{display:flex;gap:18px;justify-content:center;align-items:baseline;font:600 28px/1.25 Outfit;color:#fff}#nyN b span{overflow:hidden;text-overflow:ellipsis}#nyN i{font:700 34px/1.2 Outfit;font-variant-numeric:tabular-nums;color:var(--warm)}#nyN em{display:block;font:500 24px/1.25 Outfit;color:#dfe7f3;overflow:hidden;text-overflow:ellipsis}
+body.nyn-on #ribbon{display:none!important}body.nyn-on.ded-on #nyN{left:auto;right:64px;top:116px;transform:none;padding:4px 20px;max-width:700px}body.nyn-on.ded-on #nyN em{display:none}body.nyn-on.ded-on #nyN b{font-size:25px}body.nyn-on.ded-on #nyN i{font-size:28px}
+body.short #nyN,body.sleep #nyN,body.lcon #nyN,body:has(#isAl.on) #nyN{display:none!important}

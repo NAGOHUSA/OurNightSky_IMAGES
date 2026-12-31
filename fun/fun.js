@@ -74,7 +74,7 @@ function ipFind(){ipAt=Date.now();ipP=null;if(!window.ONS_OVL||!ONS_OVL.Q||!isOK
   if(a&&b-a>=1e4)ipP={a,b}}
 function ipTick(){if(MODE!=='stream')return;if(Date.now()-ipAt>(ipP?30:10)*6e4)try{ipFind()}catch(e){}const n=funNow(),on=!!ipP&&ovOn()&&n>ipP.a-6e5&&n<ipP.b;$('isAl').classList.toggle('on',on&&curScene!=='prayer'&&curScene!=='quiz');let p=null;
   if(on){const l=ipP.a-n;$('isAlT').textContent=l>0?`🛰️ Space station crosses our camera in ${Math.floor(l/6e4)}:${String(Math.floor(l/1000)%60).padStart(2,'0')}`:'🛰️ There it goes! The space station, live';$('isAlS').textContent=l>0?'Real people are on board. Get ready to wave!':'Look for the light near the ring. Wave!';
-    if(l<=0)p=ipSee(n);if(l<25e3&&sceneT&&curScene!=='metcam'&&!['prayer','quiz','breaking','scope'].includes(curScene)&&!prayerAt(Date.now())&&!showAt(Date.now())){clearTimeout(sceneT);show('metcam');hold(Math.min(24e4,ipP.b-n+8000))}}
+    if(l<=0)p=ipSee(n);if(l<25e3&&sceneT&&curScene!=='metcam'&&!['prayer','quiz','breaking','scope','fw'].includes(curScene)&&!prayerAt(Date.now())&&!showAt(Date.now())){clearTimeout(sceneT);show('metcam');hold(Math.min(24e4,ipP.b-n+8000))}}
   document.querySelectorAll('.isMk').forEach(e=>{e.classList.toggle('on',!!p);if(p){e.style.left=p[0]/10.56+'%';e.style.top=p[1]/5.94+'%'}})}
 if(MODE==='stream')setInterval(()=>{try{ipTick()}catch(e){}},1000);
 
