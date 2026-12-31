@@ -1789,6 +1789,16 @@ body.duo #mwP{display:none!important}
  <div class="fxB"><small id="lpK"></small><h2 id="lpH"></h2><p id="lpP"></p><div id="lpR"></div><div class="fxT"><b id="lpX"></b><span id="lpY"></span></div></div></section>
 <section class="scene" id="lesson"><video id="lsV" muted playsinline preload="none"></video><div class="lsC"><b id="lsT"></b><span id="lsS"></span></div></section>
 <section class="scene fx" id="shop"><div class="fxW"><div class="shG" id="shG"></div><div class="shR"><img src="brand/name.png" alt=""><h2 id="shH"></h2><p id="shP"></p><p class="shK">Every order helps keep this stream on, day and night. 🐾</p><div class="shQ"><span id="shQ"></span><div><b>Scan to shop</b><i>live.ournightsky.us/shop</i></div></div></div></div></section>
+<section class="scene" id="watch"><div class="gwL"><small id="waK">Watch along</small><h2 id="waH"></h2><p id="waP"></p><div class="gwN" id="waN"></div><em id="waS"></em></div>
+  <div class="gwR"><small>Coming up</small><div id="waL"></div><em>All times Eastern. The southern sky note is for Australia, New Zealand, South Africa and Chile.</em></div></section>
+<section class="scene" id="sdo"><div class="gwPic"><img id="suI" alt="The Sun, from NASA's Solar Dynamics Observatory"><span id="suC">NASA/SDO</span></div>
+  <div class="gwR"><small>Sun Today</small><h2 id="suH">Our star, in pictures NASA shares freely</h2><p id="suP"></p><div class="gwN" id="suN"></div><em>Never look at the Sun, not even for a second. This picture is safe: a spacecraft took it.</em></div></section>
+<section class="scene" id="ask"><div class="gwL"><small>Classroom question · for teachers</small><h2 id="akH"></h2><p id="akP"></p><div class="gwN" id="akN"></div><em>Teachers: ask the class, then hear their ideas. Science only. We never show student names.</em></div>
+  <div class="gwR"><small>Today's lesson</small><h2 id="akT"></h2><p id="akA"></p><em>Greg & Sam Explain runs every hour from 7 AM Eastern until dark. Teachers: live.ournightsky.us/classroom</em></div></section>
+<section class="scene" id="bingo"><div class="gwL"><small>Sky Bingo</small><h2>What can you spot?</h2><div class="bnG" id="bnG"></div><em>Play from chat or your phone. A mark is just for fun: no prize, and never for a like or a subscribe.</em></div>
+  <div class="gwR"><small>How to play</small><h2>Type it when you see it</h2><p>Chat: <b>!bingo plane</b>, or bird, satellite, moon, cloud, contrail, bug, kite.</p><p>Phone: live.ournightsky.us/play</p><div class="gwN" id="bnN"></div><em>Daytime sky camera fans: look up from the screen now and then. The real sky is the board.</em></div></section>
+<section class="scene" id="skies"><div class="gwL"><small>Sky reports from phones</small><h2 id="skH"></h2><p id="skP"></p><div class="gwN" id="skN"></div><em>Reported by viewers on live.ournightsky.us/play. City-level only. We never show a person's name here.</em></div>
+  <div class="gwR"><small>Tonight's tally</small><div id="skL"></div><em>Scan the play code on the rail to add your sky. Clear, cloudy, a meteor, or the space station.</em></div></section>
 
 <style>#dcD{position:absolute;inset:0;background:#040a20;opacity:0;transition:opacity 3s}#dcO{opacity:0;transition:opacity 3s}#daycam.dark #dcD{opacity:.86}#daycam.dark #dcO{opacity:1}
 #luO{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s;pointer-events:none}#luO.on{opacity:1}#scope:not(.crop) #luO,#scope.lost #luO{opacity:0}
@@ -1887,6 +1897,30 @@ body.calm.shop-on #gmQr{display:none!important}
 #prayer:has(#mxPr.on) .pw{left:1144px;right:auto;width:712px;top:192px;height:594px;overflow:hidden;box-sizing:border-box}
 #prayer:has(#mxPr.on) h2{font-size:42px;margin:0 0 10px}#prayer:has(#mxPr.on) .pv{font-size:28px;line-height:1.36}#prayer:has(#mxPr.on) .pv cite{font-size:24px;margin-top:6px}#prayer:has(#mxPr.on) .pl{margin-top:16px;gap:9px}
 #prayer:has(#mxPr.on) .pl div{font-size:26px;line-height:1.25;padding:9px 18px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#prayer:has(#mxPr.on) .pl div:nth-last-child(n+5){display:none}#prayer:has(#mxPr.on) .ph2{margin-top:12px;font-size:24px}
+/* Automatic watch-along cards (2026-12-31). Static layouts only: no canvas loops, no CSS animation. */
+#watch .gwL,#ask .gwL,#bingo .gwL,#skies .gwL{position:absolute;left:64px;top:192px;width:1056px;height:594px;box-sizing:border-box;padding:28px 36px;border-radius:26px;background:rgba(12,20,44,.94);border:1px solid rgba(127,227,208,.5);overflow:hidden}
+#watch .gwR,#sdo .gwR,#ask .gwR,#bingo .gwR,#skies .gwR{position:absolute;left:1144px;top:192px;width:712px;height:594px;box-sizing:border-box;padding:26px 32px;border-radius:26px;background:rgba(12,20,44,.94);border:1px solid rgba(255,210,127,.5);overflow:hidden}
+#sdo .gwPic{position:absolute;left:64px;top:192px;width:1056px;height:594px;border-radius:26px;overflow:hidden;border:1px solid var(--line);background:#000}
+#sdo .gwPic img{display:block;width:1056px;height:594px;object-fit:contain;background:#000}
+#sdo .gwPic span{position:absolute;left:18px;bottom:16px;font:700 24px Outfit;color:#fff;background:rgba(4,8,20,.78);padding:4px 12px;border-radius:8px}
+#watch small,#sdo small,#ask small,#bingo small,#skies small{display:block;font:700 24px/1.25 Outfit;letter-spacing:1.2px;text-transform:uppercase;color:var(--warm)}
+#watch h2,#sdo h2,#ask h2,#bingo h2,#skies h2{font:700 44px/1.12 Outfit;margin:8px 0 14px}
+#watch p,#sdo p,#ask p,#bingo p,#skies p{font:500 28px/1.32 Outfit;color:#e8eef8;margin:0 0 14px}
+#watch em,#sdo em,#ask em,#bingo em,#skies em{position:absolute;left:32px;right:32px;bottom:22px;font:500 24px/1.3 Outfit;font-style:normal;color:var(--warm)}
+.gwN{font:700 32px/1.2 Outfit;color:var(--acc);margin-top:8px}
+#waL,#skL{max-height:430px;overflow:hidden}
+#waL .ei,#skL .ei{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font:500 24px/1.25 Outfit}
+#waL .ei b,#skL .ei b{display:block;font:600 26px Outfit;color:#fff}
+#waL .ei small,#skL .ei small{display:block;color:var(--dim);font-size:24px;text-transform:none;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bnG{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
+.bnG div{min-height:96px;border-radius:18px;border:1px solid var(--line);background:rgba(18,29,60,.92);padding:10px 12px;text-align:center}
+#bingo .gwL em{bottom:16px}
+.bnG div.on{border-color:var(--acc);background:#173a35}
+.bnG b{display:block;font:700 28px Outfit;color:#fff}
+.bnG span{display:block;margin-top:6px;font:500 24px Outfit;color:var(--dim)}
+#metcam .mtM{border-top:1px solid var(--line);padding:9px 0 10px}
+#metcam .mtM b{font:600 24px/1.2 Outfit;color:var(--acc)}
+#metcam .mtM p{margin:2px 0 0;font:500 26px/1.24 Outfit;color:#fff}
 </style>
 <section class="scene" id="metcam"><div class="mtF"><img id="mtI" alt=""><canvas id="mtO" width="1056" height="594"></canvas><span class="mtBug"><i></i>METEOR WATCH · LIVE</span></div>
   <div class="mtB"><small id="mtN">Greg's sky camera, right now</small><h2 id="mtH"></h2><div class="mtR"><b>Constellations</b><p id="mtC"></p></div><div class="mtR"><b>Brightest stars</b><p id="mtS"></p></div><div class="mtR" id="mtPw"><b>Planets and Moon</b><p id="mtP"></p></div>
@@ -2354,7 +2388,7 @@ let vi=Math.floor(Date.now()/90000)%V.length;
 function eveOn(t){t=t||Date.now();return t>=Date.UTC(2026,11,24,11)&&t<Date.UTC(2026,11,25,12)}
 const V_EVE=[['And in the same region there were shepherds out in the field, keeping watch over their flock by night.','Luke 2:8'],['For unto you is born this day in the city of David a Savior, who is Christ the Lord.','Luke 2:11'],['Glory to God in the highest, and on earth peace among those with whom he is pleased!','Luke 2:14'],['The light shines in the darkness, and the darkness has not overcome it.','John 1:5']];
 // footer data credits take turns so they can be big enough to read; every source is named within a minute
-const FT_D=['NOAA SWPC · NASA · SOHO','Astronomy Engine · JPL Horizons','CelesTrak · Open-Meteo','The Space Devs · Comet Hunter','National Weather Service · HYG stars','Satellites: CelesTrak · Planes: adsb.lol (ODbL)','USGS · NOAA · NASA EONET and GIBS','Plate edges: Bird 2003, H. Ahlenius (ODC-BY)','GeoNet NZ (CC BY 3.0) · Fintraffic (CC BY 4.0)'];let ftI=0;setInterval(()=>{$('ftD').textContent='Data: '+FT_D[++ftI%FT_D.length]},15000);
+const FT_D=['NOAA SWPC · NASA · SOHO','Astronomy Engine · JPL Horizons','CelesTrak · Open-Meteo','The Space Devs · Comet Hunter','National Weather Service · HYG stars','Satellites: CelesTrak · Planes: adsb.lol (ODbL)','USGS · NOAA · NASA EONET and GIBS','Plate edges: Bird 2003, H. Ahlenius (ODC-BY)','GeoNet NZ (CC BY 3.0) · Fintraffic (CC BY 4.0)','NASA/SDO · IMO · USNO · NASA GSFC'];let ftI=0;setInterval(()=>{$('ftD').textContent='Data: '+FT_D[++ftI%FT_D.length]},15000);
 function verse(){const L=eveOn()?V_EVE:V,[q,r]=L[vi%L.length];$('vq').textContent=q;$('vr').textContent=r+' · ESV';vi++;vFit()}
 // long verses shrink a little so they always fit their card, never below 22px
 function vFit(){if(MODE==='short')return;const q=$('vq'),b=$('verse');for(let z=29;z>=21;z--){q.style.setProperty('font-size',z+'px','important');if(q.offsetHeight+$('vr').offsetHeight+8<=b.clientHeight-16)break}}
@@ -2515,7 +2549,7 @@ const loadImg=src=>new Promise(r=>{const im=new Image();im.crossOrigin='anonymou
 let LF=[],LT=null;
 async function lasco(){try{const l=await j('https://services.swpc.noaa.gov/products/animations/lasco-c3.json'),u=l.slice(-48).map(x=>'https://services.swpc.noaa.gov'+x.url);
   const imgs=await Promise.all(u.map(loadImg));LF=imgs.map((im,i)=>im&&{im,t:u[i].match(/(\d{8})_(\d{4})/)}).filter(Boolean);
-  if(!LT&&LF.length){let k=0;const c=$('lasco').getContext('2d');LT=setInterval(()=>{const f=LF[k++%LF.length];c.drawImage(f.im,0,0,512,512);if(f.t)$('lt').textContent='SOHO LASCO C3 · '+f.t[1].slice(4,6)+'/'+f.t[1].slice(6)+' '+f.t[2].slice(0,2)+':'+f.t[2].slice(2)+' UTC'},140)}}catch(e){}}
+  if(!LT&&LF.length){let k=0;const c=$('lasco').getContext('2d');LT=setInterval(()=>{const f=LF[k++%LF.length];c.drawImage(f.im,0,0,512,512);if(f.t)$('lt').textContent='SOHO LASCO C3 · '+f.t[1].slice(4,6)+'/'+f.t[1].slice(6)+' '+f.t[2].slice(0,2)+':'+f.t[2].slice(2)+' UTC'},500)}}catch(e){}}
 const NQ=['Roman Space Telescope','Voyager spacecraft','James Webb galaxy','Hubble nebula','Hubble galaxy','Webb nebula','Orion Nebula','Andromeda galaxy','star cluster Hubble'];
 // Astronomy Picture of the Day. NASA moved it to science.nasa.gov (no key; api.nasa.gov/planetary/apod is gone). The `copyright` field is now filled in on every
 // entry, so it no longer tells free from private: apodFree() lets a picture through only if the whole credit line is NASA and partner institutions.
@@ -3463,8 +3497,8 @@ let lastF=0,domeAt=0;function loop(t){if(t-lastF>=32){lastF=t;if(MODE!=='stream'
 // scenes
 const F=+(qs.get('fast')||1),dur=(k,v)=>+(qs.get(k)||v)/F;
 // ~30-minute cycle. Live Windows, the cameras, takes half of the time (Greg, 2026-12-22): it is put in between the others by lwDue(), not by its place in this list (keep it first). Four gallery visits of two to four photos each (the place for the last one is remembered across reloads), so all of Greg's photos come round in about an hour and a half. Each 'sky' visits the next US city, each 'south' the next southern-hemisphere city (dark ones first).
-const SCN=[['windows',84],['sky',45],['y26',60],['wx',45],['gallery',68],['sun',45],['lapse',84],['iss',64],['lastnight',45],['daycam',72],['aim',36],['cd27',40],['cand',90],['visit',45],['scope',75],['metcam',60],['meteor',45],['gallery',34],['driftwood',62],['map',30],['south',45],['news',64],['story',60],['myst',40],['roman',40],['voyager',45],['sky',45],['gallery',68],['sched',45],['events',45],['comets',60],['cases',78],['planets',80],['today',45],['lapse',84],['moon2',45],['class',52],['bday',36],['app',45],['apps',45],['meet',35],['deep',60],['clouds',45],['jup',40],['lastnight',45],['daycam',72],['find',120],['wx',45],['earth',40],['santa',35],['y26',60],['cd27',40],['myst',40],['stickers',40],['aim',36],['story',60],['scope',75],['sky',45],['metcam',60],['meteor',45],['nasa',35],['app',45],['apps',45],['comet',35],['gallery',34],['south',45]].map(([k,v])=>[k,dur(k,v)]);
-const SUB={lapse:'Comet time-lapse: what Greg found beside the Sun',cases:'Comet Case Files: did Greg find a comet?',y26:'2026: a year of wonder in space and science',cd27:'Counting down to 2027, all around the world',fw:'New Year fireworks around the world',nycam:"New Year's sky, live",dusk:'Who sees the first star tonight?',clouds:'Cloud Detective Sam is on the case',moon2:'The Moon, one day apart',jup:"Jupiter's moons right now",visit:'Sky camera visitors: what was that?',today:"Today's clouds in 20 seconds",daycam:'The daytime sky, and the stars behind it',find:'Find it! A challenge on the live sky',lastnight:'A whole night in 30 seconds',story:'Constellation story time',bday:'Birthday Stars: starlight as old as you',aim:'You pick the telescope target',wx:"Sam's sky forecast: will we see stars tonight?",metcam:'Meteor Watch: the real sky, live until 5 AM Eastern',home:"Sam-ta is at Greg & Sam's house!",gift:'Merry Christmas! Sam opens his present',eve:'Merry Christmas Eve from Greg & Sam',moon:'Christmas Eve Moon: one night after the biggest full Moon of 2026',windows:'Live windows around the world',breaking:'Breaking Sky News with Greg & Sam: just in',apps:'Play along with the stream from your phone',myst:'Mystery Object of the Day: can you name it?',stickers:'Spot Sam and win a Greg & Sam sticker',comets:'Comets in the sky right now, and where to look',scope:"Live through Greg's telescope, right now",iss:'Live: the space station and other satellites, right now',class:"Classroom Sky Crew: today's sky question",news:"Space News with Greg & Sam: today's headlines",driftwood:"Driftwood: Greg's sailing game under the real night sky",meet:'Meet your hosts: Greg and Sam',quiz:'Cosmic Quiz Show: family trivia night, live',santamap:"Greg & Sam's Sam-ta Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:"Comet Hunter: Greg's report and new leads",deep:'Deep Sky Hunter: searching old photos for new worlds',planets:'Planet Hunter: looking for worlds around other stars',nasa:'Astronomy Picture of the Day, from NASA',events:'Coming up in the sky',sched:"What's on, all times Eastern",earth:'Earth right now, from deep space',app:'Play along with the stream from your phone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now'};
+const SCN=[['windows',84],['sky',45],['y26',60],['wx',45],['gallery',68],['sun',45],['sdo',40],['lapse',84],['iss',64],['lastnight',45],['daycam',72],['aim',36],['cd27',40],['cand',90],['visit',45],['scope',75],['metcam',60],['meteor',45],['gallery',34],['driftwood',62],['map',30],['south',45],['news',64],['story',60],['myst',40],['roman',40],['voyager',45],['sky',45],['gallery',68],['sched',45],['events',45],['watch',40],['comets',60],['cases',78],['planets',80],['today',45],['lapse',84],['moon2',45],['class',52],['ask',36],['bday',36],['app',45],['apps',45],['meet',35],['deep',60],['clouds',45],['bingo',40],['jup',40],['lastnight',45],['daycam',72],['find',120],['wx',45],['earth',40],['skies',32],['santa',35],['y26',60],['cd27',40],['myst',40],['stickers',40],['aim',36],['story',60],['scope',75],['sky',45],['metcam',60],['meteor',45],['nasa',35],['app',45],['apps',45],['comet',35],['gallery',34],['south',45]].map(([k,v])=>[k,dur(k,v)]);
+const SUB={lapse:'Comet time-lapse: what Greg found beside the Sun',cases:'Comet Case Files: did Greg find a comet?',y26:'2026: a year of wonder in space and science',cd27:'Counting down to 2027, all around the world',fw:'New Year fireworks around the world',nycam:"New Year's sky, live",dusk:'Who sees the first star tonight?',clouds:'Cloud Detective Sam is on the case',moon2:'The Moon, one day apart',jup:"Jupiter's moons right now",visit:'Sky camera visitors: what was that?',today:"Today's clouds in 20 seconds",daycam:'The daytime sky, and the stars behind it',find:'Find it! A challenge on the live sky',lastnight:'A whole night in 30 seconds',story:'Constellation story time',bday:'Birthday Stars: starlight as old as you',aim:'You pick the telescope target',wx:"Sam's sky forecast: will we see stars tonight?",metcam:'Meteor Watch: the real sky, live until 5 AM Eastern',home:"Sam-ta is at Greg & Sam's house!",gift:'Merry Christmas! Sam opens his present',eve:'Merry Christmas Eve from Greg & Sam',moon:'Christmas Eve Moon: one night after the biggest full Moon of 2026',windows:'Live windows around the world',breaking:'Breaking Sky News with Greg & Sam: just in',apps:'Play along with the stream from your phone',myst:'Mystery Object of the Day: can you name it?',stickers:'Spot Sam and win a Greg & Sam sticker',comets:'Comets in the sky right now, and where to look',scope:"Live through Greg's telescope, right now",iss:'Live: the space station and other satellites, right now',class:"Classroom Sky Crew: today's sky question",news:"Space News with Greg & Sam: today's headlines",driftwood:"Driftwood: Greg's sailing game under the real night sky",meet:'Meet your hosts: Greg and Sam',quiz:'Cosmic Quiz Show: family trivia night, live',santamap:"Greg & Sam's Sam-ta Tracker",santa:'Christmas at Our Night Sky',map:'Where our viewers are watching from',meteor:'Caught on camera: real meteors from our sky',prayer:'Evening prayer',gallery:'From the Our Night Sky gallery',sun:'Space weather right now',comet:"Comet Hunter: the Sun's neighborhood right now",cand:"Comet Hunter: Greg's report and new leads",deep:'Deep Sky Hunter: searching old photos for new worlds',planets:'Planet Hunter: looking for worlds around other stars',nasa:'Astronomy Picture of the Day, from NASA',events:'Coming up in the sky',sched:"What's on, all times Eastern",earth:'Earth right now, from deep space',app:'Play along with the stream from your phone',roman:"First light from NASA's Roman Space Telescope",voyager:'Voyager 1 and 2, right now',watch:'Watch along: the next sky event',sdo:'Sun Today: NASA\'s latest picture of our star',ask:'Classroom question for teachers',bingo:'Sky Bingo: what can you spot?',skies:'Sky reports from phones'};
 function setCity(k){if(k===CK&&obs)return;CK=k;[CNAME,CREG,LAT,LON,TZ,SOUTHERN]=CITIES[k];REQBY=CITIES[k][6]||'';obs=null;if(window.Astronomy){compute();tick()}feeds()}
 function nextCity(kind){if(hereQ.length)return hereQ.shift();const L2=kind==='south'?SOUTH:US,A=window.Astronomy;
   const dark=k=>{try{const c=CITIES[k],o=new A.Observer(c[2],c[3],0),e=A.Equator('Sun',NOW(),o,true,true);return A.Horizon(NOW(),o,e.ra,e.dec,'normal').altitude<-8}catch(e){return true}};
@@ -3515,7 +3549,7 @@ function show(n){if(n==='driftwood')store.set('ons_dw',dwSlot());if(n==='breakin
   document.body.classList.toggle('app-on',n==='app');document.body.classList.toggle('apps-on',n==='apps');if(n==='apps')apStart();else apStop();document.body.classList.toggle('prayer-on',n==='prayer');document.body.classList.toggle('quiz-on',n==='quiz');document.body.classList.toggle('meet-on',n==='meet');document.body.classList.toggle('class-on',n==='class');if(n==='class')classScene();document.body.classList.toggle('dw-on',n==='driftwood');dwPlay(n==='driftwood');document.body.classList.toggle('santa-on',n==='santa');snow(n==='santa'&&season()==='christmas');if(n==='santa')santaScene();if(n==='santamap')stStart();else stStop();if(n==='iss')isStart();else isStop();if(n==='deep')deepStart();else deepStop();if(n==='comets')cmStart();else cmStop();if(n==='windows')lwStart();else lwStop();document.body.classList.toggle('eve-on',n==='eve');if(n==='eve')evStart();else if(n!=='home'&&n!=='gift')clearInterval(evTm);document.body.classList.toggle('home-on',n==='home');document.body.classList.toggle('gift-on',n==='gift');if(n==='home')hmStart();if(n==='gift')gfStart();if(n==='moon')mnStart();else clearInterval(mnTm);{const was=document.body.classList.contains('scope-on');document.body.classList.toggle('scope-on',n==='scope');if(was!==(n==='scope'))qcard()}document.body.classList.toggle('met-on',n==='metcam');if(n==='metcam')mtStart();else mtStop();funShow(n);if(n==='scope'){scopeStart();mwPic(true)}else{scopeStop();document.body.classList.remove('duo')}
   if(typeof sponNext==='function')sponNext(n);
   if(n!=='gallery')document.body.classList.remove('see-on');const photo=n==='gallery'||n==='meteor';document.body.classList.toggle('photo-on',photo);if(!calmOn&&photo&&$('qr').dataset.k==='play')qcard();clearInterval(ltT);if(!calmOn&&n!=='prayer'){ltTick();ltT=setInterval(ltTick,14000)}
-  clearInterval(mT);if(n==='map'){mapScene();mT=setInterval(drawMap,120)}if(n==='meteor')meteorScene();if(n==='prayer')prayerScene();else{const v=$('mvid');if(n!=='meteor'&&v)v.pause()}
+  clearInterval(mT);if(n==='map'){mapScene();mT=setInterval(drawMap,400)}if(n==='meteor')meteorScene();if(n==='prayer')prayerScene();else{const v=$('mvid');if(n!=='meteor'&&v)v.pause()}
   if(n==='gallery'){gallery();gT=setInterval(gallery,17000)}if(n==='comet')lasco();if(n==='nasa')nasa();if(n==='earth')epic();if(n==='sun')swImgs();if(n==='events')events(NOW());if(n==='sched')schedShow();
   document.body.classList.toggle('myst-on',n==='myst'||n==='stickers');if(n==='myst')mystScene();if(n==='stickers'&&!$('stkQr').innerHTML)$('stkQr').innerHTML=QR.stk;
   if(n==='roman'){roman();rT=setInterval(roman,20000)}
@@ -3627,7 +3661,8 @@ let auroraForce=false,auroraAt=0;
 // ===== "Up next" line: the last 10 seconds of each screen say what comes after it; the big screens are also teased once, about 5 minutes ahead =====
 let curScene='';const NX={lapse:'watch a comet Greg found, picture by picture ☄️',cases:"Comet Case Files: any news on Greg's reports? ☄️",lesson:'Greg & Sam act out a big idea 🏮',sched:"what's on today and this week 📅",ewmap:'Earth Watch: the whole planet, right now 🌎',ewquake:'where did the ground move today? 🌐',ewstorm:'live storm radar 📡',ewfire:'fires and volcanoes from space 🌋',ewocean:'what is the ocean doing? 🌊',ewair:'the rivers in the sky 🛰️',ewschool:'Earth School with Greg & Sam 🎒',y26:'the best of 2026 in space 🏆',cd27:'the countdown to 2027 🎉',fw:'New Year fireworks 🎆',nycam:"the New Year's sky, live ✨",dusk:'the hunt for the first star ⭐',clouds:'Cloud Detective Sam 🕵️',moon2:'the Moon, one day apart 🌙',jup:"Jupiter's moons right now 🪐",visit:'sky camera visitors 👀',today:'the whole day on fast forward ☁️',daycam:'the stars hiding in the daytime sky ☀️',find:"Sam's Find It challenge on the live sky 🔎",lastnight:'the whole night in 30 seconds 🌙',story:'a constellation story ✨',bday:'find your birthday star 🎂',aim:'you pick the telescope target 🔭',wx:"Sam's sky forecast 🐾",metcam:'the live meteor camera ☄️',home:"Sam-ta lands at Greg & Sam's house 🏠",gift:'Sam opens his Christmas present 🎁',eve:'a Christmas Eve message from Greg & Sam 🕯️',moon:'back to the Christmas Eve Moon 🌕',windows:'live windows around the world 🌋❄️🌎',breaking:'Breaking Sky News with Greg & Sam 🚨',myst:'the Mystery Object. Can you name it? 🔍',stickers:'how to win a Greg & Sam sticker 🐾',scope:"live through Greg's telescope 🔭",sky:'the live sky over another city ✨',south:'southern skies, live 🌏',gallery:"photos from Greg's telescope 🔭",santamap:'where is Sam-ta flying? 🛷',santa:'Christmas countdown 🎄',sun:'what is the Sun doing right now? ☀️',map:'where are you all watching from? 🌍',cand:'did Greg find a comet? ☄️',
   meteor:'real meteors caught on camera ☄️',roman:"first light from NASA's Roman telescope 🌌",driftwood:"sail under the stars in Greg's game ⛵",iss:'where is the space station right now? 🛰️',voyager:'how far away is Voyager now? 📡',deep:'hunting old photos for new worlds 🔎',planets:"Planet Hunter: today's search for new worlds 🪐",events:'what is coming up in the sky 📅',app:'how to play this stream from your phone 📱',apps:'how to play this stream from your phone 📱',
-  meet:'meet Greg & Sam 🐾',class:"today's sky question 🤔",earth:'our whole planet, from space 🌎',news:'Space News with Greg & Sam 🐾',nasa:'a picture from NASA 🚀',comet:'watching for comets near the Sun ☄️',comets:'which comets are up tonight? ☄️',quiz:'family space trivia. Play along! 🏆',prayer:'evening prayer 🙏'};
+  meet:'meet Greg & Sam 🐾',class:"today's sky question 🤔",earth:'our whole planet, from space 🌎',news:'Space News with Greg & Sam 🐾',nasa:'a picture from NASA 🚀',comet:'watching for comets near the Sun ☄️',comets:'which comets are up tonight? ☄️',quiz:'family space trivia. Play along! 🏆',prayer:'evening prayer 🙏',
+  watch:'the next sky event, and when to look up 📅',sdo:"today's Sun, from NASA ☀️",ask:'a classroom question for teachers 🎒',bingo:'Sky Bingo: what can you spot? 🎯',skies:'what phones reported about the sky 📱'};
 const AHEAD={lapse:'a real comet time-lapse ☄️',cases:'Comet Case Files with Greg & Sam ☄️',myst:'a new look at the Mystery Object 🔍',news:'Space News with Greg & Sam 🐾',iss:'the live space station tracker 🛰️',meteor:'real meteors caught on camera ☄️'},aheadAt={};
 const prayerAt=ms=>{const e=new Date(new Date(ms).toLocaleString('en-US',{timeZone:'America/New_York'}));return e.getHours()===21&&e.getMinutes()<20&&store.get('ons_prayed')!==`${e.getFullYear()}-${e.getMonth()+1}-${e.getDate()}`};
 // the same choices as scene(), made for the moment this screen ends and without changing anything
@@ -4109,7 +4144,14 @@ var SCHED_LAT=32.46,SCHED_LON=-83.73;
 var SCHED_SPECIAL=[
  ['2026-12-30T21:00:00Z','2026-12-30T22:00:00Z','🎬','New video: the Quadrantid meteors','The one night to watch, with Greg & Sam'],
  ['2026-12-31T10:00:00Z','2027-01-01T12:00:00Z','🎆','New Year around the world','Fireworks at all 38 midnights on Earth'],
+ ['2027-01-03T17:54:00Z','2027-01-03T20:00:00Z','♀️','Venus at greatest morning stretch','Look east before sunrise'],
  ['2027-01-04T01:00:00Z','2027-01-04T10:00:00Z','☄️','Quadrantid meteors: peak night','Watch for them live on the sky camera'],
+ ['2027-01-22T12:17:00Z','2027-01-23T04:00:00Z','🌕','Full Moon','Rises around sunset'],
+ ['2027-01-24T00:24:00Z','2027-01-24T04:00:00Z','🪐','Moon meets Jupiter','About 1 degree apart, evening of Jan 23 Eastern'],
+ ['2027-02-06T15:00:00Z','2027-02-06T19:00:00Z','🌑','Annular solar eclipse','Not visible from the US. Never look at the Sun unprotected'],
+ ['2027-02-11T00:29:00Z','2027-02-11T12:00:00Z','🪐','Jupiter at opposition','Up all night, brightest of the year'],
+ ['2027-02-19T15:51:00Z','2027-02-20T12:00:00Z','♂️','Mars at opposition','Look that night: it rises at sunset'],
+ ['2027-02-20T23:13:00Z','2027-02-21T04:00:00Z','🌕','Full Moon and penumbral eclipse','Gentle shading on the full Moon'],
  ['2027-04-23T01:00:00Z','2027-04-23T10:00:00Z','☄️','Lyrid meteors: peak night','Watch for them live on the sky camera'],
  ['2027-05-06T01:00:00Z','2027-05-06T10:00:00Z','☄️','Eta Aquariid meteors: peak night','Watch for them live on the sky camera'],
  ['2027-08-13T01:00:00Z','2027-08-13T10:00:00Z','☄️','Perseid meteors: peak night','Watch for them live on the sky camera'],
@@ -4263,13 +4305,14 @@ if(MODE!=='short'){clsLoad();setInterval(clsLoad,20*6e4)}
 
 let samSince=Date.now()-3e5,playSince=Date.now()-6*36e5,playTot=null,playN=0,playFirst=true;const playToastAt={};
 async function playFeed(){if(!PLAY||MODE==='short')return;
-  try{const r=roundAt(Date.now()),f=await j(`${PLAY}/api/feed?since=${playSince}&ss=${samSince}&n=${r.n}&as=${mxPs}${playN++%12===0?'&tot=1':''}`);(f.act||[]).forEach(a=>{mxPs=Math.max(mxPs,a.t);try{mxPhone(a)}catch(e){}});
+  try{const r=roundAt(Date.now()),f=await j(`${PLAY}/api/feed?since=${playSince}&ss=${samSince}&n=${r.n}&as=${mxPs}${playN++%12===0?'&tot=1':''}`);(f.act||[]).forEach(a=>{mxPs=Math.max(mxPs,a.t);try{if(typeof growPhone==='function')growPhone(a);mxPhone(a)}catch(e){}});
     if(f.tot)playTot=f.tot;
     (f.ev||[]).forEach(e=>{playSince=Math.max(playSince,e.t);const nm=e.name&&!isBad(e.name)?cleanName(e.name):'';const place=e.city&&!isBad(e.city)?e.city:'';const rg=e.region&&!isBad(e.region)?e.region:'';
       if(e.k==='pin'&&place){addPin(place,rg,+e.lat,+e.lon,nm||'a friend');if(!playFirst&&!camBusy&&!(camRoot()&&camRoot().classList.contains('sleep'))){camPose('phone',5200);camSay('g',`Ooh, my phone! ${nm||'Someone'} just lit up the map from ${place}! 📱✨`,8000)}if(document.body.classList.contains('map-pins')||$('map').style.opacity==='1')mapScene();if(!playFirst)playToast('pin',{k:'msg',kick:'📍 New light on the map',title:nm?`${nm} in ${place}${rg?', '+rg:''}`:`Someone in ${place}${rg?', '+rg:''}`,sub:'Scan the code to add your light!'})}
       if(e.k==='class'&&place){const lab=e.name&&!isBad(e.name)?String(e.name).slice(0,44):'A classroom';addPin(place,rg,+e.lat,+e.lon,lab);clsAdd({t:e.t,l:lab,c:place,r:rg});
         if(!playFirst){playToast('class',{k:'msg',kick:'🏫 New classroom on the Sky Crew!',title:lab,sub:`Welcome from ${place}${rg?', '+rg:''}! Teachers: live.ournightsky.us/classroom`});if(!camBusy&&!(camRoot()&&camRoot().classList.contains('sleep'))){camPose('wave',5200);camSay('g',`Welcome, class! A whole classroom just joined us from ${place}! 🏫✨`,8000)}}}
       if(e.k==='meteor'&&funNight(e.t)===funNight())mcAdd(e.id,nm||(place?'A viewer in '+place:''),e.t);
+      if(typeof skyNote==='function')skyNote(e);
       if(!playFirst&&e.k==='iss')playToast('iss',{k:'msg',kick:'🛰️ Space station sighting',title:`Seen ${place?'from '+place:'by a viewer'}!`,sub:'Wave! There are people up there right now.'});
       if(!playFirst&&e.k==='clear')playToast('clear',{k:'msg',kick:'✨ Clear skies report',title:`Clear tonight ${place?'in '+place:''}`,sub:'Is your sky clear? Scan the code and tell us.'})});
     playFirst=false;
@@ -5224,7 +5267,7 @@ function wxStart(){funStop();if(!wxD)return;const R=wxD.R.filter(r=>r[1]!=null),
 const FUN_START={find:fdStart,lastnight:lnStart,today:tdStart,daycam:dcStart,story:syStart,bday:bdStart,aim:aiStart,wx:wxStart};
 function funShow(n){if(FUN_START[n]){try{FUN_START[n]()}catch(e){console.log('fun',n,e&&e.message)}}else funStop();if(n!=='planets')phStop();if(n!=='cases')csStop();if(n!=='lapse')lpStop();document.body.classList.toggle('shop-on',n==='shop');document.body.classList.toggle('find-on',['find','daycam','dusk','clouds'].includes(n));if(n!=='visit')vsNow=null;if(n!=='scope'){luT=0;luSaid=''}}
 const funCan=k=>fun2Can[k]?fun2Can[k]():k==='find'?!!fdPick():k==='lastnight'?lnOK():k==='today'?tdOK():k==='daycam'?dcOK():k==='aim'?aiOK():k==='wx'?wxOK():k==='story'?!!window.ONS_SKY:true;
-function funChat(text,lc,name,id){if(csChat(lc,name))return true;if(mxChat(text,lc,name,id))return true;if(/^!?(i (just )?(saw|see) a )?meteou?r\b[\s!.]*$/.test(lc)||lc.startsWith('!meteor')){mcAdd(id,name);return true}
+function funChat(text,lc,name,id){if(typeof growChat==='function'&&growChat(text,lc,name,id))return true;if(csChat(lc,name))return true;if(mxChat(text,lc,name,id))return true;if(/^!?(i (just )?(saw|see) a )?meteou?r\b[\s!.]*$/.test(lc)||lc.startsWith('!meteor')){mcAdd(id,name);return true}
   if(lc.startsWith('!find')){fdChat(id,name,text);return true}if(/^!(birthday)?stars? *\d/.test(lc)){bdChat(id,name,text);return true}if(/^!clouds? /.test(lc)){clChat(id,name,text);return true}if(/^!first\b/.test(lc)){dkChat(id,name);return true}if(lc.startsWith('!what')){vsChat(id,name,text);return true}if(lc.startsWith('!aim')){aiChat(id,name,text);return true}return nyChat(text,lc,name,id)}
 const funFacts=()=>{const f=[],m=mcGet(),h=funET().h;if(m.c)f.push(`☄️ Viewers reported ${m.c} ${m.c===1?'meteor':'meteors'} ${h>=12||h<5?'tonight':'last night'}`);else if(mwDark())f.push('See a meteor? Type METEOR in chat and we count it');
   if(dkOK())f.push('See the first star of the evening? Type !first');
@@ -6001,7 +6044,7 @@ function mxFound(r){if(!mxOn()||!['streak','flash'].includes(r.kind))return;cons
   // something we already track, or the ring around it? Then it is not a meteor
   const T=mwSt?mwSt.t*1000:t;for(const q of skPl(T,345))if(Math.hypot(q.p[0]-m[0],q.p[1]-m[1])<130)return;for(const[,s]of skR||[]){const q=skSat(s,t-5000,.2);if(q&&Math.hypot(q.p[0]-m[0],q.p[1]-m[1])<90)return}
   if(r.kind==='flash'){if(Date.now()-mxFlashAt<6e5)return;mxFlashAt=Date.now()}
-  if(mxHit)return;const n=store.get('ons_mxn'),d=funNight(),c=n&&n.d===d?n.c+1:1;store.set('ons_mxn',{d,c});mxHold=Date.now();mxHeld=[$('mxB').children[0].textContent,$('mxB').children[1].textContent];
+  if(mxHit)return;const n=store.get('ons_mxn'),d=funNight(),c=n&&n.d===d?n.c+1:1;store.set('ons_mxn',{d,c});const len=Math.hypot(b[0]-a[0],b[1]-a[1]),best=store.get('ons_mxbest');if(!best||best.d!==d||len>(best.len||0)||r.kind==='flash'&&!best.flash)store.set('ons_mxbest',{d,len,flash:r.kind==='flash',at:lnF(Date.now()-6000)});if(typeof gwMeteor==='function')gwMeteor();mxHold=Date.now();mxHeld=[$('mxB').children[0].textContent,$('mxB').children[1].textContent];
   mxHit={t:Date.now(),len:26,a,b,m,flash:r.kind==='flash',tr:r.sure?mxTrace(a,b,r.sd/r.len,t):null,im:null};const H=mxHit,at=lnF(Date.now()-6000),no=c===1?'First one on our camera tonight.':`Number ${c} on our camera tonight.`;
   const I=mxIm.find(x=>x.t===r.t);if(I){const k=document.createElement('canvas');k.width=MXW;k.height=MXH;const g=k.getContext('2d');g.lineCap='round';g.filter='blur(5px)';g.lineWidth=H.flash?90:24;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.filter='none';g.globalCompositeOperation='source-in';g.drawImage(I.im,0,0,MXW,MXH);H.im=k}
   if(H.flash)mxCap(`A bright flash at ${at}! Did you see it?`,`${no} Maybe a meteor. Type METEOR if you saw it!`);else if(H.tr&&H.tr.s)mxCap(`A streak at ${at}! Maybe ${/^[AEO]/.test(H.tr.s.n)?'an':'a'} ${H.tr.s.n}`,`Its path lines up with the ${H.tr.s.n} meteor shower. ${no}`);else if(H.tr)mxCap(`A streak at ${at}! Maybe a meteor`,`No shower lines up with it: a lone space pebble. ${no}`);else mxCap(`A streak at ${at}! Did you see it?`,`${no} Too short to trace. Type METEOR if you saw it!`);
@@ -6039,6 +6082,112 @@ const mxG=document.createElement('canvas');mxG.width=528;mxG.height=297;function
 let mxPt=0;function mxPrayer(){clearInterval(mxPt);const D=$('mxPr');D.classList.remove('on');if(!ovOn()||!$('mwI').src)return;D.querySelector('img').src=$('mwI').src;D.classList.add('on');const n=mxPr(),t0=Date.now(),go=()=>{const e=(Date.now()-t0)/1000;if(curScene!=='prayer')return clearInterval(mxPt);if(e<n*.7+4)try{mxPrGlow(ovNew(D.querySelector('canvas')),n,e)}catch(x){}};go();mxPt=setInterval(go,250);$('mxPrT').textContent=n>1?`Each glowing star is one of the ${n} prayers shared today.`:n?'That glowing star is for the prayer shared today.':'That glowing star is for everyone who is praying quietly tonight.'}
 {const P=$('prayer'),d=document.createElement('div');d.id='mxPr';d.innerHTML='<img alt=""><canvas width="1056" height="594"></canvas><div id="mxPrT"></div>';P.prepend(d)}
 if(MODE==='stream')setInterval(()=>{try{mxTick()}catch(e){console.log('mx tick',e.message)}},1000);
+// ===== Automatic growth cards (2026-12-31). Static scenes, rare fetches, no canvas loops. Tests: ?scene=watch|sdo|ask|bingo|skies
+// Event list: verified dates only. Times stored as UTC ms. Southern note is for mid-southern viewers.
+const GW_EV=[
+ {id:'quad',k:'meteor',at:Date.UTC(2027,0,4,3,25),day:'2027-01-03',t:'Quadrantid meteor shower',s:'Peak about 10:25 PM Eastern on Jan 3. IMO: 03:25 UT Jan 4, give or take about 2.5 hours. Thin Moon. Best in the Northern Hemisphere; poorly seen from the south.',src:'IMO 2027 calendar'},
+ {id:'party',k:'party',at:Date.UTC(2027,0,4,3,25),day:'2027-01-03',t:'Discord watch party',s:'Sun Jan 3, about 10:25 PM Eastern, Watch Party Stage. Family-friendly, ages 13+. discord.gg/MkpgCucFbf',src:'Our Night Sky Discord'},
+ {id:'venus',k:'elong',at:Date.UTC(2027,0,3,17,54),day:'2027-01-03',t:'Venus at greatest morning stretch',s:'Venus stands farthest west of the Sun, about 47 degrees. Look east before sunrise. A morning planet from both hemispheres.',src:'NAOJ / IAA RAS 2027'},
+ {id:'fm1',k:'moon',at:Date.UTC(2027,0,22,12,17),day:'2027-01-22',t:'Full Moon',s:'Full at 7:17 AM Eastern. It rises around sunset that evening. A full Moon looks full from the south too, high in the northern sky there.',src:'USNO'},
+ {id:'mj1',k:'conj',at:Date.UTC(2027,0,24,0,24),day:'2027-01-23',t:'Moon meets Jupiter',s:'About 7:24 PM Eastern on Jan 23. Jupiter sits about 1 degree from the Moon. Southern viewers see the pair too, with north and south flipped.',src:'IAA RAS 2027 almanac'},
+ {id:'ecl',k:'eclipse',at:Date.UTC(2027,1,6,16,0),day:'2027-02-06',t:'Annular solar eclipse',s:'Greatest eclipse about 11:00 AM Eastern. Not visible from the US. The ring path crosses Chile, Argentina, Uruguay, Brazil and West Africa. Never look at the Sun without a proper solar filter.',src:'NASA GSFC'},
+ {id:'jup',k:'opp',at:Date.UTC(2027,1,11,0,29),day:'2027-02-10',t:'Jupiter at opposition',s:'About 7:29 PM Eastern on Feb 10. Up all night in Leo, magnitude about -2.6. From the south it still shines all night, lower in the northern sky.',src:'NAOJ / JPL'},
+ {id:'mars',k:'opp',at:Date.UTC(2027,1,19,15,51),day:'2027-02-19',t:'Mars at opposition',s:'About 10:51 AM Eastern (NAOJ). Look that night: Mars rises at sunset. A small opposition, about 13.8 arcseconds. Southern nights work well too.',src:'NAOJ'},
+ {id:'fm2',k:'moon',at:Date.UTC(2027,1,20,23,23),day:'2027-02-20',t:'Full Moon and a penumbral eclipse',s:'Full Moon 6:23 PM Eastern. NASA: penumbral eclipse greatest at 6:13 PM Eastern. The shading is gentle. From the US the Moon is up; from the south it is up too.',src:'USNO / NASA GSFC'},
+ {id:'mj2',k:'conj',at:Date.UTC(2027,1,20,5,42),day:'2027-02-20',t:'Moon meets Jupiter again',s:'About 12:42 AM Eastern on Feb 20. Jupiter about 1 degree from the full Moon. Some places see the Moon cover Jupiter. Check a local sky app.',src:'IAA RAS 2027 almanac'}];
+const gwNow=()=>typeof funNow==='function'?funNow():Date.now();
+const gwET=(ms=gwNow())=>{const e=new Date(new Date(ms).toLocaleString('en-US',{timeZone:'America/New_York'}));return {y:e.getFullYear(),mo:e.getMonth()+1,d:e.getDate(),h:e.getHours()+e.getMinutes()/60,wd:e.getDay(),day:`${e.getFullYear()}-${String(e.getMonth()+1).padStart(2,'0')}-${String(e.getDate()).padStart(2,'0')}`}};
+const gwDay=ms=>gwET(ms).day;
+const gwWhen=ms=>new Date(ms).toLocaleString('en-US',{timeZone:'America/New_York',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ET';
+const gwLeft=ms=>{const s=ms-gwNow();if(s<=0)return 'Happening now';const d=Math.floor(s/864e5),h=Math.floor(s%864e5/36e5);return d?`In ${d} day${d>1?'s':''}`:h?`In ${h} hour${h>1?'s':''}`:`In ${Math.max(1,Math.round(s/6e4))} min`};
+function gwList(){const t=gwNow(),end=t+56*864e5,L=GW_EV.filter(x=>x.at>t-18*36e5&&x.at<end).map(x=>({...x}));
+  try{if(typeof issPass==='object'&&issPass&&issPass.start){const a=+issPass.start;if(a>t-36e5&&a<t+36*36e5)L.push({id:'iss',k:'iss',at:a,day:gwDay(a),t:'Space station pass',s:`A bright pass for the city on the sky map: ${typeof passText==='function'?passText():'look for a steady moving light'}. From the south, check your own city.`,src:'Orbit data already on this page'})}}catch(e){}
+  return L.sort((a,b)=>a.at-b.at)}
+const gwNext=()=>gwList()[0]||null;
+const gwSoon=()=>{const x=gwNext();if(!x)return false;const d=(x.at-gwNow())/864e5;return d<=7||gwDay(x.at)===gwET().day};
+function waStart(){const L=gwList(),x=L[0];if(!x){$('waH').textContent='Quiet skies for a bit';$('waP').textContent='No big watch-along in the next eight weeks. Meteor Watch still runs on clear nights.';$('waN').textContent='';$('waL').innerHTML='';return}
+  const today=gwDay(x.at)===gwET().day||x.at-gwNow()<0&&x.at>gwNow()-12*36e5;
+  $('waK').textContent=today?'Tonight':'Watch along';
+  $('waH').textContent=today?`Tonight: ${x.t}`:x.t;
+  $('waP').textContent=x.s;
+  $('waN').textContent=today?'Look up with us tonight':gwLeft(x.at)+' · '+gwWhen(x.at);
+  $('waS').textContent=x.src;
+  $('waL').innerHTML=L.slice(0,4).map(e=>`<div class="ei"><div>${esc(gwDay(e.at)===gwET().day?'Tonight':new Date(e.at).toLocaleDateString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric'}))}</div><div><b>${esc(e.t)}</b><small>${esc(e.s.split('.')[0])}</small></div></div>`).join('')}
+
+// Sun Today: NASA SDO, public domain. Fetch at most every 20 minutes. Caption uses SWPC numbers the page already reads.
+const SD_U='https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_HMIIF.jpg';
+let sdAt=0,sdOk=0;
+function sdPaint(){if(!$('suI'))return;if(sdOk)$('suI').src=SD_U+'?t='+Math.floor(sdOk/12e5);$('suP').textContent=sdCap();$('suH').textContent='Our star, in pictures NASA shares freely';$('suN').textContent=sdOk?'Latest picture from NASA/SDO':'Picture loading from NASA/SDO';$('suC').textContent='NASA/SDO · HMI continuum'}
+function sdLoad(){if(Date.now()-sdAt<20*6e4&&sdOk){sdPaint();return}sdAt=Date.now();const im=new Image();im.onload=()=>{sdOk=Date.now();sdPaint()};im.onerror=()=>{};im.src=SD_U+'?t='+Math.floor(Date.now()/12e5)}
+if(MODE==='stream'){setTimeout(sdLoad,qs.get('scene')==='sdo'?200:45e3);setInterval(sdLoad,20*6e4)}
+const sdoOK=()=>typeof mwDark==='function'&&!mwDark()&&(qs.get('scene')==='sdo'||sdOk||Date.now()-sdAt<25*6e4);
+function sdCap(){const xr=typeof sw==='object'&&sw&&sw.xr?sw.xr:'',kp=typeof sw==='object'&&sw&&sw.kp;
+  let p='This is the Sun in visible light from NASA\'s Solar Dynamics Observatory. Dark spots are sunspots: cooler patches where magnetism is extra strong.';
+  if(xr){const c=xr[0];p+=c==='X'||c==='M'?` Space weather right now: a ${xr} flare class on NOAA's X-ray scale.`:c==='C'?` Right now NOAA reads ${xr}: a small flare, common on busy days.`:` Right now NOAA reads ${xr}: quiet to modest X-rays.`}
+  if(kp!=null&&!isNaN(kp))p+=` Earth's magnetic meter is Kp ${(+kp).toFixed(1)}.`;
+  return p}
+function sdStart(){sdLoad();sdPaint();setTimeout(sdPaint,4000)}
+
+// Classroom question, school days 9 AM to 3 PM Eastern. Teachers only. Ties to Greg & Sam Explain.
+let lsAsk=null,lsAskAt=0;
+async function lsAskLoad(){if(Date.now()-lsAskAt<10*6e4&&lsAsk)return;lsAskAt=Date.now();
+  try{const r=await fetch('lessons/feed.json?t='+Math.floor(Date.now()/6e5));const j=await r.json();lsAsk=j}catch(e){}}
+if(MODE!=='short'){setTimeout(lsAskLoad,qs.get('scene')==='ask'?100:8e3);setInterval(lsAskLoad,10*6e4)}
+const askOK=()=>{if(qs.get('scene')==='ask'||qs.has('ask'))return true;const e=gwET();return e.wd>=1&&e.wd<=5&&e.h>=9&&e.h<15};
+function askPick(){const day=gwET().day,L=(lsAsk&&lsAsk.lessons)||[],x=L.find(z=>z.date===day)||L[0];
+  if(x&&x.ask&&x.ask.q)return {title:x.title,about:x.about||'',q:x.ask.q,opts:x.ask.options||[]};
+  const q=typeof classQ==='function'?classQ(Date.now()):{q:'Why do stars twinkle?',a:'Starlight bends in moving air.',talk:''};
+  return {title:'Today\'s sky question',about:q.talk||'',q:q.q,opts:[]}}
+async function akStart(){await lsAskLoad();const x=askPick();$('akH').textContent=x.q;$('akP').textContent=x.opts.length?'Choices for the class: '+x.opts.map((o,i)=>'ABC'[i]+') '+o).join('  '):'Give the class a minute to think, then share ideas.';
+  $('akN').textContent='Teachers: ask this out loud. Answers stay in your room.';$('akT').textContent=x.title;$('akA').textContent=x.about||'Today\'s Greg & Sam Explain lesson is the companion to this question.'}
+
+// Sky Bingo: static card on air. Chat and phones mark squares. 2 stars once per square per person per day. Never tied to likes.
+const BN=[['plane','Plane'],['bird','Bird'],['sat','Satellite'],['moon','Moon'],['cloud','Cloud'],['trail','Contrail'],['bug','Bug'],['kite','Kite'],['free','Look up']];
+const bnKey=()=>'ons_bn_'+gwET().day;
+const bnGet=()=>{const v=store.get(bnKey());return v&&v.d===gwET().day?v:{d:gwET().day,on:{},by:{}}};
+function bnMark(id,name,sq){sq=String(sq||'').toLowerCase().replace(/satellite/,'sat').replace(/contrail/,'trail');if(!BN.some(x=>x[0]===sq)||sq==='free')return false;
+  const b=bnGet();b.on[sq]=(b.on[sq]||0)+1;const k=id+'|'+sq;if(!b.by[k]){b.by[k]=1;if(typeof addPts==='function')addPts(id,name,2)}store.set(bnKey(),b);if(curScene==='bingo')bnDraw();
+  if(typeof funSay==='function')funSay('🎯 Sky Bingo',`${name} spotted a ${BN.find(x=>x[0]===sq)[1].toLowerCase()}!`,'Type !bingo and what you see: plane, bird, satellite, moon, cloud, contrail, bug or kite.');return true}
+function bnDraw(){const b=bnGet();$('bnG').innerHTML=BN.map(([k,n])=>`<div class="${k==='free'||b.on[k]?'on':''}"><b>${esc(n)}</b><span>${k==='free'?'Free square':b.on[k]?b.on[k]+' spotted':'Open'}</span></div>`).join('');
+  const n=BN.filter(x=>x[0]!=='free'&&b.on[x[0]]).length;$('bnN').textContent=n?`${n} square${n>1?'s':''} marked today`:'No marks yet. Be the first!'}
+function bnStart(){bnDraw()}
+const bingoOK=()=>typeof mwDark==='function'&&!mwDark()||qs.get('scene')==='bingo';
+function growChat(text,lc,name,id){const m=lc.match(/^!bingo\b\s*(.*)$/);if(!m)return false;const w=(m[1]||'').replace(/[^a-z]/g,'');
+  if(!w){funSay('🎯 Sky Bingo',`Pick a square, ${name}`,'Type !bingo plane, bird, satellite, moon, cloud, contrail, bug or kite.');return true}
+  if(!bnMark(id,name,w))funSay('🎯 Sky Bingo',`Try another word, ${name}`,'Squares: plane, bird, satellite, moon, cloud, contrail, bug, kite.');return true}
+function growPhone(a){if(!a||a.k!=='bingo')return;bnMark('p:'+a.voter,a.name&&typeof cleanName==='function'?cleanName(a.name)||'a friend':'a friend',a.v)}
+
+// Sky report summary: reuse /api/feed events already polled. Scene at most every 10 minutes.
+let skyRep={at:0,clear:{},cloudy:{},meteor:0,iss:0,nClear:0,nCloudy:0};
+function skyNote(e){if(!e||!e.k)return;const rg=e.region&&!/[^A-Za-z .'-]/.test(e.region)?e.region:'';
+  if(e.k==='clear'){skyRep.nClear++;if(rg)skyRep.clear[rg]=1}if(e.k==='cloudy'){skyRep.nCloudy++;if(rg)skyRep.cloudy[rg]=1}if(e.k==='meteor')skyRep.meteor++;if(e.k==='iss')skyRep.iss++}
+const skiesOK=()=>{if(qs.get('scene')==='skies')return true;if(Date.now()-(store.get('ons_skies')||0)<10*6e4)return false;return skyRep.nClear+skyRep.nCloudy+skyRep.meteor+skyRep.iss>0||!!(typeof playTot==='object'&&playTot&&(playTot.clear||playTot.cloudy||playTot.meteor))};
+function skStart(){store.set('ons_skies',Date.now());const t=typeof playTot==='object'&&playTot||{},cs=Object.keys(skyRep.clear),nC=Math.max(cs.length,0),cl=t.clear||skyRep.nClear,cd=t.cloudy||skyRep.nCloudy,mt=t.meteor||skyRep.meteor;
+  $('skH').textContent=nC?`Clear skies reported in ${nC} state${nC>1?'s':''} tonight`:cl?`${cl} clear-sky report${cl>1?'s':''} tonight`:'Viewers are checking in';
+  $('skP').textContent=[cl?`${cl} clear`:null,cd?`${cd} cloudy`:null,mt?`${mt} meteor${mt>1?'s':''} reported`:null].filter(Boolean).join(' · ')||'Scan the play code and tell us what your sky is doing.';
+  $('skN').textContent='Reported by viewers';
+  $('skL').innerHTML=[['Clear',cl],['Cloudy',cd],['Meteors reported',mt],['Space station',t.iss||skyRep.iss]].map(([a,b])=>`<div class="ei"><div>${esc(a)}</div><div><b>${b||0}</b><small>from phones in the last day</small></div></div>`).join('')}
+
+// Meteor count inside Meteor Watch: viewers first, camera streaks labeled as possible.
+function gwMeteor(){const box=$('mtM');if(!box)return;const m=typeof mcGet==='function'?mcGet():{c:0},cam=store.get('ons_mxn'),d=typeof funNight==='function'?funNight():'',best=store.get('ons_mxbest');
+  const c=cam&&cam.d===d?cam.c:0,b=best&&best.d===d?best:null;
+  box.querySelector('p').textContent=(m.c?`${m.c} reported by viewers`:'No viewer reports yet')+(c?` · ${c} possible streak${c>1?'s':''} on our camera`:'')+(b?` · best catch: ${b.flash?'a bright flash':Math.round(b.len)+' px streak'} at ${b.at}`:'')+'. Type METEOR if you see one.'}
+function gwMeteorMount(){const b=$('metcam')&&$('metcam').querySelector('.mtB');if(!b||$('mtM'))return;const d=document.createElement('div');d.className='mtM';d.id='mtM';d.innerHTML='<b>Meteor count</b><p></p>';const t=b.querySelector('.mtT');b.insertBefore(d,t);gwMeteor()}
+if(MODE!=='short'){gwMeteorMount();setInterval(gwMeteor,6e4)}
+
+const growFacts=()=>{const f=[],x=gwNext();if(x&&((x.at-gwNow())/864e5<=7||gwDay(x.at)===gwET().day))f.push((gwDay(x.at)===gwET().day?'Tonight: ':'Coming up: ')+x.t);
+  if(askOK()&&qs.get('scene')!=='sdo')f.push('Teachers: a classroom sky question is on during school hours');
+  if(bingoOK())f.push('Sky Bingo: type !bingo and what you see in the sky');
+  return f};
+
+SUB.watch='Watch along: the next sky event, with a countdown';
+SUB.sdo='Sun Today: NASA\'s latest picture of our star';
+SUB.ask='Classroom question for teachers, tied to today\'s lesson';
+SUB.bingo='Sky Bingo: spot it, then tell us in chat';
+SUB.skies='Sky reports from phones around the map';
+Object.assign(FUN_START,{watch:waStart,sdo:sdStart,ask:akStart,bingo:bnStart,skies:skStart});
+Object.assign(fun2Can,{watch:gwSoon,sdo:sdoOK,ask:askOK,bingo:bingoOK,skies:skiesOK});
+if(typeof NX==='object')Object.assign(NX,{watch:'the next sky event, and when to look up 📅',sdo:"today's Sun, from NASA ☀️",ask:'a classroom question for teachers 🎒',bingo:'Sky Bingo: what can you spot? 🎯',skies:'what phones reported about the sky 📱'});
 
 /* Calm layout, the normal look since 2026-12-27 (?calm=0 shows the old one). One card at a time: a fact, a verse, a fact, a QR code.
    ONE timer for that card (Greg, 2026-12-28: "rotates too fast... jumpy between tiles"). Facts, verses and codes only change here, when their turn comes, never while they are being read.
@@ -6203,7 +6352,7 @@ function ltFacts(){const f=[],d=NOW();try{computeSky(d)}catch(e){return f}
   if(DS.stats&&DS.stats.tiles)f.push(`Deep Sky Hunter has re-found ${DS.stats.ast||0} known asteroids in old photos${DS.stats.unc?`, and has ${DS.stats.unc} new ${DS.stats.unc===1?'lead':'leads'}`:''}`);
   if(!scopeLive())f.push(seeNext()==='Tonight'?"Clear sky tonight? Greg's telescope goes live around 6:30 PM Eastern":"Greg's telescope goes live every clear evening, around 6:30 PM Eastern");
   {const m=myNow();f.push(m.ans?`Today's Mystery Object was ${m.o.a}. A new one starts at midnight`:`Mystery Object: type !guess and your answer. It is revealed at ${m.atT} Eastern`)}
-  f.push(...funFacts(),...ewFacts());
+  f.push(...funFacts(),...ewFacts(),...(typeof growFacts==='function'?growFacts():[]));
   f.push('Say hi in chat! Where are you watching from?');
   f.push('Enjoying the sky? Tap Like and subscribe');
   f.push(discordQuad()?'Quadrantids watch party on Discord, Sun 10:25 PM ET. Ages 13+':'Join the Our Night Sky Discord, ages 13+: discord.gg/MkpgCucFbf');
@@ -6359,7 +6508,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1798674895';
+const BUILD='1798680129';
 setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
