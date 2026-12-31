@@ -147,15 +147,24 @@ class YouTube:
         c = json.loads(AUTH.read_text())
         form = urllib.parse.urlencode({k: c[k] for k in ('client_id', 'client_secret', 'refresh_token')} | {'grant_type': 'refresh_token'})
         self.auth = {'Authorization': 'Bearer ' + json.loads(http('POST', TOKEN, form.encode()))['access_token']}
+        self._cache = {}
 
     def call(self, method, path, body=None, **q):
+        key = (method, path, tuple(sorted(q.items())))
+        if method == 'GET' and key in self._cache:
+            return self._cache[key]
         h = dict(self.auth)
         if body is not None:
             h['Content-Type'] = 'application/json'
             body = json.dumps(body).encode()
         elif method == 'POST':
             body = b''
-        return json.loads(http(method, f'{API}/youtube/v3/{path}?{urllib.parse.urlencode(q)}', body, h) or b'{}')
+        data = json.loads(http(method, f'{API}/youtube/v3/{path}?{urllib.parse.urlencode(q)}', body, h) or b'{}')
+        if method == 'GET':
+            self._cache[key] = data
+        else:
+            self._cache.clear()
+        return data
 
     def broadcasts(self, **q):
         return self.call('GET', 'liveBroadcasts', part='id,snippet,status,contentDetails', maxResults=50, **q).get('items', [])
@@ -177,10 +186,15 @@ def remember(yt, b, s):
                  'categoryId': sn.get('categoryId', '28'), 'settings': {k: b['contentDetails'][k] for k in COPY if k in b['contentDetails']}}
 
 
+def vertical_stream_id(s):
+    return (s.get('vertical') or {}).get('stream')
+
+
 def sending(yt, s):
-    """ID of the stream YouTube is receiving right now, or None."""
+    """ID of the stream YouTube is receiving right now, or None. Never the vertical stream."""
+    skip = vertical_stream_id(s)
     act = [x['id'] for x in yt.call('GET', 'liveStreams', part='id,status', mine='true', maxResults=50).get('items', [])
-           if x['status']['streamStatus'] == 'active']
+           if x['status']['streamStatus'] == 'active' and x['id'] != skip]
     return s['stream'] if s.get('stream') in act else (act[0] if act else None)
 
 
@@ -557,8 +571,12 @@ def replays(yt, s):
     try:
         if not s.get('replays_seen'):
 
+            skip = vertical_stream_id(s)
             for b in yt.broadcasts(broadcastStatus='completed', broadcastType='all'):
-                if b['snippet'].get('actualStartTime', '') >= REPLAYS_FROM and b['contentDetails'].get('boundStreamId') in (None, s.get('stream')):
+                bound = b['contentDetails'].get('boundStreamId')
+                if bound == skip:
+                    continue
+                if b['snippet'].get('actualStartTime', '') >= REPLAYS_FROM and bound in (None, s.get('stream')):
                     queue(s, b['id'])
             s['replays_seen'] = True
         if not s.get('old_titles'):
@@ -637,8 +655,10 @@ def save(s):
 
 def step(yt, s):
     live = [b for b in yt.broadcasts(broadcastStatus='active', broadcastType='all') if b['status']['lifeCycleStatus'] in ('live', 'liveStarting')]
-    # Only the 24/7 stream is ours to manage: ignore a broadcast on any other stream key.
-    mine = [b for b in live if not s.get('stream') or b['contentDetails'].get('boundStreamId') in (None, s['stream'])]
+    # Only the 24/7 stream is ours to manage: ignore a broadcast on any other stream key, including the vertical one.
+    skip = vertical_stream_id(s)
+    mine = [b for b in live if b['contentDetails'].get('boundStreamId') != skip
+            and (not s.get('stream') or b['contentDetails'].get('boundStreamId') in (None, s['stream']))]
     if mine:
         b = max(mine, key=lambda x: x['snippet'].get('actualStartTime', ''))
         s['dark'] = 0
@@ -680,6 +700,264 @@ def step(yt, s):
     return 'back live'
 
 
+# ---------------------------------------------------------------- vertical Shorts stream (opt-in)
+# Off until /etc/ons/vertical.enable exists (or ONS_VERTICAL=1). The Mac mini encodes; this file only
+# talks to YouTube. A failure here must never stop the main 24/7 broadcast.
+VERTICAL_ENABLE = pathlib.Path(os.environ.get('ONS_VERTICAL_ENABLE', '/etc/ons/vertical.enable'))
+VERTICAL_KEYFILE = pathlib.Path(os.environ.get('ONS_VERTICAL_KEYFILE', '/etc/ons/vertical-stream.env'))
+VERTICAL_KEYFILE_FALLBACK = pathlib.Path(os.environ.get('ONS_VERTICAL_KEYFILE_FALLBACK', '/home/ubuntu/.ons-vertical-stream'))
+VERTICAL_TITLE_STREAM = 'Our Night Sky Vertical'
+# Thirty minutes after the main switches (1:20, 5:40, 14:40) so the two streams never rotate together.
+VERTICAL_SWITCH_AT = ((1, 50), (6, 10), (15, 10))
+VERT_TAIL = 'Vertical Sky Cam | Our Night Sky'
+VERT_FALLBACK = 'Night Sky Tonight 🌠 ' + VERT_TAIL
+LIVE_MAIN = 'https://www.youtube.com/@ournightskyus/live'
+
+
+def vertical_on():
+    path = pathlib.Path(os.environ.get('ONS_VERTICAL_ENABLE', str(VERTICAL_ENABLE)))
+    return os.environ.get('ONS_VERTICAL') == '1' or path.exists()
+
+
+def vertical_title(main_title):
+    """Short vertical title: '<event> Tonight 🌠 Vertical Sky Cam | Our Night Sky', 60 YouTube characters at most."""
+    short = live_title(main_title)
+    m = LIVE_FORM.match(short)
+    event = m[1] if m else 'Night Sky'
+    event = LIVE_EMOJI.sub('', event)
+    event = ' '.join(event.split()).strip(' :,|-')
+    if not event or len(event) < 3:
+        return VERT_FALLBACK
+    tail = f' Tonight 🌠 {VERT_TAIL}'
+    words = event.split()
+    while len(words) > 1 and yt_len(' '.join(words) + tail) > LIVE_MAX:
+        if words[0].lower() in LEAD_WORDS:
+            words = words[1:]
+        else:
+            words = words[:-1]
+    new = ' '.join(words) + tail
+    return new if words and yt_len(new) <= LIVE_MAX else VERT_FALLBACK
+
+
+def vertical_description():
+    desc = (
+        LIVE_MAIN + '\n\n'
+        'Vertical sky camera from Our Night Sky. The full 24/7 show with Greg and Sam is at the link above.\n\n'
+        'Play along: https://live.ournightsky.us/play/\n'
+        'App: https://apps.apple.com/us/app/our-night-sky-devotionals/id6751737620\n'
+        'Support: https://buymeacoffee.com/ournightsky\n'
+        'Shop: ' + SHOP_URL + '\n'
+    )
+    return discord_link(shop_link(desc))
+
+
+def vertical_quiet_time(since, now):
+    if now - since < 2 * 3600:
+        return False
+    d = dt.datetime.fromtimestamp(now, ET)
+    return any(0 <= now - d.replace(hour=h, minute=m, second=0, microsecond=0).timestamp() < 45 * 60
+               for h, m in VERTICAL_SWITCH_AT)
+
+
+def write_vertical_key(address, key):
+    """Write ingest URL and key to a root-only file. Never print or log the key."""
+    body = f'YT_VERTICAL_URL={address}\nYT_VERTICAL_KEY={key}\n'
+    for path, mode in ((VERTICAL_KEYFILE, 0o600), (VERTICAL_KEYFILE_FALLBACK, 0o600)):
+        try:
+            fd = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
+            with os.fdopen(fd, 'w') as f:
+                f.write(body)
+            try:
+                os.chmod(path, 0o600)
+            except OSError:
+                pass
+            print('wrote the vertical ingest file')
+            return str(path)
+        except OSError:
+            continue
+    print('could not write the vertical ingest file')
+    return None
+
+
+def ensure_vertical_stream(yt, vs):
+    """Create the reusable vertical liveStream once. Returns its id."""
+    if vs.get('stream'):
+        return vs['stream']
+    items = yt.call('GET', 'liveStreams', part='id,snippet,cdn,status', mine='true', maxResults=50).get('items', [])
+    for x in items:
+        if x.get('snippet', {}).get('title') == VERTICAL_TITLE_STREAM:
+            vs['stream'] = x['id']
+            info = (x.get('cdn') or {}).get('ingestionInfo') or {}
+            if info.get('streamName') and info.get('ingestionAddress'):
+                write_vertical_key(info['ingestionAddress'], info['streamName'])
+            return vs['stream']
+    created = yt.call('POST', 'liveStreams', part='id,snippet,cdn,contentDetails,status', body={
+        'snippet': {'title': VERTICAL_TITLE_STREAM},
+        'cdn': {'ingestionType': 'rtmp', 'resolution': 'variable', 'frameRate': 'variable'},
+        'contentDetails': {'isReusable': True}})
+    vs['stream'] = created['id']
+    info = (created.get('cdn') or {}).get('ingestionInfo') or {}
+    if info.get('streamName') and info.get('ingestionAddress'):
+        write_vertical_key(info['ingestionAddress'], info['streamName'])
+    print('created the vertical live stream')
+    return vs['stream']
+
+
+def vertical_sending(yt, vs):
+    if not vs.get('stream'):
+        return None
+    items = yt.call('GET', 'liveStreams', part='id,status', mine='true', maxResults=50).get('items', [])
+    for x in items:
+        if x['id'] == vs['stream'] and x['status']['streamStatus'] == 'active':
+            return vs['stream']
+    return None
+
+
+def vertical_prepare(yt, s, vs, stream):
+    if vs.get('next'):
+        got = yt.broadcasts(id=vs['next'])
+        if got and got[0]['status']['lifeCycleStatus'] in ('created', 'ready'):
+            if got[0]['contentDetails'].get('boundStreamId') != stream:
+                yt.call('POST', 'liveBroadcasts/bind', id=vs['next'], part='id', streamId=stream)
+            return vs['next']
+        vs.pop('next', None)
+    if time.time() - vs.get('made', 0) < 600:
+        raise RuntimeError('made a vertical broadcast less than 10 minutes ago; waiting')
+    title = vertical_title((s.get('meta') or {}).get('title') or '')
+    desc = vertical_description()
+    now = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    b = yt.call('POST', 'liveBroadcasts', part='id,snippet,status,contentDetails', body={
+        'snippet': {'title': title, 'description': desc, 'scheduledStartTime': now},
+        'status': {'privacyStatus': 'public', 'selfDeclaredMadeForKids': False},
+        'contentDetails': {'enableAutoStart': True, 'enableAutoStop': False,
+                           'monitorStream': {'enableMonitorStream': False},
+                           'enableDvr': True, 'recordFromStart': True, 'latencyPreference': 'normal'}})
+    vs['next'], vs['made'] = b['id'], time.time()
+    vs['meta'] = {'title': title, 'description': desc}
+    yt.call('POST', 'liveBroadcasts/bind', id=b['id'], part='id', streamId=stream)
+    try:
+        yt.call('PUT', 'videos', part='snippet', body={'id': b['id'], 'snippet': {
+            'title': title, 'description': desc, 'categoryId': '28',
+            'tags': ['night sky', 'sky camera', 'meteors', 'Our Night Sky', 'live']}})
+    except Exception as e:
+        print('could not set vertical tags:', e)
+    return b['id']
+
+
+def vertical_go_live(yt, vs, new):
+    begun = time.time()
+    state = 'missing'
+    for n in range(18):
+        b = yt.broadcasts(id=new)
+        state = b[0]['status']['lifeCycleStatus'] if b else 'missing'
+        if state == 'live':
+            vs.pop('next', None)
+            vs['id'] = new
+            vs['since'] = stamp(b[0]['snippet']['actualStartTime']) if b[0]['snippet'].get('actualStartTime') else time.time()
+            print(f'vertical LIVE after {time.time() - begun:.0f} s: https://youtu.be/{new}')
+            return
+        if state in ('ready', 'testing') and n % 3 == 0:
+            try:
+                yt.call('POST', 'liveBroadcasts/transition', id=new, part='id,status', broadcastStatus='live')
+            except ApiError as e:
+                print(f'vertical going live, {state}:', e)
+        time.sleep(PAUSE)
+    raise RuntimeError(f'vertical {new} did not go live (last state: {state})')
+
+
+def vertical_replays(yt, vs):
+    """Give one finished vertical broadcast a replay title. Never touches the live one."""
+    if DRY:
+        return
+    try:
+        now = time.time()
+        due = [x for x in vs.get('replays', []) if x['after'] <= now and x['id'] != vs.get('id')]
+        if not due:
+            return
+        x = due[0]
+        x['tries'] = x.get('tries', 0) + 1
+        x['after'] = now + 1800
+        if x['tries'] > 8:
+            vs['replays'].remove(x)
+            return
+        b = yt.broadcasts(id=x['id'])
+        v = yt.call('GET', 'videos', part='snippet,status', id=x['id']).get('items')
+        if not b or not v:
+            vs['replays'].remove(x)
+            return
+        if b[0]['status']['lifeCycleStatus'] != 'complete' or not b[0]['snippet'].get('actualEndTime'):
+            return
+        sn = v[0]['snippet']
+        if 'replay' not in sn['title'].lower():
+            start = stamp(b[0]['snippet']['actualStartTime'])
+            end = stamp(b[0]['snippet']['actualEndTime'])
+            mid = dt.datetime.fromtimestamp((start + end) / 2, ET)
+            title = f"Vertical Sky Cam Replay, {mid:%b} {mid.day}"
+            if yt_len(title) > LIVE_MAX:
+                title = title[:LIVE_MAX]
+            keep = {k: sn[k] for k in ('description', 'tags', 'categoryId') if k in sn}
+            yt.call('PUT', 'videos', part='snippet', body={'id': x['id'], 'snippet': keep | {'title': title}})
+            print(f"vertical replay {x['id']}: {title}")
+        vs['replays'].remove(x)
+    except Exception as e:
+        print('vertical replay:', e)
+
+
+def queue_vertical(vs, vid):
+    q = vs.setdefault('replays', [])
+    if vid and all(x['id'] != vid for x in q):
+        q.append({'id': vid, 'after': time.time() + 600, 'tries': 0})
+
+
+def vertical_step(yt, s):
+    """Manage the vertical broadcasts. Opt-in. Never raises to the caller."""
+    vs = s.setdefault('vertical', {})
+    stream = ensure_vertical_stream(yt, vs)
+    live = [b for b in yt.broadcasts(broadcastStatus='active', broadcastType='all')
+            if b['status']['lifeCycleStatus'] in ('live', 'liveStarting')
+            and b['contentDetails'].get('boundStreamId') == stream]
+    if live:
+        b = max(live, key=lambda x: x['snippet'].get('actualStartTime', ''))
+        vs['dark'] = 0
+        if vs.get('id') and vs['id'] != b['id']:
+            queue_vertical(vs, vs['id'])
+        vs['id'] = b['id']
+        if b['snippet'].get('actualStartTime'):
+            vs['since'] = stamp(b['snippet']['actualStartTime'])
+        else:
+            vs.setdefault('since', time.time())
+        if b['status']['lifeCycleStatus'] != 'live':
+            if DRY:
+                return 'vertical starting'
+            vertical_go_live(yt, vs, b['id'])
+            return 'vertical back live'
+        age = time.time() - vs.get('since', time.time())
+        if age < MAX_AGE and not vertical_quiet_time(vs.get('since', time.time()), time.time()):
+            vertical_replays(yt, vs)
+            return f"vertical live {b['id']}, {age / 3600:.1f} h"
+        if DRY:
+            return 'would start the next vertical broadcast now'
+        if not vertical_sending(yt, vs):
+            return 'vertical due for the next broadcast, but YouTube is not receiving video; leaving it alone'
+        print(f"vertical {b['id']} has run {age / 3600:.1f} h; starting the next broadcast")
+        new = vertical_prepare(yt, s, vs, stream)
+        yt.call('POST', 'liveBroadcasts/transition', id=b['id'], part='id', broadcastStatus='complete')
+        queue_vertical(vs, b['id'])
+        vertical_go_live(yt, vs, new)
+        return 'started the next vertical broadcast'
+    if not vertical_sending(yt, vs):
+        return 'vertical not live, and YouTube is receiving no vertical video'
+    vs['dark'] = vs.get('dark', 0) + 1
+    if vs['dark'] < 2:
+        return 'vertical sending but not live; checking once more'
+    if DRY:
+        return 'would create a vertical broadcast and go live'
+    print('vertical sending but not live: creating a broadcast')
+    vertical_go_live(yt, vs, vertical_prepare(yt, s, vs, stream))
+    vs['dark'] = 0
+    return 'vertical back live'
+
+
 def chapters_dry(args):
     """--chapters-dry START END [description file]: show the chapters an evening replay from START to END (Eastern, 'YYYY-MM-DD HH:MM')
     would get. Reads and writes nothing on YouTube."""
@@ -706,13 +984,23 @@ def main():
     if not AUTH.exists():
         return
     s = json.loads(STATE.read_text()) if STATE.exists() else {}
+    yt = None
     try:
-        s['status'] = step(YouTube(), s)
+        yt = YouTube()
+        s['status'] = step(yt, s)
     except Exception as e:   # leave things as they are and look again next minute
         s['status'] = f'problem: {e}'
+    if vertical_on():
+        try:
+            s['vertical_status'] = vertical_step(yt or YouTube(), s)
+        except Exception as e:   # the main stream stays in charge
+            s['vertical_status'] = f'vertical problem: {e}'
+            print(s['vertical_status'])
     s['checked'] = time.strftime('%F %T UTC', time.gmtime())
     if not s['status'].startswith('live') or DRY:
         print(s['status'])
+    if vertical_on() and s.get('vertical_status') and (DRY or not str(s.get('vertical_status', '')).startswith('vertical live')):
+        print(s['vertical_status'])
     if not DRY:
         save(s)
 

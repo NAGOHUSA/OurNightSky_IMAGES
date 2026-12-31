@@ -390,6 +390,35 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - Not real video on purpose: the server CPU is nearly full. Aircraft, satellites and bugs streak too, so never call every streak a meteor.
 - Test: `?mw=1&skydir=/path/to/folder/`.
 
+## Vertical sky-camera stream for Shorts (opt-in)
+A second YouTube live stream, 720x1280, so the sky camera can appear in the Shorts feed and send people to the main 24/7 show. Encoding stays on the Mac mini. The Oracle server only runs the existing `ons-live.py` timer (API calls). `server/run-stream.sh` is unchanged. OBS stays paused. The main stream stays on the server.
+
+**Why the camera sits in the middle of a 9:16 frame:** the Wyze picture is 16:9. Cropping it to fill 9:16 would throw away most of the sky. The vertical frame keeps the whole camera picture, with the Our Night Sky name, LIVE, Greg and Sam, the mode (SKY CAMERA by day, METEOR WATCH after dark) and the upcoming event from `sched-data.js`.
+
+**Mac mini (encode and upload)**
+- Files: `vertical/overlay.py`, `vertical/vertical.sh`, `vertical/install-vertical.sh`, `vertical/copy-key.sh`. Launchd label `us.ournightsky.vertical`. Pause file `VERTICAL_PAUSE` and status `vertical.status` in `~/Movies/OurNightSkyStream`. This never touches `PAUSE` or OBS.
+- Camera password: same Keychain item as the relay (`ons-skycam`). Read at runtime, never written to disk, logs or the repo. ffmpeg 9 needs `-tls_verify 0` for the camera certificate.
+- The relay is left alone. The vertical encoder opens its own RTSP pull (`stream0`). If the camera allows only one client, the relay would suffer: stop the vertical stream (`VERTICAL_PAUSE`) and tell Greg. Do not change the relay to tee unless a later job is asked to.
+- Audio: `lofi-day.mp3` from 7 AM to 8 PM Eastern, `ambient.mp3` overnight, same as the main stream (`server/music_mix.py`).
+- Overlay PNG is static. Mode and event are text files that ffmpeg `drawtext` reloads, refreshed about every 3 minutes.
+- Output: 720x1280, 24 fps, about 3 Mbps, AAC 128k. VideoToolbox on the Mac (`h264_videotoolbox`).
+- Install on the Mac, from a clone of this branch:
+  1. `python3 -m pip install --user pillow` if Pillow is missing.
+  2. `bash vertical/install-vertical.sh`
+  3. After the server has created the key: `bash vertical/copy-key.sh` (SSH, never prints the key; Keychain service `ons-vertical`).
+  4. `launchctl load ~/Library/LaunchAgents/us.ournightsky.vertical.plist`
+- Pause: `touch ~/Movies/OurNightSkyStream/VERTICAL_PAUSE`. Resume: remove that file.
+- Remove: `launchctl unload ~/Library/LaunchAgents/us.ournightsky.vertical.plist`, delete the plist, leave `VERTICAL_PAUSE` in place.
+
+**Server (broadcasts only, opt-in)**
+- Until `/etc/ons/vertical.enable` exists, `ons-live.py` behaves exactly as before. Deploying the script does not start a second stream.
+- Enable: `sudo bash /home/ubuntu/ons-live/server/enable-vertical.sh`. Within a minute it creates one reusable liveStream titled `Our Night Sky Vertical` and writes the ingest URL and key to a mode-600 file (`/etc/ons/vertical-stream.env` if writable, otherwise `/home/ubuntu/.ons-vertical-stream`). The key is never printed or logged.
+- If the fallback file was used: `sudo install -m 600 -o root -g root /home/ubuntu/.ons-vertical-stream /etc/ons/vertical-stream.env` then `sudo shred -u /home/ubuntu/.ons-vertical-stream`.
+- Broadcasts are public, not made for kids, rotated before 12 hours so each becomes a replay. Switch times are 1:50 AM, 6:10 AM and 3:10 PM Eastern, thirty minutes after the main stream. Titles look like `Jupiter Tonight 🌠 Vertical Sky Cam | Our Night Sky` (60 characters at most). Descriptions start with `https://www.youtube.com/@ournightskyus/live`, then app, support, shop and Discord (`discord_link()`).
+- Main-stream logic ignores the vertical stream id, so a vertical broadcast cannot be treated as the 24/7 show. A vertical failure is caught and cannot crash the timer.
+- Turn off: `sudo rm /etc/ons/vertical.enable`, then pause the Mac encoder.
+- Tests: `python3 server/test_ons_live.py` and `python3 vertical/test_vertical.py`.
+
 ## Cloudy nights: the normal rotation comes back (Greg, 2026-12-27: "go back to regular scheduled programming until stars are detected again")
 - `mtOn()` now also needs `mtSky()`: stars recognised in the camera picture within the last 20 minutes. Without them `metcam` steps aside and the normal rotation plays. This replaces "clouds or not" below.
 - The page keeps looking every 5 minutes whatever is on screen. Once stars are recognised, `metcam` returns when the screen that is on ends. At dusk it waits for the first recognised stars too.
