@@ -29,6 +29,18 @@ photo.json (Greg, 2026-12-30: fast paced, with a hook, and funny):
  - Text: at most 40 characters. sec: 1.5 to 2.5. Total with the end card: 12 to 15 s.
  - zoom (1 to 3) and focus (0 to 1 in the original photo) pick the crop. Left out, the crops alternate automatically.
  - move: "cut" (default, hard cut) or "whip" (quick whip pan from the previous crop).
+Fresh and varied (Greg, 2026-12-30: "mix up the music each time, let's get Greg involved sometimes, keep each short new and fresh"):
+  "music": "funk",       optional: brightpop, chiptune, funk, surf, pizzicato, synthwave, ukulele or ska. Left out, shorts/music_pool.py
+                         picks one that was not used in the 6 days before "date" (logged in shorts/music_log.tsv).
+  "greg": true,          optional: cartoon Greg (blue planets tee) stands on the right and talks. Beats of type "g" are Greg's bubbles.
+                         Left out, Greg joins about 1 photo Short in 3 (by date and photo). Use him as the straight man or explainer.
+  "look": 0-5,           optional layout: hook style, colors, Sam's side and size, fact card style. Left out, it changes every Short,
+                         never the same as the previous photo Short in the log.
+  "cta": "...",          optional Sam line on the end card (at most 60 characters). Default "Hit like and subscribe. It's like petting me!"
+  "end_title": "...",    optional end card headline (default "See the real sky\nwith Greg & Sam!").
+  "sam_pose": "...",     optional: happy, surprised or wink (Sam's face). Left out, it changes with the look.
+  --nolog                do not write shorts/music_log.tsv (for tests and samples).
+Every end card has the like and subscribe line tied to Sam, the LIVE 24/7 link and "Keep looking up!". Never tie likes to prizes.
 Music and sound effects are generated here, with the rimshot and yips from shorts/cartoon.py. No long dashes in any text."""
 import asyncio
 import base64
@@ -45,11 +57,28 @@ import tempfile
 import wave
 
 import numpy as np
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import music_pool
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 
 D = pathlib.Path(__file__).resolve().parent
 R = D.parent
 W, H, FPS, SR = 1080, 1920, 30, 44100
+
+# look: hook color, hook style (plain, banner, outline), Sam side, Sam width, fact card colors, punchline bubble color
+LOOKS = [
+    {'hook': '#ffe14d', 'style': 'plain', 'side': 'left', 'sam': 320, 'fact': ('#101a46', '#7ee8fa'), 'punch': '#ffe14d'},
+    {'hook': '#ffffff', 'style': 'banner', 'side': 'right', 'sam': 340, 'fact': ('#3a1030', '#ff9ad5'), 'punch': '#7ee8fa'},
+    {'hook': '#7ee8fa', 'style': 'outline', 'side': 'left', 'sam': 360, 'fact': ('#0f3326', '#9dffb0'), 'punch': '#ffd166'},
+    {'hook': '#ffd166', 'style': 'banner', 'side': 'right', 'sam': 310, 'fact': ('#101a46', '#ffd166'), 'punch': '#ff9ad5'},
+    {'hook': '#ff9ad5', 'style': 'plain', 'side': 'left', 'sam': 330, 'fact': ('#2a1650', '#c9a8ff'), 'punch': '#9dffb0'},
+    {'hook': '#ffffff', 'style': 'outline', 'side': 'right', 'sam': 350, 'fact': ('#3b2208', '#ffb347'), 'punch': '#ffe14d'},
+]
+CTA_LINES = ["Hit like and subscribe. It's like petting me!",
+             "Like and subscribe! It's like petting Sam!",
+             "Tap like and subscribe. It's like petting me!",
+             "Subscribe and like! Sam calls it petting!"]
 
 
 def plan(j):
@@ -63,7 +92,7 @@ def plan(j):
     beats = [{'type': 'h', 'text': hook, 'sec': float(j.get('hook_sec', 1.8)), 'zoom': float(j.get('zoom', 1.0)), 'focus': focus, 'move': 'cut'}]
     for b in j['beats']:
         b = dict(b)
-        assert b.get('type') in ('t', 's', 'f', 'p'), f'bad beat type: {b}'
+        assert b.get('type') in ('t', 's', 'g', 'f', 'p'), f'bad beat type: {b}'
         assert len(b['text']) <= 40, f'too long (40 characters at most): {b["text"]}'
         beats.append(b)
     assert sum(b['type'] == 'f' for b in beats) == 1, 'need exactly one science fact ("f")'
@@ -94,7 +123,27 @@ def plan(j):
     sfx = j.get('sfx', 'rimshot')
     assert sfx in ('rimshot', 'boing', 'bark'), 'sfx: rimshot, boing or bark'
     d = datetime.date.fromisoformat(j['date']) if j.get('date') else datetime.date.today()
-    return {'src': src, 'fit': bool(j.get('fit', False)), 'beats': beats, 'credit': j.get('credit', ''), 'body': t, 'total': total, 'sfx': sfx,
+    key = f"{j.get('date', '')}|{pathlib.Path(j['src']).name}|{hook}"
+    greg = bool(j.get('greg', any(b['type'] == 'g' for b in beats) or (d.toordinal() + sum(map(ord, pathlib.Path(j['src']).name))) % 3 == 0))
+    assert greg or not any(b['type'] == 'g' for b in beats), 'a Greg line ("g") needs "greg": true'
+    look = j.get('look')
+    if look is None:
+        look = (d.toordinal() * 5 + sum(map(ord, pathlib.Path(j['src']).name))) % len(LOOKS)
+        prev = [r for r in music_pool._log_rows() if len(r) >= 6 and r[2] != key]
+        if prev and prev[-1][5] == str(look):
+            look = (look + 1) % len(LOOKS)
+    look = int(look)
+    assert 0 <= look < len(LOOKS), f'look: 0 to {len(LOOKS) - 1}'
+    cta = j.get('cta', CTA_LINES[(d.toordinal() + look) % len(CTA_LINES)])
+    assert len(cta) <= 60, 'cta: at most 60 characters'
+    end_title = j.get('end_title', 'See the real sky\nwith Greg & Sam!')
+    for text in (cta, end_title):
+        assert not re.search('[\u2013\u2014]', text), f'long dash in: {text}'
+    pose = j.get('sam_pose', ['happy', 'surprised', 'wink'][look % 3])
+    assert pose in ('happy', 'surprised', 'wink'), 'sam_pose: happy, surprised or wink'
+    music = music_pool.pick(j.get('date'), j.get('music'), key)
+    return {'key': key, 'date': j.get('date'), 'greg': greg, 'look': look, 'cta': cta, 'end_title': end_title, 'pose': pose, 'music': music,
+            'src': src, 'fit': bool(j.get('fit', False)), 'beats': beats, 'credit': j.get('credit', ''), 'body': t, 'total': total, 'sfx': sfx,
             'xhat': (11, 28) <= (d.month, d.day) <= (12, 25)}
 
 
@@ -124,42 +173,95 @@ def trim(im):
     return (im.crop(box), box[0], box[1]) if box else (Image.new('RGBA', (1, 1)), 0, 0)
 
 
+def greg_svg():
+    """Cartoon Greg from chars/field.svg, in the blue planets tee (never the striped shirt)."""
+    import re as _re
+    g = _re.search(r'<svg viewBox="0 -40 440 860".*?</svg>', (R / 'chars/field.svg').read_text(), _re.S).group(0)
+    return _re.sub(r'<svg [^>]*>', '<svg viewBox="0 -40 440 860" width="440" height="860">', g, count=1)
+
+
+def sam_pose(sam, pose):
+    if pose == 'surprised':
+        sam = sam.replace('</svg>', '<ellipse cx="200" cy="252" rx="17" ry="21" fill="#7a2338"/><ellipse cx="200" cy="262" rx="10" ry="8" fill="#e8748a"/></svg>')
+    elif pose == 'wink':
+        sam = sam.replace('</svg>', '<path d="M150 176 q24 16 48 0" stroke="#1c0f06" stroke-width="9" fill="none" stroke-linecap="round"/>'
+                          '<ellipse cx="150" cy="176" rx="30" ry="26" fill="#f6f1e8" opacity="0"/></svg>')
+    return sam
+
+
 async def layers(sp):
     from playwright.async_api import async_playwright
     import io
     font = "@font-face{font-family:Outfit;font-weight:700;src:url(data:font/woff2;base64,%s)}" % base64.b64encode((D / 'outfit-latin-700-normal.woff2').read_bytes()).decode()
-    sam = (R / 'chars/sam.svg').read_text()
+    look = LOOKS[sp['look']]
+    sam = sam_pose((R / 'chars/sam.svg').read_text(), sp['pose'])
     hat = '.shat{display:none}' + ('' if sp['xhat'] else '.xhat{display:none}')
     e = html.escape
+    sam_left = 15 if look['side'] == 'left' or sp['greg'] else W - look['sam'] - 15
+    bub_left = sam_left + look['sam'] + 10 if look['side'] == 'left' else 50
+    bub_w = W - bub_left - 50 if look['side'] == 'left' else sam_left - 60
+    if sp['greg']:
+        bub_left = sam_left + look['sam'] - 30
+        bub_w = W - bub_left - 215
+    css = CSS + f"""
+#sam{{left:{sam_left}px;width:{look['sam']}px}}#sam svg{{width:{look['sam']}px}}
+#b{{left:{bub_left}px;width:{bub_w}px}}
+#b.p{{background:{look['punch']}}}
+#g{{position:absolute;right:-40px;top:1330px;width:230px}}#g svg{{width:230px;height:auto;display:block;filter:drop-shadow(0 6px 14px #000)}}
+#gb{{position:absolute;left:{60 if look['side'] == 'right' else 70}px;bottom:330px;max-width:640px;background:#d8ecff;color:#0a1030;border:5px solid #3d7bd9;border-radius:42px;padding:26px 32px;font-size:60px;line-height:1.08;font-weight:700;box-shadow:0 8px 26px #000a;text-wrap:balance}}
+.hook{{color:{look['hook']}}}
+.hook.banner{{display:inline-block;left:50%;right:auto;transform:translateX(-50%) rotate(-2deg);background:{look['hook']};color:#0a1030;padding:18px 40px 26px;border-radius:30px;text-shadow:none;-webkit-text-stroke:0;box-shadow:0 10px 30px #000a;max-width:980px}}
+.hookwrap{{position:absolute;top:140px;left:0;right:0;text-align:center}}
+.hook.outline{{color:#0a1030;-webkit-text-stroke:10px {look['hook']};text-shadow:0 8px 24px #000}}
+.factbox{{background:{look['fact'][0]};border-color:{look['fact'][1]}}}.label{{color:{look['fact'][1]}}}
+.cta{{position:absolute;top:900px;left:70px;right:70px;text-align:center}}
+.cta span{{display:inline-block;background:#fff;color:#0a1030;font-weight:700;font-size:54px;line-height:1.1;padding:20px 34px;border-radius:36px;box-shadow:0 8px 26px #000a;text-wrap:balance}}
+.es{{top:1075px}}.url{{top:1175px}}
+.esam{{bottom:120px;width:400px}}.esam svg{{width:400px}}
+.egreg{{position:absolute;right:20px;bottom:110px;width:230px}}.egreg svg{{width:230px;height:auto;display:block}}
+.esam.left{{left:250px}}
+"""
 
     def caption(b):
         if b['type'] == 'h':
-            return f'<div class="big hook">{e(b["text"])}</div>'
+            if look['style'] == 'banner':
+                return f'<div class="hookwrap"><div class="big hook banner">{e(b["text"])}</div></div>'
+            return f'<div class="big hook {look["style"]}">{e(b["text"])}</div>'
         if b['type'] == 't':
             return f'<div class="big">{e(b["text"])}</div>'
         if b['type'] == 'f':
             return f'<div class="factbox"><div class="label">TRUE SPACE FACT</div><div class="fact">{e(b["text"])}</div></div>'
+        if b['type'] == 'g':
+            return f'<div id="gb">{e(b["text"])}</div>'
         return f'<div id="b" class="{"p" if b["type"] == "p" else ""}">{e(b["text"])}</div>'
 
     pages = [caption(b) for b in sp['beats']]
     pages.append(f'<div id="sam">{sam}</div>')
     pages.append(f'<div class="credit">{e(sp["credit"])}</div>' if sp['credit'] else '')
-    pages.append('<div class="end"></div><div class="live"><i></i>LIVE 24/7</div><div class="et">See the real sky<br>with Greg &amp; Sam!</div>'
+    title = '<br>'.join(e(x) for x in sp['end_title'].split('\\n'))
+    pages.append('<div class="end"></div><div class="live"><i></i>LIVE 24/7</div><div class="et">' + title + '</div>'
+                 f'<div class="cta"><span>{e(sp["cta"])}</span></div>'
                  '<div class="es">Keep looking up!</div><div class="url">youtube.com/@ournightskyus/live</div>'
-                 f'<div class="esam">{sam}</div>')
+                 f'<div class="esam{" left" if sp["greg"] else ""}">{sam}</div>'
+                 + (f'<div class="egreg">{greg_svg()}</div>' if sp['greg'] else ''))
+    if sp['greg']:
+        pages.append(f'<div id="g">{greg_svg()}</div>')
     out = []
     async with async_playwright() as p:
         chrome = os.environ.get('CHROME_PATH') or ('/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None)
         browser = await p.chromium.launch(**({'executable_path': chrome} if chrome else {}), args=['--no-sandbox'])
         pg = await browser.new_page(viewport={'width': W, 'height': H})
         for body in pages:
-            await pg.set_content(f'<style>{font}{hat}{CSS}</style>{body}')
+            await pg.set_content(f'<style>{font}{hat}{css}</style>{body}')
             await pg.evaluate('document.fonts.load("700 60px Outfit").then(()=>document.fonts.ready)')
             png = await pg.screenshot(omit_background=True)
             out.append(Image.open(io.BytesIO(png)).convert('RGBA').copy())
         await browser.close()
     n = len(sp['beats'])
-    return {'caps': [trim(x) for x in out[:n]], 'sam': trim(out[n]), 'credit': trim(out[n + 1]), 'end': out[n + 2]}
+    lay = {'caps': [trim(x) for x in out[:n]], 'sam': trim(out[n]), 'credit': trim(out[n + 1]), 'end': out[n + 2]}
+    if sp['greg']:
+        lay['greg'] = trim(out[n + 3])
+    return lay
 
 
 class Photo:
@@ -300,6 +402,14 @@ class Frames:
         elif b['type'] == 'p' and lt < .8:
             jump = -40 * math.sin(math.pi * (lt - .45) / .35)
         paste(fr, sam, sc, 0, jump, anchor='bottom')
+        if sp['greg']:
+            g = lay['greg']
+            gj = 0.0
+            if b['type'] == 'g' and lt < .45:
+                gj = -60 * math.sin(math.pi * lt / .45)
+            elif i == 0 and t < .5:
+                gj = -25 * math.sin(math.pi * t / .5)
+            paste(fr, g, 1.0, 0, gj, anchor='bottom')
 
         cap = lay['caps'][i]
         if i == 0:
@@ -341,33 +451,8 @@ def audio(sp, out):
         y = np.sin(2 * np.pi * f * x) + .45 * np.sin(2 * np.pi * 2 * f * x) + .22 * np.sin(2 * np.pi * 3 * f * x) + .10 * np.sin(2 * np.pi * 4 * f * x)
         return y * np.exp(-x * 9) * env(len(x), .003, .03)
 
-    # original upbeat loop, 132 BPM, C major
-    beat = 60 / 132
-    prog = [(60, 64, 67), (67, 71, 74), (57, 60, 64), (65, 69, 72)]
-    melody = [72, 76, 79, 76, 74, 79, 83, 79, 72, 76, 81, 76, 72, 77, 81, 84]
-    for k in range(int(T / (beat / 2)) + 1):
-        t = k * beat / 2
-        bar = int(k // 8)
-        ch = prog[bar % 4]
-        if k % 2 == 0:
-            x = ts(.22)
-            kick = np.sin(2 * np.pi * np.cumsum(48 + 100 * np.exp(-x * 35)) / SR) * np.exp(-x * 15)
-            put(music, t, kick, .50)
-            root = note(ch[0] - 24)
-            x = ts(beat * .8)
-            put(music, t, (np.sin(2 * np.pi * root * x) + .3 * np.sin(4 * np.pi * root * x)) * np.exp(-x * 5) * env(len(x)), .25)
-            if (k // 2) % 2 == 1:
-                m = int(.13 * SR)
-                noise = rng.uniform(-1, 1, m)
-                put(music, t, noise * np.exp(-np.arange(m) / SR * 28), .20)
-        else:
-            x = ts(.06)
-            nz = np.diff(rng.uniform(-1, 1, len(x) + 1))
-            put(music, t, nz * np.exp(-x * 55), .08)
-            for c in ch:
-                put(music, t, bright(note(c), .25), .055)
-        if k % 8 != 7:
-            put(music, t, bright(note(melody[k % 16]), .30), .105)
+    track = music_pool.render(sp['music'], T)
+    music[:len(track)] += track[:len(music)] * .55
 
     # opening whoosh and a pop at each new beat
     x = ts(.35)
@@ -464,7 +549,15 @@ def main():
             subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(out), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '27',
                             '-maxrate', '1300k', '-bufsize', '2600k', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', str(tmp)], check=True)
             tmp.replace(out) if tmp.stat().st_dev == out.stat().st_dev else out.write_bytes(tmp.read_bytes())
-    print(out, f"{sp['total']:.1f} s, H.264, {out.stat().st_size / 1e6:.2f} MB")
+    if '--nolog' not in sys.argv:
+        music_pool.log_use(sp['date'], sp['music'], sp['key'], out)
+        with (D / 'music_log.tsv').open() as f:
+            lines = f.read().splitlines()
+        if lines and len(lines[-1].split('\t')) == 5:
+            lines[-1] += f"\t{sp['look']}\t{'greg' if sp['greg'] else 'sam'}"
+            lines[0] += '\tlook\tgreg' if lines[0].count('\t') == 4 else ''
+            (D / 'music_log.tsv').write_text('\n'.join(lines) + '\n')
+    print(out, f"{sp['total']:.1f} s, H.264, {out.stat().st_size / 1e6:.2f} MB, music {sp['music']}, look {sp['look']}{', with Greg' if sp['greg'] else ''}")
 
 
 if __name__ == '__main__':

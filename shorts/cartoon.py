@@ -4,6 +4,8 @@ usage: python3 shorts/cartoon.py joke.json out.mp4 [--still 3.0 still.jpg]      
 joke.json: {"pill": "SPACE JOKE TIME 🚀", "scene": "moon" | "haircut" | "party" | "roman" | "hidden" | "rock" | "voyager" | "clipper" | "quasi" | "supermoon", "lines": [["g","..."],["s","..."]], "fact": "..."}
  - lines: "g" = Greg, "s" = Sam, 2 to 4 lines, at most 75 characters each. The LAST line is the punchline. fact: at most 120 characters.
  - the first line fills the first frame, which is also the Short's cover: make it the hook.
+ - music variety (Greg, 2026-12-30): fast cartoons and any cartoon with "music" use shorts/music_pool.py (8 original styles), never the same
+   style twice within a week (shorts/music_log.tsv). Other cartoons keep the original ukulele. "cta" sets the end card's like and subscribe line.
  - fast pacing (Greg, 2026-12-30): automatic for "JOKE OF THE DAY" dated Jan 5, 2027 or later; "fast": true or false overrides it.
    12 to 15 s, 3 or 4 lines of at most 50 characters, a fact of at most 70 characters shown in the middle (before the punchline),
    each beat at most 2.5 s, rimshot as the punchline appears, and a 2 s end card.
@@ -34,6 +36,9 @@ import tempfile
 import wave
 
 import numpy as np
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import music_pool
 
 D = pathlib.Path(__file__).resolve().parent
 SR, FPS = 44100, 30
@@ -106,6 +111,10 @@ def plan(j):
         te = tf + 2.2 + len(j['fact']) * .05
         fe = te
     d = datetime.date.fromisoformat(j['date']) if j.get('date') else datetime.date.today()
+    mkey = f"cartoon|{j.get('date', '')}|{j['lines'][0][1]}"
+    music = music_pool.pick(j.get('date'), j.get('music'), mkey) if (fast or j.get('music')) else 'classic'
+    cta = j.get('cta', "Like and subscribe! It's like petting Sam!")
+    assert len(cta) <= 60 and not re.search('[\u2013\u2014]', cta), 'cta: at most 60 characters, no long dashes'
     md = (d.month, d.day)
     fit = j.get('outfit') or outfit_for(d)
     fit = 'planets' if fit == 'classic' else fit      # the old striped shirt is retired
@@ -118,7 +127,7 @@ def plan(j):
     flip = bool(j.get('flip', d.toordinal() % 2)) and j.get('scene') != 'party' and place != 'northpole'      # the sign must stay readable
     assert fit in ROT + list(SPECIAL.values()), f'unknown outfit: {fit}'
     return {'set': place, 'flip': flip, 'pill': j.get('pill', 'SPACE JOKE TIME 🚀'), 'scene': j.get('scene', 'moon'), 'lines': L, 'fact': j['fact'], 'punch': punch, 'tf': tf, 'te': te,
-            'end': te + (2.0 if fast else 3.6), 'fast': bool(fast), 'fe': fe, 'endTitle': j.get('endTitle', ''), 'endText': j.get('endText', ''), 'factTitle': j.get('factTitle', ''), 'photo': ph, 'credit': j.get('credit', ''), 'hats': (11, 28) <= md <= (12, 25), 'ny': md >= (12, 26) or md == (1, 1), 'outfit': fit}
+            'end': te + (2.0 if fast else 3.6), 'fast': bool(fast), 'music': music, 'cta': cta, 'mkey': mkey, 'fe': fe, 'endTitle': j.get('endTitle', ''), 'endText': j.get('endText', ''), 'factTitle': j.get('factTitle', ''), 'photo': ph, 'credit': j.get('credit', ''), 'hats': (11, 28) <= md <= (12, 25), 'ny': md >= (12, 26) or md == (1, 1), 'outfit': fit}
 
 
 def sound(sp, out):
@@ -150,11 +159,15 @@ def sound(sp, out):
     vow = [(730, 1250), (520, 1850), (320, 2250), (480, 950), (350, 800)]
     chords = [[262, 330, 392], [196, 247, 392], [220, 262, 330], [175, 262, 349]]
     beat = 60 / 116
-    for b in range(int(sp['end'] / beat)):
-        c = chords[(b // 4) % 4]
-        put(b * beat, pluck(c[0] / 2, .7), .10)
-        for k, f in enumerate(c):
-            put((b + .5) * beat + k * .012, pluck(f * 2 if k == 0 else f, .5), .055)
+    if sp.get('music') and sp['music'] != 'classic':
+        track = music_pool.render(sp['music'], sp['end'])
+        mix[:len(track)] += track[:len(mix)] * .42
+    else:
+        for b in range(int(sp['end'] / beat)):
+            c = chords[(b // 4) % 4]
+            put(b * beat, pluck(c[0] / 2, .7), .10)
+            for k, f in enumerate(c):
+                put((b + .5) * beat + k * .012, pluck(f * 2 if k == 0 else f, .5), .055)
     for l in sp['lines']:
         if l['t0'] > 0:
             m = int(.09 * SR); put(l['t0'], np.sin(2 * np.pi * np.cumsum(np.linspace(380, 900, m)) / SR) * env(m), .22)
@@ -216,6 +229,8 @@ def main():
         asyncio.run(shots(sp, ts, lambda i: sys.argv[k + 2].replace('.jpg', f'-{i}.jpg')))
         print({k: v for k, v in sp.items() if isinstance(v, float)}); return
     tmp = pathlib.Path(tempfile.mkdtemp()); sound(sp, tmp / 'a.wav')
+    if '--nolog' not in sys.argv and sp.get('music') != 'classic':
+        music_pool.log_use(pathlib.Path(sys.argv[1]).stem and json.loads(pathlib.Path(sys.argv[1]).read_text()).get('date'), sp['music'], sp['mkey'], sys.argv[2])
     n = int(sp['end'] * FPS)
     asyncio.run(shots(sp, [i / FPS for i in range(n)], lambda i: str(tmp / f'{i:05d}.jpg')))
     for crf in (21, 24, 27, 30, 33):

@@ -23,7 +23,7 @@ __PLACES__
 const G=__GREG__,S=__SAM__,SP=__SPEC__,$=i=>document.getElementById(i),PL=PLACES[SP.set]||null,FX=SP.flip?1:0,skyc=PL?PL.sky:['#070d2b','#1a2c6b','#3a5aa6'];
 document.body.style.background=skyc[0];if(FX)document.body.classList.add('flip');if(PL&&PL.pill){$('pill').style.background=PL.pill[0];$('pill').style.color=PL.pill[1]}
 const flakes=[...Array(60)].map((_,i)=>({x:(i*197)%1080,y:(i*331)%1920,v:110+(i*37)%130,r:5+i%8}));
-if(SP.factTitle)document.querySelector('#fact b').textContent=SP.factTitle;if(SP.endTitle)document.querySelector('#end h1').textContent=SP.endTitle;if(SP.endText)document.querySelector('#end p').innerText=SP.endText;if(/^On YouTube:/.test(SP.endText||''))document.getElementById('end').className='tt';
+if(SP.factTitle)document.querySelector('#fact b').textContent=SP.factTitle;if(SP.cta)document.querySelector('#end .sb').textContent='👍 '+SP.cta+' 🐾';if(SP.endTitle)document.querySelector('#end h1').textContent=SP.endTitle;if(SP.endText)document.querySelector('#end p').innerText=SP.endText;if(/^On YouTube:/.test(SP.endText||''))document.getElementById('end').className='tt';
 let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
 const stars=[...Array(90)].map(()=>({x:rnd()*1080,y:rnd()*1250,s:1+rnd()*3,p:rnd()*6.3,f:1+rnd()*2}));
 const bits=[...Array(46)].map((_,i)=>({a:rnd()*6.3,v:350+rnd()*800,c:['#ffd27f','#7fe3d0','#ff7a8f','#9fc3ff','#c8a6ff'][i%5],r:rnd()*360,w:12+rnd()*16}));
