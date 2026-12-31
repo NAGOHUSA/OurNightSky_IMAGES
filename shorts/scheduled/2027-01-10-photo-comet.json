@@ -1,0 +1,68 @@
+{
+ "date": "2027-01-10",
+ "src": "shorts/photos/mac-stacked-12.jpg",
+ "credit": "Greg's Seestar S50, Oct 19, 2024",
+ "hook": "SAM SAW A COMET ZOOM BY",
+ "hook_sec": 1.7,
+ "beats": [
+  {
+   "type": "s",
+   "text": "A fuzzy snowball with a tail! Fetch!",
+   "sec": 1.8,
+   "zoom": 1.6,
+   "focus": [
+    0.5,
+    0.45
+   ]
+  },
+  {
+   "type": "g",
+   "text": "That's Tsuchinshan-ATLAS, a comet.",
+   "sec": 1.9,
+   "zoom": 1.1,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "move": "whip"
+  },
+  {
+   "type": "f",
+   "text": "A comet tail points away from the Sun",
+   "sec": 2.4,
+   "zoom": 1.8,
+   "focus": [
+    0.5,
+    0.4
+   ]
+  },
+  {
+   "type": "s",
+   "text": "So it's not wagging at me?",
+   "sec": 1.6,
+   "zoom": 1.3,
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "type": "p",
+   "text": "Fine. I'll wag for both of us!",
+   "sec": 2.2,
+   "zoom": 1.0,
+   "focus": [
+    0.5,
+    0.5
+   ]
+  }
+ ],
+ "end_sec": 2.0,
+ "music": "electro",
+ "greg": true,
+ "look": 3,
+ "cta": "Like and subscribe! It's like petting Sam!",
+ "title": "Comet Tsuchinshan-ATLAS: Sam Tried to Fetch It",
+ "video": "PULaAXs90ok",
+ "time_et": "12:30 PM"
+}

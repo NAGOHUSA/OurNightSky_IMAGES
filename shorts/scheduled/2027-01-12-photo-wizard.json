@@ -1,0 +1,68 @@
+{
+ "date": "2027-01-12",
+ "src": "shorts/photos/seestar-ngc7380.jpg",
+ "credit": "Greg's Seestar S50, Sep 15, 2026",
+ "hook": "SAM MET A SPACE WIZARD",
+ "hook_sec": 1.7,
+ "beats": [
+  {
+   "type": "s",
+   "text": "Is that a wizard? Does he do tricks?",
+   "sec": 1.8,
+   "zoom": 1.6,
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "type": "g",
+   "text": "Wizard Nebula. Starlight is the magic.",
+   "sec": 2.0,
+   "zoom": 1.15,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "move": "whip"
+  },
+  {
+   "type": "f",
+   "text": "Wizard Nebula: about 5,000 light-years",
+   "sec": 2.3,
+   "zoom": 1.9,
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "type": "s",
+   "text": "Can he turn my broccoli into treats?",
+   "sec": 1.7,
+   "zoom": 1.3,
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "type": "p",
+   "text": "Abraca-WOOF! Nope. Still broccoli.",
+   "sec": 2.2,
+   "zoom": 1.0,
+   "focus": [
+    0.5,
+    0.5
+   ]
+  }
+ ],
+ "end_sec": 2.0,
+ "music": "surf",
+ "greg": true,
+ "look": 1,
+ "cta": "Like and subscribe! It's like petting Sam!",
+ "title": "Wizard Nebula: Sam Asked for a Magic Trick",
+ "video": "QSHMsNop2Bs",
+ "time_et": "12:30 PM"
+}

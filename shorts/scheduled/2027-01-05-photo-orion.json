@@ -1,0 +1,68 @@
+{
+ "date": "2027-01-05",
+ "src": "shorts/photos/mac-img-1054.jpg",
+ "credit": "Greg's Seestar S50, Nov 30, 2024",
+ "hook": "SAM'S FIRST DAY AS STAR SITTER",
+ "hook_sec": 1.7,
+ "beats": [
+  {
+   "type": "s",
+   "text": "Greg! I'm in charge of baby stars!",
+   "sec": 1.7,
+   "zoom": 1.55,
+   "focus": [
+    0.4,
+    0.6
+   ]
+  },
+  {
+   "type": "s",
+   "text": "Time to teach them some good manners.",
+   "sec": 1.7,
+   "zoom": 1.9,
+   "focus": [
+    0.63,
+    0.35
+   ],
+   "move": "whip"
+  },
+  {
+   "type": "f",
+   "text": "Orion Nebula: 1,500 light-years",
+   "sec": 2.4,
+   "zoom": 1.05,
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "type": "s",
+   "text": "Class, repeat after me: NO barking!",
+   "sec": 1.8,
+   "zoom": 1.8,
+   "focus": [
+    0.3,
+    0.67
+   ]
+  },
+  {
+   "type": "p",
+   "text": "WOOF! ...I meant WOOF means quiet!",
+   "sec": 2.4,
+   "zoom": 1.25,
+   "focus": [
+    0.42,
+    0.58
+   ]
+  }
+ ],
+ "end_sec": 2.0,
+ "music": "surf",
+ "greg": false,
+ "look": 2,
+ "cta": "Subscribe and like! Sam calls it petting!",
+ "title": "Orion Nebula: Sam's First Day as Star Sitter",
+ "video": "WgkvpxZIy-E",
+ "time_et": "12:30 PM"
+}

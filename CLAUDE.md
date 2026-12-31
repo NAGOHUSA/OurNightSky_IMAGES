@@ -168,6 +168,7 @@ Keep it to 2-5 words, never the whole title. Every new video and every live titl
 - A scheduled task makes them; how many a day is set in "Shorts plan". Usual times besides the 3 PM Joke of the Day: the strongest about 15 minutes after upload, then 12:30 PM and 7:00 PM ET. It uses `shorts/queue/` first and keeps three in it. Upload settings: not made for kids, Related video = the channel trailer MP7SDSOf1oc (that is the link viewers can tap; see "RELATED VIDEO" in the Shorts plan), live link in the description.
 - Greg's full body comes from `chars/field.svg`, so rerun `chars/gen_field.py` after changing greg.svg.
 - Outfits (Greg, 2026-12-16: a different outfit each day): cartoon.py picks Greg's outfit from the publish date (`outfit_for`: everyday outfits in turn, the merch and planets tees twice as often, plus Christmas sweater, elf, red sleigh suit on Dec 24, pajamas on Dec 25, tuxedo and party hat for New Year). Put `"date": "YYYY-MM-DD"` in the joke file when the Short goes public on another day than it is rendered, so the outfit and the holiday hats match that day. `"outfit": "name"` overrides. The drawings are in `OUT` in cartoon.html; add new ones there and to `ROT` or `SPECIAL` in cartoon.py.
+- `shorts/scheduled/` also holds the 18 Shorts scheduled for Jan 2 to 14, 2027 (7 jokes and 11 photo Shorts; see "SCHEDULED FRESH SHORTS" in the Shorts plan).
 - `shorts/scheduled/` holds jokes that are already uploaded and scheduled (one a day at 3:00 PM ET through 2026-12-31, Dec 24 at 11 AM, Dec 25 at 9 AM). They are logged in jokes.tsv already, so the daily task must not reuse or re-upload them. They are not the queue.
 - Every Short's description starts with the live link `https://www.youtube.com/@ournightskyus/live` (it always opens the current broadcast; the Related video points at one broadcast and goes stale when a new one starts). After the app and support lines, add the Discord invite and the 13+ note from `shorts/links.txt`.
 
@@ -318,6 +319,29 @@ Standing rules for every new Short from Dec 31, 2026, all kinds. Shorts already 
     - **Funny, driven by Sam:** setup, Sam's reaction bubbles, and a **punchline with a sound** (rimshot, boing or bark), with Sam bouncing in. Check `shorts/jokes.tsv` so jokes do not repeat. Family-friendly.
     - **One checked science fact in the middle.** Upbeat, bright music, louder than the lo-fi.
   - **Photo Short renderer:** `python3 shorts/photo_short.py photo.json out.mp4 [--still 0.5,6,12 still.jpg]` (needs playwright + chromium, ffmpeg, Pillow and numpy). 1080x1920, 12 to 15 s, H.264 (x264 veryfast), under 3.7 MB. Portrait photos fill the frame; square and landscape photos, or any photo with `"fit": true`, sit on a blurred copy of themselves. The photo credit stays at the bottom. Format (`hook`, `beats` with type `t`, `s`, `f` or `p`, `sfx`) at the top of the script. Samples made Dec 30: Greg's Orion Nebula, `shorts/photos/mac-img-1054.jpg`, and the full Moon, `shorts/photos/mac-img-1394.jpg` (not uploaded).
+
+- **SCHEDULED FRESH SHORTS, Jan 2 to 14, 2027 (Greg, 2026-12-30):** 18 Shorts are already uploaded and scheduled on YouTube (7 Joke of the Day at 3:00 PM ET, 11 photo Shorts at 12:30 PM ET). The Joke of the Day slots on **Jan 2, 3, 5, 7, 9, 12 and 14, 2027** are filled: make no other Joke of the Day for those days. **No task may move or replace any of these 18.** Count them toward each day's limit and use different times for any other Short. All 18 are logged in `shorts/jokes.tsv`, their sources are in `shorts/scheduled/` (not the queue), their music is in `shorts/music_log.tsv`, and the 11 photos are marked used in `shorts/photos/catalog.tsv`. Do not re-upload them or reuse their jokes or photos.
+  - Jan 2 3:00 PM ET: Joke of the Day: Why Is Earth Closest to the Sun in Winter? (T0C0fyul83k; Joke of the Day)
+  - Jan 3 3:00 PM ET: Joke of the Day: Sam Wants to Catch a Shooting Star (Ik5zXm1sOUg; Joke of the Day)
+  - Jan 4 12:30 PM ET: Andromeda Galaxy: Sam Found a Space Egg? (xUZTh9171rQ; photo Short, shorts/photos/mac-img-0133.jpg)
+  - Jan 5 12:30 PM ET: Orion Nebula: Sam's First Day as Star Sitter (WgkvpxZIy-E; photo Short, shorts/photos/mac-img-1054.jpg)
+  - Jan 5 3:00 PM ET: Joke of the Day: Is the Sun a Puppy? (XlPExmb5kos; Joke of the Day)
+  - Jan 6 12:30 PM ET: Horsehead Nebula: There's a Horse in This Photo (WIAHXwA-TWA; photo Short, shorts/photos/seestar-img-2039.jpg)
+  - Jan 7 12:30 PM ET: Whirlpool Galaxy: Sam Wants to See It Spin (9STebCjegNs; photo Short, shorts/photos/seestar-img-4743.jpg)
+  - Jan 7 3:00 PM ET: Joke of the Day: Do Astronauts Drink Bathroom Water? (ezIV_JnOtJo; Joke of the Day)
+  - Jan 8 12:30 PM ET: California Nebula: Sam Looked for the Beach (qqpNPlm2Qx0; photo Short, shorts/photos/seestar-ngc1499.jpg)
+  - Jan 9 12:30 PM ET: Rosette Nebula: Is That a Giant Space Flower? (Bcu9nLpqN0k; photo Short, shorts/photos/mac-img-1042.jpg)
+  - Jan 9 3:00 PM ET: Joke of the Day: Sam's Zoomies to Mars (uimULfx_8Ac; Joke of the Day)
+  - Jan 10 12:30 PM ET: Comet Tsuchinshan-ATLAS: Sam Tried to Fetch It (PULaAXs90ok; photo Short, shorts/photos/mac-stacked-12.jpg)
+  - Jan 11 12:30 PM ET: North America Nebula: Sam Found a Map in Space (B6YymycYSPQ; photo Short, shorts/photos/seestar-ngc7000.jpg)
+  - Jan 12 12:30 PM ET: Wizard Nebula: Sam Asked for a Magic Trick (QSHMsNop2Bs; photo Short, shorts/photos/seestar-ngc7380.jpg)
+  - Jan 12 3:00 PM ET: Joke of the Day: Why Is the Moon Following Sam? (HFNn0pKxmx8; Joke of the Day)
+  - Jan 13 12:30 PM ET: Ring Nebula: Who Dropped a Ring in Space? (I141aQyICiU; photo Short, shorts/photos/mac-img-1048.jpg)
+  - Jan 14 12:30 PM ET: Full Moon Jan 22: Sam Starts Howl Practice (CV_OVnSq9Tk; photo Short, shorts/photos/mac-img-1394.jpg)
+  - Jan 14 3:00 PM ET: Joke of the Day: Sam Wants to Bury a Bone on Saturn (PUFrCdQchtA; Joke of the Day)
+  - The three files left in `shorts/queue/` on Dec 30, 2026 (`08-the-sun-has-spots.json`, `09-astronaut-water.json`, `10-zoomies-to-mars.json`) are the same jokes now scheduled for Jan 5, Jan 7 and Jan 9: **skip them**, do not upload them.
+  - The prepared captures `shorts/captures/2027-01-07-orion-baby-stars.json` and `shorts/captures/2027-01-12-wizard.json` repeat subjects that now have photo Shorts (Orion on Jan 5, Wizard on Jan 12). Pick a different photo or subject instead.
+  - Six extra rendered photo Shorts (Pleiades, Helix, Veil, aurora, Triangulum, Eagle) were held back and are not uploaded or scheduled.
 
 ## A/B tests (Greg, 2026-12-16: use YouTube's A/B testing from now on)
 - Only long videos: YouTube does not allow it for Shorts, scheduled lives, private or made-for-kids videos (live replays are allowed). Computer only: video details > "A/B Testing" in the Title box or under Thumbnail, up to 3 versions, winner = most watch time, up to 2 weeks.

@@ -1,0 +1,68 @@
+{
+ "date": "2027-01-04",
+ "src": "shorts/photos/mac-img-0133.jpg",
+ "credit": "Greg's Seestar S50, Nov 26, 2024",
+ "hook": "SAM FOUND A SPACE OVAL",
+ "hook_sec": 1.7,
+ "beats": [
+  {
+   "type": "s",
+   "text": "Greg! There's a giant glowing egg!",
+   "sec": 1.8,
+   "zoom": 1.5,
+   "focus": [
+    0.45,
+    0.5
+   ]
+  },
+  {
+   "type": "g",
+   "text": "That's Andromeda, our neighbor galaxy.",
+   "sec": 1.9,
+   "zoom": 1.1,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "move": "whip"
+  },
+  {
+   "type": "f",
+   "text": "Andromeda: 2.5 million light-years",
+   "sec": 2.3,
+   "zoom": 1.7,
+   "focus": [
+    0.46,
+    0.5
+   ]
+  },
+  {
+   "type": "s",
+   "text": "Can I sit on it until it hatches?",
+   "sec": 1.8,
+   "zoom": 1.3,
+   "focus": [
+    0.5,
+    0.52
+   ]
+  },
+  {
+   "type": "p",
+   "text": "Wake me when the puppy stars hatch!",
+   "sec": 2.3,
+   "zoom": 1.0,
+   "focus": [
+    0.5,
+    0.5
+   ]
+  }
+ ],
+ "end_sec": 2.0,
+ "music": "chiptune",
+ "greg": true,
+ "look": 0,
+ "cta": "Like and subscribe! It's like petting Sam!",
+ "title": "Andromeda Galaxy: Sam Found a Space Egg?",
+ "video": "xUZTh9171rQ",
+ "time_et": "12:30 PM"
+}

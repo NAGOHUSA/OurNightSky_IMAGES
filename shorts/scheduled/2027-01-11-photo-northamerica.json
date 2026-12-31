@@ -1,0 +1,68 @@
+{
+ "date": "2027-01-11",
+ "src": "shorts/photos/seestar-ngc7000.jpg",
+ "credit": "Greg's Seestar S50, Oct 13, 2026",
+ "hook": "SAM FOUND A MAP IN SPACE",
+ "hook_sec": 1.7,
+ "beats": [
+  {
+   "type": "s",
+   "text": "That's North America! Where am I?",
+   "sec": 1.8,
+   "zoom": 1.5,
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "type": "s",
+   "text": "I'll sniff out the treat aisle.",
+   "sec": 1.7,
+   "zoom": 1.15,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "move": "whip"
+  },
+  {
+   "type": "f",
+   "text": "North America Nebula: 2,590 light-years",
+   "sec": 2.3,
+   "zoom": 1.8,
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "type": "s",
+   "text": "No treat aisle. Only glowing gas.",
+   "sec": 1.7,
+   "zoom": 1.3,
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "type": "p",
+   "text": "Then I'll mark my territory. Kidding!",
+   "sec": 2.3,
+   "zoom": 1.0,
+   "focus": [
+    0.5,
+    0.5
+   ]
+  }
+ ],
+ "end_sec": 2.0,
+ "music": "chiptune",
+ "greg": false,
+ "look": 5,
+ "cta": "Subscribe and like! Sam calls it petting!",
+ "title": "North America Nebula: Sam Found a Map in Space",
+ "video": "B6YymycYSPQ",
+ "time_et": "12:30 PM"
+}

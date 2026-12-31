@@ -1,0 +1,68 @@
+{
+ "date": "2027-01-13",
+ "src": "shorts/photos/mac-img-1048.jpg",
+ "credit": "Greg's Seestar S50, Nov 29, 2024",
+ "hook": "WHO DROPPED A RING IN SPACE?",
+ "hook_sec": 1.7,
+ "beats": [
+  {
+   "type": "s",
+   "text": "A glowing ring! Is it a dog toy?",
+   "sec": 1.8,
+   "zoom": 1.7,
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "type": "s",
+   "text": "I'll catch it! Throw it again!",
+   "sec": 1.6,
+   "zoom": 1.15,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "move": "whip"
+  },
+  {
+   "type": "f",
+   "text": "Ring Nebula: about 2,000 light-years",
+   "sec": 2.3,
+   "zoom": 2.0,
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "type": "s",
+   "text": "Too far. And way too glowy to chew.",
+   "sec": 1.7,
+   "zoom": 1.3,
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "type": "p",
+   "text": "I'll stick with my squeaky ring.",
+   "sec": 2.2,
+   "zoom": 1.0,
+   "focus": [
+    0.5,
+    0.5
+   ]
+  }
+ ],
+ "end_sec": 2.0,
+ "music": "synthwave",
+ "greg": false,
+ "look": 2,
+ "cta": "Subscribe and like! Sam calls it petting!",
+ "title": "Ring Nebula: Who Dropped a Ring in Space?",
+ "video": "I141aQyICiU",
+ "time_et": "12:30 PM"
+}

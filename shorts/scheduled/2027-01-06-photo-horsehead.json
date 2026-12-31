@@ -1,0 +1,68 @@
+{
+ "date": "2027-01-06",
+ "src": "shorts/photos/seestar-img-2039.jpg",
+ "credit": "Greg's Seestar S50",
+ "hook": "THERE'S A HORSE IN THIS PHOTO",
+ "hook_sec": 1.7,
+ "beats": [
+  {
+   "type": "s",
+   "text": "Is that a pony? Can I ride it?!",
+   "sec": 1.8,
+   "zoom": 1.7,
+   "focus": [
+    0.48,
+    0.52
+   ]
+  },
+  {
+   "type": "g",
+   "text": "The Horsehead Nebula, Sam. A dark cloud.",
+   "sec": 2.0,
+   "zoom": 1.15,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "move": "whip"
+  },
+  {
+   "type": "f",
+   "text": "Horsehead: about 1,500 light-years",
+   "sec": 2.3,
+   "zoom": 2.0,
+   "focus": [
+    0.47,
+    0.5
+   ]
+  },
+  {
+   "type": "s",
+   "text": "A horse-shaped cloud? Nice try, sky.",
+   "sec": 1.9,
+   "zoom": 1.3,
+   "focus": [
+    0.5,
+    0.55
+   ]
+  },
+  {
+   "type": "p",
+   "text": "Still saddling up. Neigh means go!",
+   "sec": 2.2,
+   "zoom": 1.0,
+   "focus": [
+    0.5,
+    0.5
+   ]
+  }
+ ],
+ "end_sec": 2.0,
+ "music": "synthwave",
+ "greg": true,
+ "look": 3,
+ "cta": "Like and subscribe! It's like petting Sam!",
+ "title": "Horsehead Nebula: There's a Horse in This Photo",
+ "video": "WIAHXwA-TWA",
+ "time_et": "12:30 PM"
+}
