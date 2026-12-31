@@ -1,6 +1,10 @@
 # How the 16 Quadrantids countdown Shorts were made (2026-12-28). RAW = Greg's Drive originals, named by the first 8 letters of the file name.
 import json,subprocess,sys,pathlib
-RAW='/home/claude/met/raw/';CAP=pathlib.Path('/home/claude/ournightsky_images/shorts/captures')
+# Since 2026-12-31 it reads the same originals from meteors/ (FILES), so it runs in any checkout: python3 make.py 07 08 (writes src/ and out/ in the current folder)
+REPO=pathlib.Path(__file__).resolve().parents[3];M=str(REPO/'meteors')+'/meteor-'
+FILES={'196ac538':'2026-11-15-0415','e8a06e19':'color-trail','8102be6a':'2026-10-06-0308','3fc05c2f':'2026-08-21-0231','1d08800b':'2026-11-18-0421','cafa6ad0':'2026-07-13-0247','94e54caf':'2026-11-12-0519','finalMP4':'2026-05-20-2220','79bee28d':'2026-09-18-0605','v_e7017a':'2026-05-14-0354','3850b359':'2026-11-13-0105','MyMovie8':'2023-09-19-2110','6901053e':'2026-06-28-0100','2ae459ed':'2026-07-13-0148','5ff4bba0':'2024-12-13-0151'}
+def raw(c):return M+FILES[c]+'.mp4'
+for q in ('src','out'):pathlib.Path(q).mkdir(exist_ok=True)
 # id, date, clip, crop(x,size|None), (a,b), note, title, captions
 S=[
 ('01-brightest','2026-12-28','196ac538',(840,1080),(.05,2.6),'📷 Our sky camera · Nov 15, 2026','This Meteor Lit Up Our WHOLE Camera ☄️ Quadrantids Are Next! #Shorts',
@@ -25,7 +29,7 @@ S=[
  [['t','WHAT WAS THAT?!',3.0],['t','One flash, no streak. A meteor heading right at us? A satellite?',5.0],['s','I vote giant space firefly!',3.0],['t','Tell us your guess! Then watch for real streaks on January 3.',4.4]]),
 ('11-rock-or-comet','2027-01-01','v_e7017a',(0,1080),(.95,2.9),'📷 Our sky camera · May 14, 2026','This Meteor Shower Comes From a Mystery Rock ☄️ #Shorts',
  [['t','WHO THREW THAT ROCK?',3.2],['t','Most showers come from comets. The Quadrantids come from 2003 EH1.',4.8],['t','It looks like an asteroid, but it may be a comet that ran out of gas!',5.0],['s','Same as me after dinner.',2.8]]),
-('12-grain-of-sand','2027-01-02','3850b359',(312,1080),(0,.75),'📷 Our sky camera · Nov 13, 2026','Did You Catch It? A Real Meteor on Our Sky Camera ☄️🐶 #Shorts',
+('12-grain-of-sand','2027-01-02','3850b359',(500,1080),(0,.75),'📷 Our sky camera · Nov 13, 2026','Did You Catch It? A Real Meteor on Our Sky Camera ☄️🐶 #Shorts',
  [['t','DID YOU CATCH IT?',3.2],['t','Most meteors start as bits about the size of a grain of sand.',4.6],['s','I chased it. It did NOT come back.',3.2],['t','Tomorrow night: the Quadrantids! Look from midnight to dawn.',4.4]]),
 ('13-cloudy-plan','2027-01-02','MyMovie8',(200,1080),(1.6,3.3),'📷 Our sky camera · Sep 19, 2023','Cloudy for the Meteor Shower? Don\'t Give Up Yet ☁️☄️ #Shorts',
  [['t','CLOUDY? KEEP LOOKING!',3.2],['t','This meteor shot right through a gap in the clouds.',4.2],['t','Tomorrow night, check the sky every hour until dawn.',4.2],['s','Or watch with us. My couch has no clouds!',3.4]]),
@@ -36,6 +40,7 @@ S=[
 ('16-watch-with-us','2027-01-03','5ff4bba0',None,(.75,2.2),'📷 Our sky camera · Dec 13, 2024 (a Geminid)','Watch the Meteor Shower With Us TONIGHT ☄️🔴 #Shorts',
  [['t','STAY UP WITH US!',3.2],['t','Our sky camera watches all night. If the stars are out, so are we.',4.8],['s','See a streak? Type METEOR and I\'ll count it!',3.6],['t','Quadrantids: tonight, midnight to dawn. Keep looking up!',4.4]]),
 ]
+PIC={'03':{'pic_scale':.92},'08':{'pic_y':130},'11':{'pic_y':130},'12':{'pic_y':130},'15':{'pic_y':130}}      # keeps the meteor clear of YouTube's buttons
 FF=['ffmpeg','-v','error','-y'];ENC=['-an','-c:v','libx264','-preset','fast','-crf','10','-pix_fmt','yuv420p']
 def crop(c):return f',crop={c[1]}:{c[1]}:{c[0]}:0' if c else ''
 def build(i,clip,c,w):
@@ -43,14 +48,14 @@ def build(i,clip,c,w):
     if clip=='COUNT':
         P=[('3fc05c2f',840,0,1.8),('b359857c',312,0,1.8),('bdcb1e73',840,.9,2.7),('cb57bf7f',200,0,1.8),('94e54caf',840,1.1,2.9),('a5eb6914',0,1.5,3.3)]
         a=[];f=''
-        for k,(r,x,s,e) in enumerate(P):a+=['-i',RAW+r+'.mp4'];f+=f'[{k}:v]trim={s}:{e},setpts=PTS-STARTPTS,fps=30,crop=1080:1080:{x}:0,setsar=1[p{k}];'
+        for k,(r,x,s,e) in enumerate(P):a+=['-i',raw(r)];f+=f'[{k}:v]trim={s}:{e},setpts=PTS-STARTPTS,fps=30,crop=1080:1080:{x}:0,setsar=1[p{k}];'
         f+=''.join(f'[p{k}]' for k in range(6))+'concat=n=6:v=1[o]'
         subprocess.run(FF+a+['-filter_complex',f,'-map','[o]']+ENC+[o],check=True);return o
     a,b=w;s=max(0,a-.15)
     f=f"[0:v]split[x][y];[x]trim={s}:{b+.5},setpts=PTS-STARTPTS,fps=30{crop(c)},setsar=1[n];[y]trim={s}:{b+.15},setpts=(PTS-STARTPTS)/0.35,fps=30{crop(c)},setsar=1[z];[n][z]concat=n=2:v=1[o]"
-    subprocess.run(FF+['-i',RAW+clip+'.mp4','-filter_complex',f,'-map','[o]']+ENC+[o],check=True);return o
+    subprocess.run(FF+['-i',raw(clip),'-filter_complex',f,'-map','[o]']+ENC+[o],check=True);return o
 for i,d,clip,c,w,note,title,cap in S:
     if len(sys.argv)>1 and not any(i.startswith(x) for x in sys.argv[1:]):continue
-    s=build(i,clip,c,w);j={'date':d,'title':title,'src':str(pathlib.Path(s).resolve()),'note':note,'captions':cap}
+    s=build(i,clip,c,w);j={'date':d,'title':title,'src':str(pathlib.Path(s).resolve()),'note':note,'captions':cap,**PIC.get(i[:2],{})}
     pathlib.Path(f'src/{i}.json').write_text(json.dumps(j,ensure_ascii=False))
-    r=subprocess.run(['python3','/home/claude/ournightsky_images/shorts/capture_av1.py',f'src/{i}.json',f'out/{i}.mp4'],capture_output=True,text=True);print(r.stdout.strip() or r.stderr[-400:],flush=True)
+    r=subprocess.run(['python3',str(REPO/'shorts/capture_av1.py'),f'src/{i}.json',f'out/{i}.mp4'],capture_output=True,text=True);print(r.stdout.strip() or r.stderr[-400:],flush=True)

@@ -6,6 +6,8 @@ capture.json:
   "src": "gallery/seestar/m45.jpg",          photo or clip in this repo (or a full path to Greg's original). NEVER anyone else's.
   "start": 0,                                 clips only: second to begin at. Put the meteor or flash in the first half second.
   "crop_x": 400,                              clips only, optional: cut a 1080x1080 window out of a 1920x1080 clip, this far from its left edge
+  "pic_y": 130,                               optional: top of the picture. Use 130 when the meteor is LOW in the picture, so YouTube's buttons do not hide it
+  "pic_scale": 0.92,                          optional: a little smaller, when the meteor is right at the left or right edge
   "note": "1,105 ten-second photos",         small line under the picture: real capture facts from seestar.json or meteors.js only
   "captions": [["t","HOW MANY SISTERS?",3], ["t","...",4], ["s","...",4]]}
  - "t" = big text above the picture (first one is the hook, at most 28 characters; the rest at most 70).
@@ -26,6 +28,9 @@ import tempfile
 D = pathlib.Path(__file__).resolve().parent
 R = D.parent
 W, H, FPS = 1080, 1920, 30
+# YouTube covers the top 240 px and everything below about 1320, its buttons sit right of x=900 from y=1030 down,
+# and tall phones trim about 50 px off each side (measured on Greg's iPhone, 2026-12-31). All words and Sam stay inside this box.
+TOP, BOTTOM, SIDE, RIGHT = 250, 1310, 80, 890
 
 
 def size(p):
@@ -50,24 +55,25 @@ def plan(j):
     if crop is not None:
         assert h >= 1080 and 0 <= crop <= w - 1080, 'crop_x needs a clip at least 1080 high'
         w, h = 1080, 1080
-    k = min(1, W / w, 1250 / h)
+    k = min(1, W / w, 1250 / h) * j.get('pic_scale', 1)
     w, h = int(w * k) // 2 * 2, int(h * k) // 2 * 2
-    y = 350 if h > 700 else 520
+    y = j.get('pic_y', 480 if h > 700 else 520)
+    head = 480 if h > 700 else 520
     d = datetime.date.fromisoformat(j['date']) if j.get('date') else datetime.date.today()
-    return {'hats': (11, 28) <= (d.month, d.day) <= (12, 25), 'src': src, 'photo': photo, 'start': j.get('start', 0), 'crop': crop, 'note': j.get('note', ''), 'cap': cap, 'total': total, 'w': w, 'h': h, 'x': (W - w) // 2, 'y': y}
+    return {'hats': (11, 28) <= (d.month, d.day) <= (12, 25), 'src': src, 'photo': photo, 'start': j.get('start', 0), 'crop': crop, 'note': j.get('note', ''), 'cap': cap, 'total': total, 'w': w, 'h': h, 'x': (W - w) // 2, 'y': y, 'head': head}
 
 
 async def layers(sp, tmp):
     from playwright.async_api import async_playwright
     font = "@font-face{font-family:Outfit;font-weight:700;src:url(data:font/woff2;base64,%s)}" % base64.b64encode((D / 'outfit-latin-700-normal.woff2').read_bytes()).decode()
     sam = (R / 'chars/sam.svg').read_text()
-    low = min(sp['y'] + sp['h'] - 60, 1400)
     hats = '' if sp['hats'] else '.xhat{display:none}'
     css = f"""{font}.shat{{display:none}}{hats}*{{box-sizing:border-box;margin:0}}body{{width:{W}px;height:{H}px;font-family:Outfit,sans-serif;color:#fff;overflow:hidden}}
-    #t{{position:absolute;left:50px;right:50px;top:110px;height:{sp['y'] - 130}px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;line-height:1.08;text-shadow:0 4px 18px #000,0 0 4px #000}}
-    #sam{{position:absolute;left:14px;top:{low}px;width:230px}}#sam svg{{width:230px;height:auto;display:block;filter:drop-shadow(0 6px 14px #000)}}
-    #b{{position:absolute;left:250px;top:{low + 40}px;max-width:690px;background:#fff;color:#0a1030;border-radius:34px;padding:22px 32px;font-size:46px;line-height:1.15;font-weight:700;box-shadow:0 8px 26px #000a}}
-    #n{{font-weight:700;position:absolute;right:60px;max-width:760px;text-align:right;top:{sp['y'] + sp['h'] + 14}px;font-size:32px;color:#bfe9e2;text-shadow:0 2px 8px #000}}"""
+    #t{{position:absolute;left:{SIDE}px;right:{SIDE}px;top:{TOP}px;height:{sp['head'] - TOP - 15}px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;line-height:1.08;text-shadow:0 4px 18px #000,0 0 4px #000}}
+    #band{{position:absolute;left:0;top:0;width:{W}px;height:{sp['head'] if sp['y'] < sp['head'] else 0}px;background:#050a1f}}
+    #sam{{position:absolute;left:{SIDE - 10}px;bottom:{H - BOTTOM}px;width:210px}}#sam svg{{width:210px;height:auto;display:block;filter:drop-shadow(0 6px 14px #000)}}
+    #b{{position:absolute;left:300px;bottom:{H - BOTTOM + 30}px;max-width:{RIGHT - 300}px;background:#fff;color:#0a1030;border-radius:34px;padding:22px 32px;font-size:46px;line-height:1.15;font-weight:700;box-shadow:0 8px 26px #000a}}
+    #n{{font-weight:700;position:absolute;right:{W - RIGHT}px;max-width:580px;text-align:right;bottom:{H - BOTTOM + 10}px;font-size:32px;color:#bfe9e2;background:#050a1fcc;border-radius:18px;padding:8px 18px;text-wrap:balance}}"""
     async with async_playwright() as p:
         b = await p.chromium.launch()
         pg = await b.new_page(viewport={'width': W, 'height': H})
@@ -78,8 +84,10 @@ async def layers(sp, tmp):
             fs = 104 if len(top) <= 28 else 66
             bub = f'<div id="b">{html.escape(text)}</div>' if who == 's' else ''
             note = '' if who == 's' else f'<div id="n">{html.escape(sp["note"])}</div>'
-            await pg.set_content(f'<style>{css}</style><div id="t" style="font-size:{fs}px"><span>{html.escape(top)}</span></div><div id="sam">{sam}</div>{bub}{note}')
+            await pg.set_content(f'<style>{css}</style><div id="band"></div><div id="t" style="font-size:{fs}px"><span>{html.escape(top)}</span></div><div id="sam">{sam}</div>{bub}{note}')
             await pg.evaluate('document.fonts.load("700 60px Outfit").then(()=>document.fonts.ready)')
+            await pg.evaluate('''() => {const t = document.getElementById('t'), s = t.firstElementChild; let f = parseFloat(t.style.fontSize);
+                while (f > 40 && (s.offsetHeight > t.clientHeight || s.scrollWidth > t.clientWidth || s.getBoundingClientRect().width > t.clientWidth)) t.style.fontSize = (f -= 2) + 'px'}''')
             await pg.screenshot(path=str(tmp / f'c{i}.png'), omit_background=True)
         await b.close()
 

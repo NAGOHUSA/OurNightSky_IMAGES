@@ -187,6 +187,13 @@ Standing rules for every new Short from Dec 31, 2026, all kinds. Shorts already 
 - **Always link back.** Every description starts with the live link `https://www.youtube.com/@ournightskyus/live`. The end card shows LIVE 24/7, the live link and "Keep looking up!". Instagram and TikTok captions point to the channel or live stream (link in bio) and ask for a like and follow with the same Sam line.
 - No em dashes anywhere.
 
+## Shorts safe area (Greg, 2026-12-31: "text is getting cut off, seems hard to read")
+- YouTube covers parts of every Short. Measured on Greg's iPhone, in the 1080x1920 picture: the top 240 px (buttons), everything below about y=1320 (channel, title, links), the right side beyond x=900 from y=1030 down (like, comment, share), and about 50 px trimmed off each side.
+- **All words, Sam, Greg and the thing to look at (the meteor!) stay between y=250 and y=1310, x=75 to 1005, and left of x=890 below y=1030.** The background may fill the rest. capture.py, capture_av1.py, photo_short.py and cartoon.html follow this since 2026-12-31. Any new layout or scene must too.
+- Sky-camera clips: check where the meteor is. Low in the picture: `"pic_y": 130`. At the left or right edge: `"pic_scale": 0.92` or another `crop_x`.
+- Headlines are light letters with a dark edge, never dark letters on a dark sky.
+- Shorts uploaded before this fix keep the old layout: a video on YouTube cannot be changed, only replaced.
+
 ## Joke of the Day (Greg, 2026-12-19: at least one joke every day, as a named series)
 - **From Jan 5, 2027 (Greg, 2026-12-30): 3 or 4 days a week only.** See "REAL FOOTAGE FIRST" in the Shorts plan.
 - **Fast pacing from Jan 5, 2027 (Greg, 2026-12-30):** Joke of the Day cartoons use the same pace as the real-footage Shorts. `shorts/cartoon.py` turns it on automatically when `"pill"` contains `JOKE OF THE DAY` and the `date` is Jan 5, 2027 or later (`"fast": true` enables it for other cartoons). Hook on screen from the first frame, with a quick opening zoom. 12 to 15 s total, including a 2 s live end card. Use 3 or 4 short lines (at most 50 characters each), cut or change every 2.5 s or less, put one checked NASA fact (at most 70 characters) in the middle before the punchline, and keep the rimshot on Sam's punchline. Sam drives the joke. Shorten queued jokes to fit before rendering. Already scheduled Shorts stay as they are.

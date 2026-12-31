@@ -148,20 +148,21 @@ def plan(j):
 
 
 CSS = """*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;font-family:Outfit,sans-serif;color:#fff;overflow:hidden;position:relative}
-.big{position:absolute;top:150px;left:45px;right:45px;text-align:center;font-weight:700;font-size:104px;line-height:1.02;letter-spacing:-2px;
+/* Words, Sam and Greg stay between y=250 and y=1310 and left of x=890 low down: YouTube covers the rest (2026-12-31) */
+.big{position:absolute;top:250px;left:75px;right:75px;text-align:center;font-weight:700;font-size:104px;line-height:1.02;letter-spacing:-2px;
 -webkit-text-stroke:3px #080b20;paint-order:stroke fill;text-shadow:0 6px 0 #080b20,0 8px 24px #000;text-wrap:balance}
-.hook{top:140px;font-size:138px;color:#ffe14d;line-height:.98}
-.factbox{position:absolute;top:145px;left:55px;right:55px;text-align:center;background:#101a46;border:5px solid #7ee8fa;border-radius:40px;padding:28px 36px 34px;box-shadow:0 10px 30px #000a}
+.hook{top:250px;font-size:128px;color:#ffe14d;line-height:.98}
+.factbox{position:absolute;top:250px;left:75px;right:75px;text-align:center;background:#101a46;border:5px solid #7ee8fa;border-radius:40px;padding:28px 36px 34px;box-shadow:0 10px 30px #000a}
 .label{color:#7ee8fa;font-size:40px;font-weight:700;letter-spacing:3px;margin-bottom:10px}
 .fact{font-size:78px;line-height:1.06;font-weight:700;text-wrap:balance}
-#sam{position:absolute;left:15px;top:1330px;width:320px}#sam svg{width:320px;height:auto;display:block;filter:drop-shadow(0 6px 14px #000)}
-#b{position:absolute;left:365px;bottom:300px;width:665px;background:#fff;color:#0a1030;border-radius:42px;padding:28px 34px;font-size:62px;line-height:1.08;font-weight:700;box-shadow:0 8px 26px #000a;text-wrap:balance}
+#sam{position:absolute;left:65px;bottom:610px;width:320px}#sam svg{width:320px;height:auto;display:block;filter:drop-shadow(0 6px 14px #000)}
+#b{position:absolute;left:365px;bottom:680px;width:560px;background:#fff;color:#0a1030;border-radius:42px;padding:28px 34px;font-size:62px;line-height:1.08;font-weight:700;box-shadow:0 8px 26px #000a;text-wrap:balance}
 #b.p{background:#ffe14d;font-size:72px}
-.credit{position:absolute;right:40px;bottom:90px;font-size:30px;font-weight:700;color:#fff;text-shadow:0 2px 8px #000,0 0 3px #000}
+.credit{position:absolute;right:190px;bottom:618px;font-size:28px;font-weight:700;color:#fff;text-shadow:0 2px 8px #000,0 0 3px #000}
 .end{position:absolute;inset:0;background:rgba(3,6,20,.66)}
-.live{position:absolute;top:330px;left:50%;transform:translateX(-50%);background:#e8264f;color:#fff;font-weight:700;font-size:64px;padding:14px 44px;border-radius:44px;white-space:nowrap}
+.live{position:absolute;top:260px;left:50%;transform:translateX(-50%);background:#e8264f;color:#fff;font-weight:700;font-size:64px;padding:14px 44px;border-radius:44px;white-space:nowrap}
 .live i{display:inline-block;width:26px;height:26px;border-radius:50%;background:#fff;margin-right:18px;vertical-align:middle}
-.et{position:absolute;top:480px;left:50px;right:50px;text-align:center;font-weight:700;font-size:108px;line-height:1.05;text-shadow:0 4px 18px #000}
+.et{position:absolute;top:385px;left:70px;right:70px;text-align:center;font-weight:700;font-size:100px;line-height:1.05;text-shadow:0 4px 18px #000}
 .es{position:absolute;top:760px;left:50px;right:50px;text-align:center;font-weight:700;font-size:70px;color:#ffe14d;text-shadow:0 4px 14px #000}
 .url{position:absolute;top:875px;left:50px;right:50px;text-align:center;font-weight:700;font-size:52px;text-shadow:0 4px 14px #000}
 .esam{position:absolute;left:50%;bottom:170px;transform:translateX(-50%);width:480px}.esam svg{width:480px;height:auto;display:block}
@@ -197,29 +198,32 @@ async def layers(sp):
     sam = sam_pose((R / 'chars/sam.svg').read_text(), sp['pose'])
     hat = '.shat{display:none}' + ('' if sp['xhat'] else '.xhat{display:none}')
     e = html.escape
-    sam_left = 15 if look['side'] == 'left' or sp['greg'] else W - look['sam'] - 15
-    bub_left = sam_left + look['sam'] + 10 if look['side'] == 'left' else 50
-    bub_w = W - bub_left - 50 if look['side'] == 'left' else sam_left - 60
+    look = {**look, 'sam': round(look['sam'] * .8)}
+    left = look['side'] == 'left' or sp['greg']
+    sam_left = 65 if left else 890 - look['sam']
+    bub_left = sam_left + look['sam'] + 5 if left else 75
+    bub_w = 890 - bub_left if left else sam_left - 85
+    bub_bot = 680
     if sp['greg']:
-        bub_left = sam_left + look['sam'] - 30
-        bub_w = W - bub_left - 215
+        bub_left, bub_w, bub_bot = 75, 590, 985      # the bubble sits above Sam, Greg stands beside it
     css = CSS + f"""
 #sam{{left:{sam_left}px;width:{look['sam']}px}}#sam svg{{width:{look['sam']}px}}
-#b{{left:{bub_left}px;width:{bub_w}px}}
+#b{{left:{bub_left}px;width:{bub_w}px;bottom:{bub_bot}px}}
+.credit{{{'right:auto;left:335px;max-width:330px;text-wrap:balance' if sp['greg'] else '' if left else 'right:auto;left:75px'}}}
 #b.p{{background:{look['punch']}}}
-#g{{position:absolute;right:-40px;top:1330px;width:230px}}#g svg{{width:230px;height:auto;display:block;filter:drop-shadow(0 6px 14px #000)}}
-#gb{{position:absolute;left:{60 if look['side'] == 'right' else 70}px;bottom:330px;max-width:640px;background:#d8ecff;color:#0a1030;border:5px solid #3d7bd9;border-radius:42px;padding:26px 32px;font-size:60px;line-height:1.08;font-weight:700;box-shadow:0 8px 26px #000a;text-wrap:balance}}
+#g{{position:absolute;right:190px;bottom:610px;width:230px}}#g svg{{width:230px;height:auto;display:block;filter:drop-shadow(0 6px 14px #000)}}
+#gb{{position:absolute;left:75px;bottom:985px;max-width:590px;background:#d8ecff;color:#0a1030;border:5px solid #3d7bd9;border-radius:42px;padding:26px 32px;font-size:60px;line-height:1.08;font-weight:700;box-shadow:0 8px 26px #000a;text-wrap:balance}}
 .hook{{color:{look['hook']}}}
-.hook.banner{{display:inline-block;left:50%;right:auto;transform:translateX(-50%) rotate(-2deg);background:{look['hook']};color:#0a1030;padding:18px 40px 26px;border-radius:30px;text-shadow:none;-webkit-text-stroke:0;box-shadow:0 10px 30px #000a;max-width:980px}}
-.hookwrap{{position:absolute;top:140px;left:0;right:0;text-align:center}}
-.hook.outline{{color:#0a1030;-webkit-text-stroke:10px {look['hook']};text-shadow:0 8px 24px #000}}
+.hook.banner{{display:inline-block;left:50%;right:auto;transform:translateX(-50%) rotate(-2deg);background:{look['hook']};color:#0a1030;padding:18px 40px 26px;border-radius:30px;text-shadow:none;-webkit-text-stroke:0;box-shadow:0 10px 30px #000a;width:max-content;max-width:900px;font-size:112px}}
+.hookwrap{{position:absolute;top:255px;left:75px;right:75px;text-align:center}}
+.hook.outline{{color:{look['hook']};-webkit-text-stroke:16px #0a1030;text-shadow:0 0 26px {look['hook']}88,0 8px 24px #000}}
 .factbox{{background:{look['fact'][0]};border-color:{look['fact'][1]}}}.label{{color:{look['fact'][1]}}}
-.cta{{position:absolute;top:900px;left:70px;right:70px;text-align:center}}
+.cta{{position:absolute;top:625px;left:75px;right:75px;text-align:center}}
 .cta span{{display:inline-block;background:#fff;color:#0a1030;font-weight:700;font-size:54px;line-height:1.1;padding:20px 34px;border-radius:36px;box-shadow:0 8px 26px #000a;text-wrap:balance}}
-.es{{top:1075px}}.url{{top:1175px}}
-.esam{{bottom:120px;width:400px}}.esam svg{{width:400px}}
-.egreg{{position:absolute;right:20px;bottom:110px;width:230px}}.egreg svg{{width:230px;height:auto;display:block}}
-.esam.left{{left:250px}}
+.es{{top:815px}}.url{{top:910px;font-size:48px}}
+.esam{{bottom:610px;width:270px}}.esam svg{{width:270px}}
+.egreg{{position:absolute;right:250px;bottom:610px;width:165px}}.egreg svg{{width:165px;height:auto;display:block}}
+.esam.left{{left:390px}}
 """
 
     def caption(b):
@@ -330,10 +334,10 @@ class Frames:
         self.sp, self.lay = sp, lay
         self.photo = Photo(sp['src'], sp['fit'])
         g = np.zeros((H, W), dtype=np.uint8)
-        for y in range(620):
-            g[y, :] = int(190 * min(1, max(0, (620 - y) / 330)))
-        for y in range(1350, H):
-            g[y, :] = int(175 * min(1, (y - 1350) / 350))
+        for y in range(740):
+            g[y, :] = int(190 * min(1, max(0, (740 - y) / 330)))
+        for y in range(960, H):
+            g[y, :] = int(150 * min(1, (y - 960) / 350))
         self.shade = Image.fromarray(g)
         self.black = Image.new('RGB', (W, H), (3, 6, 20))
 
