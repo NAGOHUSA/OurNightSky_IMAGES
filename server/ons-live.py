@@ -707,8 +707,11 @@ VERTICAL_ENABLE = pathlib.Path(os.environ.get('ONS_VERTICAL_ENABLE', '/etc/ons/v
 VERTICAL_KEYFILE = pathlib.Path(os.environ.get('ONS_VERTICAL_KEYFILE', '/etc/ons/vertical-stream.env'))
 VERTICAL_KEYFILE_FALLBACK = pathlib.Path(os.environ.get('ONS_VERTICAL_KEYFILE_FALLBACK', '/home/ubuntu/.ons-vertical-stream'))
 VERTICAL_TITLE_STREAM = 'Our Night Sky Vertical'
-# Thirty minutes after the main switches (1:20, 5:40, 14:40) so the two streams never rotate together.
-VERTICAL_SWITCH_AT = ((1, 50), (6, 10), (15, 10))
+# Thirty minutes BEFORE the main switches (1:20, 5:40, 14:40). YouTube sends /live to the broadcast
+# that started most recently, so the main show must start after the vertical one and reclaim /live.
+VERTICAL_SWITCH_AT = ((0, 50), (5, 10), (14, 10))
+# After the main slot, keep a short handoff so a late main switch can still reclaim /live.
+VERTICAL_HANDOFF = 45 * 60
 VERT_TAIL = 'Vertical Sky Cam | Our Night Sky'
 VERT_FALLBACK = 'Night Sky Tonight 🌠 ' + VERT_TAIL
 LIVE_MAIN = 'https://www.youtube.com/@ournightskyus/live'
@@ -739,10 +742,16 @@ def vertical_title(main_title):
     return new if words and yt_len(new) <= LIVE_MAX else VERT_FALLBACK
 
 
-def vertical_description():
+def main_watch_url(main_id):
+    return f'https://www.youtube.com/watch?v={main_id}' if main_id else ''
+
+
+def vertical_description(main_id=None):
+    watch = main_watch_url(main_id)
+    head = (watch + '\n' if watch else '') + LIVE_MAIN
     desc = (
-        LIVE_MAIN + '\n\n'
-        'Vertical sky camera from Our Night Sky. The full 24/7 show with Greg and Sam is at the link above.\n\n'
+        head + '\n\n'
+        'Vertical sky camera from Our Night Sky. The full 24/7 show with Greg and Sam is at the links above.\n\n'
         'Play along: https://live.ournightsky.us/play/\n'
         'App: https://apps.apple.com/us/app/our-night-sky-devotionals/id6751737620\n'
         'Support: https://buymeacoffee.com/ournightsky\n'
@@ -751,12 +760,63 @@ def vertical_description():
     return discord_link(shop_link(desc))
 
 
+def _slot_ts(now, hm):
+    d = dt.datetime.fromtimestamp(now, ET)
+    return d.replace(hour=hm[0], minute=hm[1], second=0, microsecond=0).timestamp()
+
+
+def vertical_lead_window(now):
+    """(vertical slot, main slot) if now is in a handoff window, else None.
+    Window runs from the vertical switch until 45 minutes after the following main switch."""
+    for vhm, mhm in zip(VERTICAL_SWITCH_AT, SWITCH_AT):
+        vslot, mslot = _slot_ts(now, vhm), _slot_ts(now, mhm)
+        if vslot <= now < mslot + VERTICAL_HANDOFF:
+            return vslot, mslot
+    return None
+
+
 def vertical_quiet_time(since, now):
     if now - since < 2 * 3600:
         return False
     d = dt.datetime.fromtimestamp(now, ET)
     return any(0 <= now - d.replace(hour=h, minute=m, second=0, microsecond=0).timestamp() < 45 * 60
                for h, m in VERTICAL_SWITCH_AT)
+
+
+def vertical_may_start(s, now):
+    """True only when a new vertical broadcast would not stay newer than the main show.
+    Start only in the handoff before a main switch, and only if that main switch has not happened yet."""
+    if not s.get('id') or not s.get('since'):
+        return False
+    win = vertical_lead_window(now)
+    if not win:
+        return False
+    vslot, mslot = win
+    # Main already started for this cycle, or started after the vertical slot: a new vertical would steal /live.
+    if s['since'] >= vslot or s['since'] >= mslot:
+        return False
+    return True
+
+
+def vertical_ahead_of_main(vs, s):
+    if not vs.get('since') or not s.get('since'):
+        return False
+    return vs['since'] >= s['since']
+
+
+def vertical_must_yield(vs, s, now):
+    """True when the live vertical broadcast is newer than main and the handoff is over."""
+    if not vertical_ahead_of_main(vs, s):
+        return False
+    win = vertical_lead_window(now)
+    if not win:
+        return True
+    _vslot, mslot = win
+    # Main of this cycle has already started, so /live should already be the main show.
+    if s.get('since', 0) >= mslot:
+        return True
+    # Still waiting for the main switch, and the grace after that slot has not expired.
+    return now >= mslot + VERTICAL_HANDOFF
 
 
 def write_vertical_key(address, key):
@@ -824,7 +884,7 @@ def vertical_prepare(yt, s, vs, stream):
     if time.time() - vs.get('made', 0) < 600:
         raise RuntimeError('made a vertical broadcast less than 10 minutes ago; waiting')
     title = vertical_title((s.get('meta') or {}).get('title') or '')
-    desc = vertical_description()
+    desc = vertical_description(s.get('id'))
     now = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     b = yt.call('POST', 'liveBroadcasts', part='id,snippet,status,contentDetails', body={
         'snippet': {'title': title, 'description': desc, 'scheduledStartTime': now},
@@ -834,6 +894,7 @@ def vertical_prepare(yt, s, vs, stream):
                            'enableDvr': True, 'recordFromStart': True, 'latencyPreference': 'normal'}})
     vs['next'], vs['made'] = b['id'], time.time()
     vs['meta'] = {'title': title, 'description': desc}
+    vs['linked_main'] = s.get('id')
     yt.call('POST', 'liveBroadcasts/bind', id=b['id'], part='id', streamId=stream)
     try:
         yt.call('PUT', 'videos', part='snippet', body={'id': b['id'], 'snippet': {
@@ -909,10 +970,43 @@ def queue_vertical(vs, vid):
         q.append({'id': vid, 'after': time.time() + 600, 'tries': 0})
 
 
+def refresh_vertical_link(yt, s, vs):
+    """If the main broadcast id changed, put the new watch URL first. One videos.update, only when needed."""
+    main_id = s.get('id')
+    vid = vs.get('id')
+    if DRY or not main_id or not vid or vs.get('linked_main') == main_id:
+        return
+    desc = vertical_description(main_id)
+    title = (vs.get('meta') or {}).get('title') or vertical_title((s.get('meta') or {}).get('title') or '')
+    try:
+        yt.call('PUT', 'videos', part='snippet', body={'id': vid, 'snippet': {
+            'title': title, 'description': desc, 'categoryId': '28',
+            'tags': ['night sky', 'sky camera', 'meteors', 'Our Night Sky', 'live']}})
+        vs['linked_main'] = main_id
+        vs.setdefault('meta', {})['description'] = desc
+        print(f'vertical description now points at main {main_id}')
+    except Exception as e:
+        print('could not refresh the vertical description:', e)
+
+
+def end_vertical(yt, vs, bid, why):
+    if DRY:
+        return f'would end vertical {bid}: {why}'
+    yt.call('POST', 'liveBroadcasts/transition', id=bid, part='id', broadcastStatus='complete')
+    queue_vertical(vs, bid)
+    vs.pop('id', None)
+    vs.pop('since', None)
+    print(f'ended vertical {bid}: {why}')
+    return f'ended vertical broadcast so the main show keeps /live ({why})'
+
+
 def vertical_step(yt, s):
-    """Manage the vertical broadcasts. Opt-in. Never raises to the caller."""
+    """Manage the vertical broadcasts. Opt-in. Never raises to the caller.
+    /live follows the newest live broadcast, so a vertical start is allowed only in the
+    handoff before a main switch, and a vertical that stays newer than main is ended."""
     vs = s.setdefault('vertical', {})
     stream = ensure_vertical_stream(yt, vs)
+    now = time.time()
     live = [b for b in yt.broadcasts(broadcastStatus='active', broadcastType='all')
             if b['status']['lifeCycleStatus'] in ('live', 'liveStarting')
             and b['contentDetails'].get('boundStreamId') == stream]
@@ -925,16 +1019,27 @@ def vertical_step(yt, s):
         if b['snippet'].get('actualStartTime'):
             vs['since'] = stamp(b['snippet']['actualStartTime'])
         else:
-            vs.setdefault('since', time.time())
+            vs.setdefault('since', now)
         if b['status']['lifeCycleStatus'] != 'live':
+            if not vertical_may_start(s, now) and vertical_ahead_of_main(vs, s):
+                return end_vertical(yt, vs, b['id'], 'vertical started after the main show')
             if DRY:
                 return 'vertical starting'
             vertical_go_live(yt, vs, b['id'])
             return 'vertical back live'
-        age = time.time() - vs.get('since', time.time())
-        if age < MAX_AGE and not vertical_quiet_time(vs.get('since', time.time()), time.time()):
+        if vertical_must_yield(vs, s, now):
+            return end_vertical(yt, vs, b['id'], 'vertical is newer than the main show')
+        refresh_vertical_link(yt, s, vs)
+        age = now - vs.get('since', now)
+        due = age >= MAX_AGE or vertical_quiet_time(vs.get('since', now), now)
+        if not due:
             vertical_replays(yt, vs)
             return f"vertical live {b['id']}, {age / 3600:.1f} h"
+        if not vertical_may_start(s, now):
+            if age >= MAX_AGE:
+                return end_vertical(yt, vs, b['id'], 'vertical is too old to wait for the next handoff')
+            vertical_replays(yt, vs)
+            return f"vertical live {b['id']}, waiting for the next handoff before a main switch"
         if DRY:
             return 'would start the next vertical broadcast now'
         if not vertical_sending(yt, vs):
@@ -947,6 +1052,8 @@ def vertical_step(yt, s):
         return 'started the next vertical broadcast'
     if not vertical_sending(yt, vs):
         return 'vertical not live, and YouTube is receiving no vertical video'
+    if not vertical_may_start(s, now):
+        return 'vertical waiting for the next handoff before a main switch'
     vs['dark'] = vs.get('dark', 0) + 1
     if vs['dark'] < 2:
         return 'vertical sending but not live; checking once more'

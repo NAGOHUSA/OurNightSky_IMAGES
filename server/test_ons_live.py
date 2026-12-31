@@ -159,17 +159,20 @@ class LiveTests(unittest.TestCase):
         self.assertTrue(long.endswith('Vertical Sky Cam | Our Night Sky'))
         self.assertNotIn('\u2014', t)
 
-    def test_vertical_description_starts_with_main_live_link(self):
-        d = live.vertical_description()
-        self.assertTrue(d.startswith('https://www.youtube.com/@ournightskyus/live'))
+    def test_vertical_description_starts_with_main_watch_url(self):
+        d = live.vertical_description('a2cghjaHTJI')
+        self.assertTrue(d.startswith('https://www.youtube.com/watch?v=a2cghjaHTJI\n'))
+        self.assertIn('https://www.youtube.com/@ournightskyus/live', d)
         self.assertIn('discord.gg/MkpgCucFbf', d)
         self.assertIn('ages 13+', d)
         self.assertIn('buymeacoffee.com/ournightsky', d)
 
     def test_switch_times_are_staggered(self):
         self.assertEqual(live.SWITCH_AT, ((1, 20), (5, 40), (14, 40)))
-        self.assertEqual(live.VERTICAL_SWITCH_AT, ((1, 50), (6, 10), (15, 10)))
+        self.assertEqual(live.VERTICAL_SWITCH_AT, ((0, 50), (5, 10), (14, 10)))
         self.assertTrue(set(live.SWITCH_AT).isdisjoint(live.VERTICAL_SWITCH_AT))
+        for (vh, vm), (mh, mm) in zip(live.VERTICAL_SWITCH_AT, live.SWITCH_AT):
+            self.assertLess(vh * 60 + vm, mh * 60 + mm)
 
     def test_vertical_opt_in_flag(self):
         self.assertFalse(live.vertical_on())
@@ -203,10 +206,13 @@ class LiveTests(unittest.TestCase):
             'snippet': {'title': 'Jupiter Tonight 🌠 Vertical Sky Cam | Our Night Sky',
                         'actualStartTime': '2026-12-29T10:00:00Z'},
             'contentDetails': {'boundStreamId': 'vert-stream'}})
-        s = {'meta': {'title': 'Jupiter Tonight 🪐 Night Sky Live Cam 24/7'},
+        s = {'id': 'main-live', 'since': live.dt.datetime(2026, 12, 30, 14, 40, tzinfo=live.ET).timestamp(),
+             'meta': {'title': 'Jupiter Tonight 🪐 Night Sky Live Cam 24/7'},
              'vertical': {'stream': 'vert-stream', 'id': 'vert-live',
                           'since': time.time() - 12 * 3600}}
-        with mock.patch.object(live, 'vertical_go_live', side_effect=lambda yt, vs, new: vs.update({'id': new})):
+        slot = live.dt.datetime(2026, 12, 31, 0, 55, tzinfo=live.ET).timestamp()
+        with mock.patch.object(live.time, 'time', return_value=slot), \
+             mock.patch.object(live, 'vertical_go_live', side_effect=lambda yt, vs, new: vs.update({'id': new, 'since': slot})):
             status = live.vertical_step(yt, s)
         self.assertEqual(status, 'started the next vertical broadcast')
         created = [c for c in yt.calls if c[0] == 'POST' and c[1] == 'liveBroadcasts']
@@ -214,17 +220,89 @@ class LiveTests(unittest.TestCase):
         body = created[0][3]
         self.assertEqual(body['status']['privacyStatus'], 'public')
         self.assertFalse(body['status']['selfDeclaredMadeForKids'])
-        self.assertTrue(body['snippet']['description'].startswith(live.LIVE_MAIN))
+        self.assertTrue(body['snippet']['description'].startswith('https://www.youtube.com/watch?v=main-live'))
+        self.assertIn(live.LIVE_MAIN, body['snippet']['description'])
         self.assertLessEqual(live.yt_len(body['snippet']['title']), 60)
 
     def test_vertical_quiet_time_offset_from_main(self):
-        # 1:50 AM Eastern is a vertical switch window; 1:20 AM is not.
+        # 12:50 AM Eastern is a vertical switch window; 1:20 AM is the main switch, not a vertical one.
         since = time.time() - 3 * 3600
-        d = live.dt.datetime(2026, 12, 31, 1, 55, tzinfo=live.ET)
+        d = live.dt.datetime(2026, 12, 31, 0, 55, tzinfo=live.ET)
         self.assertTrue(live.vertical_quiet_time(since, d.timestamp()))
-        d2 = live.dt.datetime(2026, 12, 31, 1, 25, tzinfo=live.ET)
+        d2 = live.dt.datetime(2026, 12, 31, 1, 40, tzinfo=live.ET)
         self.assertFalse(live.vertical_quiet_time(since, d2.timestamp()))
-        self.assertTrue(live.quiet_time(since, d2.timestamp()))
+        d3 = live.dt.datetime(2026, 12, 31, 1, 25, tzinfo=live.ET)
+        self.assertTrue(live.quiet_time(since, d3.timestamp()))
+
+    def _main_state(self, since):
+        return {'id': 'main-live', 'since': since,
+                'meta': {'title': 'Jupiter Tonight 🪐 Night Sky Live Cam 24/7'}}
+
+    def test_do_not_start_vertical_after_main_outside_handoff(self):
+        now = live.dt.datetime(2026, 12, 30, 20, 30, tzinfo=live.ET).timestamp()
+        s = self._main_state(live.dt.datetime(2026, 12, 30, 14, 40, tzinfo=live.ET).timestamp())
+        self.assertFalse(live.vertical_may_start(s, now))
+
+    def test_may_start_vertical_in_handoff_before_main_switch(self):
+        now = live.dt.datetime(2026, 12, 31, 0, 55, tzinfo=live.ET).timestamp()
+        s = self._main_state(live.dt.datetime(2026, 12, 30, 14, 40, tzinfo=live.ET).timestamp())
+        self.assertTrue(live.vertical_may_start(s, now))
+
+    def test_do_not_start_vertical_after_main_already_switched(self):
+        now = live.dt.datetime(2026, 12, 31, 1, 25, tzinfo=live.ET).timestamp()
+        s = self._main_state(live.dt.datetime(2026, 12, 31, 1, 20, tzinfo=live.ET).timestamp())
+        self.assertFalse(live.vertical_may_start(s, now))
+
+    def test_yield_when_vertical_is_newer_outside_handoff(self):
+        now = live.dt.datetime(2026, 12, 30, 20, 30, tzinfo=live.ET).timestamp()
+        s = self._main_state(live.dt.datetime(2026, 12, 30, 14, 40, tzinfo=live.ET).timestamp())
+        vs = {'since': live.dt.datetime(2026, 12, 30, 20, 0, tzinfo=live.ET).timestamp()}
+        self.assertTrue(live.vertical_must_yield(vs, s, now))
+
+    def test_keep_vertical_during_handoff_until_main_switches(self):
+        now = live.dt.datetime(2026, 12, 31, 1, 0, tzinfo=live.ET).timestamp()
+        s = self._main_state(live.dt.datetime(2026, 12, 30, 14, 40, tzinfo=live.ET).timestamp())
+        vs = {'since': live.dt.datetime(2026, 12, 31, 0, 50, tzinfo=live.ET).timestamp()}
+        self.assertFalse(live.vertical_must_yield(vs, s, now))
+
+    def test_main_restart_makes_vertical_older_so_keep_it(self):
+        now = live.dt.datetime(2026, 12, 31, 3, 0, tzinfo=live.ET).timestamp()
+        s = self._main_state(live.dt.datetime(2026, 12, 31, 2, 50, tzinfo=live.ET).timestamp())
+        vs = {'since': live.dt.datetime(2026, 12, 31, 0, 50, tzinfo=live.ET).timestamp()}
+        self.assertFalse(live.vertical_must_yield(vs, s, now))
+        self.assertFalse(live.vertical_may_start(s, now))
+
+    def test_outage_recovery_does_not_restart_vertical_after_main(self):
+        yt = FakeYT()
+        yt.streams.append({'id': 'vert-stream', 'status': {'streamStatus': 'active'},
+                           'snippet': {'title': 'Our Night Sky Vertical'}})
+        now = live.dt.datetime(2026, 12, 30, 20, 30, tzinfo=live.ET).timestamp()
+        s = self._main_state(live.dt.datetime(2026, 12, 30, 14, 40, tzinfo=live.ET).timestamp())
+        s['vertical'] = {'stream': 'vert-stream', 'dark': 2}
+        with mock.patch.object(live.time, 'time', return_value=now):
+            status = live.vertical_step(yt, s)
+        self.assertIn('waiting for the next handoff', status)
+        self.assertFalse([c for c in yt.calls if c[0] == 'POST' and c[1] == 'liveBroadcasts'])
+
+    def test_live_vertical_newer_than_main_is_ended(self):
+        yt = FakeYT()
+        yt.streams.append({'id': 'vert-stream', 'status': {'streamStatus': 'active'},
+                           'snippet': {'title': 'Our Night Sky Vertical'}})
+        yt.broadcasts_active.append({
+            'id': 'vert-live', 'status': {'lifeCycleStatus': 'live'},
+            'snippet': {'title': 'Jupiter Tonight 🌠 Vertical Sky Cam | Our Night Sky',
+                        'actualStartTime': '2026-12-31T01:00:00Z'},
+            'contentDetails': {'boundStreamId': 'vert-stream'}})
+        now = live.dt.datetime(2026, 12, 30, 20, 30, tzinfo=live.ET).timestamp()
+        s = self._main_state(live.dt.datetime(2026, 12, 30, 14, 40, tzinfo=live.ET).timestamp())
+        s['vertical'] = {'stream': 'vert-stream'}
+        with mock.patch.object(live.time, 'time', return_value=now):
+            status = live.vertical_step(yt, s)
+        self.assertIn('main show keeps /live', status)
+        ends = [c for c in yt.calls if c[0] == 'POST' and c[1] == 'liveBroadcasts/transition'
+                and c[2].get('broadcastStatus') == 'complete']
+        self.assertEqual(len(ends), 1)
+        self.assertFalse([c for c in yt.calls if c[0] == 'POST' and c[1] == 'liveBroadcasts'])
 
 
 if __name__ == '__main__':

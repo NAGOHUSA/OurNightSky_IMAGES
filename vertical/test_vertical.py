@@ -39,6 +39,9 @@ class OverlayTests(unittest.TestCase):
             text = event.read_text()
             self.assertNotIn('\u2014', text)
             self.assertTrue(text.strip())
+            # Mode text is painted into the PNG, so ffmpeg does not need drawtext.
+            band = [im.getpixel((x, overlay.CAM_Y + overlay.CAM_H + 40)) for x in range(200, 520, 8)]
+            self.assertTrue(any(p[3] == 255 and p[0] > 180 for p in band))
 
     def test_night_mode_label(self):
         when = dt.datetime(2026, 12, 31, 22, 0, tzinfo=ET)
@@ -59,16 +62,13 @@ class FfmpegTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
             overlay.write_outputs(d / 'overlay.png', d / 'mode.txt', d / 'event.txt',
-                                  REPO / 'sched-data.js', dt.datetime(2026, 12, 31, 22, 0, tzinfo=ET), REPO)
-            font = REPO / 'thumbs' / 'replay' / 'Anton-Regular.ttf'
+                                  REPO / 'sched-data.js', dt.datetime(2026, 12, 31, 22, 0, tzinfo=ET), REPO,
+                                  main_id='a2cghjaHTJI')
             out = d / 'out.mp4'
             vf = (
                 "[0:v]scale=720:405:force_original_aspect_ratio=increase,crop=720:405,setsar=1,fps=24[cam];"
                 "color=c=0x060814:s=720x1280:r=24[bg];[bg][cam]overlay=0:268[base];"
-                "[1:v]format=rgba[ov];[base][ov]overlay=0:0:format=auto,"
-                f"drawtext=fontfile={font}:textfile={d / 'mode.txt'}:reload=1:x=(w-text_w)/2:y=700:fontsize=40:fontcolor=0xFFD678:borderw=3:bordercolor=0x060814,"
-                f"drawtext=fontfile={font}:textfile={d / 'event.txt'}:reload=1:x=(w-text_w)/2:y=754:fontsize=26:fontcolor=white:borderw=2:bordercolor=0x060814,"
-                "format=yuv420p[v]"
+                "[1:v]format=rgba[ov];[base][ov]overlay=0:0:format=auto,format=yuv420p[v]"
             )
             cmd = ['ffmpeg', '-nostdin', '-hide_banner', '-loglevel', 'error', '-y',
                    '-stream_loop', '-1', '-i', str(src),

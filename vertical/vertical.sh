@@ -59,11 +59,21 @@ rtmp_url(){
   printf 'rtmp://a.rtmp.youtube.com/live2/%s' "$key"
 }
 
+main_id(){
+  # The main broadcast id is not a secret. Read it from the server state when SSH works.
+  [ "$TEST" = 1 ] && { printf %s "${VERTICAL_MAIN_ID:-}"; return; }
+  local id
+  id=$(ssh -o BatchMode=yes -o ConnectTimeout=8 ${KEY:+-i "$KEY"} "${SERVER:-ubuntu@129.80.80.194}" \
+    'python3 -c "import json;print(json.load(open(\"/home/ubuntu/.ons-live.json\")).get(\"id\",\"\"))"' 2>/dev/null) || true
+  printf %s "$id" | tr -cd 'A-Za-z0-9_-'
+}
+
 refresh_overlay(){
-  local py="$VD/overlay.py"
+  local py="$VD/overlay.py" mid
   [ -f "$py" ] || py="$REPO/vertical/overlay.py"
+  mid=$(main_id)
   python3 "$py" --out "$OVER" --mode-file "$MODEF" --event-file "$EVENTF" \
-    --sched "${SCHED:-$REPO/sched-data.js}" --repo "$REPO" >/dev/null 2>>"$LOG" || log "overlay refresh failed"
+    --sched "${SCHED:-$REPO/sched-data.js}" --repo "$REPO" ${mid:+--main-id "$mid"} >/dev/null 2>>"$LOG" || log "overlay refresh failed"
 }
 
 audio_args(){
@@ -92,13 +102,10 @@ encoder(){
 start(){
   refresh_overlay
   audio_args
-  local enc fps br out dest font
+  local enc fps br out dest
   enc=$(encoder)
   fps=${VERTICAL_FPS:-24}
   br=${VERTICAL_KBPS:-3000}
-  font="$REPO/thumbs/replay/Anton-Regular.ttf"
-  [ -f "$font" ] || font="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-  [ -f "$font" ] || font="/System/Library/Fonts/Supplemental/Arial Bold.ttf"
   IN=(-nostdin -hide_banner -loglevel error)
   if [ "$TEST" = 1 ]; then
     dest=(-f mp4 -movflags +faststart -t "${VERTICAL_TEST_SEC:-4}" -y "$VD/test.mp4")
@@ -119,10 +126,7 @@ start(){
   fi
   VF="[0:v]scale=720:405:force_original_aspect_ratio=increase,crop=720:405,setsar=1,fps=${fps}[cam];"
   VF+="color=c=0x060814:s=720x1280:r=${fps}[bg];[bg][cam]overlay=0:268[base];"
-  VF+="[${OV}:v]format=rgba[ov];[base][ov]overlay=0:0:format=auto,"
-  VF+="drawtext=fontfile=${font}:textfile=${MODEF}:reload=1:x=(w-text_w)/2:y=700:fontsize=40:fontcolor=0xFFD678:borderw=3:bordercolor=0x060814,"
-  VF+="drawtext=fontfile=${font}:textfile=${EVENTF}:reload=1:x=(w-text_w)/2:y=754:fontsize=26:fontcolor=white:borderw=2:bordercolor=0x060814,"
-  VF+="format=yuv420p[v]"
+  VF+="[${OV}:v]format=rgba[ov];[base][ov]overlay=0:0:format=auto,format=yuv420p[v]"
   VENC=(-c:v "$enc" -b:v "${br}k" -maxrate "${br}k" -bufsize "$((br * 2))k" -g $((fps * 2)) -r "$fps" -pix_fmt yuv420p)
   if [ "$enc" = libx264 ]; then
     VENC+=(-preset veryfast -tune zerolatency)
@@ -149,8 +153,15 @@ while :; do
   fi
   now=$(date +%s)
   if [ $((now - LAST_OV)) -ge 180 ]; then
+    old=; [ -f "$OVER" ] && old=$(cksum "$OVER" 2>/dev/null | awk '{print $1}')
     refresh_overlay
     LAST_OV=$now
+    new=$(cksum "$OVER" 2>/dev/null | awk '{print $1}')
+    # ffmpeg caches the PNG, so restart only when the picture text actually changed.
+    if [ -n "$old" ] && [ "$old" != "$new" ] && [ "$FF" != 0 ]; then
+      log "overlay changed, restarting encoder"
+      end
+    fi
   fi
   if [ "$FF" = 0 ] || ! kill -0 $FF 2>/dev/null; then
     end

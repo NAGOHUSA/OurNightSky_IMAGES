@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Static 9:16 overlay for the vertical sky-camera stream.
 
-Writes a PNG with a transparent window for the camera, plus two small text files
-(mode and upcoming event) that ffmpeg drawtext reloads without restarting.
-Regenerate at most every few minutes. Family-friendly, no em dashes.
+Writes a PNG with a transparent window for the camera. Mode, event and the main-show
+links are drawn into the PNG with Pillow, so ffmpeg does not need drawtext.
+Regenerate every few minutes. Family-friendly, no em dashes.
 """
 from __future__ import annotations
 
@@ -169,7 +169,7 @@ def draw_centered(draw, text, y, fnt, fill, max_w=680):
     return fnt
 
 
-def build(mode, event, repo=None):
+def build(mode, event, repo=None, main_id=None):
     repo = Path(repo) if repo else REPO
     im = Image.new('RGBA', (W, H), NAVY)
     starfield(im)
@@ -195,8 +195,13 @@ def build(mode, event, repo=None):
     draw.rounded_rectangle((210, 178, 510, 230), radius=18, fill=(180, 30, 40, 255))
     draw_centered(draw, 'LIVE', 186, font(32, bold=True), WHITE)
 
-    # Mode and event are drawn by ffmpeg from text files, so they can change without a restart.
-    draw_centered(draw, 'Full show: youtube.com/@ournightskyus/live', CAM_Y + CAM_H + 128, font(24, bold=True), TEAL)
+    draw_centered(draw, mode, CAM_Y + CAM_H + 24, font(40, bold=True), GOLD)
+    draw_centered(draw, event, CAM_Y + CAM_H + 74, font(26, bold=True), WHITE, max_w=660)
+    if main_id:
+        draw_centered(draw, 'Full show: youtube.com/watch?v=' + main_id, CAM_Y + CAM_H + 118, font(22, bold=True), TEAL)
+        draw_centered(draw, 'youtube.com/@ournightskyus/live', CAM_Y + CAM_H + 148, font(22, bold=True), TEAL)
+    else:
+        draw_centered(draw, 'Full show: youtube.com/@ournightskyus/live', CAM_Y + CAM_H + 128, font(24, bold=True), TEAL)
 
     sticker = repo / 'merch' / 'greg-sam-sticker.png'
     if sticker.is_file():
@@ -205,14 +210,14 @@ def build(mode, event, repo=None):
     return im
 
 
-def write_outputs(out_png, mode_file, event_file, sched_path, when=None, repo=None):
+def write_outputs(out_png, mode_file, event_file, sched_path, when=None, repo=None, main_id=None):
     when = when or dt.datetime.now(ET)
     mode = mode_label(when)
     sched = ''
     if sched_path and Path(sched_path).is_file():
         sched = Path(sched_path).read_text(encoding='utf-8', errors='replace')
     event = upcoming_event(sched, when)
-    png = build(mode, event, repo=repo)
+    png = build(mode, event, repo=repo, main_id=main_id)
     out_png = Path(out_png)
     out_png.parent.mkdir(parents=True, exist_ok=True)
     tmp = out_png.with_suffix('.tmp.png')
@@ -233,11 +238,13 @@ def main():
     p.add_argument('--sched', default=str(REPO / 'sched-data.js'))
     p.add_argument('--repo', default=str(REPO))
     p.add_argument('--when', help='ISO time, for tests')
+    p.add_argument('--main-id', default='', help='Current main broadcast id, for the watch URL')
     args = p.parse_args()
     when = dt.datetime.fromisoformat(args.when) if args.when else None
     if when and when.tzinfo is None:
         when = when.replace(tzinfo=ET)
-    mode, event = write_outputs(args.out, args.mode_file, args.event_file, args.sched, when, args.repo)
+    mode, event = write_outputs(args.out, args.mode_file, args.event_file, args.sched, when, args.repo,
+                                main_id=args.main_id or None)
     print(f'{mode} | {event}')
 
 

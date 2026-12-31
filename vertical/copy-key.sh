@@ -19,9 +19,16 @@ if ! "${SSH[@]}" 'sudo -n test -r /etc/ons/vertical-stream.env || test -r /home/
   echo "The server does not have a vertical stream key yet. Enable vertical on the server first, then wait a minute."
   exit 1
 fi
-# Stream the env file over SSH into a pipe; extract the key without echoing it.
+# Take everything after the first '='. Do not use a fixed character offset: that dropped the first key character.
 KEYVAL=$("${SSH[@]}" 'if sudo -n test -r /etc/ons/vertical-stream.env; then sudo -n cat /etc/ons/vertical-stream.env; else cat /home/ubuntu/.ons-vertical-stream; fi' \
-  | awk -F= '/^YT_VERTICAL_KEY=/{print substr($0,18); exit}')
+  | python3 -c '
+import sys
+for raw in sys.stdin:
+    line = raw.rstrip("\r\n")
+    if line.startswith("YT_VERTICAL_KEY="):
+        sys.stdout.write(line.split("=", 1)[1])
+        break
+')
 if [ -z "$KEYVAL" ]; then
   echo "Could not read the vertical stream key from the server."
   exit 1
