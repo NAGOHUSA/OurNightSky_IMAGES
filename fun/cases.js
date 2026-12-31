@@ -10,10 +10,13 @@ const CS_XY=Object.assign({report_gh_20261228101013:[[890,249],[887,235],[885,22
   report_gh_20261230083706:[[171,946],[169,936],[167,923],[165,911],[164,898],[162,885],[160,873],[159,860],[157,847],[156,834],[155,821],[153,808],[152,795],[151,782],[150,768],[149,755],[148,742]],
   report_gh_20261230083817:[[190,118],[194,107],[197,96],[201,85],[204,75],[208,64],[212,54],[220,34],[225,24],[229,14]]},RPX);
 const csL=()=>(RP.list||[]).slice().sort((a,b)=>a.last<b.last?1:-1),csStep=x=>x.status==='confirmed'?3:x.status==='endorsed'?2:1;
+// same colors as the comet site (Greg, 2026-12-30): violet = reported, teal = endorsed by another hunter; confirmed is gold here
+const CS_CO=['','#c792ea','#7fe3d0','#ffd27f'],csCo=x=>CS_CO[csStep(x)];
+// his positions: from the time-lapse data, so a new report needs nothing here; CS_XY is the older hand-kept list
+const csXY=x=>CS_XY[x.id]||(x.lapse&&(x.lapse.filed||[]).length>1?x.lapse.filed.map(p=>[p[1],p[2]]):undefined);
 const csSent=x=>{const m=/_(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)\d\d$/.exec(x.id);return m?Date.UTC(+m[1],m[2]-1,+m[3],+m[4]+5,+m[5]):0};   // the id is in Eastern time
 const csName=x=>`${x.status==='confirmed'?'Comet':'Possible comet'} of ${rpDay(x.first)}`,csDays=x=>Math.max(1,Math.floor((Date.now()-csSent(x))/864e5)+1);
 const csNew=x=>csNews&&csNews.id===x.id&&Date.now()-csNews.at<864e5;
-const csNext=()=>{const e=funET(),m=(21*60+45-(e.h*60+(+e.m||0))+1440)%1440;return m<60?`in ${Math.max(1,m)} min`:`in about ${Math.round(m/60)} ${Math.round(m/60)===1?'hour':'hours'}`};
 // what changed since the page last looked: a card in the corner, a NEW mark for a day, and the show comes on next
 function csLook(){const L=csL();if(!L.length)return;const was=store.get('ons_cs'),now={};L.forEach(x=>now[x.id]=x.status+'|'+(x.endorsed_by||[]).length);store.set('ons_cs',now);if(!was)return;
   for(const x of L){if(was[x.id]===now[x.id])continue;const fresh=!was[x.id],ok=x.status==='confirmed',up=!fresh&&csStep(x)>=({submitted:1,endorsed:2,confirmed:3}[was[x.id].split('|')[0]]||0);if(!fresh&&!up)continue;
@@ -30,28 +33,30 @@ const csEase=v=>v<=0?0:v>=1?1:1-(1-v)**3;
 const csDisc=(g,im,x,y,r,c)=>{g.save();g.beginPath();g.arc(x,y,r,0,7);g.fillStyle='#0c142c';g.fill();g.clip();if(im)g.drawImage(im,im.width*.22,im.height*.22,im.width*.56,im.height*.56,x-r,y-r,r*2,r*2);g.restore();g.strokeStyle=c;g.lineWidth=3;g.beginPath();g.arc(x,y,r,0,7);g.stroke()};
 
 // Part 1: the board. Every case is a comet flying along its own line, from Spotted to Confirmed
-// four rows at a time; with more cases the board turns its pages (up to 3) inside its own 27 seconds, a case with news first
-function csBoard(){const A=csL(),R=A.filter(csNew).concat(A.filter(x=>!csNew(x))),NP=Math.min(3,Math.ceil(R.length/4)),per=CS_LEN[0]/NP,ok=A.filter(x=>x.status==='confirmed').length,w=A.filter(x=>x.status!=='confirmed'),n=w.length,news=A.find(csNew),old=w.length?Math.max(...w.map(csDays)):0,g=$('csC').getContext('2d'),t0=performance.now(),X=[340,540,740,945];
+// four rows at a time; with more cases the board turns its pages (up to 3) inside its own 27 seconds, a case with news first.
+// More than 12: each visit carries on where the last one stopped (ons_csb), so every case comes round
+function csBoard(){const A=csL(),sk=A.length>12?(+store.get('ons_csb')||0)%A.length:0,R=A.filter(csNew).concat(A.slice(sk).concat(A.slice(0,sk)).filter(x=>!csNew(x))),NP=Math.min(3,Math.ceil(R.length/4)),per=CS_LEN[0]/NP,ok=A.filter(x=>x.status==='confirmed').length,w=A.filter(x=>x.status!=='confirmed'),n=w.length,news=A.find(csNew),old=w.length?Math.max(...w.map(csDays)):0,g=$('csC').getContext('2d'),t0=performance.now(),X=[340,540,740,945];
   csPanel('Comet Case Files · today',ok&&news&&news.status==='confirmed'?'We found a comet!':n?`${n} ${n===1?'case':'cases'}, waiting for a yes`:'Every case is closed!',
     news?`News: ${csName(news)}. ${csNews.t}${/!$/.test(csNews.t)?'':'.'}`:'No change since the last check. The experts have a long line of reports to look at.',
-    [`<b>${A.length}</b>sent in by Greg`,`<b>${A.filter(x=>csStep(x)>=2).length}</b>backed by other hunters`,`<b>${ok}</b>confirmed so far`,n?`<b>Day ${old}</b>of the longest wait`:'<b>0</b>still waiting'],`Next check ${csNext()}`,'Will one be a real comet? Come back and see!',true);
+    [`<b>${A.length}</b>sent in by Greg`,`<b>${A.filter(x=>csStep(x)>=2).length}</b>backed by other hunters`,`<b>${ok}</b>confirmed so far`,n?`<b>Day ${old}</b>of the longest wait`:'<b>0</b>still waiting'],'We look for news every hour','Will one be a real comet? Come back and see!',true);
+  if(A.length>12)store.set('ons_csb',(sk+12-A.filter(csNew).length+A.length)%A.length);
   const I={};R.slice(0,NP*4).forEach(x=>loadPic(RPB+x.image).then(im=>I[x.id]=im));
   const draw=()=>{const T=(performance.now()-t0)/1000,pg=NP>1?Math.floor(T/per)%NP:0,t=NP>1?T%per:T,L=R.slice(pg*4,pg*4+4);phClear(g);if(NP>1)phText(g,`${pg+1} of ${NP}`,130,50,26,'#c9d3e3','left',600);X.forEach((x,i)=>phText(g,CS_ST[i],x,50,28,i===3?'#ffd27f':'#9fc3ff','center',600));
     const H=Math.min(130,520/L.length);L.forEach((x,k)=>{const y=80+H*k+H/2,s=csStep(x),go=csEase((t-.6-k*.7)/3),cx=X[0]+(X[s]-X[0])*go,done=s===3,isN=csNew(x);
       if(isN){g.fillStyle=`rgba(255,210,127,${.1+.07*Math.sin(t*4)})`;g.fillRect(14,y-H/2+4,1028,H-8)}
       csDisc(g,I[x.id],70,y,44,done?'#ffd27f':'#7fe3d0');g.lineWidth=2;g.strokeStyle='rgba(255,255,255,.75)';g.beginPath();g.arc(70,y,15+3*Math.sin(t*3+k),0,7);g.stroke();
       phText(g,rpDay(x.first),130,y-2,32,'#fff','left',600);phText(g,isN?csNews.t:x.group?x.group+' family':x.camera,130,y+30,24,isN?'#ffd27f':'#c9d3e3');
-      g.setLineDash([4,12]);g.lineWidth=4;g.strokeStyle='rgba(159,195,255,.4)';g.beginPath();g.moveTo(X[0],y);g.lineTo(X[3],y);g.stroke();g.setLineDash([]);g.strokeStyle=done?'#ffd27f':'#7fe3d0';g.lineWidth=5;g.beginPath();g.moveTo(X[0],y);g.lineTo(cx,y);g.stroke();
-      X.forEach((px,i)=>{const on=cx>=px-2;g.beginPath();g.arc(px,y,on?13:11,0,7);g.fillStyle=on?(i===3?'#ffd27f':'#7fe3d0'):'#0c142c';g.fill();g.lineWidth=3;g.strokeStyle=i===3?'#ffd27f':'rgba(159,195,255,.7)';g.stroke()});
+      g.setLineDash([4,12]);g.lineWidth=4;g.strokeStyle='rgba(159,195,255,.4)';g.beginPath();g.moveTo(X[0],y);g.lineTo(X[3],y);g.stroke();g.setLineDash([]);g.strokeStyle=csCo(x);g.lineWidth=5;g.beginPath();g.moveTo(X[0],y);g.lineTo(cx,y);g.stroke();
+      X.forEach((px,i)=>{const on=cx>=px-2;g.beginPath();g.arc(px,y,on?13:11,0,7);g.fillStyle=on?(i===3?'#ffd27f':csCo(x)):'#0c142c';g.fill();g.lineWidth=3;g.strokeStyle=i===3?'#ffd27f':'rgba(159,195,255,.7)';g.stroke()});
       if(!done){const p=(t*.6+k*.25)%1;g.strokeStyle=`rgba(255,210,127,${.8*(1-p)})`;g.lineWidth=3;g.beginPath();g.arc(X[3],y,13+22*p,0,7);g.stroke();phText(g,'?',X[3],y+9,26,'#ffd27f','center',700)}
       else for(let i=0;i<10;i++){const a=i*.63+t,r=20+((t*30+i*9)%34);g.fillStyle=['#ffd27f','#7fe3d0','#ff8a80'][i%3];g.fillRect(X[3]+Math.cos(a)*r,y+Math.sin(a)*r*.8,6,6)}
-      csComet(g,cx+(done?0:Math.sin(t*1.6+k)*5),y,0,13,done?'#ffd27f':'#bff6ea',t+k)})};
+      csComet(g,cx+(done?0:Math.sin(t*1.6+k)*5),y,0,13,csCo(x),t+k)})};
   draw();csTm=setInterval(draw,100)}
 
 // Part 2: one case, a different one each visit: the real SOHO picture, zoom to the path, then all frames added together
-function csCase(){const A=csL(),i=+(qs.get('csi')||store.get('ons_csi')||0)%A.length;store.set('ons_csi',i+1);const x=A.find(csNew)||A[i],P=CS_XY[x.id],g=$('csC').getContext('2d'),t0=performance.now(),who=(x.endorsed_by||[]).join(' and '),s=csStep(x),mph=x.lapse?lpMph(x.lapse):/C2/.test(x.camera)&&x.speed?Math.round(x.speed*8290/1.609344/1e4)*1e4:0;
+function csCase(){const A=csL(),i=+(qs.get('csi')||store.get('ons_csi')||0)%A.length;store.set('ons_csi',i+1);const x=A.find(csNew)||A[i],P=csXY(x),g=$('csC').getContext('2d'),t0=performance.now(),who=(x.endorsed_by||[]).join(' and '),s=csStep(x),mph=x.lapse?lpMph(x.lapse):/C2/.test(x.camera)&&x.speed?Math.round(x.speed*8290/1.609344/1e4)*1e4:0;
   csPanel(`Comet Case Files · case ${A.length-A.indexOf(x)} of ${A.length}`,csName(x),`A faint dot in ${x.frames} pictures from SOHO, a spacecraft that watches the Sun.`,
-    [mph?`Moving about <b>${mph.toLocaleString('en-US')} mph</b> across the view`:'',x.group==='Kreutz'?'May be a crumb of <b>a giant comet</b> that broke apart long ago':x.group?`It moves like the <b>${esc(x.group)} family</b> of comets`:'',s===3?'<b>Confirmed</b> by the Sungrazer Project':who?`Endorsed by <b>${esc(who)}</b>`:'Waiting for another hunter to back it'].filter(Boolean),
+    [mph?`Moving about <b>${mph.toLocaleString('en-US')} mph</b> across the view`:'',x.group==='Kreutz'?'May be a crumb of <b>a giant comet</b> that broke apart long ago':x.group?`It moves like the <b>${esc(x.group)} family</b> of comets`:'',s===3?'<b>Confirmed</b> by the Sungrazer Project':who?`<span style="color:${CS_CO[2]}">✓ Endorsed</span> by <b>${esc(who)}</b>`:'Waiting for another hunter to back it'].filter(Boolean),
     s===3?'Case closed!':`Day ${csDays(x)} of the wait`,s===3?'It is a real comet, and Greg gets the credit.':'If it is confirmed, Greg gets the credit for finding it.');
   Promise.all([loadPic(RPB+(x.track||x.image)),loadPic(RPB+x.image)]).then(([tr,st])=>{if(!tr||curScene!=='cases'||csPartNow!==1)return;const N=tr.width;
     const at=u=>{const v=u*(P.length-1),k=Math.min(P.length-2,Math.floor(v)),f=v-k;return [P[k][0]+(P[k+1][0]-P[k][0])*f,P[k][1]+(P[k+1][1]-P[k][1])*f,Math.atan2(P[k+1][1]-P[k][1],P[k+1][0]-P[k][0])]};
@@ -90,5 +95,5 @@ function csStart(){funStop();csStop();csMark();const f=[csBoard,csCase,csWatch],
     const P=PS.d?[0,1,2]:[0,1],len=(SCN.find(x=>x[0]==='cases')||[0,78])[1]*1000,sum=P.reduce((a,i)=>a+CS_LEN[i],0);let at=0;P.forEach(i=>{const go=()=>run(i);at?funAt(at,go):go();at+=CS_LEN[i]/sum*len})})}
 Object.assign(FUN_START,{cases:csStart});Object.assign(fun2Can,{cases:csOK});
 const csFacts=()=>{const L=csL();if(!L.length)return [];const w=L.filter(x=>x.status!=='confirmed').length,ok=L.length-w,f=[];if(w)f.push(`☄️ ${w} possible ${w===1?'comet':'comets'} from Greg ${w===1?'waits':'wait'} for the experts. Type !cases for news`);if(ok)f.push(`☄️ ${ok} of Greg's comet reports ${ok===1?'is':'are'} confirmed!`);f.push('Comet Case Files: the status of every report, daily at noon Eastern');return f};
-function csChat(lc,name){if(!/^!(cases?|reports?)\b/.test(lc))return false;const L=csL(),ok=L.filter(x=>x.status==='confirmed').length;if(L.length&&chatQ.length<6)chatQ.push({k:'msg',kick:'☄️ Comet Case Files',title:`${name}, here is the latest`,sub:`${L.length} sent in, ${L.filter(x=>csStep(x)>=2).length} endorsed, ${ok} confirmed. The next check is ${csNext()}.`});return true}
+function csChat(lc,name){if(!/^!(cases?|reports?)\b/.test(lc))return false;const L=csL(),ok=L.filter(x=>x.status==='confirmed').length;if(L.length&&chatQ.length<6)chatQ.push({k:'msg',kick:'☄️ Comet Case Files',title:`${name}, here is the latest`,sub:`${L.length} sent in, ${L.filter(x=>csStep(x)>=2).length} endorsed, ${ok} confirmed. We look for new endorsements every hour.`});return true}
 if(MODE==='stream'){setInterval(csLook,60e3);setTimeout(csLook,20e3);if(qs.has('csfake'))setTimeout(()=>{const x=RP.list[0];if(!x)return;csLook();if(qs.get('csfake')==='confirmed')x.status='confirmed';else x.endorsed_by=[...(x.endorsed_by||[]),'Test Hunter'];csLook()},4000)}

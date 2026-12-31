@@ -284,6 +284,7 @@ body.sleep #chat,body.sleep #lc,body.sleep .goal,body.short #chat,body.short #lc
 #cand .sub2{font-size:24px;color:var(--dim);margin-bottom:18px}
 #cand .tier{display:inline-block;font:600 24px Outfit;padding:3px 12px;border-radius:999px;margin-left:12px;vertical-align:middle;background:rgba(127,227,208,.16);color:var(--acc);border:1px solid rgba(127,227,208,.4)}
 #cand .tier.strong{background:rgba(255,210,127,.18);color:var(--warm);border-color:rgba(255,210,127,.5)}
+#cand .tier.sent{background:rgba(199,146,234,.18);color:#c792ea;border-color:rgba(199,146,234,.5)}
 #cand .tier.weak{background:rgba(138,151,173,.15);color:var(--dim);border-color:rgba(138,151,173,.35)}
 .crow{display:grid;grid-template-columns:180px 180px 1fr;gap:18px;align-items:start}
 .tl{position:relative;width:180px;height:180px;border-radius:12px;border:1px solid var(--line);background:#000 no-repeat;image-rendering:pixelated}
@@ -1196,12 +1197,12 @@ const loadPic=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.o
 const RPB='https://comets.ournightsky.us/',RPX={report_gh_20261225231618:[[218,984],[219,976],[219,966],[219,956],[220,946],[221,936],[221,926],[222,916],[223,906]]};   // reported positions on the 1024 px track picture (optional)
 let RP={at:0,list:store.get('ons_reports')||[]},rpi=0;
 async function repFeed(){if(Date.now()-RP.at<15*6e4)return;try{const d=await psFeed().then(d=>d.reports?d:Promise.reject()).catch(()=>j(RPB+'submitted/reports.json'));RP={at:Date.now(),list:(d.reports||[]).filter(x=>/^(submitted|endorsed|confirmed)$/.test(x.status)&&x.image)};store.set('ons_reports',RP.list)}catch(e){}}
-repFeed();setInterval(repFeed,30*6e4);
+repFeed();setInterval(repFeed,16*6e4);
 const rpDay=d=>new Date(d).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'});
 function repShow(){const x=RP.list[rpi++%RP.list.length],ok=x.status==='confirmed',en=ok||x.status==='endorsed',who=(x.endorsed_by||[]).join(' and '),m=/_(\d{4})(\d\d)(\d\d)\d{6}$/.exec(x.id),sent=m?rpDay(`${m[1]}-${m[2]}-${m[3]}T12:00:00Z`):'';
   clearInterval(cAnim);$('cand').classList.remove('rpEv');$('cand').classList.add('rep');
   $('cK').textContent="Comet Hunter · Greg's own report";
-  $('cH').innerHTML=`${ok?'Greg found a comet!':'Did Greg find a comet?'}<span class="tier strong">${ok?'Confirmed':en?'Endorsed':'Reported'}</span>`;
+  $('cH').innerHTML=`${ok?'Greg found a comet!':'Did Greg find a comet?'}<span class="tier ${ok?'strong':en?'':'sent'}">${ok?'Confirmed':en?'Endorsed':'Reported'}</span>`;
   $('cS').textContent=`${x.camera} camera · ${rpDay(x.first)}, ${tFmtU(x.first)}–${tFmtU(x.last)} UTC · ${x.frames} images`;
   $('rpI').src=RPB+x.image;
   $('rpA').innerHTML=`<b>See the dot in the circle?</b> That is ${x.frames} pictures added together. It is too faint to trust in just one, but it adds up along a path.${x.group?` It may belong to the ${esc(x.group)} family${x.group==='Kreutz'?', pieces of a giant comet that broke apart long ago':' of comets, which travel on similar paths'}.`:''}`;
@@ -1209,7 +1210,7 @@ function repShow(){const x=RP.list[rpi++%RP.list.length],ok=x.status==='confirme
   $('rpB').innerHTML=(ok?'The Sungrazer Project has <b>confirmed</b> it.':`${sent?`Greg sent it in on ${esc(sent)}. `:''}${en&&who?`<b>${esc(who)}</b> endorsed it. `:''}The Sungrazer Project is still to confirm it, so for now it is a <b>possible</b> comet.`);
   $('cF').innerHTML='Follow it and hunt with us: <b>comets.ournightsky.us</b>';
   $('cfT').textContent=`${x.camera}: the Sun is behind the disk`;
-  const c=$('cfr').getContext('2d'),W=620,P=RPX[x.id];c.fillStyle='#000';c.fillRect(0,0,W,W);
+  const c=$('cfr').getContext('2d'),W=620,P=csXY(x);c.fillStyle='#000';c.fillRect(0,0,W,W);
   loadPic(RPB+(x.track||x.image)).then(im=>{if(!im||!$('cand').classList.contains('rep'))return;let q=0;const N=im.width;
     const put=()=>{const z=P&&q>=16,mx=P?P.reduce((a,p)=>a+p[0],0)/P.length:0,my=P?P.reduce((a,p)=>a+p[1],0)/P.length:0,w=z?300:N,x0=z?Math.max(0,Math.min(N-w,mx-w/2)):0,y0=z?Math.max(0,Math.min(N-w,my-w/2)):0,s=W/w;
       c.drawImage(im,x0,y0,w,w,0,0,W,W);

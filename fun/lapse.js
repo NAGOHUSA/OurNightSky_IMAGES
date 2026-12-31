@@ -12,7 +12,7 @@ const lpM=v=>v>=1e6?`${(v/1e6).toFixed(1)} million`:(Math.round(v/1e4)*1e4).toLo
 const LP_FAM={Kreutz:['Kreutz family','Pieces of one giant comet that broke apart long ago. They all dive at the Sun on nearly the same path.'],
   Meyer:['Meyer family','Small comets that share one path around the Sun. Nobody knows which comet they came from.'],
   Marsden:['Marsden family','Small comets that share one path around the Sun and may come back every few years.'],Kracht:['Kracht family','Small comets that share one path around the Sun and may come back every few years.']};
-function lpPanel(s,h,p,rows,x,y){$('lpK').textContent=`Comet time-lapse · step ${s+1} of 5`;$('lpH').textContent=h;$('lpP').innerHTML=p;$('lpR').innerHTML=rows.map(r=>`<div>${r}</div>`).join('');$('lpX').textContent=x;$('lpY').textContent=y}
+function lpPanel(s,h,p,rows,x,y){$('lpK').textContent=`Comet time-lapse · step ${s+1} of 5`;$('lpH').textContent=h;$('lpP').innerHTML=p;$('lpR').innerHTML=rows.map(r=>`<div>${r}</div>`).join('');$('lpX').textContent=x;$('lpX').style.color='';$('lpY').textContent=y}
 function lpStop(){clearInterval(lpTm);lpTm=null}
 // one picture out of a sheet
 const lpTile=(g,im,i,cols,w,h,x,y,W,H)=>g.drawImage(im,i%cols*w,Math.floor(i/cols)*h,w,h,x,y,W,H);
@@ -48,9 +48,9 @@ function lpStart(){funStop();lpStop();repFeed().then(()=>{const A=lpL();if(curSc
          g.setLineDash([8,8]);g.strokeStyle='#ff8a80';g.beginPath();g.moveTo(640,Y(5));g.lineTo(1016,Y(5));g.stroke();g.setLineDash([]);phText(g,'luck can reach this',1012,Y(5)+30,24,'#ff8a80','right');
          g.strokeStyle='#7fe3d0';g.lineWidth=6;g.lineJoin='round';g.beginPath();for(let i=0;i<=k;i++)i?g.lineTo(X(i),Y(S[i])):g.moveTo(X(i),Y(S[i]));g.stroke();g.fillStyle='#ffd27f';g.beginPath();g.arc(X(k),Y(S[k]),11,0,7);g.fill();
          phText(g,'more pictures →',825,508,24,'#c9d3e3','center');phText(g,`${S[k].toFixed(1)}×`,825,564,46,'#ffd27f','center',700)}},
-      {in:()=>lpPanel(4,ok?'A real comet!':'So, what is it?',fam?`It moves like the <b>${fam[0]}</b>. ${fam[1]}`:'It moves like a small comet passing close to the Sun.',
+      {in:()=>{lpPanel(4,ok?'A real comet!':'So, what is it?',fam?`It moves like the <b>${fam[0]}</b>. ${fam[1]}`:'It moves like a small comet passing close to the Sun.',
           [`Speed: at least <b>${mph} mph</b>`,`It crossed at least <b>${lpM(lpFar(L))} miles</b> while SOHO watched`,`At least <b>${lpM(L.near*432288)} miles</b> from the Sun`],
-          ok?'Confirmed!':x.status==='endorsed'?`Endorsed by ${names.length>2?names.length+' comet hunters':names.join(' and ')}`:'Reported to the Sungrazer Project',ok?'The Sungrazer Project says it is real, and Greg gets the credit.':gone?'Greg found it in old pictures. Now the experts decide.':'Now the experts decide if it is really a comet.'),
+          ok?'Confirmed!':x.status==='endorsed'?`Endorsed by ${names.length>2?names.length+' comet hunters':names.join(' and ')}`:'Reported to the Sungrazer Project',ok?'The Sungrazer Project says it is real, and Greg gets the credit.':gone?'Greg found it in old pictures. Now the experts decide.':'Now the experts decide if it is really a comet.');$('lpX').style.color=csCo(x)},
        draw:t=>{const s=540/1024,u=Math.min(1,Math.max(0,(t-1.5)/7)),v=u*(n-1),a=Math.min(n-2,Math.floor(v)),f=v-a,P=i=>[258+L.x[i]*s,L.y[i]*s],p0=P(a),p1=P(a+1),px=p0[0]+(p1[0]-p0[0])*f,py=p0[1]+(p1[1]-p0[1])*f,sx=258+L.sun[0]*s,sy=L.sun[1]*s;g.fillStyle='#04060c';g.fillRect(0,0,1056,594);lpTile(g,W,Math.min(n-1,Math.round(v)),5,440,440,258,0,540,540);
          g.strokeStyle='#ffd27f';g.lineWidth=4;g.beginPath();for(let i=0;i<=a;i++){const q=P(i);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.lineTo(px,py);g.stroke();csComet(g,px,py,Math.atan2(p1[1]-p0[1],p1[0]-p0[0]),9,'#fff2c9',t);
          g.fillStyle='#ffd27f';g.beginPath();g.arc(sx,sy,L.rsun*s,0,7);g.fill();phText(g,'Sun',sx,sy+9,26,'#04060c','center',700);
