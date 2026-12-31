@@ -330,11 +330,12 @@ export default {
       // a tap on the phone page: only things that are open right now, and never free text except a short, filtered constellation name
       const voter = clip(b.voter, 24).replace(/\s/g, ''), k = String(b.k || ''), s = await skyNow(db, now);
       if (voter.length < 8) return json({ error: 'bad voter' }, 400);
-      if (!s.on) return json({ error: 'closed' }, 409);
+      if (!s.on && k !== 'bingo') return json({ error: 'closed' }, 409);
       let v = '';
       if (k === 'peek' || k === 'light') { if (!(s[k] || []).includes(b.v)) return json({ error: 'closed' }, 409); v = b.v; }
       else if (k === 'exit') { if (!s.exit || now > s.exit.until) return json({ error: 'closed' }, 409); if (!['left', 'right', 'top', 'bottom'].includes(b.v)) return json({ error: 'bad' }, 400); v = b.v; }
       else if (k === 'square') { if (!s.square) return json({ error: 'closed' }, 409); if (!/^[a-d][1-3]$/.test(String(b.v))) return json({ error: 'bad' }, 400); v = b.v; }
+      else if (k === 'bingo') { if (!['plane', 'bird', 'sat', 'moon', 'cloud', 'trail', 'bug', 'kite'].includes(String(b.v))) return json({ error: 'bad' }, 400); v = b.v; }
       else if (k === 'draw') {
         const d = b.v || {}, i = Array.isArray(d.i) ? d.i.slice(0, 9).map(Number) : [], w = String(d.w || '').replace(/[^\p{L} '-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 18);
         if (!s.draw || d.id !== s.draw.id) return json({ error: 'closed' }, 409);
@@ -435,6 +436,9 @@ input{font:16px system-ui;width:100%;padding:12px;border-radius:12px;border:1px 
 <div class="card"><h2>🔭 Your sky right now</h2><p>Tell everyone watching what you can see.</p>
 <div class="grid"><button data-k="clear">✨ Clear</button><button data-k="cloudy">☁️ Cloudy</button><button data-k="meteor">☄️ I saw a meteor!</button><button data-k="iss">🛰️ I saw the space station</button></div><div class="ok" id="repOk"></div></div>
 
+<div class="card" id="cBingo"><h2>🎯 Sky Bingo</h2><p>Tap what you spot. Marks show on the stream. Just for fun: no prize, and never for a like or a subscribe.</p>
+<div class="grid" id="bnPh"><button data-b="plane">✈️ Plane</button><button data-b="bird">🐦 Bird</button><button data-b="sat">🛰️ Satellite</button><button data-b="moon">🌙 Moon</button><button data-b="cloud">☁️ Cloud</button><button data-b="trail">〰️ Contrail</button><button data-b="bug">🪲 Bug</button><button data-b="kite">🪁 Kite</button></div><div class="ok" id="bnOk"></div></div>
+
 
 <p class="foot"><a href="https://www.youtube.com/@ournightskyus/live">Watch the live stream</a> · We only keep your city, never your exact location.<br>Our Night Sky · Keep looking up!</p>
 <script>
@@ -462,6 +466,8 @@ $('pinBtn').onclick=async()=>{$('pinBtn').disabled=true;const r=await post('/api
   if(r.ok){$('pinBtn').textContent='🌟 You\\'re on the map!';$('pinBtn').classList.add('done');$('pinOk').textContent=r.dup?'Your light is already glowing tonight. Look for it on the viewer map!':'Look for your light on the viewer map. It shows up within a few seconds.'}else{$('pinBtn').disabled=false;$('pinOk').textContent='Hmm, that didn\\'t work. Try again or change your city.'}};
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await post('/api/report',{k:b.dataset.k}).catch(()=>({}));b.classList.add('done');
   $('repOk').textContent=r.ok?(b.dataset.k==='meteor'?'☄️ Wow! Counted. Keep watching!':b.dataset.k==='iss'?'🛰️ Awesome! Wave at the crew!':'Thanks! Shared with everyone watching.'):'Try again in a moment.';setTimeout(()=>{b.disabled=false;b.classList.remove('done')},180000)});
+document.querySelectorAll('[data-b]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await post('/api/skyact',{voter,k:'bingo',v:b.dataset.b}).catch(()=>({}));
+  $('bnOk').textContent=r.ok?'Marked! Watch the stream.':'Try again in a moment.';if(r.ok)b.classList.add('done');setTimeout(()=>{b.disabled=false},8000)});
 function showRound(r){round=r;const g=$('gOpts');g.innerHTML='';$('gOk').textContent='';const open=r.k!=='board'&&Date.now()+skew<r.close;
   if(r.k==='vote'){$('gT').textContent='🔭 You pick what\\'s next';$('gQ').textContent=open?'What should the stream show next?':'Votes are in! Watch the stream.'}
   else if(r.k==='trivia'){$('gT').textContent='✨ Sky trivia';$('gQ').textContent=r.q}
