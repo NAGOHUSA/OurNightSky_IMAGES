@@ -790,6 +790,8 @@ def vertical_may_start(s, now):
     Start only in the handoff before a main switch, and only if that main switch has not happened yet."""
     if not s.get('id') or not s.get('since'):
         return False
+    if now < (s.get('vertical') or {}).get('backoff_until', 0):
+        return False
     win = vertical_lead_window(now)
     if not win:
         return False
@@ -907,10 +909,22 @@ def vertical_prepare(yt, s, vs, stream):
     return b['id']
 
 
+def delete_upcoming_vertical(yt, main_id, vid, why):
+    """Delete a vertical broadcast only if it is still Upcoming (created/ready) with no actualStartTime and not the main show."""
+    b = yt.broadcasts(id=vid)
+    if not b:
+        return True
+    if b[0]['status']['lifeCycleStatus'] not in ('created', 'ready') or b[0]['snippet'].get('actualStartTime') or (main_id and vid == main_id):
+        return False
+    yt.call('DELETE', 'liveBroadcasts', id=vid)
+    print(f'removed vertical {vid}: {why}')
+    return True
+
+
 def vertical_go_live(yt, vs, new):
     begun = time.time()
     state = 'missing'
-    for n in range(18):
+    for n in range(12):
         b = yt.broadcasts(id=new)
         state = b[0]['status']['lifeCycleStatus'] if b else 'missing'
         if state == 'live':
@@ -925,6 +939,15 @@ def vertical_go_live(yt, vs, new):
             except ApiError as e:
                 print(f'vertical going live, {state}:', e)
         time.sleep(PAUSE)
+    # Remove immediately so an Upcoming vertical broadcast does not break YouTube's channel-wide player,
+    # and back off for an hour so vertical_step will not immediately recreate one in the same handoff window.
+    try:
+        if delete_upcoming_vertical(yt, vs.get('linked_main'), new, 'it did not go live'):
+            vs.pop('next', None)
+    except Exception as e:
+        print('could not remove the failed vertical broadcast:', e)
+    vs['dark'] = 0
+    vs['backoff_until'] = max(vs.get('backoff_until', 0), time.time() + 3600)
     raise RuntimeError(f'vertical {new} did not go live (last state: {state})')
 
 
@@ -1099,13 +1122,10 @@ def clear_stuck_vertical(yt, s):
     if DRY or not vid or time.time() - vs.get('made', 0) < 600:
         return
     try:
-        b = yt.broadcasts(id=vid)
-        if b:
-            if b[0]['status']['lifeCycleStatus'] not in ('created', 'ready') or b[0]['snippet'].get('actualStartTime') or vid == s.get('id'):
-                return
-            yt.call('DELETE', 'liveBroadcasts', id=vid)
-            print(f'removed vertical {vid}: it never went live')
-        vs.pop('next', None)
+        if delete_upcoming_vertical(yt, s.get('id'), vid, 'it never went live'):
+            vs.pop('next', None)
+            vs['dark'] = 0
+            vs['backoff_until'] = max(vs.get('backoff_until', 0), time.time() + 3600)
     except Exception as e:
         print('could not remove the stuck vertical broadcast:', e)
 

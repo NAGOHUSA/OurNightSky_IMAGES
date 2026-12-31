@@ -352,6 +352,39 @@ class LiveTests(unittest.TestCase):
             self.assertFalse(self._stuck(state)[0], state)
         self.assertFalse(self._stuck('ready', actualStartTime='2026-12-31T06:00:00Z')[0])
 
+    def test_stuck_cleanup_sets_backoff_so_vertical_does_not_recreate(self):
+        now = live.dt.datetime(2026, 12, 31, 14, 22, tzinfo=live.ET).timestamp()
+        yt = FakeYT()
+        yt.broadcasts_active.append({'id': 'vert-next', 'status': {'lifeCycleStatus': 'ready'}, 'snippet': {}, 'contentDetails': {}})
+        s = self._main_state(live.dt.datetime(2026, 12, 31, 5, 40, tzinfo=live.ET).timestamp())
+        s['vertical'] = {'next': 'vert-next', 'made': now - 700, 'dark': 5}
+        with mock.patch.object(live.time, 'time', return_value=now), mock.patch('builtins.print'):
+            live.clear_stuck_vertical(yt, s)
+            self.assertFalse(live.vertical_may_start(s, now))
+        self.assertEqual([c[2] for c in yt.calls if c[0] == 'DELETE'], [{'id': 'vert-next'}])
+        self.assertNotIn('next', s['vertical'])
+        self.assertGreater(s['vertical']['backoff_until'], now)
+
+    def test_failed_vertical_go_live_deletes_immediately_and_backs_off(self):
+        now = live.dt.datetime(2026, 12, 31, 14, 12, tzinfo=live.ET).timestamp()
+        yt = FakeYT()
+        yt.broadcasts_active.append({'id': 'vert-stuck', 'status': {'lifeCycleStatus': 'ready'}, 'snippet': {}, 'contentDetails': {}})
+        orig_call = yt.call
+        def fail_transition(method, path, **kw):
+            if path == 'liveBroadcasts/transition':
+                raise live.ApiError(403, 'invalidTransition')
+            return orig_call(method, path, **kw)
+        yt.call = fail_transition
+        s = self._main_state(live.dt.datetime(2026, 12, 31, 5, 40, tzinfo=live.ET).timestamp())
+        vs = s['vertical'] = {'next': 'vert-stuck', 'made': now, 'dark': 3, 'linked_main': 'main-live'}
+        with mock.patch.object(live.time, 'time', return_value=now), mock.patch.object(live.time, 'sleep'), mock.patch('builtins.print'):
+            with self.assertRaises(RuntimeError):
+                live.vertical_go_live(yt, vs, 'vert-stuck')
+            self.assertFalse(live.vertical_may_start(s, now))
+        self.assertEqual([c[2] for c in yt.calls if c[0] == 'DELETE'], [{'id': 'vert-stuck'}])
+        self.assertNotIn('next', vs)
+        self.assertEqual(vs['dark'], 0)
+
 
 if __name__ == '__main__':
     unittest.main()
