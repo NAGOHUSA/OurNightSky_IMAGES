@@ -153,7 +153,7 @@ body.see-on #seeC{opacity:1}#seeC small{display:block;color:var(--warm);font:600
 .live{display:inline-flex;align-items:center;gap:8px;margin-left:14px;font:600 24px Outfit;color:#ff6b6b;vertical-align:middle}
 .live i{width:10px;height:10px;border-radius:50%;background:#ff4d4d;animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.25}}
-.vw{display:none;margin-left:12px;font:500 24px Outfit;color:#dfe7f3;background:rgba(10,18,38,.7);border:1px solid var(--line);border-radius:999px;padding:3px 12px;vertical-align:middle}.vw.on{display:inline-block}
+.vw{display:none;margin-left:12px;font:500 24px Outfit;color:#dfe7f3;background:rgba(10,18,38,.7);border:1px solid var(--line);border-radius:999px;padding:3px 12px;vertical-align:middle}html body .vw,html body #vw{display:none!important}
 .spon{display:none;margin:10px 0 0 auto;width:max-content;max-width:520px;white-space:nowrap;background:rgba(255,210,127,.1);border:1px solid rgba(255,210,127,.4);border-radius:99px;padding:5px 16px;transition:opacity .6s}.spon small{font:500 24px Outfit;color:var(--dim);margin-right:8px}.spon b{font:600 24px Outfit;color:#ffd27f}body.spon-on .spon{display:block}body.short .spon,body.sleep .spon,body.prayer-on .spon{display:none!important}
 body.chat-on .lthird{opacity:0!important;transition:opacity .3s!important}
 .clock{text-align:right}.clock .big{font:300 64px/1 Outfit}.clock p{margin:6px 0 0;color:var(--dim);font-size:24px}
@@ -162,7 +162,7 @@ body.chat-on .lthird{opacity:0!important;transition:opacity .3s!important}
 body.event #ribbon{display:block}
 </style>
 <header class="top">
-  <div class="brand"><h1><img class="nmI" src="brand/name.png" alt="Our Night Sky" width="800" height="161"><span class="live"><i></i>LIVE</span><span class="vw" id="vw"></span></h1><p id="sub">The sky right now</p><div class="hrow"><div class="snpill" id="snPill" style="display:none"></div><div class="goal" id="goal"><span id="gT"></span><i><b id="gB"></b></i></div></div></div>
+  <div class="brand"><h1><img class="nmI" src="brand/name.png" alt="Our Night Sky" width="800" height="161"><span class="live"><i></i>LIVE</span></h1><p id="sub">The sky right now</p><div class="hrow"><div class="snpill" id="snPill" style="display:none"></div><div class="goal" id="goal"><span id="gT"></span><i><b id="gB"></b></i></div></div></div>
   <div class="clock"><div class="big" id="clk"></div><p id="clk2"></p><div class="spon" id="spon"><small>☕ This page sponsored by</small><b id="sponN"></b></div></div>
 </header>
 <style>
@@ -2822,11 +2822,11 @@ async function findLive(){if(Date.now()-liveAt<5*6e4)return;liveAt=Date.now();
     if(ids){const v=await j(`https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails&id=${ids}&key=${encodeURIComponent(YTK)}`);const it=(v.items||[]).find(x=>x.liveStreamingDetails&&x.liveStreamingDetails.actualStartTime&&!x.liveStreamingDetails.actualEndTime);if(it)id=it.id}}catch(e){}}
   if(!id&&Date.now()-ytSearchAt>30*6e4){ytSearchAt=Date.now();try{const s=await j(`https://www.googleapis.com/youtube/v3/search?part=id&channelId=${encodeURIComponent(YTC)}&eventType=live&type=video&key=${encodeURIComponent(YTK)}`);id=s.items&&s.items[0]&&s.items[0].id.videoId}catch(e){}}
   if(id){YTV=id;store.set('ons_vid',YTV)}}
-async function viewers(){if(!YTK)return;const el=$('vw');
+async function viewers(){if(!YTK)return;
   try{if(!YTV&&YTC)await findLive();
     if(!YTV)throw 0;const v=await j(`https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails&id=${encodeURIComponent(YTV)}&key=${encodeURIComponent(YTK)}`),n=v.items&&v.items[0]&&v.items[0].liveStreamingDetails&&v.items[0].liveStreamingDetails.concurrentViewers;
     if(n==null){if(!qs.get('vid')){YTV=null;store.set('ons_vid',null)}throw 0}
-    el.textContent=`${(+n).toLocaleString()} watching now`;el.classList.add('on')}catch(e){el.classList.remove('on')}}
+    }catch(e){}}
 const tFmtU=iso=>iso?String(iso).slice(11,16):'—';
 const GAL=["images/night-sky- (1).jpg", "images/night-sky- (10).jpg", "images/night-sky- (11).jpg", "images/night-sky- (12).jpg", "images/night-sky- (16).jpg", "images/night-sky- (17).jpg", "images/night-sky- (18).jpg", "images/night-sky- (19).jpg", "images/night-sky- (20).jpg", "images/night-sky- (21).jpg", "images/night-sky- (22).jpg", "images/night-sky- (23).jpg", "images/night-sky- (24).jpg", "images/night-sky- (25).jpg", "images/night-sky- (26).jpg", "images/night-sky- (28).jpg", "images/night-sky- (29).jpg", "images/night-sky- (30).jpg", "images/night-sky- (31).jpg", "images/night-sky- (32).jpg", "images/night-sky- (33).jpg", "images/night-sky- (35).jpg", "images/night-sky- (36).jpg", "images/night-sky- (37).jpg", "images/night-sky- (38).jpg", "images/night-sky- (39).jpg", "images/night-sky- (40).jpg", "images/night-sky- (41).jpg", "images/night-sky- (43).jpg", "images/night-sky- (44).jpg", "images/night-sky- (45).jpg", "images/night-sky- (46).jpg", "images/night-sky- (47).jpg", "images/night-sky- (48).jpg", "images/night-sky- (6).jpg"],GB='https://raw.githubusercontent.com/NAGOHUSA/OurNightSky_IMAGES/main/';
 // gallery: the older GitHub photos alternate with Greg's Seestar S50 captures (gallery/seestar.json, served from this folder)
@@ -4792,8 +4792,8 @@ const quotaAdd=n=>{const q=quota();q.u+=n;store.set('ons_q',q)};
 function chatGap(){const q=quota(),n=etNow(),m=n.getHours()*60+n.getMinutes(),busy=Date.now()-msgAt<10*6e4||(m>=1245&&m<1270)||(n.getDay()===6&&m>=1195&&m<1252);
   return q.u-(q.s||0)>QCAP*q.f+400&&!busy?5*6e4:busy&&q.u<9000?6e4:2*6e4}
 async function ytj(u){if(Date.now()<ytOff)throw 0;quotaAdd(u.includes('liveChat/messages')?5:1);const r=await fetch(u,{cache:'no-store'});if(r.ok)return r.json();if(r.status===403||r.status===429){const t=await r.text();if(/quota|rateLimit/i.test(t)){ytOff=Date.now()+15*6e4;const q=quota();if(!q.over){q.over=new Date().toISOString()+' at '+q.u;store.set('ons_q',q)}}}throw 0}
-// Shown only when 5 or more are watching (Greg, 2026-12-28)
-const VW_MIN=5,vwShow=n=>{const el=$('vw');if(n!=null){vwAt=Date.now();el.textContent=`${(+n).toLocaleString()} watching now`;el.classList.toggle('on',+n>=VW_MIN)}else if(Date.now()-vwAt>10*6e4)el.classList.remove('on')};
+// Greg, 2026-12-31: no on-screen viewer count, at any number. This only tracks when a count last arrived.
+const vwShow=n=>{if(n!=null)vwAt=Date.now()};
 let liveChat=null,chatTok=null,chatPrimed=false,goal={likes:null,subs:null},gi2=0;
 const nextGoal=n=>{const L3=[10,25,50,100,150,200,250,300,400,500,750,1000,1500,2000,2500,3000,4000,5000,7500,10000,15000,20000,25000,50000,100000];return L3.find(x=>x>n)||Math.ceil((n+1)/50000)*50000};
 function goalShow(){const g=$('goal'),opts=[];if(goal.likes!=null)opts.push(['likes','❤','likes on this stream',goal.likes]);if(goal.subs!=null)opts.push(['subs','★','subscribers',goal.subs]);
@@ -6535,7 +6535,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1798731246';
+const BUILD='1798735204';
 setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking'||curScene==='fw')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
