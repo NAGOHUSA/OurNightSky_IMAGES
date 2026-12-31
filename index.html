@@ -4986,22 +4986,30 @@ async function scopePoll(){const v=await scopeRead();scopeSt=v&&v.t?v:null;const
   if(l&&MODE==='stream'&&sceneT&&curScene!=='scope'&&curScene!=='prayer'&&curScene!=='quiz'&&curScene!=='breaking'){clearTimeout(sceneT);scene()}
   scopeWas=l;document.body.classList.toggle('scope-live',l)}
 // corner window: crop to the bright part (the Moon or a planet) so it fills the box; never enlarged past the frame's own pixels
-const scSm=document.createElement('canvas');
+const scSm=document.createElement('canvas'),scEd=document.createElement('canvas');let scBg=[2,4,10];
 function scopeCrop(im,BW=341,BH=192){const W=im.naturalWidth,H=im.naturalHeight,k=Math.min(1,80/Math.max(W,H)),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));
   scSm.width=w;scSm.height=h;const g=scSm.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,w,h);const d=g.getImageData(0,0,w,h).data;
-  let x0=w,y0=h,x1=-1,y1=-1,mx=0;for(let i=0;i<d.length;i+=4){const v=d[i]+d[i+1]+d[i+2];if(v>mx)mx=v}
-  const th=Math.max(60,mx*.25);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i]+d[i+1]+d[i+2]>=th){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
-  if(x1<0||mx<90)return null;const bw=(x1-x0+1)/k*1.15,bh=(y1-y0+1)/k*1.15,cx=(x0+x1+1)/2/k,cy=(y0+y1+1)/2/k;
+  // the sky's own brightness (middle value along the frame's edge) comes off first: a blue daytime sky is not the object
+  const E=[[],[],[]];for(let y=0;y<h;y++)for(let x=0;x<w;x+=(y&&y<h-1)?Math.max(1,w-1):1){const i=(y*w+x)*4;for(let c=0;c<3;c++)E[c].push(d[i+c])}
+  scBg=E.map(a=>a.sort((p,q)=>p-q)[a.length>>1]);const b0=scBg[0]+scBg[1]+scBg[2];
+  let x0=w,y0=h,x1=-1,y1=-1,mx=0;for(let i=0;i<d.length;i+=4){const v=d[i]+d[i+1]+d[i+2]-b0;if(v>mx)mx=v}
+  const day=b0>90,th=Math.max(day?30:60,mx*.25);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i]+d[i+1]+d[i+2]-b0>=th){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+  if(x1<0||mx<(day?50:90))return null;const bw=(x1-x0+1)/k*1.15,bh=(y1-y0+1)/k*(BH>300?1.28:1.15),cx=(x0+x1+1)/2/k,cy=(y0+y1+1)/2/k;
   const sc=Math.min(1,BW/bw,BH/bh),sw=Math.min(W,BW/sc),sh=Math.min(H,BH/sc);
   return [Math.max(0,Math.min(W-sw,cx-sw/2)),Math.max(0,Math.min(H-sh,cy-sh/2)),sw,sh]}
+// draws the picture in the middle of a w x h box and carries its own sky color on to both sides, so a tall picture has no black bars (Greg, 2026-12-31)
+// r = the crop, or null = the whole frame. Where the object itself touches the edge, the plain sky color is used instead of smearing it
+function scopeDraw(g,im,r,w,h){const q=r||[0,0,im.naturalWidth,im.naturalHeight],s=Math.min(w/q[2],h/q[3]),dw=q[2]*s,dh=q[3]*s,x=(w-dw)/2,y=(h-dh)/2,N=12;
+  g.fillStyle=`rgb(${scBg})`;g.fillRect(0,0,w,h);
+  if(x>1){scEd.width=2;scEd.height=N;const e=scEd.getContext('2d',{willReadFrequently:true}),sw=q[2]*.03;e.imageSmoothingQuality='high';e.drawImage(im,q[0],q[1],sw,q[3],0,0,1,N);e.drawImage(im,q[0]+q[2]-sw,q[1],sw,q[3],1,0,1,N);
+    const p=e.getImageData(0,0,2,N).data;for(const k of[0,1]){const l=g.createLinearGradient(0,y,0,y+dh),C=[];for(let j=0;j<N;j++){const i=(j*2+k)*4;C.push([p[i],p[i+1],p[i+2]])}const hit=r&&C.some(c=>c.some((v,n)=>Math.abs(v-scBg[n])>18));C.forEach((c,j)=>l.addColorStop((j+.5)/N,`rgb(${hit?scBg:c})`));g.fillStyle=l;g.fillRect(k?w-x-1:0,0,x+1,h)}}
+  g.drawImage(im,q[0],q[1],q[2],q[3],x,y,dw,dh);return s}
 function scopePip(){if(!document.body.classList.contains('scope-live')||curScene==='scope')return;const n=new Image();
-  n.onload=()=>{$('scPi').src=n.src;let ok=false;try{const r=scopeCrop(n);if(r){const c=$('scPc'),g=c.getContext('2d');g.fillStyle='#02040a';g.fillRect(0,0,341,192);
-      const s=Math.min(341/r[2],192/r[3]),dw=r[2]*s,dh=r[3]*s;g.drawImage(n,r[0],r[1],r[2],r[3],(341-dw)/2,(192-dh)/2,dw,dh);ok=true}}catch(e){}
+  n.onload=()=>{$('scPi').src=n.src;let ok=false;try{const r=scopeCrop(n);scopeDraw($('scPc').getContext('2d'),n,r,341,192);ok=true}catch(e){}
     $('scPip').classList.toggle('crop',ok)};n.src=SCOPE+'live.jpg?'+Date.now()}
 if(MODE==='stream'){scopePoll();setInterval(scopePoll,15000);setInterval(scopePip,3000)}
 function scopeStart(){scopeStop();const im=$('scI');im.classList.remove('on');
-  const tick=()=>{const n=new Image();n.onload=()=>{im.src=n.src;im.classList.add('on');let ok=false;try{const r=scopeCrop(n,1056,594);if(r){const c=$('scCv'),g=c.getContext('2d');g.fillStyle='#02040a';g.fillRect(0,0,1056,594);
-      const s=Math.min(1056/r[2],594/r[3]),dw=r[2]*s,dh=r[3]*s;luSc=s;g.drawImage(n,r[0],r[1],r[2],r[3],(1056-dw)/2,(594-dh)/2,dw,dh);ok=true}}catch(e){}$('scope').classList.toggle('crop',ok);luTick(ok,luSc,n.naturalWidth)};n.src=SCOPE+'live.jpg?'+Date.now();
+  const tick=()=>{const n=new Image();n.onload=()=>{im.src=n.src;im.classList.add('on');let ok=false,drawn=false;try{const r=scopeCrop(n,1056,594);luSc=scopeDraw($('scCv').getContext('2d'),n,r,1056,594);drawn=true;ok=!!r}catch(e){}$('scope').classList.toggle('crop',drawn);luTick(ok,luSc,n.naturalWidth)};n.src=SCOPE+'live.jpg?'+Date.now();
     const l=scopeLive();$('scope').classList.toggle('lost',!l);$('scS').textContent=l?'Real time · updates every few seconds':'Telescope signal lost · back soon';
     const tg=scopeSt&&typeof scopeSt.target==='string'&&scopeSt.target.trim().slice(0,40);$('scD1').textContent=$('scTg').textContent=tg?`Now: ${tg}`:"Tonight's target, live";if(luSaid&&$('luO').dataset.t)$('scD1').textContent=$('luO').dataset.t};
   tick();scopeT=setInterval(tick,2500);let tp=0;
@@ -6508,7 +6516,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1798680129';
+const BUILD='1798725153';
 setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
