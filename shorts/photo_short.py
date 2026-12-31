@@ -30,7 +30,7 @@ photo.json (Greg, 2026-12-30: fast paced, with a hook, and funny):
  - zoom (1 to 3) and focus (0 to 1 in the original photo) pick the crop. Left out, the crops alternate automatically.
  - move: "cut" (default, hard cut) or "whip" (quick whip pan from the previous crop).
 Fresh and varied (Greg, 2026-12-30: "mix up the music each time, let's get Greg involved sometimes, keep each short new and fresh"):
-  "music": "funk",       optional: brightpop, chiptune, funk, surf, pizzicato, synthwave, ukulele or ska. Left out, shorts/music_pool.py
+  "music": "funk",       optional: brightpop, chiptune, funk, surf, pizzicato, synthwave, ukulele, ska, disco, march, bossa, ragtime, calypso or electro. Left out, shorts/music_pool.py
                          picks one that was not used in the 6 days before "date" (logged in shorts/music_log.tsv).
   "greg": true,          optional: cartoon Greg (blue planets tee) stands on the right and talks. Beats of type "g" are Greg's bubbles.
                          Left out, Greg joins about 1 photo Short in 3 (by date and photo). Use him as the straight man or explainer.

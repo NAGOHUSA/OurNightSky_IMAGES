@@ -2,11 +2,12 @@
 """A pool of original upbeat music for Our Night Sky Shorts, generated from scratch (nothing to license).
 Greg, 2026-12-30: "Let's mix up the music each time".
 
-Eight styles: brightpop, chiptune, funk, surf, pizzicato, synthwave, ukulele, ska.
+Fourteen styles: brightpop, chiptune, funk, surf, pizzicato, synthwave, ukulele, ska, disco, march, bossa,
+ragtime, calypso, electro. Fourteen lets two Shorts a day go a whole week with no repeated style.
 pick(date, name, key, log=True) returns a style name:
  - "name" (from the Short's JSON, "music") wins if given;
- - otherwise it rotates through the pool by date and key, skipping any style used in the 6 days before "date"
-   (and any style already used that day), as logged in shorts/music_log.tsv.
+ - otherwise it rotates through the pool by date and key, skipping any style used within 6 days of "date", before or after
+   (so Shorts rendered out of calendar order still differ), as logged in shorts/music_log.tsv.
 log_use(date, style, key, out) appends a row to shorts/music_log.tsv (renderers call it unless --nolog).
 render(style, seconds) returns a mono float array at 44100 Hz, peak about 0.9."""
 import datetime
@@ -18,7 +19,8 @@ import numpy as np
 SR = 44100
 D = pathlib.Path(__file__).resolve().parent
 LOG = D / 'music_log.tsv'
-STYLES = ['brightpop', 'chiptune', 'funk', 'surf', 'pizzicato', 'synthwave', 'ukulele', 'ska']
+STYLES = ['brightpop', 'chiptune', 'funk', 'surf', 'pizzicato', 'synthwave', 'ukulele', 'ska',
+          'disco', 'march', 'bossa', 'ragtime', 'calypso', 'electro']
 
 
 def _log_rows():
@@ -47,7 +49,7 @@ def pick(date, name=None, key='', log=True):
             dd = datetime.date.fromisoformat(p[0])
         except ValueError:
             continue
-        if 0 <= (d - dd).days <= 6 or (dd - d).days == 0:
+        if abs((d - dd).days) <= 6:
             recent.add(p[1])
     start = (d.toordinal() * 3 + sum(map(ord, key))) % len(STYLES)
     for k in range(len(STYLES)):
@@ -314,6 +316,143 @@ def render(style, T, seed=7):
                 f = hz(horn[k % 16])
                 v = osc('saw', f, d) * (.8 + .2 * np.sin(2 * np.pi * 6 * x))
                 put(t, np.convolve(v, np.ones(4) / 4, 'same') * env(len(x), .02, .05), .075)
+
+    elif style == 'disco':
+        beat = 60 / 124
+        prog = [(57, 60, 64), (62, 65, 69), (55, 59, 62), (60, 64, 67)]   # A minor, D minor, G, C
+        mel = [81, 79, 76, 79, 77, 76, 74, 72, 76, 74, 71, 74, 79, 76, 72, 76]
+        steps = int(T / (beat / 4)) + 1
+        for k in range(steps):
+            t = k * beat / 4
+            ch = prog[(k // 16) % 4]
+            q = k % 4
+            if q == 0:
+                kick(t, .5)
+            if q == 2:
+                snare(t, .22)
+            if q == 2:
+                hat(t, .09, .09)                       # open hat on the offbeat
+            else:
+                hat(t, .04, .025)
+            if q in (1, 3):
+                put(t, tone('saw', ch[0] - 12, beat * .4, 8), .18)   # octave-jump bass
+            elif q == 0:
+                put(t, tone('saw', ch[0] - 24, beat * .4, 8), .18)
+            if q == 2:
+                for c in ch:
+                    put(t, tone('square', c + 12, .12, 12), .035)
+            if k % 2 == 0 and k % 8 != 6:
+                put(t, tone('tri', mel[(k // 2) % 16] , beat * .8, 5), .09)
+    elif style == 'march':
+        beat = 60 / 116
+        prog = [(58, 62, 65), (63, 67, 70), (58, 62, 65), (53, 58, 62)]   # Bb
+        mel = [70, 74, 77, 74, 70, 65, 70, 74, 75, 74, 72, 70, 69, 70, 72, 65]
+        for k in range(int(T / (beat / 2)) + 1):
+            t = k * beat / 2
+            ch = prog[(k // 8) % 4]
+            if k % 2 == 0:
+                put(t, tone('sin', ch[0] - 24 + (7 if (k // 4) % 2 else 0), beat * .7, 5), .26)
+                kick(t, .4)
+            else:
+                for c in ch:
+                    put(t, tone('tri', c, .18, 12), .06)
+                snare(t, .18)
+                snare(t + beat * .25, .08)
+            if k % 8 != 7:
+                d = beat * .85
+                x = ts(d)
+                f = hz(mel[k % 16])
+                v = osc('saw', f, d) * .6 + osc('square', f, d) * .3
+                put(t, np.convolve(v, np.ones(5) / 5, 'same') * env(len(x), .015, .06), .07)
+    elif style == 'bossa':
+        beat = 60 / 128
+        prog = [(60, 64, 67, 71), (57, 60, 64, 67), (62, 65, 69, 72), (55, 59, 62, 65)]   # Cmaj7 Am7 Dm7 G7
+        mel = [76, 74, 72, 71, 72, 76, 79, 76, 74, 72, 69, 72, 71, 67, 71, 74]
+        steps = int(T / (beat / 4)) + 1
+        for k in range(steps):
+            t = k * beat / 4
+            ch = prog[(k // 16) % 4]
+            s16 = k % 16
+            if s16 in (0, 6, 8, 14):
+                put(t, tone('sin', ch[0] - 24, beat * .8, 4), .24)
+            if s16 in (4, 12):
+                put(t, tone('sin', ch[0] - 17, beat * .6, 5), .16)
+            if s16 in (0, 3, 6, 10, 12):
+                for i, c in enumerate(ch[1:]):
+                    put(t + i * .008, ks(hz(c), .5, .6, .994), .06)
+            hat(t, .03 if s16 % 2 else .05, .025)
+            if s16 in (2, 7, 11):
+                snare(t, .06)
+            if k % 2 == 0 and s16 not in (6, 14):
+                put(t, ks(hz(mel[(k // 2) % 16]), .4, .5, .993), .10)
+    elif style == 'ragtime':
+        beat = 60 / 144
+        prog = [(60, 64, 67), (65, 69, 72), (67, 71, 74), (60, 64, 67)]
+        mel = [72, 76, 79, 81, 79, 76, 74, 77, 76, 74, 71, 74, 72, 67, 71, 72]
+        for k in range(int(T / (beat / 2)) + 1):
+            t = k * beat / 2
+            ch = prog[(k // 8) % 4]
+            if k % 2 == 0:
+                put(t, tone('tri', ch[0] - 24, beat * .6, 6), .24)          # oom
+            else:
+                for c in ch:
+                    put(t, tone('tri', c, .22, 10), .06)                    # pah
+            if k % 4 == 1:
+                put(t + beat * .25, tone('tri', mel[(k + 3) % 16] + 12, .15, 12), .04)
+            d = beat * (.45 if k % 2 else .9)
+            x = ts(d)
+            f = hz(mel[k % 16])
+            v = (np.sin(2 * np.pi * f * x) + .3 * np.sin(4 * np.pi * f * x)) * np.exp(-x * 7)
+            put(t, v * env(len(x)), .12)
+    elif style == 'calypso':
+        beat = 60 / 120
+        prog = [(62, 66, 69), (55, 59, 62), (57, 61, 64), (62, 66, 69)]   # D, G, A
+        mel = [78, 76, 74, 73, 74, 76, 78, 81, 79, 78, 76, 74, 73, 69, 73, 74]
+        steps = int(T / (beat / 4)) + 1
+        for k in range(steps):
+            t = k * beat / 4
+            ch = prog[(k // 16) % 4]
+            s16 = k % 16
+            if s16 in (0, 3, 6, 8, 11, 14):
+                put(t, tone('sin', ch[0] - 24 + (0 if s16 % 8 < 4 else 7), beat * .5, 5), .22)
+            if s16 in (3, 6, 11, 14):
+                for c in ch:
+                    put(t, ks(hz(c + 12), .2, .85, .986), .06)
+            if s16 in (0, 8):
+                kick(t, .35)
+            if s16 in (4, 12):
+                snare(t, .14)
+            if s16 % 2 == 1:
+                x = ts(.12)
+                put(t, np.sin(2 * np.pi * 1800 * x) * np.exp(-x * 40), .05)   # steel-pan ping
+            if s16 % 2 == 0 and s16 not in (6, 14):
+                d = beat * .45
+                x = ts(d)
+                f = hz(mel[(k // 2) % 16])
+                v = (np.sin(2 * np.pi * f * x) + .5 * np.sin(6 * np.pi * f * x)) * np.exp(-x * 8)
+                put(t, v * env(len(x)), .09)
+    elif style == 'electro':
+        beat = 60 / 128
+        prog = [(53, 56, 60), (49, 53, 56), (56, 60, 63), (51, 55, 58)]   # F minor
+        mel = [77, 80, 84, 80, 77, 75, 77, 72, 73, 77, 80, 77, 75, 72, 75, 77]
+        steps = int(T / (beat / 4)) + 1
+        for k in range(steps):
+            t = k * beat / 4
+            ch = prog[(k // 16) % 4]
+            s16 = k % 16
+            if s16 % 4 == 0:
+                kick(t, .55)
+            if s16 in (4, 12):
+                snare(t, .3)
+            hat(t, .07 if s16 % 2 else .03, .02)
+            if s16 % 2 == 1:
+                put(t, tone('square', ch[0] - 24 + (12 if s16 % 4 == 3 else 0), beat * .35, 6), .16)
+            if s16 in (2, 6, 10, 14) or s16 == 7:
+                d = beat * .4
+                x = ts(d)
+                f = hz(mel[(k // 2) % 16])
+                v = osc('saw', f, d) + .5 * osc('saw', f * 1.01, d)
+                put(t, np.convolve(v, np.ones(2) / 2, 'same') * np.exp(-x * 9) * env(len(x)), .06)
     else:
         raise ValueError(f'unknown music style: {style}')
     y = y[:int(T * SR)]
