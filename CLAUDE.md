@@ -93,6 +93,7 @@ Chat is polled once a minute (YouTube API quota), so rounds stay open at least 2
 - Phone page: https://live.ournightsky.us/play/ (repo NAGOHUSA/ONSLIVE, play/index.html, built with `node play-worker/make_site_page.js <onslive>/play/index.html`). API: Cloudflare Worker `ons-play` (https://ons-play.round-surf-f7de.workers.dev, free plan) with D1
   database `ons-play`. Source `play-worker/worker.src.js`; `python3 play-worker/build.py` makes `play-worker/dist/worker.js`
   (it injects `games-data.js`). Deploy: `npx wrangler deploy` in play-worker/, or upload dist/worker.js in the dashboard.
+- **Which broadcast is live (2026-12-31):** `publish_live` in `server/ons-live.py` sends the main broadcast's id to POST `/api/livesave` (samkey from `local.js`) when it changes and every 4 minutes; GET `/api/live` gives it to the website (`live-player.js` in ONSLIVE), null when older than 15 minutes. Deploy the Worker first, then the server file. `clear_stuck_vertical` deletes a vertical broadcast this server made that is still Upcoming after 10 minutes: one of those broke YouTube's channel-wide player on Dec 31, and the iPhone app still uses that player.
 - `games-data.js` (vote options, trivia, `roundAt()`) is shared by the stream page and the Worker. Rounds follow the
   clock (5-minute rounds: vote, trivia, leaderboard), so phones and stream always agree. Change it in one place, then
   rebuild BOTH the page (build.py) and the Worker, and deploy the Worker.

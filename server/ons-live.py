@@ -39,6 +39,8 @@ MAX_AGE = 11 * 3600   # safety net; normally the times below come first
 SWITCH_AT = ((1, 20), (5, 40), (14, 40))
 ET = ZoneInfo('America/New_York')
 APPS = os.environ.get('ONS_APPS', 'https://raw.githubusercontent.com/NAGOHUSA/ONSLIVE/main/data/apps.json')
+PLAY = os.environ.get('ONS_PLAY', 'https://ons-play.round-surf-f7de.workers.dev')
+LOCAL_JS = pathlib.Path(os.environ.get('ONS_LOCAL_JS', str(pathlib.Path(__file__).resolve().parent.parent / 'local.js')))   # server only: the samkey
 DRY = '--dry' in sys.argv
 PICS = pathlib.Path(__file__).resolve().parent.parent / 'thumbs' / 'replay'   # made by thumbs/make_replay.py
 
@@ -1065,6 +1067,49 @@ def vertical_step(yt, s):
     return 'vertical back live'
 
 
+def publish_live(s):
+    """Tell the website and the app which broadcast is the 24/7 show (GET /api/live on the play Worker). YouTube's channel-wide
+    player breaks when a second broadcast waits as Upcoming (Dec 31, 2026). Only a confirmed live main show is sent, at once
+    when it changes, else every 4 minutes. Never raises, never logs the key."""
+    if DRY or not s.get('id') or not str(s.get('status', '')).startswith(('live ', 'back live', 'started the next broadcast')):
+        return
+    now, p = time.time(), s.get('published') or {}
+    if p.get('id') == s['id'] and now - p.get('at', 0) < 240:
+        return
+    try:
+        m = re.search(r'samkey["\']?\s*:\s*["\']([^"\']+)', LOCAL_JS.read_text())
+        if not m:
+            raise RuntimeError('no samkey in local.js')
+        http('POST', PLAY + '/api/livesave', json.dumps({'key': m[1], 'id': s['id']}).encode(),
+             {'Content-Type': 'application/json', 'User-Agent': 'ons-live/1'})
+        s['published'] = {'id': s['id'], 'at': now}
+        s.pop('publish_problem', None)
+    except Exception as e:
+        why = f'{type(e).__name__}: {e}'
+        if s.get('publish_problem') != why:   # say it once, not every minute
+            print('could not publish the live id:', why)
+        s['publish_problem'] = why
+
+
+def clear_stuck_vertical(yt, s):
+    """Remove a vertical broadcast that this file made and that never went live within 10 minutes. Left as Upcoming it breaks
+    YouTube's channel-wide player, which the iPhone app uses. Never touches one that is live, starting or finished."""
+    vs = s.get('vertical') or {}
+    vid = vs.get('next')
+    if DRY or not vid or time.time() - vs.get('made', 0) < 600:
+        return
+    try:
+        b = yt.broadcasts(id=vid)
+        if b:
+            if b[0]['status']['lifeCycleStatus'] not in ('created', 'ready') or b[0]['snippet'].get('actualStartTime') or vid == s.get('id'):
+                return
+            yt.call('DELETE', 'liveBroadcasts', id=vid)
+            print(f'removed vertical {vid}: it never went live')
+        vs.pop('next', None)
+    except Exception as e:
+        print('could not remove the stuck vertical broadcast:', e)
+
+
 def chapters_dry(args):
     """--chapters-dry START END [description file]: show the chapters an evening replay from START to END (Eastern, 'YYYY-MM-DD HH:MM')
     would get. Reads and writes nothing on YouTube."""
@@ -1097,6 +1142,9 @@ def main():
         s['status'] = step(yt, s)
     except Exception as e:   # leave things as they are and look again next minute
         s['status'] = f'problem: {e}'
+    publish_live(s)
+    if (s.get('vertical') or {}).get('next') and yt:   # also when the vertical stream has been switched off
+        clear_stuck_vertical(yt, s)
     if vertical_on():
         try:
             s['vertical_status'] = vertical_step(yt or YouTube(), s)

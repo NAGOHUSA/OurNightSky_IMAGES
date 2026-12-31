@@ -192,6 +192,7 @@ async function init(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS sky(id INTEGER PRIMARY KEY,t INTEGER,j TEXT)'),
     db.prepare('CREATE TABLE IF NOT EXISTS act(id INTEGER PRIMARY KEY AUTOINCREMENT,t INTEGER,k TEXT,v TEXT,voter TEXT,name TEXT,h TEXT)'),
     db.prepare('CREATE INDEX IF NOT EXISTS act_t ON act(t)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS live(id INTEGER PRIMARY KEY,t INTEGER,v TEXT)'),
     db.prepare('CREATE TABLE IF NOT EXISTS ans(n INTEGER,voter TEXT,choice INTEGER,name TEXT,t INTEGER,PRIMARY KEY(n,voter))'),
   ]);
 }
@@ -243,6 +244,12 @@ export default {
         if (Math.random() < 0.05) await db.batch([db.prepare('DELETE FROM ev WHERE t<?').bind(now - 15 * 864e5), db.prepare('DELETE FROM ans WHERE t<?').bind(now - 2 * 864e5), db.prepare('DELETE FROM sam WHERE t<?').bind(now - 400 * 864e5), db.prepare('DELETE FROM samx WHERE t<?').bind(now - 864e5), db.prepare('DELETE FROM act WHERE t<?').bind(now - 2 * 864e5), db.prepare('DELETE FROM cls WHERE t<?').bind(now - 400 * 864e5)]);
       }
       return json(o);
+    }
+
+    if (p === '/api/live') {
+      // which YouTube broadcast is the 24/7 show right now (2026-12-31). The server says so every few minutes; older than 15 = unknown
+      const r = await db.prepare('SELECT t,v FROM live WHERE id=1').first(), ok = r && now - r.t < 9e5;
+      return json({ id: ok ? r.v : null, at: ok ? r.t : null, now });
     }
 
     if (p === '/api/sky') return json({ ...(await skyNow(db, now)), now });
@@ -316,6 +323,14 @@ export default {
       }
       if (st.length) await db.batch(st);
       return json({ ok: true, n: st.length });
+    }
+
+    if (p === '/api/livesave') {
+      // sent by server/ons-live.py, with the same key as /api/samchat
+      if (await sha(String(b.key || '')) !== SAMKEY_HASH) return json({ error: 'forbidden' }, 403);
+      if (!/^[\w-]{11}$/.test(String(b.id || ''))) return json({ error: 'bad id' }, 400);
+      await db.prepare('INSERT OR REPLACE INTO live(id,t,v) VALUES(1,?,?)').bind(now, b.id).run();
+      return json({ ok: true });
     }
 
     if (p === '/api/skystate') {

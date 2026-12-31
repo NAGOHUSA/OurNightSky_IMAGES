@@ -226,8 +226,8 @@ class LiveTests(unittest.TestCase):
 
     def test_vertical_quiet_time_offset_from_main(self):
         # 12:50 AM Eastern is a vertical switch window; 1:20 AM is the main switch, not a vertical one.
-        since = time.time() - 3 * 3600
         d = live.dt.datetime(2026, 12, 31, 0, 55, tzinfo=live.ET)
+        since = d.timestamp() - 3 * 3600
         self.assertTrue(live.vertical_quiet_time(since, d.timestamp()))
         d2 = live.dt.datetime(2026, 12, 31, 1, 40, tzinfo=live.ET)
         self.assertFalse(live.vertical_quiet_time(since, d2.timestamp()))
@@ -303,6 +303,54 @@ class LiveTests(unittest.TestCase):
                 and c[2].get('broadcastStatus') == 'complete']
         self.assertEqual(len(ends), 1)
         self.assertFalse([c for c in yt.calls if c[0] == 'POST' and c[1] == 'liveBroadcasts'])
+
+
+    # --- which broadcast is live, for the website and the app
+    def _publish(self, s, http=None):
+        live.LOCAL_JS = Path(self.tmp.name) / 'local.js'
+        live.LOCAL_JS.write_text('window.ONS_LOCAL={samkey:"SECRETKEY"}')
+        with mock.patch.object(live, 'http', http or mock.Mock(return_value=b'{}')) as h, mock.patch('builtins.print') as out:
+            live.publish_live(s)
+        return h, ' '.join(str(c) for c in out.call_args_list)
+
+    def test_publish_sends_main_id_once_then_waits(self):
+        s = {'id': 'main-live', 'status': 'live main-live, 1.0 h'}
+        h, _ = self._publish(s)
+        self.assertEqual(live.json.loads(h.call_args[0][2]), {'key': 'SECRETKEY', 'id': 'main-live'})
+        self.assertFalse(self._publish(s)[0].called)
+        s['id'] = 'main-next'
+        self.assertTrue(self._publish(s)[0].called)
+
+    def test_publish_only_when_live(self):
+        for status in ('not live, and YouTube is receiving no video', 'problem: 500', 'sending but not live; checking once more', 'starting'):
+            self.assertFalse(self._publish({'id': 'x', 'status': status})[0].called, status)
+
+    def test_publish_failure_is_quiet_and_hides_key(self):
+        s = {'id': 'main-live', 'status': 'live main-live, 1.0 h'}
+        bad = mock.Mock(side_effect=live.ApiError(500, 'no details'))
+        _, out = self._publish(s, bad)
+        self.assertIn('could not publish', out)
+        self.assertNotIn('SECRETKEY', out + str(s))
+        self.assertEqual(self._publish(s, bad)[1], '')
+
+    def _stuck(self, state, made=900, **snippet):
+        yt = FakeYT()
+        yt.broadcasts_active.append({'id': 'vert-next', 'status': {'lifeCycleStatus': state}, 'snippet': snippet, 'contentDetails': {}})
+        s = {'id': 'main-live', 'vertical': {'next': 'vert-next', 'made': time.time() - made}}
+        with mock.patch('builtins.print'):
+            live.clear_stuck_vertical(yt, s)
+        return [c for c in yt.calls if c[0] == 'DELETE'], s
+
+    def test_stuck_vertical_is_removed(self):
+        d, s = self._stuck('ready')
+        self.assertEqual([c[2] for c in d], [{'id': 'vert-next'}])
+        self.assertNotIn('next', s['vertical'])
+
+    def test_stuck_cleanup_leaves_everything_else(self):
+        self.assertFalse(self._stuck('ready', made=120)[0])
+        for state in ('live', 'liveStarting', 'testing', 'complete'):
+            self.assertFalse(self._stuck(state)[0], state)
+        self.assertFalse(self._stuck('ready', actualStartTime='2026-12-31T06:00:00Z')[0])
 
 
 if __name__ == '__main__':
