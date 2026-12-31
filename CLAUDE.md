@@ -194,6 +194,7 @@ Standing rules for every new Short from Dec 31, 2026, all kinds. Shorts already 
 - Sky-camera clips: check where the meteor is. Low in the picture: `"pic_y": 130`. At the left or right edge: `"pic_scale": 0.92` or another `crop_x`.
 - Headlines are light letters with a dark edge, never dark letters on a dark sky.
 - Shorts uploaded before this fix keep the old layout: a video on YouTube cannot be changed, only replaced.
+- **28 scheduled Shorts were replaced the same morning (Greg said yes):** the 10 Quadrantids ones from Dec 31 on and the 18 fresh ones of Jan 2 to 14, same titles, text, times and Related video. The ids in this file and jokes.tsv are the new ones. The old copies are Private, **never schedule them again:** 6wNvfmINCeM, 6uvtVPrJquY, Pfamo7zyYlM, CLFczWBaAIE, ywljWNEwHBE, cw1hN-Aaa7Y, v9H7RUc1UVI, f8cMePHc7QE, xDkSnLyM1Bc, ZmpEzm0fZhw, T0C0fyul83k, Ik5zXm1sOUg, xUZTh9171rQ, WgkvpxZIy-E, XlPExmb5kos, WIAHXwA-TWA, 9STebCjegNs, ezIV_JnOtJo, qqpNPlm2Qx0, Bcu9nLpqN0k, uimULfx_8Ac, PULaAXs90ok, B6YymycYSPQ, QSHMsNop2Bs, HFNn0pKxmx8, I141aQyICiU, CV_OVnSq9Tk, PUFrCdQchtA.
 
 ## Joke of the Day (Greg, 2026-12-19: at least one joke every day, as a named series)
 - **From Jan 5, 2027 (Greg, 2026-12-30): 3 or 4 days a week only.** See "REAL FOOTAGE FIRST" in the Shorts plan.
@@ -268,16 +269,16 @@ Standing rules for every new Short from Dec 31, 2026, all kinds. Shorts already 
   - 12-30 9:30 AM: How Many Meteors Can You Count? (J9eSQbYP-T8)
   - 12-30 12:30 PM: A Meteor Lit Up the CLOUDS! (kSDOstx_nzA)
   - 12-30 8:00 PM: This Meteor Shower Is Named After a LOST Constellation (Y185-Mys5mY)
-  - 12-31 9:30 AM: You Have ONE Second to Find the Meteor (6wNvfmINCeM)
-  - 12-31 12:30 PM: You're Watching Meteor Showers WRONG (6uvtVPrJquY)
-  - 12-31 7:00 PM: Meteor vs. Moon: Who Wins? (Pfamo7zyYlM)
-  - 01-01 9:30 AM: Meteor or Satellite? We Honestly Don't Know (CLFczWBaAIE)
-  - 01-01 12:30 PM: This Meteor Shower Comes From a Mystery Rock (ywljWNEwHBE)
-  - 01-02 9:30 AM: Did You Catch It? A Real Meteor on Our Sky Camera (cw1hN-Aaa7Y)
-  - 01-02 12:30 PM: Cloudy for the Meteor Shower? Don't Give Up Yet (v9H7RUc1UVI)
-  - 01-03 9:30 AM: TONIGHT: The Quadrantid Meteor Shower (f8cMePHc7QE)
-  - 01-03 12:30 PM: Will You REALLY See 100 Meteors an Hour Tonight? (xDkSnLyM1Bc)
-  - 01-03 7:00 PM: Watch the Meteor Shower With Us TONIGHT (ZmpEzm0fZhw)
+  - 12-31 9:30 AM: You Have ONE Second to Find the Meteor (in5kMXOg0Iw)
+  - 12-31 12:30 PM: You're Watching Meteor Showers WRONG (C2nowJUlg0Y)
+  - 12-31 7:00 PM: Meteor vs. Moon: Who Wins? (IO23MF0R0p4)
+  - 01-01 9:30 AM: Meteor or Satellite? We Honestly Don't Know (--YOl2wMuEQ)
+  - 01-01 12:30 PM: This Meteor Shower Comes From a Mystery Rock (8Wmln4FBBYU)
+  - 01-02 9:30 AM: Did You Catch It? A Real Meteor on Our Sky Camera (kLPkzF1r9io)
+  - 01-02 12:30 PM: Cloudy for the Meteor Shower? Don't Give Up Yet (_p4-ggoL4l8)
+  - 01-03 9:30 AM: TONIGHT: The Quadrantid Meteor Shower (SQ4im0yauBQ)
+  - 01-03 12:30 PM: Will You REALLY See 100 Meteors an Hour Tonight? (UlWvCspdyTw)
+  - 01-03 7:00 PM: Watch the Meteor Shower With Us TONIGHT (3UTUjrZIRdI)
   - **Dec 29 has six on purpose (Greg asked, 2026-12-28, 10:15 PM):** "We May Have Found FOUR Comets!" (a4EbE-dQmuw, 9:30 AM ET, his four endorsed Sungrazer reports), plus a channel post at 10:00 AM. No task may move it or add more that day. Made with `shorts/comets/report.py` (source `shorts/comets/2026-12-29-four-comets.json`): reuse it for new reports, always "possible comet" until confirmed.
   - Dec 29, 30 and 31 are full at five. Jan 1 to 3 have room for the Joke of the Day only. A trend radar Short goes out only if it truly cannot wait.
   - Related video: all 16 point at the Quadrantids video AQLiuARGrPw since Dec 30, 4:30 PM ET (done, schedule unchanged). Views then: 8MYse6yTMUo 100, PkZp4pVLT_Q 48, 7WFohH2q8nE 48, kSDOstx_nzA 42, J9eSQbYP-T8 31.
@@ -329,24 +330,24 @@ Standing rules for every new Short from Dec 31, 2026, all kinds. Shorts already 
   - **Photo Short renderer:** `python3 shorts/photo_short.py photo.json out.mp4 [--still 0.5,6,12 still.jpg]` (needs playwright + chromium, ffmpeg, Pillow and numpy). 1080x1920, 12 to 15 s, H.264 (x264 veryfast), under 3.7 MB. Portrait photos fill the frame; square and landscape photos, or any photo with `"fit": true`, sit on a blurred copy of themselves. The photo credit stays at the bottom. Format (`hook`, `beats` with type `t`, `s`, `f` or `p`, `sfx`) at the top of the script. Samples made Dec 30: Greg's Orion Nebula, `shorts/photos/mac-img-1054.jpg`, and the full Moon, `shorts/photos/mac-img-1394.jpg` (not uploaded).
 
 - **SCHEDULED FRESH SHORTS, Jan 2 to 14, 2027 (Greg, 2026-12-30):** 18 Shorts are already uploaded and scheduled on YouTube (7 Joke of the Day at 3:00 PM ET, 11 photo Shorts at 12:30 PM ET). The Joke of the Day slots on **Jan 2, 3, 5, 7, 9, 12 and 14, 2027** are filled: make no other Joke of the Day for those days. **No task may move or replace any of these 18.** Count them toward each day's limit and use different times for any other Short. All 18 are logged in `shorts/jokes.tsv`, their sources are in `shorts/scheduled/` (not the queue), their music is in `shorts/music_log.tsv`, and the 11 photos are marked used in `shorts/photos/catalog.tsv`. Do not re-upload them or reuse their jokes or photos.
-  - Jan 2 3:00 PM ET: Joke of the Day: Why Is Earth Closest to the Sun in Winter? (T0C0fyul83k; Joke of the Day)
-  - Jan 3 3:00 PM ET: Joke of the Day: Sam Wants to Catch a Shooting Star (Ik5zXm1sOUg; Joke of the Day)
-  - Jan 4 12:30 PM ET: Andromeda Galaxy: Sam Found a Space Egg? (xUZTh9171rQ; photo Short, shorts/photos/mac-img-0133.jpg)
-  - Jan 5 12:30 PM ET: Orion Nebula: Sam's First Day as Star Sitter (WgkvpxZIy-E; photo Short, shorts/photos/mac-img-1054.jpg)
-  - Jan 5 3:00 PM ET: Joke of the Day: Is the Sun a Puppy? (XlPExmb5kos; Joke of the Day)
-  - Jan 6 12:30 PM ET: Horsehead Nebula: There's a Horse in This Photo (WIAHXwA-TWA; photo Short, shorts/photos/seestar-img-2039.jpg)
-  - Jan 7 12:30 PM ET: Whirlpool Galaxy: Sam Wants to See It Spin (9STebCjegNs; photo Short, shorts/photos/seestar-img-4743.jpg)
-  - Jan 7 3:00 PM ET: Joke of the Day: Do Astronauts Drink Bathroom Water? (ezIV_JnOtJo; Joke of the Day)
-  - Jan 8 12:30 PM ET: California Nebula: Sam Looked for the Beach (qqpNPlm2Qx0; photo Short, shorts/photos/seestar-ngc1499.jpg)
-  - Jan 9 12:30 PM ET: Rosette Nebula: Is That a Giant Space Flower? (Bcu9nLpqN0k; photo Short, shorts/photos/mac-img-1042.jpg)
-  - Jan 9 3:00 PM ET: Joke of the Day: Sam's Zoomies to Mars (uimULfx_8Ac; Joke of the Day)
-  - Jan 10 12:30 PM ET: Comet Tsuchinshan-ATLAS: Sam Tried to Fetch It (PULaAXs90ok; photo Short, shorts/photos/mac-stacked-12.jpg)
-  - Jan 11 12:30 PM ET: North America Nebula: Sam Found a Map in Space (B6YymycYSPQ; photo Short, shorts/photos/seestar-ngc7000.jpg)
-  - Jan 12 12:30 PM ET: Wizard Nebula: Sam Asked for a Magic Trick (QSHMsNop2Bs; photo Short, shorts/photos/seestar-ngc7380.jpg)
-  - Jan 12 3:00 PM ET: Joke of the Day: Why Is the Moon Following Sam? (HFNn0pKxmx8; Joke of the Day)
-  - Jan 13 12:30 PM ET: Ring Nebula: Who Dropped a Ring in Space? (I141aQyICiU; photo Short, shorts/photos/mac-img-1048.jpg)
-  - Jan 14 12:30 PM ET: Full Moon Jan 22: Sam Starts Howl Practice (CV_OVnSq9Tk; photo Short, shorts/photos/mac-img-1394.jpg)
-  - Jan 14 3:00 PM ET: Joke of the Day: Sam Wants to Bury a Bone on Saturn (PUFrCdQchtA; Joke of the Day)
+  - Jan 2 3:00 PM ET: Joke of the Day: Why Is Earth Closest to the Sun in Winter? (5XgrPImmr-4; Joke of the Day)
+  - Jan 3 3:00 PM ET: Joke of the Day: Sam Wants to Catch a Shooting Star (0z9oWuL9Efg; Joke of the Day)
+  - Jan 4 12:30 PM ET: Andromeda Galaxy: Sam Found a Space Egg? (shpSJZKTS2Q; photo Short, shorts/photos/mac-img-0133.jpg)
+  - Jan 5 12:30 PM ET: Orion Nebula: Sam's First Day as Star Sitter (2MlG2MXduq8; photo Short, shorts/photos/mac-img-1054.jpg)
+  - Jan 5 3:00 PM ET: Joke of the Day: Is the Sun a Puppy? (Y4L7cof0Ky0; Joke of the Day)
+  - Jan 6 12:30 PM ET: Horsehead Nebula: There's a Horse in This Photo (gCccdy0L8AI; photo Short, shorts/photos/seestar-img-2039.jpg)
+  - Jan 7 12:30 PM ET: Whirlpool Galaxy: Sam Wants to See It Spin (XmXyEwZuX4U; photo Short, shorts/photos/seestar-img-4743.jpg)
+  - Jan 7 3:00 PM ET: Joke of the Day: Do Astronauts Drink Bathroom Water? (bhES0HXlgN0; Joke of the Day)
+  - Jan 8 12:30 PM ET: California Nebula: Sam Looked for the Beach (TperzLkDcBY; photo Short, shorts/photos/seestar-ngc1499.jpg)
+  - Jan 9 12:30 PM ET: Rosette Nebula: Is That a Giant Space Flower? (24UbYZxc4JQ; photo Short, shorts/photos/mac-img-1042.jpg)
+  - Jan 9 3:00 PM ET: Joke of the Day: Sam's Zoomies to Mars (M_YtXeO3NYc; Joke of the Day)
+  - Jan 10 12:30 PM ET: Comet Tsuchinshan-ATLAS: Sam Tried to Fetch It (IyseRyxz6fQ; photo Short, shorts/photos/mac-stacked-12.jpg)
+  - Jan 11 12:30 PM ET: North America Nebula: Sam Found a Map in Space (4hlcY_jBAQ0; photo Short, shorts/photos/seestar-ngc7000.jpg)
+  - Jan 12 12:30 PM ET: Wizard Nebula: Sam Asked for a Magic Trick (Wo5CUBEARMA; photo Short, shorts/photos/seestar-ngc7380.jpg)
+  - Jan 12 3:00 PM ET: Joke of the Day: Why Is the Moon Following Sam? (j1GsMyQPciE; Joke of the Day)
+  - Jan 13 12:30 PM ET: Ring Nebula: Who Dropped a Ring in Space? (imUA4JhEB3A; photo Short, shorts/photos/mac-img-1048.jpg)
+  - Jan 14 12:30 PM ET: Full Moon Jan 22: Sam Starts Howl Practice (x_lLWCZBAc8; photo Short, shorts/photos/mac-img-1394.jpg)
+  - Jan 14 3:00 PM ET: Joke of the Day: Sam Wants to Bury a Bone on Saturn (OC6kD8FPjoc; Joke of the Day)
   - The three files left in `shorts/queue/` on Dec 30, 2026 (`08-the-sun-has-spots.json`, `09-astronaut-water.json`, `10-zoomies-to-mars.json`) are the same jokes now scheduled for Jan 5, Jan 7 and Jan 9: **skip them**, do not upload them.
   - The prepared captures `shorts/captures/2027-01-07-orion-baby-stars.json` and `shorts/captures/2027-01-12-wizard.json` repeat subjects that now have photo Shorts (Orion on Jan 5, Wizard on Jan 12). Pick a different photo or subject instead.
   - Six extra rendered photo Shorts (Pleiades, Helix, Veil, aurora, Triangulum, Eagle) were held back and are not uploaded or scheduled.
