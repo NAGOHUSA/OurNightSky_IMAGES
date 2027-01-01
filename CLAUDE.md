@@ -407,7 +407,7 @@ Standing rules for every new Short from Dec 31, 2026, all kinds. Shorts already 
 ## Like and subscribe (Greg, 2026-12-19)
 - Stream: one "From Sam" card every 30 minutes (`SUB_L` in index.src.html, test `?subcard=1`), one LIVE SKY line, two Sam lines in chars/lines.js. Shorts: cartoon.html shows a small "Like & subscribe" badge on every closing card. Shorts already uploaded do not have it.
 - Never offer a prize, stars or a drawing entry for a like or a subscription (YouTube's spam and contest rules). Asking is fine.
-- Sticker art: `merch/greg-sam-sticker.png`. See "Sticker drawing".
+- Sticker art: `merch/greg-sam-sticker.png`, since 2027-01-01 the same badge as the shop's "Greg and Sam Sticker". See "Sticker drawing".
 - News desk: Greg's waving arm is hidden in the `news` scene (CSS on `#news .nwG`).
 
 ## Mystery Object of the Day (Greg, 2026-12-19)
@@ -720,3 +720,6 @@ Greg asked for growth features that run with nobody hosting, using his own pictu
 - Both are first in `meteors/meteors.js`, the Jupiter one first, labeled "First meteors of 2027". Neither track is long enough to trace back to a radiant, so they are just "meteors", not Quadrantids.
 
 The Shorts are built from a normal-speed pass plus a 0.35x slow-motion pass of the same clip (as the Quadrantids countdown), rendered with shorts/capture_av1.py, then the audio is replaced with a music_pool track. Sources: shorts/captures/meteors-2027-01/. Rendered, not uploaded yet: Jan 1, 7:00 PM ET "First Meteor of 2027, Framed with Jupiter" (calypso) and Jan 2, 7:00 PM ET "First Meteor Flash of 2027, with Jupiter Nearby" (ragtime). Greg asked for these on Jan 1, which beats the older "no other meteor Short Dec 29 to Jan 3" note.
+
+## The name on shirts and stickers (Greg, 2027-01-01: "make sure the tshirts and stickers use the correct font like the logos")
+- "OUR NIGHT SKY" on any shirt, hat, sticker or cartoon shirt is always the brush lettering from `brand/name.png`, never Outfit or another font. Cartoon Greg's news desk tee has it as shapes (`g-teename` in `chars/greg.svg`, `cam.svg`, `field.svg`), not as text.
