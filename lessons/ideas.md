@@ -1,7 +1,7 @@
 # Lesson topics (tick when built; add more at the end, never repeat)
 - [x] 2026-12-30 Two stars playing peekaboo (eclipsing binary): lanterns in a circle
 - [x] 2026-12-31 How a hidden planet tugs its star (The Star on a Leash): Sam pulls Greg around an ice rink
-- [ ] Why the Moon changes shape: Sam circles a lamp with a ball
+- [x] 2027-01-02 Why the Moon changes shape (The Moon on a Stick): Sam circles a lamp with a ball on a stick
 - [ ] Why Mars has a longer year: racing on inside and outside tracks (Kepler's idea)
 - [ ] Why stars twinkle: Sam looks up from under the water
 - [ ] Why we have seasons: tilting a globe near a lamp

@@ -1,6 +1,88 @@
 {
  "lessons": [
   {
+   "slug": "2027-01-02-moon-on-a-stick",
+   "date": "2027-01-02",
+   "title": "The Moon on a Stick",
+   "about": "A lamp is the Sun, Greg is the Earth, and Sam wears the Moon on his head. A lap around the living room shows why the Moon changes shape.",
+   "idea": "The Moon never really changes shape. Apart from an eclipse, sunlight covers half of it all the time, and as it circles us we see that bright half from different sides. One full set of shapes takes about 29 and a half days. Earth's shadow is not the cause: that is an eclipse, and most months the Moon passes above or below the shadow. The surprise is the brightness. A half Moon gives only about one tenth of the light of a full Moon, because its sunlight comes in low and the rough ground is full of shadows.",
+   "tryit": "Put one lamp with a bare bulb at head height in a dark room. Hold a ball at arm's length, a little above your head, and turn slowly to your left. Keep watching the ball, not the bulb. You will see a thin crescent, then a half, then a full Moon, and then the same shapes in reverse.",
+   "at": 1798891200000,
+   "sec": 94.0,
+   "clip": "2027-01-02-moon-on-a-stick.mp4",
+   "ask": {
+    "q": "How bright is a half Moon, next to a full Moon?",
+    "options": [
+     "Half",
+     "A quarter",
+     "A tenth"
+    ],
+    "right": 2
+   },
+   "script": [
+    [
+     "s",
+     "Greg! Somebody took a bite out of the Moon!"
+    ],
+    [
+     "g",
+     "Nobody bit it, Sam. The Sun lights half. We see that half from different angles."
+    ],
+    [
+     "g",
+     "Let's act it out. The lamp is the Sun, my head is Earth, you're the Moon."
+    ],
+    [
+     "s",
+     "A stick on my head. For science. Fine."
+    ],
+    [
+     "g",
+     "Near the lamp, your bright half faces away from me. New Moon!"
+    ],
+    [
+     "g",
+     "A quarter lap, and I see half of the bright half. Half Moon!"
+    ],
+    [
+     "s",
+     "Hey, it went dark! Your big head is in my light!"
+    ],
+    [
+     "g",
+     "An eclipse! Most months, the Moon misses our shadow. Lift it! Full Moon!"
+    ],
+    [
+     "s",
+     "So I didn't change. Just your angle on my bright half."
+    ],
+    [
+     "g",
+     "Yes! The real Moon runs through every shape in 29 and a half days."
+    ],
+    [
+     "g",
+     "Up there, that edge is sunrise. It creeps along at about 10 miles an hour."
+    ],
+    [
+     "s",
+     "I can outrun a sunrise? Best walk ever!"
+    ],
+    [
+     "g",
+     "A tenth! Low sunlight fills a half Moon with shadows. At full, they hide."
+    ],
+    [
+     "s",
+     "Try it: a lamp, a ball, a dark room. Hold the ball up and turn slowly!"
+    ],
+    [
+     "g",
+     "Then find the real Moon and guess where the Sun is. Keep looking up!"
+    ]
+   ]
+  },
+  {
    "slug": "2027-01-01-crumb-that-lit-the-sky",
    "date": "2027-01-01",
    "title": "The Crumb That Lit the Sky",
