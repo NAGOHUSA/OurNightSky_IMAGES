@@ -5,6 +5,27 @@
 // The older processed meteor-01 to meteor-11.mp4 are out of the rotation; the files stay because other tools point at them.
 window.METEORS=[
  {
+  "file": "meteor-2027-01-01-0646.mp4",
+  "date": "Jan 1, 2027, 6:46 AM ET",
+  "title": "First meteors of 2027: one below Jupiter",
+  "sub": "Jupiter shines above it, with Regulus close by in Leo · shown again in slow motion",
+  "slow": [
+   0,
+   2.2
+  ],
+  "capTop": true
+ },
+ {
+  "file": "meteor-2027-01-01-0403.mp4",
+  "date": "Jan 1, 2027, 4:03 AM ET",
+  "title": "First meteors of 2027: a bright flash",
+  "sub": "Jupiter and Regulus are in the same picture · shown again in slow motion",
+  "slow": [
+   0,
+   1.1
+  ]
+ },
+ {
   "file": "meteor-2026-11-15-0415.mp4",
   "date": "Nov 15, 2026",
   "title": "The brightest meteor in our collection",
