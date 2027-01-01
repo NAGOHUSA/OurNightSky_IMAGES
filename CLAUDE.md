@@ -723,3 +723,9 @@ The Shorts are built from a normal-speed pass plus a 0.35x slow-motion pass of t
 
 ## The name on shirts and stickers (Greg, 2027-01-01: "make sure the tshirts and stickers use the correct font like the logos")
 - "OUR NIGHT SKY" on any shirt, hat, sticker or cartoon shirt is always the brush lettering from `brand/name.png`, never Outfit or another font. Cartoon Greg's news desk tee has it as shapes (`g-teename` in `chars/greg.svg`, `cam.svg`, `field.svg`), not as text.
+
+## Quadrantids hype (Greg, 2027-01-01)
+- Static banner #quadHype in index.src.html counts down to Jan 3, 10:25 PM ET (IMO calendar), shows "Peaking now" until Jan 4, 1:25 AM ET, then invites viewers to keep watching until it hides at 7 AM ET on Jan 4. It updates every 30 seconds and gives way to prayer, quiz, breaking news, other alerts and dedications.
+- IMO's newer Dec 31, 2026 article gives peak predictions from Jan 3, 10:30 PM ET to Jan 4, 12:45 AM ET. Best viewing: after midnight until dawn, weather permitting.
+- scheduled_live_title() in server/ons-live.py sets "Quadrantid Meteor Shower Tonight ☄️ Night Sky Live Cam 24/7" for new broadcasts starting Jan 3 at 2:40 PM ET and before Jan 4 at 5:40 AM ET. The next broadcast changes the copied event title back to the standard title. No broadcast IDs and no extra API calls.
+- Until Jan 4, 7 AM ET, every other Caught on camera turn highlights one of eight best meteor recordings as a Quadrantids warm-up. These are the existing original files and playback settings, alternating with the usual rotation; no additional video processing or timer.

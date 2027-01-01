@@ -87,6 +87,21 @@ def live_title(title):
     return new if len(words[0]) >= 3 and yt_len(new) <= LIVE_MAX else LIVE_FALLBACK
 
 
+# Quadrantids 2027: new broadcasts from Jan 3, 2:40 PM ET through the early hours of Jan 4.
+QUAD_LIVE_TITLE = 'Quadrantid Meteor Shower Tonight ☄️ Night Sky Live Cam 24/7'
+QUAD_LIVE_FROM = dt.datetime(2027, 1, 3, 14, 40, tzinfo=ET).timestamp()
+QUAD_LIVE_UNTIL = dt.datetime(2027, 1, 4, 5, 40, tzinfo=ET).timestamp()
+
+
+def scheduled_live_title(title, now=None, early=0):
+    now = time.time() if now is None else now
+    if QUAD_LIVE_FROM - early <= now < QUAD_LIVE_UNTIL - early:
+        return QUAD_LIVE_TITLE
+    if now >= QUAD_LIVE_UNTIL - early and title == QUAD_LIVE_TITLE:
+        return LIVE_FALLBACK
+    return live_title(title)
+
+
 def shorten_live(yt, b, s):
     """Shorten the title of the live broadcast if it breaks the rule. Title only; description, tags and category stay. Never raises."""
     try:
@@ -222,7 +237,7 @@ def prepare(yt, s, stream):
         s.pop('next')
     if time.time() - s.get('made', 0) < 600:
         raise RuntimeError('made a broadcast less than 10 minutes ago; waiting before making another')
-    m = s['meta'] | {'title': live_title(s['meta']['title'])}   # short live title (Greg, 2026-12-29)
+    m = s['meta'] | {'title': scheduled_live_title(s['meta']['title'])}   # short live title (Greg, 2026-12-29)
     m['description'] = discord_link(shop_link(m['description']))   # shop URL, plus the Discord invite if it is missing
     now = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     b = yt.call('POST', 'liveBroadcasts', part='id,snippet,status,contentDetails', body={
@@ -887,7 +902,7 @@ def vertical_prepare(yt, s, vs, stream):
         vs.pop('next', None)
     if time.time() - vs.get('made', 0) < 600:
         raise RuntimeError('made a vertical broadcast less than 10 minutes ago; waiting')
-    title = vertical_title((s.get('meta') or {}).get('title') or '')
+    title = vertical_title(scheduled_live_title((s.get('meta') or {}).get('title') or '', early=30 * 60))
     desc = vertical_description(s.get('id'))
     now = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     b = yt.call('POST', 'liveBroadcasts', part='id,snippet,status,contentDetails', body={

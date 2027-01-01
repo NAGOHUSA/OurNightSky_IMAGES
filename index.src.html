@@ -854,6 +854,7 @@ body.met-on #mwP,body.find-on #mwP{display:none!important}
 #qzN{display:block;font:500 26px/1.3 Outfit;font-style:normal;color:var(--acc);margin-top:4px}#qzH{display:block;font:500 24px/1.35 Outfit;font-style:normal;color:var(--dim);margin-top:10px}
 body.quiz-on #game,body.quiz-on #pp,body.quiz-on .qr,body.quiz-on .lthird{display:none!important}body.quiz-on .verse{opacity:0}
 </style>
+<div id="quadHype" hidden><div class="qhRow"><b id="quadHypeT"></b><span>Watch live on our sky camera</span></div><span>Best after midnight until dawn · weather permitting</span></div>
 <div id="ded"><b>✨ Tonight's sky is dedicated</b><span id="dedT"></span></div>
 <div class="lthird" id="lthird"><small>LIVE SKY</small><span id="lthirdT"></span></div>
 
@@ -1072,7 +1073,7 @@ function compute(){
   const mr=A.SearchRiseSet('Moon',obs,+1,d,2),ms=A.SearchRiseSet('Moon',obs,-1,d,2),fm=A.SearchMoonPhase(180,d,40),nm=A.SearchMoonPhase(0,d,40);
   rows($('moon'),[[pn,Math.round(sky.moon.ill*100)+'% lit','hl'],['Moonrise',tDay(mr&&mr.date)],['Moonset',tDay(ms&&ms.date)],['Next full moon',dFmt(fm.date)]]);
   rows($('planets'),sky.pl.map(p=>[p.n,p.alt>0?`Up · ${dir(p.az)}, ${Math.round(p.alt)}° high`:(p.rise?`Rises ${tFmt(p.rise)}`:'Below horizon'),p.alt>0?'hl':'']));
-  ribbon(d);events(d);
+  ribbon(d);events(d);if(window.READY)quadHypeTick();
 }
 
 // event ribbon (takeover)
@@ -1086,7 +1087,8 @@ function ribbon(d){
   rb.classList.remove('alert');
   if(shower&&shower.near){const pn=dayKey(new Date(shower.peak-12*36e5)),td=dayKey(d),tm=dayKey(new Date(d.getTime()+864e5));t=`${shower.n} meteor shower ${pn===tm?'peaks tomorrow night':pn===td?'peaks tonight':'still going tonight'}`;s=SOUTHERN?`Best from the north; from ${CNAME}, watch the radiant on the map`:pn!==td&&pn!==tm&&shower.peak<d?`Past the peak, fewer meteors but still worth a look · ${shower.where}`:`Up to ${shower.rate} an hour under dark skies · look toward ${shower.where}`;if(shower.peak>d&&shower.peak-d<40*36e5)s+=` · peak ${until(shower.peak-d)}`}
   else{const A=window.Astronomy,fm=A.SearchMoonPhase(180,new Date(d-12*3600e3),2);if(fm&&Math.abs(fm.date-d)<18*3600e3){t='Full moon tonight';s='Rises around sunset · '+dFmt(fm.date)}}
-  document.body.classList.toggle('event',!!t);$('rbT').textContent=t;$('rbS').textContent=s;
+  if(shower&&shower.n==='Quadrantids'&&+d>=Date.parse('2027-01-04T07:00:00-05:00')&&+d<Date.parse('2027-01-13T00:00:00-05:00')&&t.startsWith('Quadrantids ')){t='';s=''}
+ document.body.classList.toggle('event',!!t);$('rbT').textContent=t;$('rbS').textContent=s;
 }
 
 // Greg's telescope evenings (Greg, 2026-12-18): he turns the Seestar on every clear evening, so tell viewers to tune in. Weather permitting, never a promise.
@@ -1567,6 +1569,7 @@ function show(n){if(n==='driftwood')store.set('ons_dw',dwSlot());if(n==='breakin
   document.querySelectorAll('.scene').forEach(e=>e.style.opacity=e.id===n?1:0);document.querySelectorAll('.sky').forEach(e=>e.style.opacity=isSky?1:0);
   $('sub').textContent=(n==='south'?`Southern skies: right now over ${cityLabel()}`:n==='sky'?`The sky right now over ${cityLabel()}`:SUB[n])+(isSky&&REQBY?` · requested by ${REQBY}`:'');logScene(n);clearInterval(gT);clearInterval(cT);clearInterval(cAnim);clearInterval(rT);clearInterval(vT);clearInterval(vF);
   document.body.classList.toggle('app-on',n==='app');document.body.classList.toggle('apps-on',n==='apps');if(n==='apps')apStart();else apStop();document.body.classList.toggle('prayer-on',n==='prayer');document.body.classList.toggle('quiz-on',n==='quiz');document.body.classList.toggle('meet-on',n==='meet');document.body.classList.toggle('class-on',n==='class');if(n==='class')classScene();document.body.classList.toggle('dw-on',n==='driftwood');dwPlay(n==='driftwood');document.body.classList.toggle('santa-on',n==='santa');snow(n==='santa'&&season()==='christmas');if(n==='santa')santaScene();if(n==='santamap')stStart();else stStop();if(n==='iss')isStart();else isStop();if(n==='deep')deepStart();else deepStop();if(n==='comets')cmStart();else cmStop();if(n==='windows')lwStart();else lwStop();document.body.classList.toggle('eve-on',n==='eve');if(n==='eve')evStart();else if(n!=='home'&&n!=='gift')clearInterval(evTm);document.body.classList.toggle('home-on',n==='home');document.body.classList.toggle('gift-on',n==='gift');if(n==='home')hmStart();if(n==='gift')gfStart();if(n==='moon')mnStart();else clearInterval(mnTm);{const was=document.body.classList.contains('scope-on');document.body.classList.toggle('scope-on',n==='scope');if(was!==(n==='scope'))qcard()}document.body.classList.toggle('met-on',n==='metcam');if(n==='metcam')mtStart();else mtStop();funShow(n);if(n==='scope'){scopeStart();mwPic(true)}else{scopeStop();document.body.classList.remove('duo')}
+  if(window.READY&&typeof quadHypeTick==='function')quadHypeTick();
   if(typeof sponNext==='function')sponNext(n);
   if(n!=='gallery')document.body.classList.remove('see-on');const photo=n==='gallery'||n==='meteor';document.body.classList.toggle('photo-on',photo);if(!calmOn&&photo&&$('qr').dataset.k==='play')qcard();clearInterval(ltT);if(!calmOn&&n!=='prayer'){ltTick();ltT=setInterval(ltTick,14000)}
   clearInterval(mT);if(n==='map'){mapScene();mT=setInterval(drawMap,400)}if(n==='meteor')meteorScene();if(n==='prayer')prayerScene();else{const v=$('mvid');if(n!=='meteor'&&v)v.pause()}
@@ -2039,7 +2042,7 @@ async function supFeed(){if(!SUP)return;try{const f=await j(SUP+'/feed');
   relayMembers=(f.thanks||[]).filter(t=>String(t.id)!=='1'&&t.kind==='member'&&t.name&&t.name!=='a friend').map(t=>({id:t.id,name:t.name,kind:'member',level:t.level||''}));
   (f.thanks||[]).filter(t=>String(t.id)!=='1').slice().reverse().forEach(t=>{if(supSeen[t.id])return;supSeen[t.id]=t.ts;if(supPrimed&&Date.now()-t.ts<6*36e5){camPose('spin',2200);setTimeout(()=>camPose('love',4000),2300);setTimeout(()=>{camBusy=false;camSay('s',`A treat for me?! Thank you, ${cleanName(t.name)}! 🦴🐾`,9000)},11000)}if(supPrimed&&Date.now()-t.ts<6*36e5&&chatQ.length<6)chatQ.push({k:'coffee',name:cleanName(t.name),kind:t.kind,count:t.count||1,level:t.level&&!isBad(t.level)?t.level:'',item:t.item&&!isBad(t.item)?t.item:''})});
   for(const k in supSeen)if(Date.now()-supSeen[k]>15*864e5)delete supSeen[k];store.set('ons_sup_seen',supSeen);if(!supPrimed){supPrimed=true;store.set('ons_sup_primed',1)}
-  dedL=(qs.get('dedtest')?[{text:qs.get('dedtest'),from:'Sarah M.',until:Date.now()+9e5}]:f.dedications||[]).filter(d=>Date.now()<d.until&&!isBad(d.text));document.body.classList.toggle('ded-on',dedL.length>0);dedShow()}catch(e){}}
+  dedL=(qs.get('dedtest')?[{text:qs.get('dedtest'),from:'Sarah M.',until:Date.now()+9e5}]:f.dedications||[]).filter(d=>Date.now()<d.until&&!isBad(d.text));document.body.classList.toggle('ded-on',dedL.length>0);dedShow();if(window.READY)quadHypeTick()}catch(e){}}
 function dedShow(){if(!dedL.length)return;const d=dedL[dedI++%dedL.length];const D=$('dedT');D.className=d.text.length>85?'l':'';D.textContent=`${d.text}${d.from&&d.from!=='a friend'?' · from '+cleanName(d.from):''}`}
 // supporters added by hand in supporters.js (works with or without the relay): welcome card when new, then a thank-you card every 30 min
 let supI=0;const supList=()=>{const a=(window.SUPPORTERS||[]).concat(relayMembers,relaySponsors).filter(x=>x&&x.name&&!isBad(x.name)),seen=new Set();return a.filter(x=>{const k=cleanName(x.name).toLowerCase();if(seen.has(k))return false;seen.add(k);return true})};
@@ -2535,8 +2538,19 @@ let ltT=null;
 // meteor clips Greg caught on camera: meteors/meteors.js sets window.METEORS=[{file,date,place,title}]
 let mi=store.get('ons_mi')||0,metT=null,metF='';
 const metL=()=>(window.METEORS||[]).filter(m=>!m.from||NOW()>=new Date(m.from));
-function meteorScene(){const L=metL();if(!L.length)return;if(L[mi%L.length].file===metF)mi++;const m=L[mi%L.length],v=$('mvid'),up=()=>document.body.classList.contains('photo-on')&&$('meteor').style.opacity==='1';
-  mi=(mi+1)%L.length;store.set('ons_mi',mi);clearTimeout(metT);metF=m.file;$('meteor').classList.toggle('captop',!!m.capTop);let again=0;
+// Quadrantids warm-up: alternate the best original recordings with the usual rotation.
+// Reuses existing files and playback; ends automatically Jan 4, 7 AM ET.
+const QUAD_BEST=['meteor-2027-01-01-0646.mp4','meteor-2026-11-15-0415.mp4','meteor-2026-08-21-0231.mp4','meteor-2027-01-01-0403.mp4','meteor-2026-05-20-2220.mp4','meteor-2026-08-24-0336.mp4','meteor-2026-11-18-0421.mp4','meteor-2026-06-28-0100.mp4'];
+function meteorScene(){const L=metL();if(!L.length)return;if(L[mi%L.length].file===metF)mi++;let m=L[mi%L.length],v=$('mvid'),up=()=>document.body.classList.contains('photo-on')&&$('meteor').style.opacity==='1';
+  let quadFeature=false;
+  if(+NOW()>=Date.parse('2027-01-01T00:00:00-05:00')&&+NOW()<Date.parse('2027-01-04T07:00:00-05:00')){
+   const turn=+store.get('ons_qt')||0;store.set('ons_qt',(turn+1)%2);
+   if(turn===0){let qi=+store.get('ons_qi')||0;
+    for(let k=0;k<QUAD_BEST.length;k++){const f=QUAD_BEST[(qi+k)%QUAD_BEST.length],pick=L.find(x=>x.file===f);
+     if(pick&&pick.file!==metF){m=pick;quadFeature=true;store.set('ons_qi',(qi+k+1)%QUAD_BEST.length);break;}}
+   }
+  }
+  if(!quadFeature){mi=(mi+1)%L.length;store.set('ons_mi',mi);}clearTimeout(metT);metF=m.file;$('meteor').classList.toggle('captop',!!m.capTop);let again=0;
   // an original recording: hold the first picture a moment (some meteors start at once), play it, then the same file again in slow motion
   const next=()=>{if(!up())return;if(m.slow&&!again){again=1;v.currentTime=m.slow[0];v.playbackRate=.35;v.play().catch(()=>{});return}meteorScene()};
   v.onended=next;v.ontimeupdate=()=>{if(again===1&&v.currentTime>=m.slow[1]){again=2;v.pause();metT=setTimeout(next,700)}};
@@ -2544,7 +2558,7 @@ function meteorScene(){const L=metL();if(!L.length)return;if(L[mi%L.length].file
     // framed at no more than the clip's own size, centred in the window area
     Object.assign(v.style,{width:W+'px',height:H+'px',right:(1328-W/2)+'px',top:(489-H/2)+'px'})};v.preload='auto';v.src='meteors/'+m.file;v.playbackRate=1;
   metT=setTimeout(()=>{if(up())v.play().catch(()=>{})},m.slow?1100:0);$('sub').textContent=m.subtitle||(m.file.startsWith('meteor')?SUB.meteor:'Caught on our sky camera');
-  $('mcT').textContent=m.title||'Caught on camera';$('mcS').textContent=m.sub?[m.date,m.sub].filter(Boolean).join(' · '):[m.date,m.place].filter(Boolean).join(' · ')+(m.date||m.place?' · ':'')+'Our Night Sky meteor camera · shown again in slow motion'}
+  $('mcT').textContent=(quadFeature?'Quadrantids warm-up: ':'')+(m.title||'Caught on camera');$('mcS').textContent=m.sub?[m.date,m.sub].filter(Boolean).join(' · '):[m.date,m.place].filter(Boolean).join(' · ')+(m.date||m.place?' · ':'')+'Our Night Sky meteor camera · shown again in slow motion'}
 const hasMeteors=()=>metL().length>0;
 
 // nightly prayer: 9 PM Eastern, the stream pauses for a few minutes of prayer with that day's !pray requests
@@ -2680,16 +2694,63 @@ const BUILD='__BUILD__';
 setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking'||curScene==='fw')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
+// Quadrantids hype, Jan 1 to 4, 2027. Static banner; text updates every 30 seconds.
+// IMO calendar: Jan 4 03:25 UT (Jan 3, 10:25 PM ET). Newer IMO predictions: 10:30 PM to 12:45 AM ET.
+function quadHypeTick(){
+ const el=document.getElementById('quadHype');if(!el||typeof curScene==='undefined')return;
+ const now=+NOW(),peak=Date.parse('2027-01-04T03:25:00Z'),start=Date.parse('2027-01-01T00:00:00-05:00'),
+  peakEnd=Date.parse('2027-01-04T01:25:00-05:00'),end=Date.parse('2027-01-04T07:00:00-05:00');
+ const rt=document.getElementById('rbT'),rb=document.getElementById('ribbon'),B=document.body.classList;
+ const hasEvent=B.contains('event'),quadRibbon=hasEvent&&!!rt&&/^Quadrantids /.test(rt.textContent||'');
+ const priority=['prayer','quiz','breaking','ewalert','fw'].includes(curScene)||(typeof ewCalm==='function'&&ewCalm());
+ const active=MODE==='stream'&&now>=start&&now<end&&!priority&&!B.contains('ded-on')&&!B.contains('lcon')&&!(hasEvent&&!quadRibbon);
+ B.toggle('qh-active',active);
+ if(rb)rb.classList.toggle('qh-dup',MODE==='stream'&&now>=start&&now<end&&quadRibbon);
+ if(el.hidden===active)el.hidden=!active;
+ el.classList.toggle('qh-show',active);
+ if(active){
+  let title;
+  if(now<peak){const m=Math.ceil((peak-now)/60000),d=Math.floor(m/1440),h=Math.floor(m%1440/60),n=m%60;
+   title='Quadrantids peak in '+(d?d+'d '+h+'h':h?h+'h '+n+'m':n+'m');}
+  else if(now<peakEnd)title='Quadrantids: Peaking now';
+  else title='Quadrantids: still worth a look';
+  const t=document.getElementById('quadHypeT');
+  if(t.textContent!==title)t.textContent=title;
+ }
+ if(now>=end&&window.quadHypeTimer){clearInterval(window.quadHypeTimer);window.quadHypeTimer=null;}
+}
+function quadHypeStart(){
+ if(MODE!=='stream')return;
+ quadHypeTick();
+ if(+NOW()<Date.parse('2027-01-04T07:00:00-05:00'))window.quadHypeTimer=setInterval(quadHypeTick,30000);
+}
+
 function boot(){
   if(!window.Astronomy){setTimeout(boot,300);return}
   if(MODE==='short'){window.READY=true;return}
   seasonTick();compute();setInterval(compute,30000);feeds();setInterval(feeds,60000);launchFeed();setInterval(launchFeed,30*6e4);yt();setInterval(yt,60000);setTimeout(issPasses,4000);setInterval(()=>{if(launches.some(l=>{const t=new Date(l.net)-Date.now();return t>-3e5&&t<2*36e5}))launchFeed()},10*6e4);
   requestAnimationFrame(loop);
   if(MODE!=='sleep'){const st=qs.get('scene');si=SCN.findIndex(x=>x[0]===st);if(si<0)si=1;if(st in EW_LEN){show(st);hold(ewDur(st))}else if(st==='lesson'){const n=lsLen();show(st);hold(n)}else if(st==='shop'){show(st);hold(SH_LEN/F)}else if(['eve','home','gift'].includes(st)){show(st);hold(EV_LEN)}else if(st==='moon'||!st&&mnOn()&&!prayerAt(Date.now())){show('moon');hold(MN_LEN)}else{show(SCN[si][0]);hold(SCN[si][1]*1000)}setInterval(upTick,1000)}
+  quadHypeStart();
   window.READY=true;
 }
 boot();
 }
 </script>
+<style>
+#quadHype{display:none}
+@media (min-aspect-ratio:1/1){
+body.stream #quadHype.qh-show{position:absolute;left:502px;width:866px;top:34px;height:104px;box-sizing:border-box;z-index:4;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:8px 16px;border-radius:18px;background:#101b3c;border:2px solid #ffd27f;text-align:center;pointer-events:none}
+#quadHype .qhRow{display:flex;align-items:center;justify-content:center;gap:20px;white-space:nowrap}
+#quadHype b{font:700 29px/1.2 Outfit,sans-serif;color:#ffd27f}
+#quadHype span{font:500 25px/1.2 Outfit,sans-serif;color:#fff;white-space:nowrap}
+body.stream #ribbon.qh-dup{display:none!important}
+body.stream.qh-active .brand{max-width:404px;flex:0 0 404px}
+body.stream.qh-active .brand p#sub{max-width:414px;text-wrap:balance;white-space:normal;font-size:24px;line-height:1.12;margin-top:4px}
+body.stream:has(#upN.on) #quadHype{visibility:hidden}
+body.stream:is(.ded-on,.prayer-on,.quiz-on,.brk-on,.lcon,.sleep,.short):has(#ribbon) #quadHype{display:none!important}
+body.stream:has(#isAl.on) #quadHype{display:none!important}
+}
+</style>
 </body>
 </html>
