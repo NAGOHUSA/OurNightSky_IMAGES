@@ -247,6 +247,22 @@ Standing rules for every new Short from Dec 31, 2026, all kinds. Shorts already 
 - Not included: Terra (NASA stopped new observations on Dec 1, 2026).
 - Cost: 7 to 26 ms per globe frame in testing, 1 to 3 ms for the map, each once a second (keep it at that: the server CPU is nearly full). Test: `?scene=iss`.
 
+## Shorts from the stream's own content (Greg, 2027-01-02)
+- Greg asked for daily Shorts made from the news, interesting webcam captures and daily lessons, plus Shorts showing how viewers play along with QR codes, chat and the app. shorts/stream_clip_short.py makes them from real captures of the local stream page and live.ournightsky.us/play, Greg's own camera files and the existing Sam art. No AI-generated scenes and no other channels' footage.
+- Run on the box or the Mac, **never on the Oracle stream server**. On the box use /workspace/ons/photo-venv/bin/python.
+  python3 shorts/stream_clip_short.py --date YYYY-MM-DD --out DIR [--kinds news,camera,lesson,engage1] [--plan plan.json] [--clips clips.json] [--cache /tmp/day-cache.pkl] [--stills]
+  - news: ?scene=news, the headline from news/today.json. Use only facts in that story and its own source.
+  - camera: the newest unused meteor clip in meteors/meteors.js, with --clips first. --clips is a JSON list [{"file": "/absolute/path", "date": "Jan 2, 2027", "title": "..."}] for new copies from the Mac meteor folder, the Drive meteor folder, Seestar frames (JPG or PNG) and sky camera moments. Originals are only read. Use the date the picture was taken. Never use meteor-01 to meteor-11.
+  - lesson: the day's lessons/feed.json lesson on ?scene=lesson&mw=day (the latest one if today's is missing), cut to one fact.
+  - engage1: the QR code screen (?scene=app) and the play page. engage2: Spot Sam in chat and the play page. Alternate them; make one engagement Short only on the days it is needed.
+  - Without --kinds the script renders all five. Use --kinds to render only what the day needs.
+- --plan: optional JSON keyed by kind; see shorts/stream-clips/2027-01-02-plan.json. Fields: hook, lines, fact, punch (60 characters at most each), titles (3), about, credit, music, thumbnail, related, shots, plus story (news index), times (lesson seconds) and file (camera). Keep hooks to two short lines so they stay large. Without a plan the script writes plain copy that must be reviewed.
+- --cache saves the captures for a quick re-render; delete the cache file to capture again. Keep caches outside the repo.
+- Output: <kind>.mp4 (1080x1920, 14.6 s), <kind>.json, <kind>-youtube.txt, <kind>-instagram.txt, <kind>-tiktok.txt, <kind>-titles.txt and contact-<kind>.jpg. The script uploads nothing. Check every contact sheet for cut-off text, viewer names, a mismatched meteor, and Greg wearing no striped shirt.
+- Without --nolog, each render is logged to shorts/music_log.tsv and to stream-clips-history.tsv beside the output folder (or --history). Later days skip news stories and camera clips already in that history. Clips named in shorts/jokes.tsv are skipped too.
+- Captions follow the Shorts plan: live link first, "Like and subscribe. It's like petting Sam!", not made for kids, Related video per the Shorts plan, never a live broadcast.
+- **Proposed mix, until Greg approves it:** keep every Short already scheduled. Jan 2 and Jan 3, 2027 already have five Shorts. Prefer open slots within at most 5 a day, 60 minutes apart, 9 AM to 9 PM ET. From Jan 5, stream-clip Shorts take the place of extra photo Shorts before taking Joke of the Day slots. After publishing, log the Short in shorts/jokes.tsv with news:, capture:/meteor:, lesson: or engage: at the start of the joke column.
+
 ## Shorts plan (Greg, 2026-12-16: push the likely winners out sooner, build on the Greg & Sam jokes)
 - **Newest decision (Greg, 2026-12-30): from Jan 5, 2027 most Shorts use real footage and joke cartoons are fewer.** Every task reads "REAL FOOTAGE FIRST" at the end of this section; from that day it beats older mix rules.
 - **RELATED VIDEO (Greg, 2026-12-26; beats every task's own wording and every "the live broadcast" further down): never pick a live broadcast.** Broadcasts now end three times a day, so that link dies the same day. Use the channel trailer **MP7SDSOf1oc** ("My Dog Runs a LIVE Space Show") for jokes, cartoon questions, news and announcements. Shorts with a matching long video still use that one. The first line of the description stays the live link.

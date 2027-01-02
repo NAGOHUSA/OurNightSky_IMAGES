@@ -1,0 +1,100 @@
+{
+ "news": {
+  "story": 0,
+  "hook": "VENUS MEETS THE MOON",
+  "lines": [
+   "Sam's take: let's count meteors!"
+  ],
+  "fact": "Before sunrise Jan 3: Venus by the crescent Moon",
+  "punch": "I'll count. You bring snacks!",
+  "credit": "Space News, source: NASA",
+  "titles": [
+   "Venus by the Moon, Then Shooting Stars",
+   "Space News: Venus, the Moon and the Quadrantids",
+   "Look Southeast Before Sunrise Jan 3"
+  ],
+  "about": "From the Space News desk on our live stream: before sunrise on Jan. 3, look southeast to see bright Venus near the crescent Moon. The Quadrantid meteor shower peaks that night, Jan. 3 to 4. Source: NASA, Dec 31.",
+  "thumbnail": "Current thumbnail style: the Space News desk frame with Venus and the crescent Moon, 2 to 5 words such as VENUS BY THE MOON?",
+  "music": "bossa"
+ },
+ "camera": {
+  "file": "meteors/meteor-2026-11-18-0421.mp4",
+  "date": "Nov 18, 2026",
+  "title": "It left a glowing trail behind",
+  "hook": "CAUGHT ON OUR SKY CAMERA",
+  "lines": [
+   "Did you see that streak?!"
+  ],
+  "fact": "A meteor is space dust burning up in our air",
+  "punch": "It left a glowing trail. Show-off!",
+  "credit": "Greg's sky camera, Nov 18, 2026",
+  "titles": [
+   "Our Sky Camera Caught a Glowing Meteor Trail",
+   "This Meteor Left a Glowing Trail Behind",
+   "Caught on Camera: A Meteor and Its Glowing Trail"
+  ],
+  "about": "Caught on camera on our live stream: a meteor caught by Greg's own sky camera on Nov 18, 2026, shown again in slow motion. It left a glowing trail behind. A meteor is a tiny bit of space rock or dust that hits our air at high speed and burns up in a flash.",
+  "thumbnail": "Current thumbnail style: the slow-motion frame of the meteor and its glowing trail, words like DID YOU SEE IT?",
+  "music": "surf",
+  "related": "MsebV0SI0gk (Every Meteor My Sky Camera Caught, public Jan 2 at 6 PM ET); if posting before then, use woCSJHaObjE"
+ },
+ "lesson": {
+  "times": [
+   4,
+   14,
+   25,
+   36
+  ],
+  "hook": "DID SOMEONE BITE THE MOON?",
+  "lines": [
+   "Greg: Nobody bit it, Sam!"
+  ],
+  "fact": "A half Moon gives only about a tenth of a full Moon's light",
+  "punch": "So the Moon is on a diet?",
+  "credit": "Greg & Sam Explain",
+  "lesson_yt": "the matching lesson KgTk6dFlUKQ (The Moon on a Stick)",
+  "titles": [
+   "Why Does the Moon Look Bitten? Moon Phases Explained",
+   "The Moon on a Stick: Why the Moon Changes Shape",
+   "A Half Moon Is Not Half as Bright. Why?"
+  ],
+  "about": "From today's Greg & Sam Explain lesson, The Moon on a Stick: the Moon never really changes shape. Sunlight covers half of it, and as it circles us we see that bright half from different sides. A half Moon gives only about one tenth of the light of a full Moon, because its sunlight comes in low and the rough ground is full of shadows. Watch the full lesson on our live stream every hour from 7 AM Eastern until dark.",
+  "thumbnail": "Current thumbnail style: the lesson frame with the half Moon inset, words like WHO BIT IT?",
+  "music": "funk",
+  "related": "KgTk6dFlUKQ (The Moon on a Stick, the full lesson)"
+ },
+ "engage1": {
+  "hook": "YOUR PHONE IS THE CONTROLLER",
+  "lines": [
+   "Scan the QR code on the stream!"
+  ],
+  "fact": "Vote, answer sky trivia and spot Sam from your phone",
+  "punch": "I run this stream. Mostly.",
+  "credit": "Our stream and live.ournightsky.us/play",
+  "titles": [
+   "Your Phone Is the Controller of Our Live Stream",
+   "Scan the QR Code and Play Along Live",
+   "How to Play Along on Our Night Sky Live"
+  ],
+  "about": "This stream is a game, and your phone is the controller. Scan the QR code on the live stream, or open live.ournightsky.us/play, to vote on what plays next, answer sky trivia, light up the viewer map and spot Sam. iPhone and iPad app: https://apps.apple.com/us/app/our-night-sky-devotionals/id6751737620 . On Android, play in your browser at https://live.ournightsky.us/play/ . Stars are just for fun in the game, never tied to likes, subscriptions or payments.",
+  "thumbnail": "Current thumbnail style: the stream's QR code screen with Sam, words like SCAN ME?",
+  "music": "pizzicato"
+ },
+ "engage2": {
+  "hook": "SAM IS HIDING ON THE STREAM",
+  "lines": [
+   "Type SAM in chat when you see me!"
+  ],
+  "fact": "Spot Sam in chat or tap Spot Sam on your phone",
+  "punch": "Found me? Good human!",
+  "credit": "Our stream and live.ournightsky.us/play",
+  "titles": [
+   "Spot Sam: He Hides on Our Live Stream",
+   "Can You Spot Sam on the Live Stream?",
+   "Type SAM in Chat When You See Him"
+  ],
+  "about": "Sam sneaks onto our live stream at random. When you see him, type SAM in chat or tap Spot Sam on your phone at live.ournightsky.us/play. You can also report your sky, light up the viewer map and play Sky Bingo. Game stars are just for fun, never tied to likes, subscriptions or payments. iPhone and iPad app: https://apps.apple.com/us/app/our-night-sky-devotionals/id6751737620 . On Android, use https://live.ournightsky.us/play/ .",
+  "thumbnail": "Current thumbnail style: Sam peeking in on the stream with his speech bubble, words like WHERE IS SAM?",
+  "music": "chiptune"
+ }
+}
