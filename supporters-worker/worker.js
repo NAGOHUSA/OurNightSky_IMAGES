@@ -7,6 +7,8 @@
 //  POST /admin          approve / reject (form post from that page)
 //  GET  /live?ch=UC…[&v=…] id and viewer count of the channel's current live video (for the stream's viewer count and chat)
 //
+//  GET  /api/milestone  persistent 2,000 subscriber milestone (public channel page, no Data API quota)
+//
 // Secrets (wrangler secret put …): BMC_SECRET, ADMIN_KEY.  KV binding: SUP.
 // Vars (wrangler.toml): DEDICATE_WORD (word in the Extra's title that marks a dedication), DEDICATE_HOURS.
 // Created by Nagoh Creative for Our Night Sky.
@@ -146,14 +148,143 @@ ${form(p, `<textarea name="text" rows="2">${esc(p.text)}</textarea><button class
   return new Response(page, { headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 }
 
+// --- 2,000 subscriber celebration (Greg, 2027-01-01) ---
+// Public channel page, no YouTube Data API quota. The flag is written once and never cleared.
+const MILESTONE_CH = 'UCSkspmJPDddA9Hjt60BsWgg';
+const MILESTONE_KEY = 'milestone:2k';
+const MILESTONE_CHECK = 'milestone:2k:check';
+// Same server-only stream key hash as ons-play. Lets the stream report its existing subscriber reading as a fallback.
+const MILESTONE_STREAM_HASH = '8387ca9dc41060e689570c7769c1a6fc843c8aab3f6ea4b62feebb47d2b8744d';
+let milestoneMemory = null, milestoneBusy = null, milestoneLocalCheck = 0;
+
+function subscriberNumber(value, unit) {
+  const n = Number(String(value).replace(/,/g, ''));
+  const mult = { k: 1e3, thousand: 1e3, m: 1e6, million: 1e6, b: 1e9, billion: 1e9 }[String(unit || '').toLowerCase()] || 1;
+  return Number.isFinite(n) ? Math.round(n * mult) : null;
+}
+function parseSubscriberText(text) {
+  const m = String(text || '').match(/^\s*([\d,]+(?:\.\d+)?)\s*(K|M|B|thousand|million|billion)?\s+subscribers?\b/i);
+  return m ? subscriberNumber(m[1], m[2]) : null;
+}
+function readSubscribers(h) {
+  if (!h.includes(MILESTONE_CH)) return null;
+  // Current channel header: "accessibilityLabel":"1.99 thousand subscribers, 299 videos"
+  const marker = '"accessibilityLabel"';
+  let pos = 0;
+  while ((pos = h.indexOf('subscriber', pos)) !== -1) {
+    const begin = Math.max(0, pos - 100);
+    const part = h.slice(begin, pos + 60);
+    const k = part.lastIndexOf(marker);
+    if (k >= 0) {
+      const rest = part.slice(k + marker.length);
+      const colon = rest.indexOf(':');
+      const q1 = rest.indexOf('"', colon + 1);
+      const q2 = q1 >= 0 ? rest.indexOf('"', q1 + 1) : -1;
+      if (colon >= 0 && rest.slice(0, colon).trim() === '' && q1 >= 0 && q2 > q1) {
+        const label = rest.slice(q1 + 1, q2);
+        const comma = label.lastIndexOf(',');
+        if (comma >= 0 && /videos?/.test(label.slice(comma + 1))) {
+          const count = parseSubscriberText(label.slice(0, comma));
+          if (count != null) return count;
+        }
+      }
+    }
+    pos += 10;
+  }
+  const i = h.indexOf('"subscriberCountText"');
+  if (i >= 0) {
+    const part = h.slice(i, i + 600);
+    const m = part.match(/"(?:simpleText|content|label)"\s*:\s*"([^"]*subscribers?[^"]*)"/i);
+    if (m) return parseSubscriberText(m[1]);
+  }
+  return null;
+}
+
+async function getMilestone(env) {
+  if (milestoneMemory) return milestoneMemory;
+  const v = await env.SUP.get(MILESTONE_KEY);
+  if (v) {
+    const d = JSON.parse(v);
+    if (d && d.subs2k === true && d.at) { milestoneMemory = { subs2k: true, at: d.at }; return milestoneMemory; }
+  }
+  return { subs2k: false, at: null };
+}
+async function latchMilestone(env) {
+  const current = await getMilestone(env);
+  if (current.subs2k) return current;
+  const d = { subs2k: true, at: new Date().toISOString() };
+  await env.SUP.put(MILESTONE_KEY, JSON.stringify(d));
+  milestoneMemory = d;
+  return d;
+}
+function checkMilestone(env) {
+  if (!milestoneBusy) milestoneBusy = (async () => {
+    const current = await getMilestone(env);
+    if (current.subs2k) return current;
+    milestoneLocalCheck = Date.now();
+    let subscribers = null, error = null;
+    try {
+      const r = await fetch('https://www.youtube.com/@ournightskyus?hl=en&gl=US', { headers: YT_H, signal: AbortSignal.timeout(15000) });
+      if (!r.ok) { error = 'YouTube HTTP ' + r.status; try { await r.body?.cancel(); } catch (e) {} }
+      else {
+        subscribers = readSubscribers(await r.text());
+        if (subscribers == null) error = 'Subscriber count not found on public channel page';
+      }
+    } catch (e) { error = 'Could not read public channel page'; }
+    if (subscribers != null && subscribers >= 2000) return latchMilestone(env);
+    // Save status only when it changes, to stay well within the free KV write limit.
+    const prev = JSON.parse((await env.SUP.get(MILESTONE_CHECK)) || 'null');
+    if (!prev || prev.subscribers !== subscribers || prev.error !== error) {
+      await env.SUP.put(MILESTONE_CHECK, JSON.stringify({ subscribers, error, checked: new Date().toISOString() }));
+    }
+    return getMilestone(env);
+  })().finally(() => { milestoneBusy = null; });
+  return milestoneBusy;
+}
+async function milestoneGet(env) {
+  let d = await getMilestone(env);
+  if (d.subs2k) return J(d);
+  let check = JSON.parse((await env.SUP.get(MILESTONE_CHECK)) || 'null');
+  // Check immediately after deployment, without waiting for the first cron run.
+  if (!check && Date.now() - milestoneLocalCheck > 10 * 60 * 1000) {
+    d = await checkMilestone(env);
+    if (d.subs2k) return J(d);
+    // Return current result from this isolate even if KV has not propagated it yet.
+    check = JSON.parse((await env.SUP.get(MILESTONE_CHECK)) || 'null');
+  }
+  return J({ ...d, ...(check || {}) });
+}
+async function milestoneReport(req, env) {
+  let b;
+  try {
+    const raw = await req.text();
+    if (raw.length > 2000) return J({ ok: false }, 413);
+    b = JSON.parse(raw);
+  } catch (e) { return J({ ok: false }, 400); }
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(b && b.key || '')));
+  const hex = [...new Uint8Array(hash)].map(x => x.toString(16).padStart(2, '0')).join('');
+  if (!safeEq(hex, MILESTONE_STREAM_HASH)) return J({ ok: false }, 403);
+  if (b.channel !== MILESTONE_CH || typeof b.subscribers !== 'number' || !Number.isFinite(b.subscribers) || b.subscribers < 2000) return J({ ok: false }, 400);
+  return J(await latchMilestone(env));
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (req.method === 'OPTIONS') return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET', 'access-control-max-age': '86400' } });
+    if (req.method === 'OPTIONS') return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': url.pathname === '/api/milestone' ? 'GET,POST,OPTIONS' : 'GET', ...(url.pathname === '/api/milestone' ? { 'access-control-allow-headers': 'content-type' } : {}), 'access-control-max-age': '86400' } });
+    if (url.pathname === '/api/milestone') {
+      if (req.method === 'GET') return milestoneGet(env);
+      if (req.method === 'POST') return milestoneReport(req, env);
+      if (req.method === 'HEAD') { const d = await getMilestone(env); return new Response(null, { headers: J(d).headers }); }
+      return J({ ok: false }, 405);
+    }
     if (url.pathname === '/bmc' && req.method === 'POST') return onWebhook(req, env);
     if (url.pathname === '/feed') return feed(env);
     if (url.pathname === '/live') return liveId(url);
     if (url.pathname === '/admin') return admin(req, env, url);
     return new Response('Our Night Sky supporters relay', { headers: { 'content-type': 'text/plain' } });
+  },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(checkMilestone(env));
   }
 };

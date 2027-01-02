@@ -1986,6 +1986,8 @@ body.met-on #mwP,body.find-on #mwP{display:none!important}
 #qzN{display:block;font:500 26px/1.3 Outfit;font-style:normal;color:var(--acc);margin-top:4px}#qzH{display:block;font:500 24px/1.35 Outfit;font-style:normal;color:var(--dim);margin-top:10px}
 body.quiz-on #game,body.quiz-on #pp,body.quiz-on .qr,body.quiz-on .lthird{display:none!important}body.quiz-on .verse{opacity:0}
 </style>
+<div id="m2kShow" hidden><div id="m2kCard"><div id="m2kSam" aria-hidden="true"></div><div id="m2kText"><div id="m2kTitle"><b>2,000 Stargazers!</b> <b>Thank you for looking up with Greg &amp; Sam ☄️</b></div><p>We are so grateful to everyone who watches, learns and shares these skies with us. Keep looking up!</p></div></div><div id="m2kBurst" aria-hidden="true"></div></div>
+<div id="m2kBadge" hidden>☄️ 2,000 Stargazers! Thank you!</div>
 <div id="quadHype" hidden><div class="qhRow"><b id="quadHypeT"></b><span>Watch live on our sky camera</span></div><span>Best after midnight until dawn · weather permitting</span></div>
 <div id="ded"><b>✨ Tonight's sky is dedicated</b><span id="dedT"></span></div>
 <div class="lthird" id="lthird"><small>LIVE SKY</small><span id="lthirdT"></span></div>
@@ -3557,6 +3559,7 @@ function show(n){if(n==='driftwood')store.set('ons_dw',dwSlot());if(n==='breakin
   $('sub').textContent=(n==='south'?`Southern skies: right now over ${cityLabel()}`:n==='sky'?`The sky right now over ${cityLabel()}`:SUB[n])+(isSky&&REQBY?` · requested by ${REQBY}`:'');logScene(n);clearInterval(gT);clearInterval(cT);clearInterval(cAnim);clearInterval(rT);clearInterval(vT);clearInterval(vF);
   document.body.classList.toggle('app-on',n==='app');document.body.classList.toggle('apps-on',n==='apps');if(n==='apps')apStart();else apStop();document.body.classList.toggle('prayer-on',n==='prayer');document.body.classList.toggle('quiz-on',n==='quiz');document.body.classList.toggle('meet-on',n==='meet');document.body.classList.toggle('class-on',n==='class');if(n==='class')classScene();document.body.classList.toggle('dw-on',n==='driftwood');dwPlay(n==='driftwood');document.body.classList.toggle('santa-on',n==='santa');snow(n==='santa'&&season()==='christmas');if(n==='santa')santaScene();if(n==='santamap')stStart();else stStop();if(n==='iss')isStart();else isStop();if(n==='deep')deepStart();else deepStop();if(n==='comets')cmStart();else cmStop();if(n==='windows')lwStart();else lwStop();document.body.classList.toggle('eve-on',n==='eve');if(n==='eve')evStart();else if(n!=='home'&&n!=='gift')clearInterval(evTm);document.body.classList.toggle('home-on',n==='home');document.body.classList.toggle('gift-on',n==='gift');if(n==='home')hmStart();if(n==='gift')gfStart();if(n==='moon')mnStart();else clearInterval(mnTm);{const was=document.body.classList.contains('scope-on');document.body.classList.toggle('scope-on',n==='scope');if(was!==(n==='scope'))qcard()}document.body.classList.toggle('met-on',n==='metcam');if(n==='metcam')mtStart();else mtStop();funShow(n);if(n==='scope'){scopeStart();mwPic(true)}else{scopeStop();document.body.classList.remove('duo')}
   if(window.READY&&typeof quadHypeTick==='function')quadHypeTick();
+  if(window.READY&&typeof subs2kData!=='undefined'&&subs2kData)subs2kTick();
   if(typeof sponNext==='function')sponNext(n);
   if(n!=='gallery')document.body.classList.remove('see-on');const photo=n==='gallery'||n==='meteor';document.body.classList.toggle('photo-on',photo);if(!calmOn&&photo&&$('qr').dataset.k==='play')qcard();clearInterval(ltT);if(!calmOn&&n!=='prayer'){ltTick();ltT=setInterval(ltTick,14000)}
   clearInterval(mT);if(n==='map'){mapScene();mT=setInterval(drawMap,400)}if(n==='meteor')meteorScene();if(n==='prayer')prayerScene();else{const v=$('mvid');if(n!=='meteor'&&v)v.pause()}
@@ -4827,7 +4830,7 @@ async function yt(){if(!YTK)return;
       if(it.statistics&&it.statistics.likeCount!=null)goal.likes=+it.statistics.likeCount;
       if(ld.activeLiveChatId&&ld.activeLiveChatId!==liveChat){liveChat=ld.activeLiveChatId;chatTok=null;chatPrimed=false}}
   }catch(e){vwShow(null)}
-  if(YTC&&Date.now()-subsAt>10*6e4){subsAt=Date.now();try{const c=await ytj(`https://www.googleapis.com/youtube/v3/channels?part=statistics&id=${encodeURIComponent(YTC)}&key=${encodeURIComponent(YTK)}`),st=c.items&&c.items[0]&&c.items[0].statistics;if(st&&!st.hiddenSubscriberCount)goal.subs=+st.subscriberCount}catch(e){}}
+  if(YTC&&Date.now()-subsAt>10*6e4){subsAt=Date.now();try{const c=await ytj(`https://www.googleapis.com/youtube/v3/channels?part=statistics&id=${encodeURIComponent(YTC)}&key=${encodeURIComponent(YTK)}`),st=c.items&&c.items[0]&&c.items[0].statistics;if(st&&!st.hiddenSubscriberCount){goal.subs=+st.subscriberCount;if(goal.subs>=2000&&typeof subs2kData!=='undefined'&&!subs2kData&&MODE==='stream'&&window.ONS_LOCAL&&window.ONS_LOCAL.samkey)subs2kCheck()}}catch(e){}}
   if(Date.now()-chatAt>=chatGap()-5e3)await chatLook();
   if(goal.likes!=null||goal.subs!=null){if(!$('goal').classList.contains('on'))goalShow()}}
 
@@ -6549,7 +6552,7 @@ setInterval(()=>{if(season()!=='christmas'||MODE!=='stream'||chatQ.length>2)retu
   if(ms>0)chatQ.push({k:'msg',kick:"🎅 Coming Christmas Eve",title:"Greg & Sam's Sam-ta Tracker",sub:`Sam rides the sleigh around the world! Live right here from 6 AM Eastern on Dec 24. Preview on the stream now.`})},40*6e4);
 
 // hands-free updates: every 3 minutes load version.js (sits next to this file); if it names a newer build, reload the page
-const BUILD='1798841665';
+const BUILD='1798849125';
 setInterval(()=>{if(MODE==='short'||curScene==='prayer'||curScene==='breaking'||curScene==='fw')return;const sc=document.createElement('script');sc.src='version.js?t='+Date.now();
   sc.onload=()=>{sc.remove();if(window.ONS_BUILD&&window.ONS_BUILD!==BUILD&&Date.now()-(+store.get('ons_reload')||0)>10*6e4){store.set('ons_reload',Date.now());logScene('reload');location.reload()}};sc.onerror=()=>sc.remove();document.head.appendChild(sc)},3*6e4);
 
@@ -6584,6 +6587,121 @@ function quadHypeStart(){
  if(+NOW()<Date.parse('2027-01-04T07:00:00-05:00'))window.quadHypeTimer=setInterval(quadHypeTick,30000);
 }
 
+// 2,000 subscriber celebration (Greg, 2027-01-01). Preview: ?milestone=2k (local only).
+const SUBS2K_URL='https://ons-supporters.round-surf-f7de.workers.dev/api/milestone';
+const SUBS2K_PREVIEW=qs.get('milestone')==='2k';
+const SUBS2K_CYCLE=10*60*1000,SUBS2K_DURATION=30*1000,SUBS2K_LIFE=48*60*60*1000;
+let subs2kData=null,subs2kShot=null,subs2kTimer=null,subs2kPoll=null,subs2kBusy=false,subs2kReportAt=0,subs2kVisible=false,subs2kBurstTimer=null;
+function subs2kValid(d){return d&&d.subs2k===true&&typeof d.at==='string'&&Number.isFinite(Date.parse(d.at));}
+function subs2kBlocked(){
+ const B=document.body.classList;
+ return ['prayer','quiz','breaking','ewalert','fw'].includes(curScene)||(typeof ewCalm==='function'&&ewCalm())||
+  ['ded-on','prayer-on','quiz-on','brk-on','lcon','sleep','short'].some(c=>B.contains(c))||!!$('isAl')&&$('isAl').classList.contains('on');
+}
+function subs2kAccept(d){
+ if(!subs2kValid(d)||subs2kData)return;
+ subs2kData={subs2k:true,at:d.at};
+ if(!SUBS2K_PREVIEW)store.set('ons_m2k',subs2kData);
+ clearInterval(subs2kPoll);subs2kPoll=null;
+}
+function subs2kHideShow(){
+ const el=$('m2kShow');
+ if(subs2kVisible||!el.hidden){
+  el.hidden=true;$('m2kSam').replaceChildren();$('m2kBurst').replaceChildren();
+  clearTimeout(subs2kBurstTimer);subs2kBurstTimer=null;subs2kVisible=false;
+ }
+}
+function subs2kShow(){
+ if(subs2kVisible)return;
+ const original=document.querySelector('#samA > svg');
+ if(original){
+  const svg=original.cloneNode(true),ids=new Map();
+  svg.querySelectorAll('[id]').forEach(e=>{ids.set(e.id,'m2k_'+e.id);e.id='m2k_'+e.id;});
+  [svg,...svg.querySelectorAll('*')].forEach(e=>{
+   [...e.attributes].forEach(a=>{if(a.name==='id')return;let v=a.value;
+    ids.forEach((to,from)=>{v=v.split('url(#'+from+')').join('url(#'+to+')');if((a.name==='href'||a.name==='xlink:href')&&v==='#'+from)v='#'+to;});
+    if(v!==a.value)e.setAttribute(a.name,v);
+   });
+  });
+  $('m2kSam').replaceChildren(svg);
+ }
+ const burst=document.createDocumentFragment(),colors=['#ffd27f','#7fe3d0','#ffffff','#a9baff'];
+ for(let i=0;i<14;i++){
+  const s=document.createElement('i'),side=i%2===0?-1:1,ang=(-80+(i*23)%160)*Math.PI/180;
+  s.textContent=i%3===0?'◆':'✦';
+  s.style.left=(side<0?(2+(i*3)%14):(84+(i*3)%14))+'%';
+  s.style.color=colors[i%colors.length];
+  s.style.setProperty('--m2x',(side*(25+(i*17)%75))+'px');
+  s.style.setProperty('--m2y',(-(35+(i*29)%145))+'px');
+  burst.appendChild(s);
+ }
+ $('m2kBurst').replaceChildren(burst);
+ $('m2kShow').hidden=false;subs2kVisible=true;
+ clearTimeout(subs2kBurstTimer);
+ subs2kBurstTimer=setTimeout(()=>{$('m2kBurst').replaceChildren();subs2kBurstTimer=null;},3500);
+}
+function subs2kTick(){
+ clearTimeout(subs2kTimer);subs2kTimer=null;
+ if(MODE!=='stream'||typeof curScene==='undefined'||!$('m2kShow'))return;
+ const now=Date.now(),badge=$('m2kBadge');
+ if(!subs2kData){subs2kHideShow();badge.hidden=true;return;}
+ const start=Date.parse(subs2kData.at),elapsed=Math.max(0,now-start);
+ if(elapsed>=SUBS2K_LIFE){subs2kHideShow();badge.hidden=true;clearInterval(subs2kPoll);subs2kPoll=null;return;}
+ const blocked=subs2kBlocked(),cycle=Math.floor(elapsed/SUBS2K_CYCLE);
+ let showing=false,delay=SUBS2K_CYCLE-(elapsed%SUBS2K_CYCLE);
+ if(SUBS2K_PREVIEW){showing=!blocked;delay=SUBS2K_CYCLE;}
+ else{
+  const inShow=subs2kShot&&now>=subs2kShot.start&&now<subs2kShot.start+SUBS2K_DURATION;
+  if(!inShow&&(!subs2kShot||subs2kShot.cycle!==cycle)&&!blocked){
+   subs2kShot={cycle,start:now};store.set('ons_m2k_shot',subs2kShot);
+  }
+  showing=!!subs2kShot&&now>=subs2kShot.start&&now<subs2kShot.start+SUBS2K_DURATION;
+  if(showing)delay=Math.min(delay,subs2kShot.start+SUBS2K_DURATION-now);
+  else if(!subs2kShot||subs2kShot.cycle!==cycle)delay=Math.min(delay,5000);
+  // Dedications and alerts can begin without a scene change. Check occasionally while active.
+  delay=Math.min(delay,showing?1000:5000);
+ }
+ if(showing&&!blocked)subs2kShow();else subs2kHideShow();
+ const hideBadge=blocked||(showing&&!blocked);
+ if(badge.hidden!==hideBadge)badge.hidden=hideBadge;
+ if(!SUBS2K_PREVIEW||showing){
+  delay=Math.min(delay,SUBS2K_LIFE-elapsed);
+  if(SUBS2K_PREVIEW)delay=Math.min(5000,delay);
+  subs2kTimer=setTimeout(subs2kTick,Math.max(50,delay));
+ }else subs2kTimer=setTimeout(subs2kTick,5000);
+}
+async function subs2kCheck(){
+ if(subs2kBusy||MODE!=='stream'||SUBS2K_PREVIEW)return;
+ subs2kBusy=true;
+ try{
+  if(!subs2kData&&goal.subs!=null&&goal.subs>=2000&&YTC==='UCSkspmJPDddA9Hjt60BsWgg'){
+   const key=window.ONS_LOCAL&&window.ONS_LOCAL.samkey;
+   if(key&&Date.now()-subs2kReportAt>=60000){
+    subs2kReportAt=Date.now();
+    try{
+     const r=await fetch(SUBS2K_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key,channel:YTC,subscribers:goal.subs}),signal:AbortSignal.timeout(10000)});
+     if(r.ok)subs2kAccept(await r.json());
+    }catch(e){}
+   }
+  }
+  if(!subs2kData){
+   const r=await fetch(SUBS2K_URL,{cache:'no-store',signal:AbortSignal.timeout(20000)});
+   if(r.ok)subs2kAccept(await r.json());
+  }
+ }catch(e){}finally{subs2kBusy=false;subs2kTick();}
+}
+function subs2kStart(){
+ if(MODE!=='stream')return;
+ if(SUBS2K_PREVIEW){subs2kAccept({subs2k:true,at:new Date().toISOString()});subs2kTick();return;}
+ const saved=store.get('ons_m2k');
+ if(subs2kValid(saved))subs2kData=saved;
+ const shot=store.get('ons_m2k_shot');
+ if(shot&&Number.isFinite(shot.cycle)&&Number.isFinite(shot.start))subs2kShot=shot;
+ if(subs2kData){subs2kTick();return;}
+ subs2kPoll=setInterval(subs2kCheck,60000);
+ subs2kCheck();
+}
+
 function boot(){
   if(!window.Astronomy){setTimeout(boot,300);return}
   if(MODE==='short'){window.READY=true;return}
@@ -6591,6 +6709,7 @@ function boot(){
   requestAnimationFrame(loop);
   if(MODE!=='sleep'){const st=qs.get('scene');si=SCN.findIndex(x=>x[0]===st);if(si<0)si=1;if(st in EW_LEN){show(st);hold(ewDur(st))}else if(st==='lesson'){const n=lsLen();show(st);hold(n)}else if(st==='shop'){show(st);hold(SH_LEN/F)}else if(['eve','home','gift'].includes(st)){show(st);hold(EV_LEN)}else if(st==='moon'||!st&&mnOn()&&!prayerAt(Date.now())){show('moon');hold(MN_LEN)}else{show(SCN[si][0]);hold(SCN[si][1]*1000)}setInterval(upTick,1000)}
   quadHypeStart();
+  subs2kStart();
   window.READY=true;
 }
 boot();
@@ -6609,6 +6728,33 @@ body.stream.qh-active .brand p#sub{max-width:414px;text-wrap:balance;white-space
 body.stream:has(#upN.on) #quadHype{visibility:hidden}
 body.stream:is(.ded-on,.prayer-on,.quiz-on,.brk-on,.lcon,.sleep,.short):has(#ribbon) #quadHype{display:none!important}
 body.stream:has(#isAl.on) #quadHype{display:none!important}
+}
+</style>
+<style>
+#m2kShow,#m2kBadge{display:none}
+@media (min-aspect-ratio:1/1){
+body.stream #m2kShow:not([hidden]){display:block;position:absolute;left:112px;top:526px;width:1320px;height:306px;z-index:58;pointer-events:none}
+#m2kCard{position:relative;display:flex;align-items:center;gap:30px;width:100%;height:100%;box-sizing:border-box;padding:22px 40px 22px 30px;border:3px solid #ffd27f;border-radius:28px;background:#101b3c;color:#fff;animation:m2kEnter .65s ease-out 1 both}
+#m2kSam{flex:0 0 224px;width:224px;height:252px;border-radius:26px;background:#24365f;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;animation:m2kHop .7s ease-in-out 3}
+#m2kSam svg{display:block;width:210px;height:247px;overflow:visible}
+#m2kSam svg,#m2kSam svg *{animation:none!important}
+#m2kSam .sam-tail{animation:m2kWag .4s ease-in-out 8 alternate!important}
+#m2kText{min-width:0;flex:1;text-align:left}
+#m2kTitle b{display:block;font:700 48px/1.15 Outfit,sans-serif;color:#fff;text-wrap:balance}
+#m2kTitle b:first-child{font:700 78px/1.05 Outfit,sans-serif;color:#ffd27f;margin-bottom:14px}
+#m2kText p{margin:18px 0 0;font:500 29px/1.3 Outfit,sans-serif;color:#e8eef8}
+#m2kBurst{position:absolute;inset:0;pointer-events:none}
+#m2kBurst i{position:absolute;top:-8px;font:700 42px/1 Outfit,sans-serif;font-style:normal;opacity:0;animation:m2kStar 2.8s ease-out 1 both}
+body.stream #m2kBadge:not([hidden]){display:block;position:absolute;left:84px;top:902px;z-index:39;padding:8px 20px;border-radius:999px;background:#101b3c;border:2px solid #ffd27f;color:#ffd27f;font:600 26px/1.2 Outfit,sans-serif;white-space:nowrap;pointer-events:none}
+body.stream:is(.ded-on,.prayer-on,.quiz-on,.brk-on,.lcon,.sleep,.short) #m2kShow,
+body.stream:is(.ded-on,.prayer-on,.quiz-on,.brk-on,.lcon,.sleep,.short) #m2kBadge,
+body.stream:has(#isAl.on) #m2kShow,body.stream:has(#isAl.on) #m2kBadge{display:none!important}
+body.stream:not(.cbig) #m2kBadge:not([hidden]){left:auto;right:84px;top:145px;padding:4px 18px;font-size:24px;line-height:1}
+@keyframes m2kEnter{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes m2kHop{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-12px) rotate(-4deg)}}
+@keyframes m2kWag{from{transform:rotate(-12deg)}to{transform:rotate(16deg)}}
+@keyframes m2kStar{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--m2x),var(--m2y)) scale(1.1)}}
+@media (prefers-reduced-motion:reduce){#m2kShow *,#m2kShow *::before{animation:none!important}}
 }
 </style>
 </body>

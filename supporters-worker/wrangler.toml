@@ -2,6 +2,9 @@ name = "ons-supporters"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 
+[triggers]
+crons = ["*/10 * * * *"]
+
 # wrangler kv namespace create SUP   -> paste the id it prints here
 [[kv_namespaces]]
 binding = "SUP"

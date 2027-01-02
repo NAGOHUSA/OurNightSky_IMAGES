@@ -102,6 +102,36 @@ def scheduled_live_title(title, now=None, early=0):
     return live_title(title)
 
 
+# 2,000 subscribers (Greg, 2027-01-01): one new main broadcast gets the celebration title.
+SUBS2K_LIVE_TITLE = '2,000 Subscribers Tonight 🎉 Night Sky Live Cam 24/7'
+SUBS2K_URL = 'https://ons-supporters.round-surf-f7de.workers.dev/api/milestone'
+
+
+def subscriber_live_title(s, title):
+    """Optional celebration title. Any failure leaves the normal title and never stops a broadcast."""
+    try:
+        if title == QUAD_LIVE_TITLE:
+            return title
+        normal = live_title(LIVE_FALLBACK) if title == SUBS2K_LIVE_TITLE else title
+        if s.get('subs2k_title') or DRY or s.get('dark', 0) >= 2:
+            return normal
+        now = time.time()
+        day = dt.datetime.fromtimestamp(now, ET).date()
+        if day in (dt.date(2027, 1, 3), dt.date(2027, 1, 4)) and 'quadrantid' in title.lower():
+            return normal
+        req = urllib.request.Request(SUBS2K_URL, headers={'User-Agent': 'ons-live/1', 'Accept': 'application/json'})
+        with urllib.request.urlopen(req, timeout=3) as r:
+            d = json.loads(r.read().decode('utf-8'))
+        if d.get('subs2k') is True:
+            at = dt.datetime.fromisoformat(d['at'].replace('Z', '+00:00')).timestamp()
+            if -60 <= now - at < 48 * 3600 and 'replay' not in (s.get('meta') or {}).get('title', '').lower():
+                return SUBS2K_LIVE_TITLE
+        return normal
+    except Exception as e:
+        print('could not check subscriber celebration title:', type(e).__name__)
+        return live_title(LIVE_FALLBACK) if title == SUBS2K_LIVE_TITLE else title
+
+
 def shorten_live(yt, b, s):
     """Shorten the title of the live broadcast if it breaks the rule. Title only; description, tags and category stay. Never raises."""
     try:
@@ -237,7 +267,7 @@ def prepare(yt, s, stream):
         s.pop('next')
     if time.time() - s.get('made', 0) < 600:
         raise RuntimeError('made a broadcast less than 10 minutes ago; waiting before making another')
-    m = s['meta'] | {'title': scheduled_live_title(s['meta']['title'])}   # short live title (Greg, 2026-12-29)
+    m = s['meta'] | {'title': subscriber_live_title(s, scheduled_live_title(s['meta']['title']))}   # short live title (Greg, 2026-12-29)
     m['description'] = discord_link(shop_link(m['description']))   # shop URL, plus the Discord invite if it is missing
     now = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     b = yt.call('POST', 'liveBroadcasts', part='id,snippet,status,contentDetails', body={
@@ -245,6 +275,8 @@ def prepare(yt, s, stream):
         'status': {'privacyStatus': 'public', 'selfDeclaredMadeForKids': False},
         'contentDetails': m['settings'] | {'enableAutoStart': True, 'enableAutoStop': False, 'monitorStream': {'enableMonitorStream': False}}})
     s['next'], s['made'] = b['id'], time.time()
+    if m['title'] == SUBS2K_LIVE_TITLE:
+        s['subs2k_title'] = True
     save(s)
     yt.call('POST', 'liveBroadcasts/bind', id=b['id'], part='id', streamId=stream)
     # Nice to have: a failure here must not keep the channel dark.
