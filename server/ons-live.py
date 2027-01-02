@@ -5,6 +5,8 @@
 - At the quiet times in SWITCH_AT, or after 11 hours at the latest: create the next broadcast first, then end the old one and go live on the new one, so each
   replay stays under YouTube's 12-hour archive limit. The video feed itself never stops.
 - Title, description, tags, category, settings and thumbnail are copied from the broadcast before.
+- Once per Eastern date, the first new broadcast at or after 1:20 AM ET gets that date's prepared title and thumbnail from
+  thumbs/live/next/ (plan.json plus <date>.jpg), if a nightly job has put them there (Greg, 2027-01-02). Otherwise it copies as before.
 - Once per new broadcast: post the welcome message (live.ournightsky.us and the app) in its live chat. The API cannot pin it.
 - After a broadcast ends: the replay gets its own title and picture (REPLAY and the date, no LIVE), see replays(). It stays public.
 If anything fails before the next broadcast is ready, the current one is left alone.
@@ -130,6 +132,53 @@ def subscriber_live_title(s, title):
     except Exception as e:
         print('could not check subscriber celebration title:', type(e).__name__)
         return live_title(LIVE_FALLBACK) if title == SUBS2K_LIVE_TITLE else title
+
+
+# Overnight live refresh (Greg, 2027-01-02): the daily title and thumbnail change moves to the 1:20 AM ET switch, not 6:24 AM.
+# A nightly job on the box renders thumbs/live/next/<YYYY-MM-DD>.jpg and writes that date into thumbs/live/next/plan.json:
+#   {"2027-01-03": {"title": "Venus Before Dawn Tonight 🌅 Night Sky Live Cam 24/7", "thumb": "2027-01-03.jpg"}}
+# Nothing is rendered on the server. Any problem here falls back to copying the broadcast before, and never stops a switch.
+NEXT_DIR = pathlib.Path(os.environ.get('ONS_LIVE_NEXT', str(pathlib.Path(__file__).resolve().parent.parent / 'thumbs' / 'live' / 'next')))
+
+
+def prepared_live(s, now=None):
+    """That Eastern date's prepared title and thumbnail, or None. Only from 1:20 AM ET, and only once per date."""
+    try:
+        now = time.time() if now is None else now
+        d = dt.datetime.fromtimestamp(now, ET)
+        if (d.hour, d.minute) < (1, 20):
+            return None
+        day = d.date().isoformat()
+        if s.get('daily_refresh') == day:
+            return None
+        item = json.loads((NEXT_DIR / 'plan.json').read_text()).get(day)
+        if not isinstance(item, dict):
+            return None
+        title = ' '.join(str(item.get('title', '')).split())
+        if not title or live_title(title) != title or 'replay' in title.lower():
+            print(f'prepared live title for {day} is not in the short form; copying instead')
+            title = ''
+        if title and d.month == 1 and d.day > 1 and 'new year' in title.lower():
+            title = ''   # New Year wording never after Jan 1
+        pic = None
+        name = pathlib.Path(str(item.get('thumb') or f'{day}.jpg')).name
+        f = NEXT_DIR / name
+        if f.is_file():
+            data = f.read_bytes()
+            if 5000 < len(data) < 2_000_000 and data[:2] == b'\xff\xd8':
+                pic = data
+        if not title and not pic:
+            return None
+        return {'date': day, 'title': title, 'thumb': pic}
+    except FileNotFoundError:
+        return None
+    except Exception as e:
+        print('could not read the prepared live refresh:', type(e).__name__)
+        return None
+
+
+def set_prepared_thumb(yt, vid, pic):
+    http('POST', f'{API}/upload/youtube/v3/thumbnails/set?videoId={vid}&uploadType=media', pic, yt.auth | {'Content-Type': 'image/jpeg'})
 
 
 def shorten_live(yt, b, s):
@@ -267,7 +316,9 @@ def prepare(yt, s, stream):
         s.pop('next')
     if time.time() - s.get('made', 0) < 600:
         raise RuntimeError('made a broadcast less than 10 minutes ago; waiting before making another')
-    m = s['meta'] | {'title': subscriber_live_title(s, scheduled_live_title(s['meta']['title']))}   # short live title (Greg, 2026-12-29)
+    prep = prepared_live(s)   # overnight refresh, once per Eastern date from 1:20 AM (Greg, 2027-01-02)
+    base = prep['title'] if prep and prep['title'] else s['meta']['title']
+    m = s['meta'] | {'title': subscriber_live_title(s, scheduled_live_title(base))}   # short live title (Greg, 2026-12-29)
     m['description'] = discord_link(shop_link(m['description']))   # shop URL, plus the Discord invite if it is missing
     now = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     b = yt.call('POST', 'liveBroadcasts', part='id,snippet,status,contentDetails', body={
@@ -284,9 +335,20 @@ def prepare(yt, s, stream):
                          k: m[k] for k in ('title', 'description', 'tags', 'categoryId')}})),
                      ('thumbnail', lambda: thumbnail(yt, s['id'], b['id']))):
         try:
+            if what == 'thumbnail' and prep and prep['thumb']:
+                try:
+                    set_prepared_thumb(yt, b['id'], prep['thumb'])
+                    print(f"new broadcast gets the prepared live thumbnail for {prep['date']}")
+                    continue
+                except Exception as e:
+                    print('could not set the prepared thumbnail, copying instead:', e)
             fn()
         except Exception as e:
             print(f'could not copy {what}:', e)
+    if prep:
+        s['daily_refresh'] = prep['date']
+        save(s)
+        print(f"overnight refresh for {prep['date']}: {m['title']!r}")
     return b['id']
 
 

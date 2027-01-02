@@ -386,5 +386,63 @@ class LiveTests(unittest.TestCase):
         self.assertEqual(vs['dark'], 0)
 
 
+class OvernightRefreshTests(unittest.TestCase):
+    """Greg, 2027-01-02: the daily live title and thumbnail change happens at the 1:20 AM ET switch."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        live.NEXT_DIR = self.dir
+        live.STATE = self.dir / 'state.json'
+        self.pic = b'\xff\xd8' + b'x' * 6000
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def plan(self, day, title, thumb=True):
+        if thumb:
+            (self.dir / f'{day}.jpg').write_bytes(self.pic)
+        (self.dir / 'plan.json').write_text(__import__('json').dumps({day: {'title': title, 'thumb': f'{day}.jpg'}}))
+
+    def at(self, *a):
+        return live.dt.datetime(*a, tzinfo=live.ET).timestamp()
+
+    def test_nothing_before_120_am(self):
+        self.plan('2027-01-03', 'Venus Before Dawn Tonight 🌅 Night Sky Live Cam 24/7')
+        self.assertIsNone(live.prepared_live({}, self.at(2027, 1, 3, 1, 19)))
+        self.assertIsNotNone(live.prepared_live({}, self.at(2027, 1, 3, 1, 20)))
+
+    def test_once_per_date_then_copy(self):
+        self.plan('2027-01-03', 'Venus Before Dawn Tonight 🌅 Night Sky Live Cam 24/7')
+        got = live.prepared_live({}, self.at(2027, 1, 3, 1, 20))
+        self.assertEqual(got['title'], 'Venus Before Dawn Tonight 🌅 Night Sky Live Cam 24/7')
+        self.assertEqual(got['thumb'], self.pic)
+        self.assertIsNone(live.prepared_live({'daily_refresh': '2027-01-03'}, self.at(2027, 1, 3, 14, 40)))
+
+    def test_missed_switch_catches_up_at_540(self):
+        self.plan('2027-01-03', 'Venus Before Dawn Tonight 🌅 Night Sky Live Cam 24/7')
+        self.assertIsNotNone(live.prepared_live({}, self.at(2027, 1, 3, 5, 40)))
+
+    def test_missing_plan_copies(self):
+        self.assertIsNone(live.prepared_live({}, self.at(2027, 1, 5, 1, 20)))
+
+    def test_bad_title_keeps_thumbnail(self):
+        self.plan('2027-01-05', 'A very long title that is not the short live form at all and keeps going')
+        got = live.prepared_live({}, self.at(2027, 1, 5, 1, 20))
+        self.assertEqual(got['title'], '')
+        self.assertEqual(got['thumb'], self.pic)
+
+    def test_new_year_wording_rejected_after_jan_1(self):
+        self.plan('2027-01-02', "New Year's Night Tonight 🎆 Night Sky Live Cam 24/7")
+        got = live.prepared_live({}, self.at(2027, 1, 2, 1, 20))
+        self.assertEqual(got['title'], '')
+
+    def test_quadrantid_override_still_wins_at_240_pm(self):
+        title = 'Venus Before Dawn Tonight 🌅 Night Sky Live Cam 24/7'
+        self.assertEqual(live.scheduled_live_title(title, self.at(2027, 1, 3, 14, 40)), live.QUAD_LIVE_TITLE)
+        self.assertEqual(live.scheduled_live_title(title, self.at(2027, 1, 3, 1, 20)), title)
+
+
+
 if __name__ == '__main__':
     unittest.main()
