@@ -1,0 +1,55 @@
+
+#skycal .skcWrap{position:absolute;left:64px;top:192px;width:1792px;height:594px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;color:#e8eef8;font-family:Outfit,sans-serif}
+#skycal *{box-sizing:border-box;animation:none;transition:none}
+#skycal .skcHead{height:58px;flex:none;display:flex;align-items:center;gap:22px;padding:0 4px}
+#skycal .skcHead h2{font:700 44px/1.15 Outfit,sans-serif;color:#fff;margin:0;white-space:nowrap}
+#skycal .skcTabs{display:flex;gap:6px;padding:4px;border:1px solid var(--line);border-radius:14px;background:rgba(12,20,44,.94)}
+#skycal .skcTabs span{font:700 24px/1 Outfit,sans-serif;padding:10px 16px;border-radius:10px;color:#b9c5d8;white-space:nowrap}
+#skycal .skcTabs .skcOn{background:var(--acc);color:#06121f}
+#skycal .skcRange{margin-left:auto;font:500 25px/1.1 Outfit,sans-serif;color:#dfe7f3;white-space:nowrap}
+#skcBody{flex:1;min-height:0}
+#skycal .skcWeek{display:flex;flex-direction:column;gap:5px}
+#skycal .skcDay{display:grid;grid-template-columns:340px minmax(0,1fr);align-items:center;min-height:0;padding:0 14px;border-radius:14px;background:rgba(12,20,44,.95);border:1px solid rgba(159,195,255,.34);overflow:hidden}
+#skycal .skcDayHi{border-color:rgba(255,210,127,.85);background:rgba(24,32,57,.97)}
+#skycal .skcDayDate{display:flex;align-items:center;gap:12px;min-width:0;padding-right:10px}
+#skycal .skcDayDate b{font:600 27px/1.1 Outfit,sans-serif;color:var(--warm);white-space:nowrap}
+#skycal .skcDayDate small{font:500 24px/1.05 Outfit,sans-serif;color:#b9c5d8;white-space:nowrap}
+#skycal .skcDayEvents{display:flex;flex-direction:column;height:100%;min-width:0;border-left:1px solid rgba(159,195,255,.2)}
+#skycal .skcItem{display:flex;align-items:center;gap:12px;min-width:0;flex:1;min-height:0;padding:0 16px;--c:#7fe3d0}
+#skycal .skcIcon{width:30px;height:30px;flex:none;color:var(--c,#7fe3d0)}
+#skycal .skcLine{display:grid;grid-template-columns:440px 225px minmax(0,1fr) auto;align-items:center;gap:12px;min-width:0;flex:1}
+#skycal .skcLine b{font:600 27px/1.08 Outfit,sans-serif;color:#fff;white-space:nowrap;grid-column:1}
+#skycal time{font:600 25px/1.08 Outfit,sans-serif;color:var(--acc);white-space:nowrap}
+#skycal .skcLine time{grid-column:2}
+#skycal .skcLine>span{font:400 25px/1.08 Outfit,sans-serif;color:#c6d1e3;white-space:nowrap;min-width:0;grid-column:3}
+#skycal .skcBadge{font:700 24px/1 Outfit,sans-serif;font-style:normal;background:var(--warm);color:#09101f;border-radius:8px;padding:3px 8px;white-space:nowrap;grid-column:4}
+#skycal .skc-moon{--c:#ffe7a6}#skycal .skc-meteor{--c:#7fe3d0}#skycal .skc-planet{--c:#9fc3ff}#skycal .skc-eclipse{--c:#ffd27f}#skycal .skc-comet{--c:#c8b5ff}#skycal .skc-launch,#skycal .skc-mission,#skycal .skc-spacewalk{--c:#ffb69e}#skycal .skc-club{--c:#a8e5a0}
+#skycal .skcQuiet{display:flex;flex:1;align-items:center;gap:10px;padding:0 16px;font:400 24px/1.2 Outfit,sans-serif;color:#c6d1e3}
+#skycal .skcMonth{display:flex;flex-direction:column;gap:8px}
+#skycal .skcMoons{height:76px;flex:none;display:grid;gap:6px}
+#skycal .skcMoon{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;border-radius:12px;background:rgba(12,20,44,.95);border:1px solid rgba(255,231,166,.35);padding:5px 12px;gap:3px}
+#skycal .skcMoon.skcHi{border-color:var(--warm);background:rgba(65,55,35,.97)}
+#skycal .skcMoonTop,#skycal .skcMoonBottom{display:flex;align-items:center;gap:8px;white-space:nowrap}
+#skycal .skcMoon b{font:600 24px/1.05 Outfit,sans-serif;color:var(--warm)}
+#skycal .skcMoon span{font:600 25px/1.05 Outfit,sans-serif;color:#fff;white-space:nowrap}
+#skycal .skcMoon time{font-size:24px}
+#skycal .skcMoon .skcIcon{width:27px;height:27px}
+#skycal .skcPeriods{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#skycal .skcPeriod{display:flex;flex-direction:column;min-width:0;min-height:0;border-radius:16px;background:rgba(12,20,44,.95);border:1px solid rgba(159,195,255,.34);padding:6px 12px;gap:3px;overflow:hidden}
+#skycal .skcPeriodHead{height:32px;flex:none;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 2px 3px}
+#skycal .skcPeriodHead b{font:700 26px/1.1 Outfit,sans-serif;color:var(--acc)}
+#skycal .skcPeriodHead span{font:400 24px/1.1 Outfit,sans-serif;color:#b9c5d8}
+#skycal .skcPeriodList{flex:1;min-height:0;display:flex;flex-direction:column}
+#skycal .skcMonthItem{flex:1;max-height:52px;min-height:0;display:grid;grid-template-columns:88px 29px minmax(0,1fr);align-items:center;gap:8px;border-bottom:1px solid rgba(159,195,255,.13);overflow:hidden;padding:0 2px}
+#skycal .skcMonthItem:last-child{border-bottom:0}
+#skycal .skcMonthItem .skcIcon{width:28px;height:28px}
+#skycal .skcMonthDate{font:600 24px/1.05 Outfit,sans-serif;color:var(--warm);white-space:nowrap}
+#skycal .skcMonthItem .skcLine{display:flex;gap:9px}
+#skycal .skcMonthItem .skcLine b{font-size:25px;flex:none}
+#skycal .skcMonthItem .skcLine time{font-size:24px;flex:none}
+#skycal .skcMonthItem .skcLine>span{font-size:24px}
+#skycal .skcMonthItem.skcHi{background:rgba(65,55,35,.8);border-radius:6px}
+#skycal .skcFoot{height:42px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 16px;border-radius:12px;background:rgba(12,20,44,.95);font:400 24px/1.1 Outfit,sans-serif;color:#dfe7f3;white-space:nowrap}
+#skycal #skcHighlight b{color:var(--warm);font-weight:600}
+body.short #skycal{display:none}
+
