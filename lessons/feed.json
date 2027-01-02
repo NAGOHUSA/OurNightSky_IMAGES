@@ -1,6 +1,88 @@
 {
  "lessons": [
   {
+   "slug": "2027-01-03-so-close-so-cold",
+   "date": "2027-01-03",
+   "title": "So Close, So Cold",
+   "about": "In early January, Earth is closest to the Sun. So why is Sam's beach frozen? Greg puts on a swim ring, leans over and becomes the Earth.",
+   "idea": "Seasons come from Earth's lean, not from our distance to the Sun. Earth tips by about 23 degrees and keeps pointing the same way all year, so for months the northern half leans away from the Sun while the southern half leans toward it. Leaning away means shorter days and low sunlight that is spread thin over the ground. In early January we are actually about 3 million miles closer to the Sun than in early July, and sunlight reaching Earth is about 7 percent stronger. Even so, the planet as a whole is about 4 degrees Fahrenheit warmer in July, because the northern half has most of the land, and land heats up faster than sea.",
+   "tryit": "Lay a sheet of graph paper on a table in a dim room. Hold a flashlight about a foot above it, pointing straight down, and count the squares in the bright spot. Now keep the same distance but tip the flashlight so the light comes in low. The spot stretches, covers more squares, and each square gets less light. That is winter sunshine.",
+   "at": 1798977600000,
+   "sec": 94.7,
+   "clip": "2027-01-03-so-close-so-cold.mp4",
+   "ask": {
+    "q": "Which month is Earth's warmest overall?",
+    "options": [
+     "January",
+     "April",
+     "July"
+    ],
+    "right": 2
+   },
+   "script": [
+    [
+     "s",
+     "Greg! We're as close to the Sun as we get all year! Why is my beach frozen?"
+    ],
+    [
+     "g",
+     "You're right, Sam. In early January we're 3 million miles closer than in July."
+    ],
+    [
+     "s",
+     "Three million miles, and I can't feel my nose."
+    ],
+    [
+     "g",
+     "Let's act it out. You're the Sun. I'm Earth, and this ring is my equator."
+    ],
+    [
+     "s",
+     "Center of the solar system. Finally, some recognition."
+    ],
+    [
+     "g",
+     "Now, Earth leans about 23 degrees. And it leans the same way all year."
+    ],
+    [
+     "g",
+     "Over here, my head tips away from you. Winter up north. My feet get summer!"
+    ],
+    [
+     "g",
+     "Half a lap later, same lean, but now my head tips toward you. Northern summer!"
+    ],
+    [
+     "s",
+     "So the seasons are just bad posture?"
+    ],
+    [
+     "g",
+     "Pretty much! Low winter sunlight is spread thin. Same scoop, twice the toast."
+    ],
+    [
+     "s",
+     "Half the peanut butter per bite? Winter is a crime."
+    ],
+    [
+     "g",
+     "Being closer does help: sunlight is 7 percent stronger. But the lean easily wins."
+    ],
+    [
+     "g",
+     "July, when we are farthest! The north has most of the land, and land heats up fast."
+    ],
+    [
+     "s",
+     "Try it: shine a flashlight straight down on graph paper. Then tip it!"
+    ],
+    [
+     "g",
+     "Same light, more squares. That is winter. Keep looking up!"
+    ]
+   ]
+  },
+  {
    "slug": "2027-01-02-moon-on-a-stick",
    "date": "2027-01-02",
    "title": "The Moon on a Stick",

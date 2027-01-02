@@ -4,7 +4,7 @@
 - [x] 2027-01-02 Why the Moon changes shape (The Moon on a Stick): Sam circles a lamp with a ball on a stick
 - [ ] Why Mars has a longer year: racing on inside and outside tracks (Kepler's idea)
 - [ ] Why stars twinkle: Sam looks up from under the water
-- [ ] Why we have seasons: tilting a globe near a lamp
+- [x] 2027-01-03 Why we have seasons (So Close, So Cold): Greg leans in a swim ring around Sam, the Sun, on a frozen beach. Moved up for the day Earth is closest to the Sun
 - [ ] How far is a light-year: the longest game of fetch, and what the nearest star really costs in miles
 - [ ] Why the sky is blue
 - [ ] Why sunsets are red
